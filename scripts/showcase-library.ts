@@ -294,13 +294,24 @@ export async function assertLibraryShowcases(
 		}
 		if (width === 390)
 			await page.getByRole("button", { name: "Open navigation menu", exact: true }).click();
+		assert.equal(
+			await page.locator('[data-slot="sidebar-group"] a', { hasText: /^Overview$/ }).count(),
+			0,
+		);
+		const buttonLink = page.locator('[data-catalog-slug="button"]:visible').first();
+		await buttonLink.focus();
+		await page.keyboard.press("Enter");
+		await page.waitForURL("**/ui/button");
+		await page.locator('[data-status="ready"]').waitFor();
+		if (width === 390) await page.getByRole("dialog").waitFor({ state: "hidden" });
+		else assert.equal(await buttonLink.getAttribute("aria-current"), "page");
+
+		await page.goto(`${baseUrl}/ui`);
 		const actionOverview = page.getByRole("link", { name: "Actions overview", exact: true });
 		await actionOverview.focus();
 		await page.keyboard.press("Enter");
 		await page.waitForURL(`**${catalogCategoryPath("action")}`);
 		await page.locator('[data-category-overview="action"]').waitFor();
-		if (width === 390) await page.getByRole("dialog").waitFor({ state: "hidden" });
-		else assert.equal(await actionOverview.getAttribute("aria-current"), "page");
 		await assertDocumentInsets(page, baseUrl, dark);
 		if (width === 1280) await assertMeterShowcase(page, baseUrl, dark);
 		if (dark && width === 1280) await assertDarkCardRings(page, baseUrl);

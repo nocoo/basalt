@@ -280,21 +280,7 @@ function LibraryNav({
 		<div>
 			<NavFlatList items={[indexItem]} currentPath={currentPath} />
 			{categoryGroups.map((group) => (
-				<SidebarGroup
-					key={group.category}
-					label={group.label}
-					defaultOpen
-					action={
-						<Link
-							href={group.overviewPath}
-							aria-label={group.overviewTitle}
-							aria-current={currentPath === group.overviewPath ? "page" : undefined}
-							className="basalt-focus inline-flex shrink-0 items-center rounded-basalt-sm px-basalt-space-sm py-basalt-space-xs text-basalt-xs font-medium text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:bg-basalt-hover hover:text-basalt-foreground aria-[current=page]:bg-basalt-selected aria-[current=page]:text-basalt-foreground"
-						>
-							Overview
-						</Link>
-					}
-				>
+				<SidebarGroup key={group.category} label={group.label} defaultOpen>
 					{group.items.map((item) => (
 						<NavItemButton
 							key={item.path}
