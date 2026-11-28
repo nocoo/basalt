@@ -416,7 +416,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"icon-picker": {
 		"file": "packages/basalt/src/components/icon-picker.tsx",
-		"hash": "1a2ab4bb85e3a765",
+		"hash": "98370bbb5c6769bd",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/icon-picker.js.map (sourcesContent[0])"
 	},

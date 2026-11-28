@@ -18,9 +18,13 @@ describe("IconPicker", () => {
 		expect(document.querySelector('[data-slot="selection-indicator"]')).toBeNull();
 		expect(screen.getByRole("radio", { name: "Folder" })).toHaveTextContent("Folder");
 		expect(screen.getByRole("radio", { name: "Folder" })).toHaveClass("basalt-focus");
-		expect(screen.getByRole("radiogroup", { name: "Icon" })).toHaveClass("p-basalt-space-sm");
+		expect(screen.getByRole("radiogroup", { name: "Icon" })).toHaveClass(
+			"-m-basalt-space-sm",
+			"p-basalt-space-sm",
+		);
 		fireEvent.change(search, { target: { value: "not found" } });
 		expect(screen.getByRole("status")).toHaveTextContent("No icons found.");
+		expect(screen.queryByRole("radiogroup", { name: "Icon" })).toBeNull();
 		fireEvent.change(search, { target: { value: "  BOO  " } });
 		expect(screen.getAllByRole("radio")).toHaveLength(1);
 		fireEvent.click(screen.getByRole("radio", { name: "Book" }));
@@ -101,5 +105,23 @@ describe("IconPicker", () => {
 		fireEvent.click(screen.getByRole("button", { name: /^Icon:/ }));
 		expect(await screen.findByRole("status")).toHaveTextContent("No available icons");
 		expect(screen.getByRole("textbox")).toHaveAttribute("placeholder", "Find icon");
+		expect(screen.queryByRole("radiogroup", { name: "Icon" })).toBeNull();
+	});
+
+	it("constrains trigger and horizontal tile icons, label scale, and inline check indicator", async () => {
+		render(<IconPicker label="Icon" options={options} defaultValue="folder" />);
+		const trigger = screen.getByRole("button", { name: "Icon: Folder" });
+		const triggerIconSlot = trigger.querySelector('span[aria-hidden="true"]');
+		expect(triggerIconSlot).toHaveClass("size-basalt-icon-lg", "[&>svg]:size-full");
+		fireEvent.click(trigger);
+		const folder = await screen.findByRole("radio", { name: "Folder" });
+		expect(folder).toHaveClass("items-center", "min-h-basalt-control", "px-basalt-space-lg");
+		const tileIconSlot = folder.querySelector('span[aria-hidden="true"]');
+		expect(tileIconSlot).toHaveClass("size-basalt-icon-lg", "[&>svg]:size-full");
+		const tileLabel = folder.querySelector(":scope > span:not([aria-hidden])");
+		expect(tileLabel).toHaveClass("text-basalt-md", "font-medium");
+		const check = folder.querySelector("svg[aria-hidden='true']");
+		expect(check).toHaveClass("size-basalt-icon", "shrink-0");
+		expect(check).not.toHaveClass("absolute");
 	});
 });

@@ -1813,17 +1813,11 @@
   .top-basalt-card-sm {
     top: var(--basalt-space-card-sm);
   }
-  .top-basalt-space-sm {
-    top: var(--basalt-space-sm);
-  }
   .right-0 {
     right: 0px;
   }
   .right-basalt-4 {
     right: var(--basalt-space-4);
-  }
-  .right-basalt-space-sm {
-    right: var(--basalt-space-sm);
   }
   .bottom-0 {
     bottom: 0px;
@@ -1836,9 +1830,6 @@
   }
   .left-1\/2 {
     left: calc(1 / 2 * 100%);
-  }
-  .left-basalt-space-lg {
-    left: var(--basalt-space-lg);
   }
   .isolate {
     isolation: isolate;
@@ -3278,9 +3269,6 @@
   .pb-basalt-space-lg {
     padding-bottom: var(--basalt-space-lg);
   }
-  .pl-basalt-card-xl {
-    padding-left: var(--basalt-space-card-xl);
-  }
   .pl-basalt-space-lg {
     padding-left: var(--basalt-space-lg);
   }
@@ -4057,6 +4045,11 @@
     --tw-shadow: var(--basalt-shadow-solid);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  @media (hover: hover) {
+    .data-\[state\=off\]\:enabled\:hover\:bg-basalt-hover[data-state="off"]:enabled:hover {
+      background-color: var(--basalt-hover);
+    }
+  }
   .data-\[state\=on\]\:bg-basalt-primary[data-state="on"] {
     background-color: hsl(var(--basalt-primary));
   }
@@ -4386,10 +4379,6 @@
   .\[\&\>img\]\:size-full > img {
     width: 100%;
     height: 100%;
-  }
-  .\[\&\>svg\]\:size-basalt-6 > svg {
-    width: var(--basalt-space-6);
-    height: var(--basalt-space-6);
   }
   .\[\&\>svg\]\:size-basalt-icon-lg > svg {
     width: var(--basalt-size-icon-lg);
