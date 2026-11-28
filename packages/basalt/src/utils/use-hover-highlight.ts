@@ -3,7 +3,7 @@ import { assignRef } from "./selection-indicator";
 
 const ROW = "[data-basalt-hover-item]";
 const ACTIVE =
-	'[data-highlighted], [data-hover-active="true"], [aria-selected="true"], [data-state="checked"], [data-hover-selected="true"], [data-selected="true"]';
+	'[data-highlighted], [data-hover-active="true"], [aria-selected="true"], [data-state="checked"]:not([role="menuitemcheckbox"], [role="menuitemradio"]), [data-hover-selected="true"], [data-selected="true"]';
 
 export function useHoverHighlight(
 	ref?: Ref<HTMLElement | null>,

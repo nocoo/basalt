@@ -14,6 +14,7 @@ import {
 	AlertDialogTrigger,
 } from "@nocoo/basalt/components/alert-dialog";
 import { Autocomplete } from "@nocoo/basalt/components/autocomplete";
+import { Badge } from "@nocoo/basalt/components/badge";
 import { Button } from "@nocoo/basalt/components/button";
 import {
 	Collapsible,
@@ -87,7 +88,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@nocoo/basalt/components/table";
-import { AlertTriangle } from "@nocoo/basalt/icons";
+import { AlertTriangle, MousePointerClick } from "@nocoo/basalt/icons";
 import { type ReactNode, useState } from "react";
 import { catalogContentFamily } from "../../catalog-content";
 import { catalogScenarioId } from "../../catalog-scenario";
@@ -272,44 +273,123 @@ function DropdownMenuRichExample() {
 	);
 }
 
+const CANVAS_BLOCKS = [
+	{
+		title: "Care schedule summary",
+		detail: "Weekly adherence metrics, clinician notes, and follow-up tasks across cohorts.",
+	},
+	{
+		title: "Telemetry snapshot",
+		detail: "Resting heart rate, sleep continuity, and recovery windows from synced wearables.",
+	},
+] as const;
+
 function ContextMenuRichExample() {
 	const [wordWrap, setWordWrap] = useState(true);
 	const [layout, setLayout] = useState("grid");
+	const [lastAction, setLastAction] = useState("Ready · Right-click the canvas to test actions.");
 	return (
-		<ContextMenu>
-			<ContextMenuTrigger asChild>
-				<Button variant="outline">Right click</Button>
-			</ContextMenuTrigger>
-			<ContextMenuContent>
-				<ContextMenuLabel inset>Selection</ContextMenuLabel>
-				<ContextMenuGroup>
-					<ContextMenuItem inset>
-						Copy
-						<ContextMenuShortcut>⌘C</ContextMenuShortcut>
+		<div className="w-full space-y-basalt-space-lg">
+			<ContextMenu>
+				<ContextMenuTrigger asChild>
+					<div className="flex w-full cursor-context-menu flex-col gap-basalt-card rounded-basalt-lg border border-dashed border-basalt-border bg-basalt-muted/40 p-basalt-card-lg transition-colors basalt-motion hover:bg-basalt-hover select-none">
+						<div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
+							<div className="flex items-center gap-basalt-space-lg">
+								<MousePointerClick
+									className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+									aria-hidden="true"
+								/>
+								<span className="text-basalt-base font-medium text-basalt-foreground">
+									Design canvas
+								</span>
+							</div>
+							<div className="flex flex-wrap items-center gap-basalt-space-sm">
+								<Badge>{layout === "grid" ? "Grid view" : "List view"}</Badge>
+								<Badge variant="outline">{wordWrap ? "Wrap: on" : "Wrap: off"}</Badge>
+							</div>
+						</div>
+						<div
+							className={
+								layout === "grid"
+									? "grid grid-cols-1 gap-basalt-space-lg sm:grid-cols-2"
+									: "grid grid-cols-1 gap-basalt-space-lg"
+							}
+						>
+							{CANVAS_BLOCKS.map((block) => (
+								<LayerCard key={block.title} padding="sm" outlined className="min-w-0">
+									<p className="text-basalt-sm font-medium text-basalt-foreground">{block.title}</p>
+									<p
+										className={
+											wordWrap
+												? "mt-basalt-space-xs text-basalt-sm text-basalt-muted-foreground"
+												: "mt-basalt-space-xs truncate text-basalt-sm text-basalt-muted-foreground"
+										}
+									>
+										{block.detail}
+									</p>
+								</LayerCard>
+							))}
+						</div>
+						<p className="text-basalt-sm text-basalt-muted-foreground">
+							Right-click anywhere on this surface to open actions.
+						</p>
+					</div>
+				</ContextMenuTrigger>
+				<ContextMenuContent>
+					<ContextMenuLabel inset>Selection</ContextMenuLabel>
+					<ContextMenuGroup>
+						<ContextMenuItem inset onSelect={() => setLastAction("Copied selection")}>
+							Copy
+							<ContextMenuShortcut>⌘C</ContextMenuShortcut>
+						</ContextMenuItem>
+						<ContextMenuCheckboxItem
+							checked={wordWrap}
+							onCheckedChange={(checked) => {
+								setWordWrap(checked);
+								setLastAction(checked ? "Enabled line wrapping" : "Disabled line wrapping");
+							}}
+						>
+							Wrap lines
+						</ContextMenuCheckboxItem>
+					</ContextMenuGroup>
+					<ContextMenuSeparator />
+					<ContextMenuLabel inset>Layout</ContextMenuLabel>
+					<ContextMenuRadioGroup
+						value={layout}
+						onValueChange={(next) => {
+							setLayout(next);
+							setLastAction(next === "grid" ? "Switched to grid view" : "Switched to list view");
+						}}
+					>
+						<ContextMenuRadioItem value="grid">Grid view</ContextMenuRadioItem>
+						<ContextMenuRadioItem value="list">List view</ContextMenuRadioItem>
+					</ContextMenuRadioGroup>
+					<ContextMenuSub>
+						<ContextMenuSubTrigger inset>Export</ContextMenuSubTrigger>
+						<ContextMenuSubContent>
+							<ContextMenuItem onSelect={() => setLastAction("Exported JSON")}>
+								Download JSON
+							</ContextMenuItem>
+							<ContextMenuItem onSelect={() => setLastAction("Exported CSV")}>
+								Download CSV
+							</ContextMenuItem>
+						</ContextMenuSubContent>
+					</ContextMenuSub>
+					<ContextMenuSeparator />
+					<ContextMenuItem
+						variant="destructive"
+						inset
+						onSelect={() => setLastAction("Deleted draft")}
+					>
+						Delete
+						<ContextMenuShortcut>⌫</ContextMenuShortcut>
 					</ContextMenuItem>
-					<ContextMenuCheckboxItem checked={wordWrap} onCheckedChange={setWordWrap}>
-						Wrap lines
-					</ContextMenuCheckboxItem>
-				</ContextMenuGroup>
-				<ContextMenuSeparator />
-				<ContextMenuRadioGroup value={layout} onValueChange={setLayout}>
-					<ContextMenuRadioItem value="grid">Grid view</ContextMenuRadioItem>
-					<ContextMenuRadioItem value="list">List view</ContextMenuRadioItem>
-				</ContextMenuRadioGroup>
-				<ContextMenuSub>
-					<ContextMenuSubTrigger inset>Export</ContextMenuSubTrigger>
-					<ContextMenuSubContent>
-						<ContextMenuItem>Download JSON</ContextMenuItem>
-						<ContextMenuItem>Download CSV</ContextMenuItem>
-					</ContextMenuSubContent>
-				</ContextMenuSub>
-				<ContextMenuSeparator />
-				<ContextMenuItem variant="destructive" inset>
-					Delete
-					<ContextMenuShortcut>⌫</ContextMenuShortcut>
-				</ContextMenuItem>
-			</ContextMenuContent>
-		</ContextMenu>
+				</ContextMenuContent>
+			</ContextMenu>
+			<p role="status" className="text-basalt-sm text-basalt-muted-foreground">
+				{lastAction}
+			</p>
+		</div>
 	);
 }
 
@@ -1259,8 +1339,7 @@ export default function Example() {
 		docs: {
 			description:
 				"Right-click context menu. Trigger opens a floating menu on secondary pointer click or long press, supporting grouped actions, checkables, submenus, shortcuts, and destructive items.",
-			usage: `import { Button } from "@nocoo/basalt/components/button";
-import {
+			usage: `import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
@@ -1273,7 +1352,9 @@ export default function Example() {
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>
-				<Button variant="outline">Right click</Button>
+				<div className="flex min-h-28 w-full cursor-context-menu items-center justify-center rounded-basalt-lg border border-dashed border-basalt-border bg-basalt-muted/40 p-basalt-card text-basalt-sm text-basalt-muted-foreground">
+					Right click anywhere here
+				</div>
 			</ContextMenuTrigger>
 			<ContextMenuContent>
 				<ContextMenuItem onSelect={() => console.log("copy")}>
@@ -1295,9 +1376,9 @@ export default function Example() {
 		examples: [
 			{
 				id: catalogScenarioId("context-menu", "default"),
-				title: "Default",
+				title: "Workspace surface",
 				code: `import { useState } from "react";
-import { Button } from "@nocoo/basalt/components/button";
+import { Badge } from "@nocoo/basalt/components/badge";
 import {
 	ContextMenu,
 	ContextMenuCheckboxItem,
@@ -1314,45 +1395,122 @@ import {
 	ContextMenuSubTrigger,
 	ContextMenuTrigger,
 } from "@nocoo/basalt/components/context-menu";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { MousePointerClick } from "@nocoo/basalt/icons";
+
+const CANVAS_BLOCKS = [
+	{
+		title: "Care schedule summary",
+		detail: "Weekly adherence metrics, clinician notes, and follow-up tasks across cohorts.",
+	},
+	{
+		title: "Telemetry snapshot",
+		detail: "Resting heart rate, sleep continuity, and recovery windows from synced wearables.",
+	},
+] as const;
 
 export default function Example() {
 	const [wordWrap, setWordWrap] = useState(true);
 	const [layout, setLayout] = useState("grid");
+	const [lastAction, setLastAction] = useState("Ready · Right-click the canvas to test actions.");
 	return (
-		<ContextMenu>
-			<ContextMenuTrigger asChild>
-				<Button variant="outline">Right click</Button>
-			</ContextMenuTrigger>
-			<ContextMenuContent>
-				<ContextMenuLabel inset>Selection</ContextMenuLabel>
-				<ContextMenuGroup>
-					<ContextMenuItem inset>
-						Copy
-						<ContextMenuShortcut>⌘C</ContextMenuShortcut>
+		<div className="w-full space-y-basalt-space-lg">
+			<ContextMenu>
+				<ContextMenuTrigger asChild>
+					<div className="flex w-full cursor-context-menu flex-col gap-basalt-card rounded-basalt-lg border border-dashed border-basalt-border bg-basalt-muted/40 p-basalt-card-lg transition-colors basalt-motion hover:bg-basalt-hover select-none">
+						<div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
+							<div className="flex items-center gap-basalt-space-lg">
+								<MousePointerClick
+									className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+									aria-hidden="true"
+								/>
+								<span className="text-basalt-base font-medium text-basalt-foreground">
+									Design canvas
+								</span>
+							</div>
+							<div className="flex flex-wrap items-center gap-basalt-space-sm">
+								<Badge>{layout === "grid" ? "Grid view" : "List view"}</Badge>
+								<Badge variant="outline">{wordWrap ? "Wrap: on" : "Wrap: off"}</Badge>
+							</div>
+						</div>
+						<div
+							className={
+								layout === "grid"
+									? "grid grid-cols-1 gap-basalt-space-lg sm:grid-cols-2"
+									: "grid grid-cols-1 gap-basalt-space-lg"
+							}
+						>
+							{CANVAS_BLOCKS.map((block) => (
+								<LayerCard key={block.title} padding="sm" outlined className="min-w-0">
+									<p className="text-basalt-sm font-medium text-basalt-foreground">{block.title}</p>
+									<p
+										className={
+											wordWrap
+												? "mt-basalt-space-xs text-basalt-sm text-basalt-muted-foreground"
+												: "mt-basalt-space-xs truncate text-basalt-sm text-basalt-muted-foreground"
+										}
+									>
+										{block.detail}
+									</p>
+								</LayerCard>
+							))}
+						</div>
+						<p className="text-basalt-sm text-basalt-muted-foreground">
+							Right-click anywhere on this surface to open actions.
+						</p>
+					</div>
+				</ContextMenuTrigger>
+				<ContextMenuContent>
+					<ContextMenuLabel inset>Selection</ContextMenuLabel>
+					<ContextMenuGroup>
+						<ContextMenuItem inset onSelect={() => setLastAction("Copied selection")}>
+							Copy
+							<ContextMenuShortcut>⌘C</ContextMenuShortcut>
+						</ContextMenuItem>
+						<ContextMenuCheckboxItem
+							checked={wordWrap}
+							onCheckedChange={(checked) => {
+								setWordWrap(checked);
+								setLastAction(checked ? "Enabled line wrapping" : "Disabled line wrapping");
+							}}
+						>
+							Wrap lines
+						</ContextMenuCheckboxItem>
+					</ContextMenuGroup>
+					<ContextMenuSeparator />
+					<ContextMenuLabel inset>Layout</ContextMenuLabel>
+					<ContextMenuRadioGroup
+						value={layout}
+						onValueChange={(next) => {
+							setLayout(next);
+							setLastAction(next === "grid" ? "Switched to grid view" : "Switched to list view");
+						}}
+					>
+						<ContextMenuRadioItem value="grid">Grid view</ContextMenuRadioItem>
+						<ContextMenuRadioItem value="list">List view</ContextMenuRadioItem>
+					</ContextMenuRadioGroup>
+					<ContextMenuSub>
+						<ContextMenuSubTrigger inset>Export</ContextMenuSubTrigger>
+						<ContextMenuSubContent>
+							<ContextMenuItem onSelect={() => setLastAction("Exported JSON")}>
+								Download JSON
+							</ContextMenuItem>
+							<ContextMenuItem onSelect={() => setLastAction("Exported CSV")}>
+								Download CSV
+							</ContextMenuItem>
+						</ContextMenuSubContent>
+					</ContextMenuSub>
+					<ContextMenuSeparator />
+					<ContextMenuItem variant="destructive" inset onSelect={() => setLastAction("Deleted draft")}>
+						Delete
+						<ContextMenuShortcut>⌫</ContextMenuShortcut>
 					</ContextMenuItem>
-					<ContextMenuCheckboxItem checked={wordWrap} onCheckedChange={setWordWrap}>
-						Wrap lines
-					</ContextMenuCheckboxItem>
-				</ContextMenuGroup>
-				<ContextMenuSeparator />
-				<ContextMenuRadioGroup value={layout} onValueChange={setLayout}>
-					<ContextMenuRadioItem value="grid">Grid view</ContextMenuRadioItem>
-					<ContextMenuRadioItem value="list">List view</ContextMenuRadioItem>
-				</ContextMenuRadioGroup>
-				<ContextMenuSub>
-					<ContextMenuSubTrigger inset>Export</ContextMenuSubTrigger>
-					<ContextMenuSubContent>
-						<ContextMenuItem>Download JSON</ContextMenuItem>
-						<ContextMenuItem>Download CSV</ContextMenuItem>
-					</ContextMenuSubContent>
-				</ContextMenuSub>
-				<ContextMenuSeparator />
-				<ContextMenuItem variant="destructive" inset>
-					Delete
-					<ContextMenuShortcut>⌫</ContextMenuShortcut>
-				</ContextMenuItem>
-			</ContextMenuContent>
-		</ContextMenu>
+				</ContextMenuContent>
+			</ContextMenu>
+			<p role="status" className="text-basalt-sm text-basalt-muted-foreground">
+				{lastAction}
+			</p>
+		</div>
 	);
 }`,
 				render: () => <ContextMenuRichExample />,

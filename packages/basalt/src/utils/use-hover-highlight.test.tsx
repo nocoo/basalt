@@ -274,4 +274,35 @@ describe("shared hover highlight", () => {
 		expect(cancel).toHaveBeenCalled();
 		expect(ref).toHaveBeenLastCalledWith(null);
 	});
+	it("ignores checked menuitemcheckbox and menuitemradio rows when settling at rest", async () => {
+		geometry();
+		function MenuProbe() {
+			const ref = useHoverHighlight();
+			return (
+				<div ref={ref} id="choices" data-testid="menu-list" className="basalt-hover-list">
+					<div
+						role="menuitemcheckbox"
+						tabIndex={-1}
+						aria-checked="true"
+						data-state="checked"
+						data-basalt-hover-item=""
+					>
+						Wrap lines
+					</div>
+					<div
+						role="menuitemradio"
+						tabIndex={-1}
+						aria-checked="true"
+						data-state="checked"
+						data-basalt-hover-item=""
+					>
+						Grid view
+					</div>
+				</div>
+			);
+		}
+		render(<MenuProbe />);
+		await frame();
+		expect(screen.getByTestId("menu-list")).toHaveAttribute("data-hover-visible", "false");
+	});
 });

@@ -5,6 +5,7 @@ import { Check, ChevronRight } from "../utils/internal-icons";
 import {
 	MENU_INDICATOR_SLOT_CLASS,
 	MENU_PANEL_CLASS,
+	MENU_SUB_PANEL_CLASS,
 	menuCheckableItemClass,
 	menuItemClass,
 	menuLabelClass,
@@ -412,8 +413,11 @@ export const DropdownMenuRadioItem = React.forwardRef<
 		) : (
 			<>
 				<span aria-hidden="true" className={MENU_INDICATOR_SLOT_CLASS}>
-					<DropdownMenuPrimitive.ItemIndicator>
-						<span aria-hidden="true" className="size-basalt-1_5 rounded-basalt-full bg-current" />
+					<DropdownMenuPrimitive.ItemIndicator className="flex items-center justify-center">
+						<span
+							aria-hidden="true"
+							className="block size-basalt-1_5 rounded-basalt-full bg-current"
+						/>
 					</DropdownMenuPrimitive.ItemIndicator>
 				</span>
 				{children}
@@ -500,7 +504,10 @@ export const DropdownMenuSubTrigger = React.forwardRef<
 		ref={ref}
 		data-slot="dropdown-menu-sub-trigger"
 		data-basalt-hover-item=""
-		className={menuItemClass({ inset, className })}
+		className={menuItemClass({
+			inset,
+			className: cn("data-[state=open]:bg-basalt-hover", className),
+		})}
 		{...props}
 	>
 		{props.asChild ? (
@@ -532,14 +539,16 @@ export interface DropdownMenuSubContentProps
 export const DropdownMenuSubContent = React.forwardRef<
 	React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
 	DropdownMenuSubContentProps
->(({ className, ...props }, ref) => {
+>(({ className, sideOffset = 12, alignOffset = -9, ...props }, ref) => {
 	const highlightRef = useHoverHighlight(ref);
 	return (
 		<DropdownMenuPrimitive.Portal forceMount={props.forceMount}>
 			<DropdownMenuPrimitive.SubContent
 				ref={highlightRef}
+				sideOffset={sideOffset}
+				alignOffset={alignOffset}
 				data-slot="dropdown-menu-sub-content"
-				className={overlayPanelClass(cn(MENU_PANEL_CLASS, className))}
+				className={overlayPanelClass(cn(MENU_SUB_PANEL_CLASS, className))}
 				{...props}
 			/>
 		</DropdownMenuPrimitive.Portal>

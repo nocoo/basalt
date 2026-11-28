@@ -570,7 +570,10 @@
 }
 
 /* Persistent selection is independent of the moving pointer/keyboard highlight. */
-:is(.basalt-choice, [data-basalt-hover-item]):is(
+:is(.basalt-choice, [data-basalt-hover-item]):not(
+	[role="menuitemcheckbox"],
+	[role="menuitemradio"]
+):is(
 	[data-hover-selected="true"],
 	[aria-pressed="true"],
 	[aria-current="page"],

@@ -62,11 +62,19 @@ describe("ContextMenu", () => {
 		fireEvent.contextMenu(screen.getByText("Surface"));
 		const panel = screen.getAllByRole("menu")[0];
 		expect(panel).toHaveAttribute("data-slot", "context-menu-content");
-		expect(panel).toHaveClass("basalt-hover-list");
-		expect(screen.getByRole("menuitem", { name: "CSV" }).closest('[role="menu"]')).toHaveAttribute(
-			"data-slot",
-			"context-menu-sub-content",
+		expect(panel).toHaveClass("basalt-hover-list", "min-w-basalt-56");
+		const subPanel = screen.getByRole("menuitem", { name: "CSV" }).closest('[role="menu"]');
+		expect(subPanel).toHaveAttribute("data-slot", "context-menu-sub-content");
+		expect(subPanel).toHaveClass("min-w-basalt-40");
+		expect(screen.getByText("Selection")).toHaveClass(
+			"mx-basalt-menu-inset",
+			"ps-[calc(var(--basalt-space-menu-x)+var(--basalt-size-icon-sm)+var(--basalt-space-row-gap))]",
 		);
+		const separator = document.querySelector('[data-slot="context-menu-separator"]');
+		expect(separator).toHaveClass("my-basalt-space-sm");
+		expect(separator).not.toHaveClass("-mx-basalt-menu-inset");
+		const compactRadio = screen.getByRole("menuitemradio", { name: "Compact" });
+		expect(compactRadio.querySelector("span.block.size-basalt-1_5")).toBeInTheDocument();
 		expect(screen.getByText("⌘I")).toHaveAttribute("data-slot", "context-menu-shortcut");
 		expect(screen.getByRole("menuitem", { name: "CSV" })).toBeInTheDocument();
 		expect(screen.getByRole("menuitem", { name: "Remove" })).toHaveAttribute(

@@ -78,8 +78,14 @@ describe("DropdownMenu", () => {
 		);
 
 		expect(screen.getByText("Actions")).toHaveClass(
+			"mx-basalt-menu-inset",
 			"ps-[calc(var(--basalt-space-menu-x)+var(--basalt-size-icon-sm)+var(--basalt-space-row-gap))]",
 		);
+		expect(
+			screen
+				.getByRole("menuitemradio", { name: "Grid" })
+				.querySelector("span.block.size-basalt-1_5"),
+		).toBeInTheDocument();
 		expect(screen.getByText("⌘D")).toHaveAttribute("data-slot", "dropdown-menu-shortcut");
 		const pin = screen.getByRole("menuitemcheckbox", { name: "Pin to sidebar" });
 		expect(pin).toHaveAttribute("aria-checked", "true");

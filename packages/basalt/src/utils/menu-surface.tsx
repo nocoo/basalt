@@ -1,7 +1,8 @@
 import { cn } from "./cn";
 import { overlayItemClass } from "./overlay";
 
-export const MENU_PANEL_CLASS = "basalt-hover-list min-w-basalt-40";
+export const MENU_PANEL_CLASS = "basalt-hover-list min-w-basalt-56";
+export const MENU_SUB_PANEL_CLASS = "basalt-hover-list min-w-basalt-40";
 
 export const MENU_INDICATOR_SLOT_CLASS =
 	"pointer-events-none absolute start-basalt-menu-x flex size-basalt-icon-sm items-center justify-center";
@@ -34,14 +35,14 @@ export function menuCheckableItemClass(className?: string) {
 
 export function menuLabelClass(inset = false, className?: string) {
 	return cn(
-		"px-basalt-menu-x py-basalt-space-sm text-basalt-xs font-medium text-basalt-muted-foreground",
+		"mx-basalt-menu-inset px-basalt-menu-x py-basalt-space-sm text-basalt-xs font-medium text-basalt-muted-foreground",
 		inset && MENU_INDENT_CLASS,
 		className,
 	);
 }
 
 export function menuSeparatorClass(className?: string) {
-	return cn("-mx-basalt-menu-inset my-basalt-menu-inset h-px bg-basalt-border", className);
+	return cn("my-basalt-space-sm h-px bg-basalt-border", className);
 }
 
 export function menuShortcutClass(className?: string) {

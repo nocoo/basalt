@@ -317,6 +317,7 @@ function ReadyDoc({
 		"filter-bar",
 		"file-dropzone",
 		"upload-queue",
+		"context-menu",
 	].includes(entry.slug);
 	if (!hero) {
 		throw new Error(`Ready catalog page "${entry.slug}" is missing examples[0].`);

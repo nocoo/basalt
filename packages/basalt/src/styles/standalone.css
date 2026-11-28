@@ -533,7 +533,7 @@
   background: hsl(var(--basalt-info-tint));
   color: hsl(var(--basalt-info));
 }
-:is(.basalt-choice, [data-basalt-hover-item]):is(	[data-hover-selected="true"],	[aria-pressed="true"],	[aria-current="page"],	[aria-current="true"],	[data-state="checked"] ) {
+:is(.basalt-choice, [data-basalt-hover-item]):not(	[role="menuitemcheckbox"],	[role="menuitemradio"] ):is(	[data-hover-selected="true"],	[aria-pressed="true"],	[aria-current="page"],	[aria-current="true"],	[data-state="checked"] ) {
   background-color: hsl(var(--basalt-selected));
   color: hsl(var(--basalt-selected-foreground));
   box-shadow: var(--basalt-selected-edge);
@@ -1897,9 +1897,6 @@
   .m-basalt-layout-xl {
     margin: var(--basalt-space-layout-xl);
   }
-  .-mx-basalt-menu-inset {
-    margin-inline: calc(var(--basalt-space-menu-inset) * -1);
-  }
   .-mx-basalt-space-sm {
     margin-inline: calc(var(--basalt-space-sm) * -1);
   }
@@ -1960,8 +1957,8 @@
   .my-basalt-layout-xl {
     margin-block: var(--basalt-space-layout-xl);
   }
-  .my-basalt-menu-inset {
-    margin-block: var(--basalt-space-menu-inset);
+  .my-basalt-space-sm {
+    margin-block: var(--basalt-space-sm);
   }
   .ms-auto {
     margin-inline-start: auto;
@@ -4078,6 +4075,9 @@
   }
   .data-\[state\=open\]\:border-basalt-border[data-state="open"] {
     border-color: hsl(var(--basalt-border));
+  }
+  .data-\[state\=open\]\:bg-basalt-hover[data-state="open"] {
+    background-color: var(--basalt-hover);
   }
   .data-\[state\=unchecked\]\:translate-x-0[data-state="unchecked"] {
     --tw-translate-x: 0px;
