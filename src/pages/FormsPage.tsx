@@ -213,13 +213,18 @@ export default function FormsPage() {
 									vm.setFiles(files.map(({ name, size }) => ({ name, size })))
 								}
 							/>
-							<ul className="space-y-basalt-space-sm text-basalt-sm break-words" aria-live="polite">
-								{vm.files.map((file, index) => (
-									<li key={`${file.name}-${index}`}>
-										{file.name} · {Math.ceil(file.size / 1024)} KB
-									</li>
-								))}
-							</ul>
+							{vm.files.length > 0 && (
+								<ul
+									className="space-y-basalt-space-sm text-basalt-sm break-words"
+									aria-live="polite"
+								>
+									{vm.files.map((file, index) => (
+										<li key={`${file.name}-${index}`}>
+											{file.name} · {Math.ceil(file.size / 1024)} KB
+										</li>
+									))}
+								</ul>
+							)}
 						</div>
 					</LayerCard>
 				</SectionRule>

@@ -191,11 +191,10 @@ export function InlineEditable({
 							}
 						}}
 					/>
-					<Button size="sm" disabled={disabled || busy} onClick={() => void save("save")}>
+					<Button disabled={disabled || busy} onClick={() => void save("save")}>
 						{saveLabel}
 					</Button>
 					<Button
-						size="sm"
 						variant="ghost"
 						disabled={busy}
 						onClick={() => {

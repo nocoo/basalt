@@ -2018,4 +2018,12 @@ describe("DatePicker", () => {
 		const input = document.querySelector('input[name="blocked"]') as HTMLInputElement;
 		expect(input.value).toBe("2026-09-15");
 	});
+
+	it("renders the hidden form input with sr-only only and no spacer classes", () => {
+		const { container } = render(<DatePicker name="appointment" aria-label="Appointment" />);
+		const input = container.querySelector('input[name="appointment"]');
+		expect(input).toHaveClass("sr-only");
+		expect(input).not.toHaveClass("mb-basalt-space-lg");
+		expect(input).not.toHaveClass("min-h-basalt-control-inset");
+	});
 });

@@ -184,7 +184,7 @@ export function MultiSelect({
 	}
 
 	return (
-		<div className={cn(BASALT_UI_CLASS, "min-w-0 space-y-basalt-space-lg", className)}>
+		<div className={cn(BASALT_UI_CLASS, "flex min-w-0 flex-col gap-basalt-space-lg", className)}>
 			{showChips && selected.length > 0 && (
 				<div
 					role="group"

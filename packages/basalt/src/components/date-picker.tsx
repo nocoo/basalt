@@ -856,7 +856,7 @@ export function DatePicker({
 				readOnly={readOnly}
 				min={mode === "range" ? undefined : min}
 				max={mode === "range" ? undefined : max}
-				className="sr-only mb-basalt-space-lg min-h-basalt-control-inset"
+				className="sr-only"
 				style={{
 					position: "absolute",
 					width: 1,

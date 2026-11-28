@@ -127,6 +127,8 @@ describe("SegmentControl", () => {
 		const viewport = container.querySelector('[data-slot="segment-control-viewport"]');
 		expect(ref.current).toBe(screen.getByTestId("segments"));
 		expect(ref.current?.className).toContain("max-w-40");
+		expect(viewport?.className).toContain("-m-basalt-space-sm");
+		expect(viewport?.className).toContain("max-w-[calc(100%+2*var(--basalt-space-sm))]");
 		expect(viewport?.className).toContain("overflow-x-auto");
 		expect(viewport?.className).toContain("p-basalt-space-sm");
 		expect(viewport?.className).toContain("scroll-p-basalt-space-sm");

@@ -25,9 +25,12 @@ describe("FormsPage", () => {
 		expect(location).toHaveValue("Shanghai");
 		const input = container.querySelector('input[type="file"]');
 		if (!input) throw new Error("Missing upload input");
+		const dropzoneGroup = screen.getByRole("group", { name: "File Upload" });
+		expect(dropzoneGroup.parentElement?.querySelector("ul")).toBeNull();
 		fireEvent.change(input, {
 			target: { files: [new File(["pdf"], "receipt.pdf", { type: "application/pdf" })] },
 		});
+		expect(dropzoneGroup.parentElement?.querySelector("ul")).not.toBeNull();
 		expect(screen.getByText(/receipt.pdf/)).toBeInTheDocument();
 		const oversized = new File(["pdf"], "oversized.pdf", { type: "application/pdf" });
 		Object.defineProperty(oversized, "size", { value: 4 * 1024 * 1024 + 1 });

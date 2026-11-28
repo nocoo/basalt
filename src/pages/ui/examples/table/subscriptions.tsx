@@ -240,7 +240,6 @@ export default function SubscriptionTable() {
 					{(["ready", "loading", "empty", "error"] as const).map((value) => (
 						<Button
 							key={value}
-							size="sm"
 							variant={mode === value ? "secondary" : "ghost"}
 							aria-pressed={mode === value}
 							onClick={() => setMode(value)}

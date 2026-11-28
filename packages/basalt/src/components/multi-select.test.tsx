@@ -281,4 +281,14 @@ describe("MultiSelect", () => {
 		});
 		expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
 	});
+	it("uses flex-col gap layout on the root so the trailing sr-only live region adds no bottom margin", () => {
+		const { container } = render(
+			<MultiSelect label="Tags" options={options} showChips={false} value={["a"]} />,
+		);
+		const trigger = screen.getByRole("button", { name: "Tags" });
+		const root = trigger.parentElement;
+		expect(root).toHaveClass("flex", "flex-col", "gap-basalt-space-lg");
+		expect(root).not.toHaveClass("space-y-basalt-space-lg");
+		expect(container.querySelector('[aria-live="polite"]')).toHaveClass("sr-only");
+	});
 });

@@ -229,4 +229,13 @@ describe("InlineEditable", () => {
 		await act(async () => second.reject(new Error("late")));
 		expect(change).not.toHaveBeenCalled();
 	});
+	it("sizes Save and Cancel buttons at md to align with the inline Input", async () => {
+		render(<InlineEditable label="Name" value="Old" onSave={vi.fn()} />);
+		await edit();
+		for (const action of ["Save", "Cancel"]) {
+			const button = screen.getByRole("button", { name: action });
+			expect(button).toHaveClass("basalt-action");
+			expect(button).not.toHaveClass("basalt-action-sm");
+		}
+	});
 });

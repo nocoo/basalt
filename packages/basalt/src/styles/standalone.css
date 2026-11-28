@@ -1876,6 +1876,9 @@
       max-width: 96rem;
     }
   }
+  .-m-basalt-space-sm {
+    margin: calc(var(--basalt-space-sm) * -1);
+  }
   .m-0 {
     margin: 0px;
   }
@@ -2340,6 +2343,9 @@
   }
   .max-w-\[65ch\] {
     max-width: 65ch;
+  }
+  .max-w-\[calc\(100\%\+2\*var\(--basalt-space-sm\)\)\] {
+    max-width: calc(100% + 2 * var(--basalt-space-sm));
   }
   .max-w-\[calc\(100vw-2rem\)\] {
     max-width: calc(100vw - 2rem);
