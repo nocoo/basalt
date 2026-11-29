@@ -11,6 +11,24 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.6.3] - 2026-11-30
+
+### Changed
+
+- Bump postcss 8.5.33 → 8.5.34
+- Bump vite 8.3.8 → 8.4.0
+- Bump vitest 5.1.1 → 5.1.2
+- Bump @vitest/coverage-v8 5.1.1 → 5.1.2
+- Bump react-router 8.5.2 → 8.5.3
+- Bump i18next 27.2.2 → 27.2.10
+- Bump @types/react 19.3.0 → 19.3.3
+- Bump @types/node 26.6.6 → 26.6.11
+- Bump @biomejs/biome 2.6.8 → 2.6.9
+
+### Fixed
+
+- Pass --bypass-lock to parallel vite preview servers
+
 ## [3.6.2] - 2026-11-30
 
 ### Changed
