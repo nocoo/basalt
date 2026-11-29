@@ -35,6 +35,7 @@ export async function runShowcaseSmoke() {
 			"--port",
 			String(port),
 			"--strictPort",
+			"--bypass-lock",
 		],
 		url,
 	});

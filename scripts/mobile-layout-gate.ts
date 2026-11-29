@@ -29,6 +29,7 @@ try {
 			"--port",
 			String(port),
 			"--strictPort",
+			"--bypass-lock",
 			"--outDir",
 			join(root, "dist"),
 		],

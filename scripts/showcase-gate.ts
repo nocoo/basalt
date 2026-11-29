@@ -44,6 +44,7 @@ export async function runShowcaseGate() {
 			"--port",
 			String(port),
 			"--strictPort",
+			"--bypass-lock",
 		],
 		url,
 	});
