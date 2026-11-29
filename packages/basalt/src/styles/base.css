@@ -191,13 +191,13 @@
 		max-height: 100dvh;
 	}
 
-	[data-basalt-sidebar]:not([data-overlay]) {
-		top: var(--basalt-sticky-top, 0px);
-	}
-
 	[data-basalt-island],
 	[data-basalt-sidebar] {
 		scrollbar-color: hsl(var(--basalt-scrollbar-thumb)) transparent;
+	}
+
+	[data-basalt-sidebar]:not([data-overlay]) {
+		top: var(--basalt-sticky-top, 0px);
 	}
 
 	@media (prefers-contrast: more) {

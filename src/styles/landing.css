@@ -1648,15 +1648,15 @@
 	.landing-button {
 		transition: background-color var(--basalt-motion-normal) var(--basalt-motion-ease);
 	}
-	.landing-button:hover,
-	.landing-showcase-window:hover,
-	.landing-text-link:where(:hover) :where(svg) {
-		transform: none;
-	}
 	.landing-text-link :where(svg),
 	.landing-showcase-window,
 	.landing-showcase-list :where(summary svg),
 	.landing-faq-list :where(summary svg) {
 		transition: none;
+	}
+	.landing-button:hover,
+	.landing-showcase-window:hover,
+	.landing-text-link:where(:hover) :where(svg) {
+		transform: none;
 	}
 }
