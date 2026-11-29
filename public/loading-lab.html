@@ -41,15 +41,14 @@
 				font-size: 14px;
 				-webkit-font-smoothing: antialiased;
 			}
-			button { font: inherit; }
+			button { font: inherit; cursor: pointer; }
+			a { color: inherit; }
 			button, a { -webkit-tap-highlight-color: transparent; }
 			button:focus-visible, a:focus-visible {
 				outline: 2px solid hsl(var(--basalt-primary));
 				outline-offset: 4px;
 			}
-			button { cursor: pointer; }
 			button:disabled { cursor: default; }
-			a { color: inherit; }
 			svg { display: block; }
 			footer p { margin: 0; color: hsl(var(--basalt-muted-foreground)); font-size: 12px; line-height: 1.6; }
 			.shell { width: min(1240px, 100% - 80px); margin: auto; }

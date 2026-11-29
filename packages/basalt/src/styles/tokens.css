@@ -455,6 +455,18 @@
 	--basalt-control-fill: hsl(var(--basalt-bright));
 }
 
+[data-basalt-surface]:not([data-basalt-surface-root] *):not([data-basalt-surface] *) {
+	background: hsl(var(--basalt-card));
+	--basalt-surface-current: var(--basalt-card);
+	--basalt-control-fill: hsl(var(--basalt-bright));
+}
+
+[data-basalt-surface]:not([data-basalt-surface-root] *) [data-basalt-surface] {
+	background: hsl(var(--basalt-secondary));
+	--basalt-surface-current: var(--basalt-secondary);
+	--basalt-control-fill: hsl(var(--basalt-bright));
+}
+
 [data-basalt-surface-root] [data-basalt-surface] [data-slot="card-well"][data-basalt-surface] {
 	background: hsl(var(--basalt-card));
 	--basalt-surface-current: var(--basalt-card);
@@ -466,32 +478,19 @@
 	--basalt-control-fill: hsl(var(--basalt-bright));
 }
 
-[data-basalt-surface-root]
-	[data-basalt-surface]
-	[data-basalt-surface]
-	[data-basalt-surface]:not([data-outlined]) {
-	box-shadow: none;
-}
-
-[data-basalt-surface]:not([data-basalt-surface-root] *):not([data-basalt-surface] *) {
-	background: hsl(var(--basalt-card));
-	--basalt-surface-current: var(--basalt-card);
-	--basalt-control-fill: hsl(var(--basalt-bright));
-}
-
-/* biome-ignore lint/style/noDescendingSpecificity: Rootless surface trees cannot overlap a surface-root tree. */
-[data-basalt-surface]:not([data-basalt-surface-root] *) [data-basalt-surface] {
-	background: hsl(var(--basalt-secondary));
-	--basalt-surface-current: var(--basalt-secondary);
-	--basalt-control-fill: hsl(var(--basalt-bright));
-}
-
 [data-basalt-surface]:not([data-basalt-surface-root] *)
 	[data-basalt-surface]
 	[data-basalt-surface] {
 	background: hsl(var(--basalt-bright));
 	--basalt-surface-current: var(--basalt-bright);
 	--basalt-control-fill: hsl(var(--basalt-bright));
+}
+
+[data-basalt-surface-root]
+	[data-basalt-surface]
+	[data-basalt-surface]
+	[data-basalt-surface]:not([data-outlined]) {
+	box-shadow: none;
 }
 
 [data-basalt-surface]:not([data-basalt-surface-root] *)
@@ -1108,12 +1107,12 @@
 		background-color: var(--basalt-hover);
 		color: hsl(var(--basalt-foreground));
 	}
-	.basalt-hover-list[data-hover-visible="true"] .basalt-nav-item:not([data-hover-selected="true"]) {
-		background-color: transparent;
-	}
 	.basalt-nav-item:is(:disabled, [aria-disabled="true"]) {
 		pointer-events: none;
 		opacity: 0.5;
+	}
+	.basalt-hover-list[data-hover-visible="true"] .basalt-nav-item:not([data-hover-selected="true"]) {
+		background-color: transparent;
 	}
 	.basalt-sidebar-footer {
 		display: flex;
