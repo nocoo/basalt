@@ -127,7 +127,8 @@ describe("CommandPalette", () => {
 		expect(screen.getByRole("dialog")).toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
 		expect(screen.getByRole("dialog")).toHaveClass("flex", "flex-col");
-		expect(screen.getByRole("listbox")).toHaveClass("min-h-0");
+		expect(screen.getByRole("listbox")).toHaveClass("min-h-0", "flex-1");
+		expect(screen.getByRole("listbox")).not.toHaveClass("max-h-[18.75rem]");
 		expect(screen.getByRole("dialog", { name: "Command Palette" })).toBeInTheDocument();
 		expect(screen.getByPlaceholderText("Search pages...")).toBeInTheDocument();
 		expect(screen.getByText("Button")).toBeInTheDocument();
@@ -246,14 +247,16 @@ describe("CommandPalette", () => {
 		);
 		const dialog = screen.getByRole("dialog");
 		expect(dialog).toHaveClass(
-			"top-[min(14vh,7rem)]",
-			"translate-y-0",
-			"max-h-[calc(100dvh-min(14vh,7rem)-var(--basalt-space-layout))]",
+			"top-1/2",
+			"-translate-y-1/2",
+			"h-[min(28rem,calc(100dvh-2rem))]",
+			"max-h-[calc(100dvh-2rem)]",
 			"sm:w-[48rem]",
 			"p-0",
 			"sm:p-0",
 			"custom-panel",
 		);
+		expect(dialog).not.toHaveClass("top-[min(14vh,7rem)]", "translate-y-0");
 		expect(dialog).not.toHaveClass("bg-basalt-muted", "shadow-lg");
 		const input = screen.getByRole("combobox");
 		expect(input).not.toHaveClass("basalt-action");

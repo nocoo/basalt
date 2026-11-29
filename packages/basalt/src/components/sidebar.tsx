@@ -367,7 +367,7 @@ export function Sidebar({
 						className={cn(
 							frameClass,
 							OVERLAY_LAYER,
-							"fixed inset-y-0 overflow-hidden shadow-basalt-floating",
+							"fixed inset-y-0 overflow-hidden shadow-basalt-modal",
 							side === "right" ? "right-0" : "left-0",
 						)}
 						style={{ width, ...style }}

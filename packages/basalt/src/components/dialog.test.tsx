@@ -80,6 +80,7 @@ describe("Dialog", () => {
 		expect(classes).not.toContain("bg-basalt-backdrop/40");
 		expect(classes).toContain("data-[state=open]:animate-basalt-overlay-in");
 		expect(classes).toContain("data-[state=closed]:animate-basalt-overlay-out");
+		expect(classes).toContain("data-[state=closed]:pointer-events-none");
 		expect(classes).toContain("motion-reduce:animate-none");
 		expect(classes).toContain("z-50");
 	});

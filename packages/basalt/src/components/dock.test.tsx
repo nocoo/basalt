@@ -25,6 +25,10 @@ describe("Dock", () => {
 		expect(dock).toHaveStyle({ width: "384px" });
 		expect(dock).toHaveAttribute("aria-hidden", "false");
 		expect(screen.getByText("Panel")).toBeInTheDocument();
+		const panel = screen.getByText("Panel");
+		expect(panel.className).toContain("bg-basalt-card");
+		expect(panel.className).toContain("shadow-basalt-floating");
+		expect(panel).not.toHaveAttribute("data-basalt-floating");
 	});
 
 	it("keeps the overlay scrim inert without onDismiss", () => {
@@ -51,7 +55,11 @@ describe("Dock", () => {
 		const dock = screen.getByRole("region", { name: "Assistant" });
 		expect(dock).not.toHaveAttribute("aria-modal");
 		expect(dock).toHaveClass("absolute");
+		expect(dock).toHaveAttribute("aria-hidden", "false");
 		expect(dock).toHaveStyle({ width: "384px" });
+		const panel = screen.getByText("Panel");
+		expect(panel).toHaveAttribute("data-basalt-floating");
+		expect(panel.className).toContain("shadow-basalt-modal");
 		const scrim = screen.getByRole("button", { name: "Dismiss" });
 		expect(scrim.className).toContain("bg-basalt-scrim");
 		expect(scrim.className).not.toContain("backdrop-blur-md");

@@ -26,7 +26,7 @@ export function dialogOverlayClass(className?: string) {
 	return cn(
 		"fixed inset-0 bg-basalt-scrim",
 		OVERLAY_LAYER,
-		"data-[state=open]:animate-basalt-overlay-in data-[state=closed]:animate-basalt-overlay-out",
+		"data-[state=open]:animate-basalt-overlay-in data-[state=closed]:animate-basalt-overlay-out data-[state=closed]:pointer-events-none",
 		OVERLAY_MOTION,
 		className,
 	);

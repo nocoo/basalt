@@ -340,6 +340,7 @@ describe("Sidebar", () => {
 		expect(nav).toHaveAttribute("data-overlay");
 		expect(nav.className).toContain("fixed");
 		expect(nav.className).toContain("z-50");
+		expect(nav.className).toContain("shadow-basalt-modal");
 		expect(nav).toHaveStyle({ width: "300px" });
 	});
 

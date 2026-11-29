@@ -14,7 +14,7 @@ const Command = React.forwardRef<
 	<CommandPrimitive
 		ref={ref}
 		className={cn(
-			"flex min-h-0 w-full flex-col overflow-hidden rounded-basalt-md bg-basalt-popover text-basalt-popover-foreground",
+			"flex min-h-0 flex-1 w-full flex-col overflow-hidden rounded-basalt-md bg-basalt-popover text-basalt-popover-foreground",
 			className,
 		)}
 		{...props}
@@ -101,7 +101,7 @@ export function CommandPalette({
 				showCloseButton={false}
 				aria-describedby={undefined}
 				className={cn(
-					"top-[min(14vh,7rem)] flex max-h-[calc(100dvh-min(14vh,7rem)-var(--basalt-space-layout))] translate-y-0 flex-col overflow-hidden p-0 sm:p-0",
+					"flex h-[min(28rem,calc(100dvh-2rem))] flex-col overflow-hidden p-0 sm:p-0",
 					className,
 				)}
 			>
@@ -236,7 +236,7 @@ export const CommandList = React.forwardRef<
 		<CommandPrimitive.List
 			ref={listRef}
 			className={cn(
-				"basalt-command-list relative isolate min-h-0 max-h-[18.75rem] overflow-y-auto overflow-x-hidden p-basalt-menu-inset",
+				"basalt-command-list relative isolate min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-basalt-menu-inset",
 				className,
 			)}
 			{...props}

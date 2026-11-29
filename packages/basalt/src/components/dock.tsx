@@ -147,7 +147,12 @@ export function Dock({
 	const panelStyle = { width: open ? width : 0 };
 	const inner = (
 		<div
-			className="flex h-full flex-col bg-basalt-card shadow-basalt-floating ring-1 ring-basalt-border/40"
+			data-basalt-surface-root={overlay ? "" : undefined}
+			data-basalt-floating={overlay ? "" : undefined}
+			className={cn(
+				"flex h-full flex-col ring-1 ring-basalt-border/40",
+				overlay ? "shadow-basalt-modal" : "bg-basalt-card shadow-basalt-floating",
+			)}
 			style={{ width }}
 		>
 			{children}

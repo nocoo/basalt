@@ -1807,9 +1807,6 @@
   .top-1\/2 {
     top: calc(1 / 2 * 100%);
   }
-  .top-\[min\(14vh\,7rem\)\] {
-    top: min(14vh, 7rem);
-  }
   .top-basalt-card-sm {
     top: var(--basalt-space-card-sm);
   }
@@ -2089,6 +2086,9 @@
   .h-\[3\.25rem\] {
     height: 3.25rem;
   }
+  .h-\[min\(28rem\,calc\(100dvh-2rem\)\)\] {
+    height: min(28rem, calc(100dvh - 2rem));
+  }
   .h-\[var\(--basalt-line-body\)\] {
     height: var(--basalt-line-body);
   }
@@ -2178,9 +2178,6 @@
   }
   .max-h-\[calc\(100dvh-2rem\)\] {
     max-height: calc(100dvh - 2rem);
-  }
-  .max-h-\[calc\(100dvh-min\(14vh\,7rem\)-var\(--basalt-space-layout\)\)\] {
-    max-height: calc(100dvh - min(14vh, 7rem) - var(--basalt-space-layout));
   }
   .max-h-\[var\(--radix-popover-content-available-height\)\] {
     max-height: var(--radix-popover-content-available-height);
@@ -2406,10 +2403,6 @@
   }
   .-translate-y-1\/2 {
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
-    translate: var(--tw-translate-x) var(--tw-translate-y);
-  }
-  .translate-y-0 {
-    --tw-translate-y: 0px;
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .scale-75 {
@@ -4008,6 +4001,9 @@
     .data-\[state\=checked\]\:hover\:bg-basalt-primary-hover[data-state="checked"]:hover {
       background-color: var(--basalt-primary-hover);
     }
+  }
+  .data-\[state\=closed\]\:pointer-events-none[data-state="closed"] {
+    pointer-events: none;
   }
   .data-\[state\=closed\]\:animate-basalt-accordion-up[data-state="closed"] {
     animation: basalt-accordion-up var(--basalt-motion-fast)

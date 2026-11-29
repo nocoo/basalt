@@ -230,10 +230,27 @@ interaction contracts; do not change their containment as a global workaround.
 - Surfaces preserve the L0/L1/L2/L3 island hierarchy (`95%` / `98%` / `100%`
   light matte island ladder with `#fff` control fills and `98%` recessed `LayerCard.Well`;
   `7.5%` / `10%` / `12.5%` / `15.5%` dark depth ladder with `10%` recessed `LayerCard.Well`
-  and `16.5%` `--basalt-popover` on overlays). Floating modal shells (`Dialog`,
-  `AlertDialog`, `Sheet`) set `data-basalt-surface-root` and `data-basalt-floating`
-  (`100%` light / `16.5%` dark) over a translucent `--basalt-scrim`, without
-  `backdrop-filter`. `LayerCard` adds a subtle `ring-1 ring-basalt-border/80` perimeter
+  and `16.5%` `--basalt-popover` on overlays).
+- Popup layers follow a strict three-tier positioning and scrim contract, always without
+  `backdrop-filter`:
+  - **Modals** (`Dialog`, `AlertDialog`, `ConfirmDialog`, `CommandPalette`) center in
+    the viewport (`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) with a
+    `1rem` margin (`max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)]`), setting
+    `data-basalt-surface-root` and `data-basalt-floating` (`100%` light / `16.5%` dark)
+    with `shadow-basalt-modal` and `ring-1 ring-basalt-border` over `bg-basalt-scrim`
+    (`data-[state=closed]:pointer-events-none`). `CommandPalette` fixes panel height at
+    `h-[min(28rem,calc(100dvh-2rem))]` so filtering never shifts the centered search
+    input vertically.
+  - **Drawers** (`Sheet`, `SidebarDrawer`, overlay `Sidebar`, overlay `Dock`) anchor to
+    viewport or local frame edges with `shadow-basalt-modal` over `bg-basalt-scrim` with
+    exit `pointer-events-none` (`Sheet` syncs scrim fade to `350ms/250ms` slide; overlay
+    `Dock` scopes an `absolute` scrim to its parent frame).
+  - **Anchored floaters** (`Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`,
+    `Select`, `Combobox`, `MultiSelect`, `DatePicker`, `IconPicker`, `Tooltip`) anchor to
+    their trigger or pointer (`OVERLAY_GAP = 4px` / `MENU_GAP = 8px`) with no scrim,
+    using `floatingSurfaceClass()` (`bg-basalt-popover`, `shadow-basalt-floating`,
+    `border-basalt-border`).
+- `LayerCard` adds a subtle `ring-1 ring-basalt-border/80` perimeter
   and edge-lit `--basalt-shadow-card` in both themes; `outlined` strengthens the
   perimeter. Structured non-`asChild` headers use 15px semibold foreground text with
   tight tracking; disclosure headers slotted with `asChild` retain 14px medium text.
