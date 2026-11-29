@@ -11,6 +11,8 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.6.2] - 2026-11-30
+
 ### Changed
 
 - Remove redundant overview actions from library sidebar group headers
