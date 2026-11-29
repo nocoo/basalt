@@ -742,13 +742,22 @@ describe("executeRelease gates and failure paths", () => {
 	});
 
 	it("waits beyond the package job limit but stops at the default 35-minute deadline", async () => {
-		const { ctx } = createMockRunnerContext();
+		const { ctx, commands } = createMockRunnerContext();
 		const clock = vi
 			.spyOn(Date, "now")
 			.mockReturnValueOnce(0)
 			.mockReturnValue(31 * 60 * 1000);
 		try {
 			await expect(waitForCiSuccess("commit123", ctx)).resolves.toBeUndefined();
+			expect(
+				commands.some(
+					(c) =>
+						c.cmd === "gh" &&
+						c.args[0] === "api" &&
+						c.args[1] ===
+							"repos/:owner/:repo/actions/workflows/pipeline.yml/runs?head_sha=commit123",
+				),
+			).toBe(true);
 			clock.mockReturnValueOnce(0).mockReturnValue(35 * 60 * 1000);
 			await expect(waitForCiSuccess("commit123", ctx)).rejects.toThrow("after 2100s");
 		} finally {

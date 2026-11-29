@@ -11,6 +11,18 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+### Changed
+
+- Remove redundant overview actions from library sidebar group headers
+- Unify CI/CD into `pipeline.yml` (D1–D5 delivery, sharded L1/L4/P1 checks, 90/85 L1 coverage thresholds, and `release.ts` polling)
+
+### Fixed
+
+- Standardize overlay modal centering (`CommandPalette`), closed scrim pointer-events, and overlay `Dock`/`Sidebar` elevation
+- Overhaul `ContextMenu` surface geometry, radio/checkbox indicators, submenu offsets, and canvas showcase
+- Refine `IconPicker` popover grid layout, icon scale, and check icon alignment
+- Align `MultiSelect`, `SegmentControl`, `DatePicker`, and inline action rows across form and table demos
+
 ## [3.6.1] - 2026-11-25
 
 ### Added

@@ -347,7 +347,7 @@ export async function waitForCiSuccess(
 	while (Date.now() - startTime < timeoutMs) {
 		const result = await ctx.run("gh", [
 			"api",
-			`repos/:owner/:repo/actions/workflows/ci.yml/runs?head_sha=${sha}`,
+			`repos/:owner/:repo/actions/workflows/pipeline.yml/runs?head_sha=${sha}`,
 			"--jq",
 			".workflow_runs[] | {id: .id, status: .status, conclusion: .conclusion, head_branch: .head_branch, event: .event, head_sha: .head_sha, created_at: .created_at}",
 		]);
