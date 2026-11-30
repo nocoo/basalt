@@ -91,7 +91,7 @@ export const TAILWIND_GATE: ConsumerGateConfig = {
 	tempPrefix: "basalt-gate-a-",
 	styleExport: "@nocoo/basalt/styles/tailwind",
 	cssFileSuffix: `${sep}dist${sep}styles${sep}tailwind.css`,
-	requiredPeers: { tailwindcss: "4.3.3", "@tailwindcss/vite": "4.3.3" },
+	requiredPeers: { tailwindcss: "4.3.5", "@tailwindcss/vite": "4.3.5" },
 	forbiddenPeers: OPTIONAL_HEAVY_PEERS,
 	entryFile: "src/main.tsx",
 	stylesheet: "src/index.css",
@@ -117,8 +117,8 @@ export const HEAVY_OPTIONAL_PEERS = {
 } as const;
 
 export const HEAVY_CONSUMER_VERSIONS = {
-	"react-day-picker": "10.0.1",
-	"@tanstack/react-table": "9.2.4",
+	"react-day-picker": "10.0.2",
+	"@tanstack/react-table": "9.3.1",
 } as const;
 
 export const HEAVY_SOURCE_SPECIFIERS = [

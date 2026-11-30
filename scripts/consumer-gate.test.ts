@@ -158,7 +158,7 @@ import "@nocoo/basalt/styles/tailwind";`),
 		expect(manifest).toContain('"react": "19.3.1"');
 		expect(manifest).toContain('"react-dom": "19.3.1"');
 		expect(manifest).not.toContain('"lucide-react"');
-		expect(manifest).toContain('"vite": "8.3.4"');
+		expect(manifest).toContain('"vite": "8.4.0"');
 		assertRootConsumerSource(readFileSync("fixtures/vite-standalone/src/main.tsx", "utf8"));
 		assertStandaloneTypecheckGate(
 			readFileSync("fixtures/vite-standalone/tsconfig.json", "utf8"),
@@ -232,7 +232,7 @@ describe("tailwind consumer gate helpers", () => {
 		expect(gateConfigFromArgv(["heavy"])).toBe(HEAVY_GATE);
 		expect(STANDALONE_GATE.forbiddenPeers).toContain("tailwindcss");
 		expect(TAILWIND_GATE.forbiddenPeers).toEqual([...OPTIONAL_HEAVY_PEERS]);
-		expect(TAILWIND_GATE.requiredPeers.tailwindcss).toBe("4.3.3");
+		expect(TAILWIND_GATE.requiredPeers.tailwindcss).toBe("4.3.5");
 		expect(TAILWIND_GATE.styleExport).toBe("@nocoo/basalt/styles/tailwind");
 		expect(NEXT_GATE.forbiddenPeers).toContain("tailwindcss");
 		expect(NEXT_GATE.styleExport).toBe("@nocoo/basalt/styles/standalone");
@@ -250,8 +250,8 @@ describe("tailwind consumer gate helpers", () => {
 		assertTemplateManifest(manifest);
 		expect(manifest).toContain('"react": "19.3.1"');
 		expect(manifest).toContain('"react-dom": "19.3.1"');
-		expect(manifest).toContain('"tailwindcss": "4.3.3"');
-		expect(manifest).toContain('"@tailwindcss/vite": "4.3.3"');
+		expect(manifest).toContain('"tailwindcss": "4.3.5"');
+		expect(manifest).toContain('"@tailwindcss/vite": "4.3.5"');
 		expect(manifest).not.toContain("standalone");
 		assertRootConsumerSource(
 			readFileSync("fixtures/vite-tailwind/src/main.tsx", "utf8"),
@@ -413,7 +413,7 @@ describe("next consumer gate helpers", () => {
 	it("keeps the committed next fixture inside the gate contract", () => {
 		const manifest = readFileSync("fixtures/next19/package.json", "utf8");
 		assertTemplateManifest(manifest);
-		expect(manifest).toContain('"next": "16.3.8"');
+		expect(manifest).toContain('"next": "16.4.6"');
 		expect(manifest).toContain('"react": "19.3.1"');
 		expect(manifest).toContain('"react-dom": "19.3.1"');
 		expect(manifest).not.toContain("@nocoo/basalt");
@@ -569,8 +569,8 @@ describe("heavy consumer gate helpers", () => {
 		expect(pkg.peerDependencies?.recharts).toBeUndefined();
 		expect(pkg.peerDependencies?.["react-day-picker"]).toBe("^10");
 		expect(pkg.peerDependencies?.["@tanstack/react-table"]).toBe("^9");
-		expect(() => assertExactVersion("recharts", "3.0.0", "3.10.1")).toThrow(/3\.0\.0/);
-		assertExactVersion("recharts", "3.10.1", "3.10.1");
+		expect(() => assertExactVersion("recharts", "3.0.0", "3.11.3")).toThrow(/3\.0\.0/);
+		assertExactVersion("recharts", "3.11.3", "3.11.3");
 	});
 
 	it("keeps the committed heavy fixture inside the gate contract", () => {
@@ -578,9 +578,9 @@ describe("heavy consumer gate helpers", () => {
 		assertTemplateManifest(manifest);
 		expect(manifest).toContain('"react": "19.3.1"');
 		expect(manifest).toContain('"react-dom": "19.3.1"');
-		expect(manifest).toContain('"recharts": "3.10.1"');
-		expect(manifest).toContain('"react-day-picker": "10.0.1"');
-		expect(manifest).toContain('"@tanstack/react-table": "9.2.4"');
+		expect(manifest).toContain('"recharts": "3.11.3"');
+		expect(manifest).toContain('"react-day-picker": "10.0.2"');
+		expect(manifest).toContain('"@tanstack/react-table": "9.3.1"');
 		expect(manifest).not.toContain("@nocoo/basalt");
 		const entry = readFileSync("fixtures/vite-heavy/src/main.tsx", "utf8");
 		assertRootConsumerSource(entry, "heavy");
