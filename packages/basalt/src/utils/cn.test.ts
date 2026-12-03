@@ -40,6 +40,14 @@ describe("cn", () => {
 		expect(cn("px-basalt-space-lg", "px-basalt-space-lg")).toBe("px-basalt-space-lg");
 	});
 
+	it("preserves earlier leading-* utilities when followed by font-size tokens without modifiers", () => {
+		expect(cn("leading-basalt-tight", "text-basalt-3xl")).toBe(
+			"leading-basalt-tight text-basalt-3xl",
+		);
+		expect(cn("leading-basalt-tight", "text-lg/7")).toBe("text-lg/7");
+		expect(cn("leading-basalt-tight", "leading-basalt-relaxed")).toBe("leading-basalt-relaxed");
+	});
+
 	it("merges Basalt shadows and ring colors cleanly", () => {
 		expect(cn("shadow-basalt-control", "shadow-none")).toBe("shadow-none");
 		expect(cn("shadow-basalt-control", "shadow-xs")).toBe("shadow-xs");
