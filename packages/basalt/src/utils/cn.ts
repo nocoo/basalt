@@ -2,6 +2,13 @@ import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 const twMerge = extendTailwindMerge({
+	// Opt into Tailwind CSS v4 behavior: font-size utilities without a line-height
+	// modifier must not strip an earlier leading-* class (restored as default in tailwind-merge 3.7.2).
+	override: {
+		conflictingClassGroups: {
+			"font-size": [],
+		},
+	},
 	extend: {
 		theme: {
 			spacing: [(value: string) => value.startsWith("basalt-")],
