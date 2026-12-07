@@ -289,8 +289,8 @@
 		.basalt-nav-actions :focus-visible,
 		.basalt-focus-frame:has(> .basalt-focus:focus-visible)::after,
 		.basalt-focus-group:has(:is(input, textarea):focus-visible):not(
-				:has(.basalt-focus-group :focus-visible)
-			) {
+			:has(.basalt-focus-group :focus-visible)
+		) {
 			outline: 2px solid Highlight;
 		}
 
