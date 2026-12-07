@@ -96,7 +96,7 @@
 		"@vitest/coverage-v8": "5.1.2",
 		"husky": "^9.1.7",
 		"jsdom": "31.0.1",
-		"playwright": "1.65.1",
+		"playwright": "1.65.2",
 		"publint": "0.3.25",
 		"tailwindcss": "4.3.5",
 		"typescript": "7.0.2",
