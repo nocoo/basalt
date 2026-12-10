@@ -9,7 +9,8 @@ Docs: [README](README.md) · [DESIGN](DESIGN.md) · [INTEGRATION](INTEGRATION.md
 
 - Dev: `bun run dev` (`https://basalt.dev.hexly.ai`, `127.0.0.1:7003`); no prod secrets.
 - Build order: build `packages/basalt` before `consumer:docs`; run `bun run catalog-api:generate` after edits.
-- Shared `dist/`: `bun run build` and `test:showcase` write `dist/`; never run concurrently.
+- Shared `.cloudflare/output`: `bun run build` and `test:showcase` write `.cloudflare/output/v1/workers/default/`; never run concurrently.
+- Cloudflare CLI (`cf@1.0.0`): config lives in `cloudflare.config.ts`; run `bun run cf:typegen` (`cf workers types` → `.cloudflare/types/index.d.ts`), `bun run build` (Vite + `@cloudflare/vite-plugin@2.0.0` under Node.js → `.cloudflare/output/v1/workers/default/` + prerendered HTML/MD), and `bun run deploy:check` (`cf deploy --prebuilt --dry-run`). Do not run `cf build` directly at workspace root (use `bun run build`).
 - Extra gates: `design:check`/`test:browser` run in `L4`; `consumer:next` needs network; `test:layouts` needs WebKit.
 - Release gates: `bun run package:prepublish` checks pack/consumers/E2E; `bun run release` aligns versions/changelog.
 
@@ -19,8 +20,8 @@ Docs: [README](README.md) · [DESIGN](DESIGN.md) · [INTEGRATION](INTEGRATION.md
 - Isolation: `DashboardLayout` uses `ShowcasePage`; `src/templates/` import only `@nocoo/basalt/*` + standalone CSS (see Routes doc).
 - Sync: primitive/surface/template edits update `DevExamplesPage.tsx`, `TEMPLATE_MANIFEST`, `src/lib/routes.ts`, and `packages/basalt/ai/DESIGN.md`.
 - Package: root is private; publish only `packages/basalt` (Tailwind + standalone CSS); ViewModels never import Views/DOM (`INTEGRATION.md`).
-- Worker `theme-basalt`: `not_found_handling = "none"` — app shell for `src/lib/routes.ts`, `dist/404.html` else; keep `/api/live` version and `no-store`.
-- Overrides: direct-dep `overrides` in `package.json` must use `$name` (prevents Wrangler `EOVERRIDE`).
+- Worker `theme-basalt` (`cloudflare.config.ts`): `notFoundHandling: "none"`, `runWorkerFirst: true` — app shell for `src/lib/routes.ts`, `.cloudflare/output/v1/workers/default/assets/404.html` else; keep `/api/live` version and `no-store`.
+- Overrides: direct-dep `overrides` in `package.json` must use `$name` to prevent nested `EOVERRIDE` conflicts.
 - Release: align root/`packages/basalt`, `src/lib/version.ts`, `CHANGELOG.md`; site CD runs on `main` (never local); npm is local 2FA (see Gates doc).
 
 ## Quality Exceptions

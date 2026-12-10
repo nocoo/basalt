@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react-swc";
 import { defineConfig, type PluginOption } from "vite";
@@ -52,44 +53,75 @@ function apiLivePlugin(): PluginOption {
 	};
 }
 
+function shellRuntimeChunk(id: string): string | undefined {
+	if (
+		id.includes("/node_modules/react/") ||
+		id.includes("/node_modules/react-dom/") ||
+		id.includes("/node_modules/scheduler/")
+	) {
+		return "react-runtime";
+	}
+}
+
 // https://vitejs.dev/config/
-export default defineConfig(() => ({
-	server: {
-		host: "::",
-		port: 7003,
-		allowedHosts: ["basalt.dev.hexly.ai"],
-		watch: {
-			ignored: ["**/coverage/**"],
+export default defineConfig(() => {
+	// @cloudflare/config requires Node.js (throws under Bun), and Vitest tests use
+	// Vite's runnable Node `ssr` environment via `server.ssrLoadModule(...)`.
+	const useCloudflare =
+		!process.versions.bun &&
+		!process.env.VITEST &&
+		process.env.BASALT_DISABLE_CLOUDFLARE_PLUGIN !== "1";
+
+	return {
+		server: {
+			host: "::",
+			port: 7003,
+			allowedHosts: ["basalt.dev.hexly.ai"],
+			watch: {
+				ignored: ["**/coverage/**"],
+			},
+			hmr: {
+				overlay: false,
+			},
 		},
-		hmr: {
-			overlay: false,
+		environments: {
+			client: {
+				build: {
+					manifest: true,
+					rollupOptions: {
+						output: {
+							manualChunks: shellRuntimeChunk,
+						},
+					},
+				},
+			},
 		},
-	},
-	plugins: [tailwindcss(), react(), apiLivePlugin()],
-	resolve: {
-		alias: [
-			{
-				find: "@nocoo/basalt/icons",
-				replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/icons.ts"),
-			},
-			{
-				find: "@nocoo/basalt/primitives",
-				replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/primitives"),
-			},
-			{
-				find: "@nocoo/basalt/components",
-				replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/components"),
-			},
-			{
-				find: "@nocoo/basalt/providers",
-				replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/providers"),
-			},
-			{
-				find: "@nocoo/basalt",
-				replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/index.ts"),
-			},
-			{ find: "@", replacement: path.resolve(import.meta.dirname, "./src") },
-		],
-		dedupe: ["react", "react-dom", "react/jsx-runtime", "@radix-ui/react-tooltip"],
-	},
-}));
+		plugins: [tailwindcss(), react(), apiLivePlugin(), ...(useCloudflare ? [cloudflare()] : [])],
+		resolve: {
+			alias: [
+				{
+					find: "@nocoo/basalt/icons",
+					replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/icons.ts"),
+				},
+				{
+					find: "@nocoo/basalt/primitives",
+					replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/primitives"),
+				},
+				{
+					find: "@nocoo/basalt/components",
+					replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/components"),
+				},
+				{
+					find: "@nocoo/basalt/providers",
+					replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/providers"),
+				},
+				{
+					find: "@nocoo/basalt",
+					replacement: path.resolve(import.meta.dirname, "./packages/basalt/src/index.ts"),
+				},
+				{ find: "@", replacement: path.resolve(import.meta.dirname, "./src") },
+			],
+			dedupe: ["react", "react-dom", "react/jsx-runtime", "@radix-ui/react-tooltip"],
+		},
+	};
+});

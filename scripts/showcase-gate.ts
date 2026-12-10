@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium, type Page } from "playwright";
-import { build } from "vite";
-import { showcaseBuildConfig } from "./catalog-page-status-build";
+import { buildShowcaseApp, CF_OUTPUT_ASSETS_DIR } from "./catalog-page-status-build";
 import { assertNoPageFaults, assertPinnedChromium, attachPageFaults } from "./consumer-browser";
 import { allocatePort, assertServerCleaned, startHttpServer, stopChild } from "./consumer-http";
 import { prerenderHtml } from "./prerender";
@@ -29,8 +28,9 @@ import { assertTemplatesShowcase } from "./showcase-templates";
 
 /** Build and test the current source; never silently consume yesterday's dist. */
 export async function runShowcaseGate() {
-	await build({ ...showcaseBuildConfig(), logLevel: "warn" });
-	prerenderHtml(resolve("dist"), readFileSync(resolve("dist/index.html"), "utf8"));
+	const assetsDir = resolve(CF_OUTPUT_ASSETS_DIR);
+	await buildShowcaseApp({ logLevel: "warn" });
+	prerenderHtml(assetsDir, readFileSync(resolve(assetsDir, "index.html"), "utf8"));
 	const port = await allocatePort();
 	const url = `http://127.0.0.1:${port}`;
 	const { child } = await startHttpServer({

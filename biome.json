@@ -102,7 +102,7 @@
 			"!**/node_modules",
 			"!**/dist",
 			"!**/coverage",
-			"!**/.wrangler",
+			"!**/.cloudflare",
 			"!**/packages/basalt/src/styles/standalone.css"
 		]
 	}

@@ -34,7 +34,7 @@ Companion reference to [AGENTS.md](../AGENTS.md) and [DESIGN.md](../DESIGN.md) c
 - Whenever adding or modifying core primitives, surface contracts, or templates, keep these files synchronized in the same change:
   1. `src/pages/DevExamplesPage.tsx` panels
   2. `TEMPLATE_MANIFEST` in `src/models/template-manifest.ts`
-  3. `src/lib/routes.ts` (for any new `<Route>` path so the Worker returns the app shell instead of `dist/404.html`)
+  3. `src/lib/routes.ts` (for any new `<Route>` path so the Worker returns the app shell instead of `.cloudflare/output/v1/workers/default/assets/404.html`)
   4. Byte-identical `DESIGN.md` and `packages/basalt/ai/DESIGN.md`
 
 ## 3. Design Contract Quick Reference

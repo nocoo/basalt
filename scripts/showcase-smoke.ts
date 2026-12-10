@@ -1,8 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium, type Page } from "playwright";
-import { build } from "vite";
-import { showcaseBuildConfig } from "./catalog-page-status-build";
+import { buildShowcaseApp, CF_OUTPUT_ASSETS_DIR } from "./catalog-page-status-build";
 import { assertNoPageFaults, assertPinnedChromium, attachPageFaults } from "./consumer-browser";
 import { allocatePort, assertServerCleaned, startHttpServer, stopChild } from "./consumer-http";
 import { prerenderHtml } from "./prerender";
@@ -14,13 +13,14 @@ import { assertSelectionHierarchy } from "./showcase-selection";
 import { assertTemplatesShowcase } from "./showcase-templates";
 
 export async function runShowcaseSmoke() {
+	const assetsDir = resolve(CF_OUTPUT_ASSETS_DIR);
 	if (process.env.BASALT_SKIP_SHOWCASE_BUILD === "1") {
-		if (!existsSync(resolve("dist/index.html"))) {
+		if (!existsSync(resolve(assetsDir, "index.html"))) {
 			throw new Error("BASALT_SKIP_SHOWCASE_BUILD requires the B1 site build output");
 		}
 	} else {
-		await build({ ...showcaseBuildConfig(), logLevel: "warn" });
-		prerenderHtml(resolve("dist"), readFileSync(resolve("dist/index.html"), "utf8"));
+		await buildShowcaseApp({ logLevel: "warn" });
+		prerenderHtml(assetsDir, readFileSync(resolve(assetsDir, "index.html"), "utf8"));
 	}
 	const port = await allocatePort();
 	const url = `http://127.0.0.1:${port}`;

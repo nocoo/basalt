@@ -10,6 +10,8 @@ import { assertFocusBoundaries } from "./showcase-focus";
 import { assertMobileLayouts } from "./showcase-mobile-layouts";
 
 const root = mkdtempSync(join(tmpdir(), "basalt-mobile-layouts-"));
+const prevDisableCfPlugin = process.env.BASALT_DISABLE_CLOUDFLARE_PLUGIN;
+process.env.BASALT_DISABLE_CLOUDFLARE_PLUGIN = "1";
 try {
 	await build({
 		...showcaseBuildConfig(),
@@ -69,5 +71,10 @@ try {
 		await stopChild(child);
 	}
 } finally {
+	if (prevDisableCfPlugin === undefined) {
+		delete process.env.BASALT_DISABLE_CLOUDFLARE_PLUGIN;
+	} else {
+		process.env.BASALT_DISABLE_CLOUDFLARE_PLUGIN = prevDisableCfPlugin;
+	}
 	rmSync(root, { recursive: true, force: true });
 }
