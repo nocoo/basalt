@@ -478,14 +478,7 @@ export async function runDocsGate(repoRoot = process.cwd()) {
 		// 4. Install dependencies in clean consumer
 		const install = spawnSync(
 			"npm",
-			[
-				"install",
-				"--no-fund",
-				"--no-audit",
-				"--prefer-offline",
-				"--fetch-timeout=30000",
-				"--fetch-retries=2",
-			],
+			["install", "--no-fund", "--no-audit", "--fetch-timeout=30000", "--fetch-retries=2"],
 			{
 				cwd: consumerDir,
 				stdio: "pipe",
