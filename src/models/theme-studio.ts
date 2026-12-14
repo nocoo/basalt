@@ -31,12 +31,7 @@ export interface StudioPresetState extends ThemeStudioOptions {
 	accent: StudioAccent;
 }
 export type StudioPresetId =
-	| "default"
-	| "graphite"
-	| "limestone"
-	| "ops"
-	| "editorial"
-	| "terminal";
+	"default" | "graphite" | "limestone" | "ops" | "editorial" | "terminal";
 export interface StudioSwatch {
 	id: string;
 	light: string;

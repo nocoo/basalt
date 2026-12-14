@@ -811,9 +811,7 @@ export function SidebarItem(props: SidebarItemProps) {
 }
 
 export type SidebarIconItemProps =
-	| SidebarButtonRowProps
-	| SidebarSlotRowProps
-	| SidebarLinkRowProps;
+	SidebarButtonRowProps | SidebarSlotRowProps | SidebarLinkRowProps;
 
 export function SidebarIconItem(props: SidebarIconItemProps) {
 	rejectDisabledAsChild(props);
