@@ -11,6 +11,65 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.6.4] - 2026-12-17
+
+### Changed
+
+- Bump @biomejs/biome 2.6.10 → 2.6.11
+- Bump postcss 8.5.34 → 8.5.35
+- Bump playwright 1.65.2 → 1.66.0
+- Bump lucide-react 1.89.0 → 1.91.0
+- Bump i18next 27.2.11 → 27.2.12
+- Bump react-router 8.5.3 → 8.5.4
+- Bump cf 1.0.0 → 1.1.0
+- Bump @types/node 26.6.11 → 26.6.12
+- Bump @cloudflare/vite-plugin 2.0.0 → 2.0.3
+- Regenerate landing html
+- Bump @radix-ui/react-tooltip 1.4.1 → 1.4.4
+- Bump @radix-ui/react-toggle-group
+- Bump @radix-ui/react-toggle 1.2.1 → 1.2.4
+- Bump @radix-ui/react-tabs 1.2.1 → 1.2.4
+- Bump @radix-ui/react-switch 1.4.1 → 1.4.4
+- Bump @radix-ui/react-slider 1.6.1 → 1.6.4
+- Bump @radix-ui/react-separator 1.2.0 → 1.2.3
+- Bump @radix-ui/react-select 2.4.1 → 2.4.4
+- Bump @radix-ui/react-radio-group
+- Bump @radix-ui/react-progress 1.2.1 → 1.2.4
+- Bump @radix-ui/react-popover 1.3.1 → 1.3.4
+- Bump @radix-ui/react-label 2.1.17 → 2.1.20
+- Bump @radix-ui/react-hover-card
+- Bump @radix-ui/react-dropdown-menu
+- Bump @radix-ui/react-dialog 1.3.1 → 1.3.4
+- Bump @radix-ui/react-context-menu
+- Bump @radix-ui/react-collapsible
+- Bump @radix-ui/react-checkbox 1.4.1 → 1.4.4
+- Bump @radix-ui/react-avatar 1.3.1 → 1.3.4
+- Bump @radix-ui/react-alert-dialog
+- Bump @radix-ui/react-accordion 1.3.1 → 1.3.4
+- Bump @radix-ui/react-scroll-area
+- Bump @radix-ui/react-slot 1.5.0 → 1.5.3
+- Bump vite 8.4.1 → 8.4.2
+- Bump @swc/core 1.16.22 → 1.16.30
+- Bump i18next 27.2.10 → 27.2.11
+- Bump lucide-react 1.84.0 → 1.89.0
+- Migrate from wrangler to cf cli 1.0
+- Bump base-ci to v2026.26
+- Normalize agents.md to v3
+- Bump wrangler 4.169.1 → 4.171.0
+- Bump playwright 1.65.1 → 1.65.2
+- Bump vite 8.4.0 → 8.4.1
+- Bump tailwind-merge 3.7.2 → 3.7.3
+- Bump @biomejs/biome 2.6.9 → 2.6.10
+- Override ws to 8.23.0 for security
+- Bump tailwind-merge 3.7.1 → 3.7.2
+- Upgrade next.js fixture and outdated deps
+
+### Fixed
+
+- Block source crawl and fix metadata
+- Drop prefer-offline in consumer install
+- Opt into Tailwind v4 font-size/leading merge behavior
+
 ## [3.6.3] - 2026-11-30
 
 ### Changed
