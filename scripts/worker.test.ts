@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isMachineDocPath, isMarkdownPath, withSecurityHeaders } from "../src/lib/edge";
+import {
+	isMachineDocPath,
+	isMarkdownPath,
+	LEGACY_PATH_REDIRECTS,
+	withSecurityHeaders,
+} from "../src/lib/edge";
 import { isKnownAppPath, normalizeAppPath } from "../src/lib/routes";
 import { APP_VERSION } from "../src/lib/version";
 import { handleEdgeRequest } from "../worker/index";
@@ -128,12 +133,15 @@ describe("edge worker", () => {
 				"/ui/not-a-component",
 				"/ui/button/extra",
 				"/dashboard/extra",
-				"/templates",
 				"/templates/unknown",
 				"/view/unknown",
+				"/ui/flow",
+				"/ui/chat-composer",
+				"/view/",
 			]) {
 				const miss = await handleEdgeRequest(request(`https://basaltui.com${path}`), assets());
 				expect(miss.status, path).toBe(404);
+				expect(miss.headers.get("X-Robots-Tag"), path).toBe("noindex");
 			}
 			const head = await handleEdgeRequest(
 				new Request("https://basaltui.com/missing", { method: "HEAD" }),
@@ -163,6 +171,34 @@ describe("edge worker", () => {
 				expect(await response.text()).toContain("shell");
 				expect(new URL(seen[1].url).pathname).toBe("/");
 				expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+				if (path.endsWith("/source")) {
+					expect(response.headers.get("X-Robots-Tag"), path).toBe("noindex, nofollow");
+				} else {
+					expect(response.headers.get("X-Robots-Tag"), path).toBeNull();
+				}
+			}
+			const sourceWithHash = await handleEdgeRequest(
+				request("https://basaltui.com/ui/date-picker/source?hash=0175166f802399bd"),
+				assets(),
+			);
+			expect(sourceWithHash.status).toBe(200);
+			expect(sourceWithHash.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+		});
+
+		it("301s legacy 404 routes and trailing-slash aliases to canonical destinations", async () => {
+			for (const [legacyPath, targetPath] of [
+				...Object.entries(LEGACY_PATH_REDIRECTS),
+				["/templates/", "/templates/agent-workspace"],
+				["/ui/overview/", "/ui"],
+			]) {
+				const response = await handleEdgeRequest(
+					request(`https://basaltui.com${legacyPath}`),
+					assets(),
+				);
+				expect(response.status, legacyPath).toBe(301);
+				expect(response.headers.get("Location"), legacyPath).toBe(
+					`https://basaltui.com${targetPath}`,
+				);
 			}
 		});
 

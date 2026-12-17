@@ -114,5 +114,5 @@ Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basa
 | Executive dashboard | `executive-dashboard` | dashboards | https://basaltui.com/templates/executive-dashboard.md |
 | Visitor login       | `visitor-login`       | standalone | https://basaltui.com/templates/visitor-login.md       |
 | Document page       | `document-page`       | standalone | https://basaltui.com/templates/document-page.md       |
-| Error 404           | `not-found`           | standalone | https://basaltui.com/templates/not-found.md           |
+| Not found template  | `not-found`           | standalone | https://basaltui.com/templates/not-found.md           |
 <!-- basalt:end -->

@@ -4,5 +4,6 @@
 
 User-agent: *
 Allow: /
+Disallow: /ui/*/source
 
 Sitemap: https://basaltui.com/sitemap.xml

@@ -84,7 +84,7 @@ describe("navigation model", () => {
 	it("resolves titles and partition breadcrumb chains across templates, patterns, foundations, and library", () => {
 		expect(resolveRouteTitle("/dashboard")).toBe("Analytics overview");
 		expect(resolveRouteTitle("/templates/agent-workspace")).toBe("Agent workspace");
-		expect(resolveRouteTitle("/templates/not-found")).toBe("Error 404");
+		expect(resolveRouteTitle("/templates/not-found")).toBe("Not found template");
 		expect(resolveRouteTitle("/ui/overview/action")).toBe("Actions overview");
 		expect(resolveRouteTitle("/ui/command-palette")).toBe("Command Palette");
 		expect(resolveRouteTitle("/ui/button/source")).toBe("Button source");

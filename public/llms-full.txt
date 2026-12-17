@@ -129,6 +129,6 @@ Each URL below is a public documentation surface with a matching `.md` endpoint.
 - [Executive dashboard](https://basaltui.com/templates/executive-dashboard) ([Markdown](https://basaltui.com/templates/executive-dashboard.md) · [Fullscreen](https://basaltui.com/view/executive-dashboard) — A concise performance overview with capacity and account data.)
 - [Visitor login](https://basaltui.com/templates/visitor-login) ([Markdown](https://basaltui.com/templates/visitor-login.md) · [Fullscreen](https://basaltui.com/view/visitor-login) — A compact sign-in badge with optional verification.)
 - [Document page](https://basaltui.com/templates/document-page) ([Markdown](https://basaltui.com/templates/document-page.md) · [Fullscreen](https://basaltui.com/view/document-page) — A standalone terms and policy reading page on a bounded card surface.)
-- [Error 404](https://basaltui.com/templates/not-found) ([Markdown](https://basaltui.com/templates/not-found.md) · [Fullscreen](https://basaltui.com/view/not-found) — A full-viewport missing route page with a clear recovery action.)
+- [Not found template](https://basaltui.com/templates/not-found) ([Markdown](https://basaltui.com/templates/not-found.md) · [Fullscreen](https://basaltui.com/view/not-found) — A full-viewport missing route page with a clear recovery action.)
 
 See https://basaltui.com/llms.txt for package docs and crawler policy.

@@ -267,10 +267,12 @@ describe("ui catalog", () => {
 			name: "View Basalt component source",
 		});
 		expect(implementationLink).toHaveAttribute("href", viewerHref);
+		expect(implementationLink).toHaveAttribute("rel", "nofollow");
 		const footerLink = screen.getByRole("link", {
 			name: githubSourceLabel(docs.implementationSource),
 		});
 		expect(footerLink).toHaveAttribute("href", viewerHref);
+		expect(footerLink).toHaveAttribute("rel", "nofollow");
 		expect(footerLink.closest("[data-basalt-surface]")).toHaveClass("p-basalt-card");
 		if (docs.provenance) {
 			expect(

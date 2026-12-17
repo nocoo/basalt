@@ -95,11 +95,12 @@ describe("site metadata", () => {
 		expect(xml).toContain(`<loc>${SITE_ORIGIN}/ui</loc>`);
 	});
 
-	it("allows every crawler and points robots at the sitemap", () => {
+	it("allows crawlers while blocking source viewer URLs and pointing at the sitemap", () => {
 		const robots = renderRobots();
 		expect(robots).toContain("User-agent: *");
 		expect(robots).toContain("Allow: /");
-		expect(robots).not.toContain("Disallow:");
+		expect(robots).toContain("Disallow: /ui/*/source");
+		expect(robots).not.toContain("Disallow: /\n");
 		expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`);
 		expect(robots).toContain("/llms.txt");
 		expect(robots).toContain("/ai.txt");

@@ -6,6 +6,9 @@ import {
 	canonicalRedirect,
 	isCrossOriginAssetPath,
 	isPreviewHost,
+	isSourceViewerPath,
+	LEGACY_PATH_REDIRECTS,
+	legacyRedirectPath,
 	SECURITY_HEADERS,
 	withSecurityHeaders,
 } from "./edge";
@@ -28,6 +31,38 @@ describe("edge canonicalization", () => {
 		expect(canonicalRedirect(new URL("https://basalt.dev.hexly.ai/"))).toBeNull();
 		expect(isPreviewHost("basalt.dev.hexly.ai")).toBe(true);
 		expect(isPreviewHost("basaltui.com")).toBe(false);
+	});
+
+	it("redirects legacy paths in a single hop across production and preview hosts", () => {
+		expect(legacyRedirectPath("/ui/line")).toBe("/ui/chart");
+		expect(legacyRedirectPath("/templates/")).toBe("/templates/agent-workspace");
+		expect(legacyRedirectPath("/ui/overview/")).toBe("/ui");
+		expect(legacyRedirectPath("/wearable")).toBe("/health");
+		expect(legacyRedirectPath("/portfolio")).toBe("/banking");
+		expect(legacyRedirectPath("/ui/flow")).toBeNull();
+		expect(Object.keys(LEGACY_PATH_REDIRECTS).length).toBeGreaterThanOrEqual(15);
+
+		expect(canonicalRedirect(new URL("http://www.basaltui.com/ui/line?ref=old"))).toBe(
+			"https://basaltui.com/ui/chart?ref=old",
+		);
+		expect(canonicalRedirect(new URL("https://basaltui.com/templates/"))).toBe(
+			"https://basaltui.com/templates/agent-workspace",
+		);
+		expect(canonicalRedirect(new URL("https://basalt.dev.hexly.ai/ui/overview/"))).toBe(
+			"https://basalt.dev.hexly.ai/ui",
+		);
+	});
+
+	it("marks source viewer routes noindex, nofollow", () => {
+		expect(isSourceViewerPath("/ui/date-picker/source")).toBe(true);
+		expect(isSourceViewerPath("/ui/button/source/")).toBe(true);
+		expect(isSourceViewerPath("/ui/button")).toBe(false);
+		expect(
+			withSecurityHeaders(new Headers(), false, "/ui/date-picker/source").get("X-Robots-Tag"),
+		).toBe("noindex, nofollow");
+		expect(withSecurityHeaders(new Headers(), true, "/ui/button/source/").get("X-Robots-Tag")).toBe(
+			"noindex, nofollow",
+		);
 	});
 
 	it("adds security headers and skips HSTS on preview", () => {

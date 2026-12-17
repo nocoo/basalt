@@ -144,7 +144,7 @@ describe("landing document", () => {
 			page,
 		);
 		expect(parse(marked).querySelector("h1")?.textContent).toBe("Tag $& <Badge>");
-		expect(parse(marked).title).toBe("Tag $& <Badge> · basalt.");
+		expect(parse(marked).title).toBe("Tag $& <Badge> — React UI Component · basalt.");
 		expect(
 			parse(uiIndexCrawlPage([{ slug: "button", name: "Button" }]).html).querySelector(
 				'[href="/ui/button"]',

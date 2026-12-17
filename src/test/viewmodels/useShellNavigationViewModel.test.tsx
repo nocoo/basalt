@@ -18,7 +18,7 @@ describe("useShellNavigationViewModel", () => {
 
 		expect(result.current.pathname).toBe("/ui/button");
 		expect(result.current.title).toBe("Button");
-		expect(result.current.metadata.title).toBe("Button · basalt.");
+		expect(result.current.metadata.title).toBe("Button — React UI Component · basalt.");
 		expect(result.current.breadcrumbs).toEqual([
 			{ href: "/ui", label: "Component library" },
 			{ href: "/ui/overview/action", label: "Actions" },

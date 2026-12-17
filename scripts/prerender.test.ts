@@ -79,5 +79,14 @@ describe("prerender", () => {
 		expect(readFileSync(fileForPath(dist, "/dashboard"), "utf8")).toContain(
 			"dashboard-dark-1200.webp",
 		);
+		const notFoundTemplate = new DOMParser().parseFromString(
+			readFileSync(fileForPath(dist, "/templates/not-found"), "utf8"),
+			"text/html",
+		);
+		expect(notFoundTemplate.title).toBe("Not Found Page Template — React UI · basalt.");
+		expect(notFoundTemplate.querySelector("h1")?.textContent).toBe("Not found template");
+		expect(
+			notFoundTemplate.querySelector('meta[name="description"]')?.getAttribute("content"),
+		).toContain("template");
 	});
 });

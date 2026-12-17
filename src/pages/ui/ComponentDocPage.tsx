@@ -357,6 +357,7 @@ function ReadyDoc({
 				<>
 					<LinkButton
 						href={catalogSourceViewerHref(entry.slug, docs.implementationSource.hash)}
+						rel="nofollow"
 						variant="outline"
 						size="sm"
 						aria-label="View Basalt component source"
@@ -434,6 +435,7 @@ function ReadyDoc({
 							<a
 								className="text-basalt-foreground underline underline-offset-4"
 								href={catalogSourceViewerHref(entry.slug, docs.implementationSource.hash)}
+								rel="nofollow"
 							>
 								{githubSourceLabel(docs.implementationSource)}
 							</a>{" "}

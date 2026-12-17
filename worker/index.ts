@@ -8,14 +8,14 @@ export interface AssetEnv {
 
 export async function handleEdgeRequest(request: Request, env: AssetEnv): Promise<Response> {
 	const url = new URL(request.url);
+	const preview = isPreviewHost(url.hostname);
 	const location = canonicalRedirect(url);
 	if (location) {
 		return new Response(null, {
 			status: 301,
-			headers: withSecurityHeaders(new Headers({ Location: location }), false),
+			headers: withSecurityHeaders(new Headers({ Location: location }), preview),
 		});
 	}
-	const preview = isPreviewHost(url.hostname);
 	if (url.pathname === "/api/live") {
 		const headers = withSecurityHeaders(
 			new Headers({
@@ -40,7 +40,11 @@ export async function handleEdgeRequest(request: Request, env: AssetEnv): Promis
 	}
 	// No static file: client routes get the app shell, everything else a real 404 document.
 	if (isKnownAppPath(url.pathname)) {
-		return stamp(await env.ASSETS.fetch(documentRequest(request, url, "/", true)), preview, "/");
+		return stamp(
+			await env.ASSETS.fetch(documentRequest(request, url, "/", true)),
+			preview,
+			url.pathname,
+		);
 	}
 	const page = await env.ASSETS.fetch(documentRequest(request, url, NOT_FOUND_PATH, false));
 	const headers = withSecurityHeaders(page.headers, preview);

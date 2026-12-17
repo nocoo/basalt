@@ -56,6 +56,10 @@ export function isMachineDocPath(pathname: string): boolean {
 	return isMarkdownPath(pathname) || MACHINE_DOC_PATHS.has(pathname);
 }
 
+export function isSourceViewerPath(pathname: string): boolean {
+	return /^\/ui\/[^/]+\/source\/?$/.test(pathname);
+}
+
 export function isPreviewHost(hostname: string): boolean {
 	const host = hostname.toLowerCase().split(":")[0];
 	return (
@@ -67,19 +71,47 @@ export function isPreviewHost(hostname: string): boolean {
 	);
 }
 
+export const LEGACY_PATH_REDIRECTS: Readonly<Record<string, string>> = {
+	"/ui/line": "/ui/chart",
+	"/ui/sparkline": "/ui/chart",
+	"/ui/gauge": "/ui/chart",
+	"/ui/timeseries": "/ui/chart",
+	"/ui/bullet": "/ui/chart",
+	"/ui/custom-chart": "/ui/chart",
+	"/ui/stacked-bar": "/ui/chart",
+	"/ui/slot-bar": "/ui/chart",
+	"/ui/input-area": "/ui/textarea",
+	"/ui/skeleton-line": "/ui/skeleton",
+	"/ui/stat-strip": "/ui/stat-card",
+	"/templates": "/templates/agent-workspace",
+	"/ui/overview": "/ui",
+	"/wearable": "/health",
+	"/portfolio": "/banking",
+};
+
+export function legacyRedirectPath(pathname: string): string | null {
+	const normalized =
+		pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+	return LEGACY_PATH_REDIRECTS[normalized] ?? null;
+}
+
 export function canonicalRedirect(url: URL): string | null {
 	const hostname = url.hostname.toLowerCase();
-	if (isPreviewHost(hostname)) {
-		return null;
-	}
 	const next = new URL(url.toString());
 	let changed = false;
-	if (next.protocol === "http:") {
-		next.protocol = "https:";
-		changed = true;
+	if (!isPreviewHost(hostname)) {
+		if (next.protocol === "http:") {
+			next.protocol = "https:";
+			changed = true;
+		}
+		if (hostname === `www.${APEX_HOST}`) {
+			next.hostname = APEX_HOST;
+			changed = true;
+		}
 	}
-	if (hostname === `www.${APEX_HOST}`) {
-		next.hostname = APEX_HOST;
+	const legacyTarget = legacyRedirectPath(next.pathname);
+	if (legacyTarget) {
+		next.pathname = legacyTarget;
 		changed = true;
 	}
 	return changed ? next.toString() : null;
@@ -106,7 +138,9 @@ export function withSecurityHeaders(
 	if (pathname && isMarkdownPath(pathname)) {
 		next.set("Content-Type", "text/markdown; charset=utf-8");
 	}
-	if (preview) {
+	if (pathname && isSourceViewerPath(pathname)) {
+		next.set("X-Robots-Tag", "noindex, nofollow");
+	} else if (preview) {
 		next.set("X-Robots-Tag", "noindex");
 	}
 	return next;

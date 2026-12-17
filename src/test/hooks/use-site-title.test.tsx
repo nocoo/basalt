@@ -29,7 +29,7 @@ describe("route metadata", () => {
 		);
 		expect(document.title).toBe(SITE.homeTitle);
 		fireEvent.click(screen.getByRole("link", { name: "Library" }));
-		expect(document.title).toBe("Component library · basalt.");
+		expect(document.title).toBe("React UI Components & Web UI Library · basalt.");
 		expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
 			"href",
 			"https://basaltui.com/ui",

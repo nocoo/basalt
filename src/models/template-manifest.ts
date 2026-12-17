@@ -395,7 +395,7 @@ export const TEMPLATE_MANIFEST: readonly TemplateMetadata[] = [
 		featured: false,
 		heightRem: 36,
 		fileName: "NotFoundTemplate.tsx",
-		title: "Error 404",
+		title: "Not found template",
 		description: "A full-viewport missing route page with a clear recovery action.",
 		parts: [
 			{

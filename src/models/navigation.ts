@@ -187,7 +187,7 @@ export const TEMPLATE_NAV_GROUPS: readonly ShellNavGroup[] = [
 		items: [
 			{ label: "Visitor login", iconId: "log-in", path: "/templates/visitor-login" },
 			{ label: "Document page", iconId: "file-text", path: "/templates/document-page" },
-			{ label: "Error 404", iconId: "file-question", path: "/templates/not-found" },
+			{ label: "Not found template", iconId: "file-question", path: "/templates/not-found" },
 		],
 	},
 ];
