@@ -11,8 +11,7 @@ import { useState } from "react";
 export const VISITOR_LOGIN_CONFIG = {
 	brandName: "Northstar",
 	title: "Welcome back",
-	subtitle: "Sign in to your workspace.",
-	footerNote: "Demo only · no information leaves this page",
+	footerNote: "Local demo only",
 } as const;
 
 export default function VisitorLoginTemplate() {
@@ -31,8 +30,8 @@ export default function VisitorLoginTemplate() {
 				brandLogo={<Mountain id="login-brand" className="size-basalt-icon-lg" aria-hidden="true" />}
 				roleLabel="VISITOR"
 				badgeId="ID 2026-1218"
+				mark={null}
 				title={VISITOR_LOGIN_CONFIG.title}
-				subtitle={VISITOR_LOGIN_CONFIG.subtitle}
 				error={feedback?.tone === "error" ? feedback.text : undefined}
 				status={<span id="login-footer">{VISITOR_LOGIN_CONFIG.footerNote}</span>}
 				statusTone="neutral"
@@ -59,7 +58,7 @@ export default function VisitorLoginTemplate() {
 				</div>
 				<form
 					id="login-form"
-					className="space-y-basalt-card-sm"
+					className="mt-basalt-card-sm space-y-basalt-card-sm"
 					onSubmit={(event) => {
 						event.preventDefault();
 						setFeedback(
@@ -114,7 +113,7 @@ export default function VisitorLoginTemplate() {
 							/>
 						</div>
 					)}
-					<Button type="submit" variant="secondary" className="w-full">
+					<Button type="submit" variant="secondary" size="lg" className="w-full">
 						Sign in
 					</Button>
 					{feedback?.tone === "success" ? (

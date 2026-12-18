@@ -55,13 +55,12 @@ export default function LoginBadgeSiteAccentsExample() {
 					brandLogo={<Globe className="size-basalt-icon-lg" aria-hidden="true" />}
 					roleLabel="MEMBER"
 					badgeId="ID 2026-1218"
-					title={`Sign in to ${active.brand}`}
-					subtitle="Brand color stays on the header strip; sign-in actions remain quiet."
+					title={`Welcome to ${active.brand}`}
+					subtitle="Workspace access"
 					status="OAuth 2.0 / OIDC"
 				>
 					<LoginProviderButton provider="microsoft" />
 					<LoginProviderButton provider="google" />
-					<LoginProviderButton provider="passkey" variant="secondary" />
 				</LoginBadge>
 			</div>
 		</div>

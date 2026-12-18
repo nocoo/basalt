@@ -20,8 +20,7 @@ describe("LoginBadge", () => {
 				badgeId="ID 2026-1218"
 				mark={<img src="/mark.png" alt="" />}
 				title="Welcome to Larky"
-				subtitle="Identity-translating gateway."
-				hint="Authorized principals only."
+				subtitle="AI identity gateway"
 				status="Microsoft Entra ID"
 			>
 				<LoginProviderButton provider="microsoft" />
@@ -31,21 +30,21 @@ describe("LoginBadge", () => {
 		expect(ref.current).toBeInstanceOf(HTMLDivElement);
 		const root = container.querySelector('[data-slot="login-badge"]');
 		expect(root).toHaveAttribute("data-basalt-surface-root", "");
-		expect(root).toHaveClass("basalt-login-badge", "bg-basalt-card", "rounded-basalt-lg");
+		expect(root).toHaveClass("basalt-login-badge", "bg-basalt-card");
 		expect(screen.getByTestId("brand-logo")).toBeInTheDocument();
 		expect(screen.getByText("Larky")).toBeInTheDocument();
 		expect(screen.getByText("ADMIN")).toBeInTheDocument();
 		expect(screen.getByText("ID 2026-1218")).toBeInTheDocument();
 		expect(screen.getByRole("heading", { level: 1, name: "Welcome to Larky" })).toBeInTheDocument();
-		expect(screen.getByText("Identity-translating gateway.")).toBeInTheDocument();
-		expect(screen.getByText("Authorized principals only.")).toBeInTheDocument();
+		expect(screen.getByText("AI identity gateway")).toBeInTheDocument();
 		expect(screen.getByText("Microsoft Entra ID")).toBeInTheDocument();
 		expect(screen.queryByText(/HttpOnly Session/i)).not.toBeInTheDocument();
 		expect(container.querySelector('[data-slot="login-badge-mark"]')).toBeInTheDocument();
+		expect(container.querySelector('[data-slot="login-badge-emblem"]')).not.toBeInTheDocument();
 	});
 
-	it("generates a default UTC date badgeId and omits optional slots when not provided", () => {
-		const { container } = render(
+	it("generates a default UTC date badgeId, renders brand monogram fallback, and hides on mark={null}", () => {
+		const { container, rerender } = render(
 			<LoginBadge brandName="Atlas" roleLabel="" showBarcode={false} title="Sign in">
 				<LoginProviderButton provider="google" />
 			</LoginBadge>,
@@ -53,8 +52,16 @@ describe("LoginBadge", () => {
 
 		expect(screen.getByText(/^ID \d{4}-\d{4}$/)).toBeInTheDocument();
 		expect(container.querySelector('[data-slot="login-badge-mark"]')).not.toBeInTheDocument();
-		expect(container.querySelector('[data-slot="login-badge-hint"]')).not.toBeInTheDocument();
+		expect(container.querySelector('[data-slot="login-badge-emblem"]')).toHaveTextContent("A");
 		expect(container.querySelector('[data-slot="login-badge-status"]')).not.toBeInTheDocument();
+
+		rerender(
+			<LoginBadge brandName="Atlas" roleLabel="" showBarcode={false} mark={null} title="Sign in">
+				<LoginProviderButton provider="google" />
+			</LoginBadge>,
+		);
+		expect(container.querySelector('[data-slot="login-badge-mark"]')).not.toBeInTheDocument();
+		expect(container.querySelector('[data-slot="login-badge-emblem"]')).not.toBeInTheDocument();
 	});
 
 	it("hides the metadata row when badgeId is empty and showBarcode is false", () => {
@@ -155,7 +162,7 @@ describe("LoginProviderButton", () => {
 		["microsoft", "Sign in with Microsoft"],
 		["google", "Sign in with Google"],
 		["github", "Sign in with GitHub"],
-		["cloudflare", "Continue with Cloudflare Access"],
+		["cloudflare", "Sign in with Cloudflare"],
 		["passkey", "Sign in with Passkey"],
 		["sso", "Sign in with SSO"],
 	];

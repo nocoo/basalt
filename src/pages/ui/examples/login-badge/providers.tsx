@@ -10,11 +10,16 @@ export default function LoginBadgeProvidersExample() {
 				roleLabel="ADMIN"
 				badgeId="ID 2026-1218"
 				mark={
-					<Shield className="size-basalt-icon-display text-basalt-primary" aria-hidden="true" />
+					<img
+						src="/logo-128.png"
+						alt=""
+						width={80}
+						height={80}
+						className="size-full object-contain p-basalt-card-sm"
+					/>
 				}
 				title="Welcome to Larky"
-				subtitle="Azure AI identity-translating gateway."
-				hint="Authorized Microsoft Entra principals only."
+				subtitle="AI identity gateway"
 				status="Microsoft Entra ID"
 			>
 				<LoginProviderButton provider="microsoft" />
@@ -25,13 +30,12 @@ export default function LoginBadgeProvidersExample() {
 				brandLogo={<Terminal className="size-basalt-icon-lg" aria-hidden="true" />}
 				roleLabel="VISITOR"
 				badgeId="ID 2026-1218"
-				title="Sign in to Northstar"
-				subtitle="Choose an identity provider."
+				title="Welcome back"
+				subtitle="Workspace access"
 				status="Zero Trust SSO"
 			>
 				<LoginProviderButton provider="google" />
 				<LoginProviderButton provider="github" />
-				<LoginProviderButton provider="sso" />
 			</LoginBadge>
 		</div>
 	);

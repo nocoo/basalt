@@ -10,8 +10,8 @@ export default function LoginBadgeStatesExample() {
 				roleLabel="ADMIN"
 				badgeId="ID 2026-1218"
 				title="Access denied"
-				subtitle="Sign in with an allowlisted account."
-				error="Your account is not on the administrator allowlist."
+				subtitle="Proxy console"
+				error="Account not on allowlist."
 				status="Google Workspace"
 				statusTone="danger"
 			>
@@ -23,8 +23,8 @@ export default function LoginBadgeStatesExample() {
 				brandLogo={<Lock className="size-basalt-icon-lg" aria-hidden="true" />}
 				roleLabel="ADMIN"
 				badgeId="ID 2026-1218"
-				title="Configuration required"
-				subtitle="Browser sign-in requires Microsoft Entra ID."
+				title="Setup required"
+				subtitle="AI identity gateway"
 				status="Entra ID Not Configured"
 				statusTone="warning"
 			>

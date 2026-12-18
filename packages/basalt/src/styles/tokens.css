@@ -204,6 +204,7 @@
 	--basalt-radius-island: var(--basalt-radius-lg);
 	--basalt-radius-card: var(--basalt-radius-lg);
 	--basalt-radius-widget: var(--basalt-radius-md);
+	--basalt-radius-badge: calc(var(--basalt-space-64) * 3.18 / 53.98);
 	--basalt-motion-ease-enter: cubic-bezier(0.25, 1, 0.5, 1);
 	--basalt-motion-ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
 	--basalt-sheet-duration-enter: 350ms;
@@ -234,6 +235,13 @@
 		0 24px 48px rgb(0 0 0 / 0.04), 0 0 0 0.5px rgb(0 0 0 / 0.02), 0 0 60px rgb(0 0 0 / 0.03);
 	--basalt-shadow-badge-slot:
 		inset 0 1.5px 3px rgb(0 0 0 / 0.35), inset 0 -0.5px 1px rgb(255 255 255 / 0.12);
+	--basalt-badge-stage-wash: radial-gradient(
+		ellipse 85% 70% at 50% 0%,
+		hsl(var(--basalt-primary) / 0.06) 0%,
+		transparent 72%
+	);
+	--basalt-badge-emblem-edge: hsl(var(--basalt-primary) / 0.22);
+	--basalt-badge-emblem-halo: hsl(var(--basalt-primary) / 0.08);
 	--basalt-login-glow: radial-gradient(
 		ellipse 70% 55% at 50% 50%,
 		hsl(var(--basalt-foreground) / 0.045) 0%,
@@ -359,6 +367,13 @@
 		0 16px 36px rgb(0 0 0 / 0.42), 0 28px 60px rgb(0 0 0 / 0.36);
 	--basalt-shadow-badge-slot:
 		inset 0 1.5px 3px rgb(0 0 0 / 0.55), inset 0 -0.5px 1px rgb(255 255 255 / 0.1);
+	--basalt-badge-stage-wash: radial-gradient(
+		ellipse 85% 70% at 50% 0%,
+		hsl(var(--basalt-primary) / 0.11) 0%,
+		transparent 72%
+	);
+	--basalt-badge-emblem-edge: hsl(var(--basalt-primary) / 0.34);
+	--basalt-badge-emblem-halo: hsl(var(--basalt-primary) / 0.14);
 	--basalt-login-glow: radial-gradient(
 		ellipse 70% 55% at 50% 50%,
 		hsl(var(--basalt-foreground) / 0.055) 0%,
@@ -544,17 +559,28 @@
 	box-shadow: var(--basalt-shadow-card-foot);
 }
 
-/* ISO/IEC 7810 ID-1 bank card portrait ratio (53.98mm x 85.60mm):
+/* ISO/IEC 7810 ID-1 bank card portrait ratio (53.98mm x 85.60mm, corner radius 3.18mm):
    min-height keeps exact bank card geometry when compact and expands naturally with forms/errors. */
 .basalt-login-badge {
-	width: var(--basalt-space-72);
+	width: var(--basalt-space-64);
 	max-width: 100%;
-	min-height: calc(var(--basalt-space-72) * 85.6 / 53.98);
+	min-height: calc(var(--basalt-space-64) * 85.6 / 53.98);
+	border-radius: var(--basalt-radius-badge);
 	box-shadow: var(--basalt-shadow-badge);
 }
 
 .basalt-login-badge-slot {
 	box-shadow: var(--basalt-shadow-badge-slot);
+}
+
+.basalt-login-badge-stage {
+	background-image: var(--basalt-badge-stage-wash);
+}
+
+.basalt-login-badge-emblem {
+	box-shadow:
+		0 0 0 var(--basalt-border-width) var(--basalt-badge-emblem-edge),
+		0 0 0 var(--basalt-space-lg) var(--basalt-badge-emblem-halo);
 }
 
 .basalt-login-glow {

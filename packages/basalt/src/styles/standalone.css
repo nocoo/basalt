@@ -226,6 +226,7 @@
   --basalt-radius-island: var(--basalt-radius-lg);
   --basalt-radius-card: var(--basalt-radius-lg);
   --basalt-radius-widget: var(--basalt-radius-md);
+  --basalt-radius-badge: calc(var(--basalt-space-64) * 3.18 / 53.98);
   --basalt-motion-ease-enter: cubic-bezier(0.25, 1, 0.5, 1);
   --basalt-motion-ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
   --basalt-sheet-duration-enter: 350ms;
@@ -250,6 +251,13 @@
   --basalt-shadow-badge: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 8px rgb(0 0 0 / 0.04), 0 12px 24px rgb(0 0 0 / 0.06),
 		0 24px 48px rgb(0 0 0 / 0.04), 0 0 0 0.5px rgb(0 0 0 / 0.02), 0 0 60px rgb(0 0 0 / 0.03);
   --basalt-shadow-badge-slot: inset 0 1.5px 3px rgb(0 0 0 / 0.35), inset 0 -0.5px 1px rgb(255 255 255 / 0.12);
+  --basalt-badge-stage-wash: radial-gradient(
+		ellipse 85% 70% at 50% 0%,
+		hsl(var(--basalt-primary) / 0.06) 0%,
+		transparent 72%
+	);
+  --basalt-badge-emblem-edge: hsl(var(--basalt-primary) / 0.22);
+  --basalt-badge-emblem-halo: hsl(var(--basalt-primary) / 0.08);
   --basalt-login-glow: radial-gradient(
 		ellipse 70% 55% at 50% 50%,
 		hsl(var(--basalt-foreground) / 0.045) 0%,
@@ -366,6 +374,13 @@
   --basalt-shadow-badge: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 4px 12px rgb(0 0 0 / 0.32),
 		0 16px 36px rgb(0 0 0 / 0.42), 0 28px 60px rgb(0 0 0 / 0.36);
   --basalt-shadow-badge-slot: inset 0 1.5px 3px rgb(0 0 0 / 0.55), inset 0 -0.5px 1px rgb(255 255 255 / 0.1);
+  --basalt-badge-stage-wash: radial-gradient(
+		ellipse 85% 70% at 50% 0%,
+		hsl(var(--basalt-primary) / 0.11) 0%,
+		transparent 72%
+	);
+  --basalt-badge-emblem-edge: hsl(var(--basalt-primary) / 0.34);
+  --basalt-badge-emblem-halo: hsl(var(--basalt-primary) / 0.14);
   --basalt-login-glow: radial-gradient(
 		ellipse 70% 55% at 50% 50%,
 		hsl(var(--basalt-foreground) / 0.055) 0%,
@@ -526,13 +541,20 @@
   box-shadow: var(--basalt-shadow-card-foot);
 }
 .basalt-login-badge {
-  width: var(--basalt-space-72);
+  width: var(--basalt-space-64);
   max-width: 100%;
-  min-height: calc(var(--basalt-space-72) * 85.6 / 53.98);
+  min-height: calc(var(--basalt-space-64) * 85.6 / 53.98);
+  border-radius: var(--basalt-radius-badge);
   box-shadow: var(--basalt-shadow-badge);
 }
 .basalt-login-badge-slot {
   box-shadow: var(--basalt-shadow-badge-slot);
+}
+.basalt-login-badge-stage {
+  background-image: var(--basalt-badge-stage-wash);
+}
+.basalt-login-badge-emblem {
+  box-shadow: 0 0 0 var(--basalt-border-width) var(--basalt-badge-emblem-edge),	0 0 0 var(--basalt-space-lg) var(--basalt-badge-emblem-halo);
 }
 .basalt-login-glow {
   background: var(--basalt-login-glow);
@@ -2080,9 +2102,9 @@
     width: calc(var(--spacing) * 2);
     height: calc(var(--spacing) * 2);
   }
-  .size-24 {
-    width: calc(var(--spacing) * 24);
-    height: calc(var(--spacing) * 24);
+  .size-20 {
+    width: calc(var(--spacing) * 20);
+    height: calc(var(--spacing) * 20);
   }
   .size-basalt-1_5 {
     width: var(--basalt-space-1_5);
@@ -2132,8 +2154,8 @@
     width: 100%;
     height: 100%;
   }
-  .h-3\.5 {
-    height: calc(var(--spacing) * 3.5);
+  .h-2\.5 {
+    height: calc(var(--spacing) * 2.5);
   }
   .h-5 {
     height: calc(var(--spacing) * 5);
@@ -2285,8 +2307,8 @@
   .min-h-dvh {
     min-height: 100dvh;
   }
-  .w-7 {
-    width: calc(var(--spacing) * 7);
+  .w-9 {
+    width: calc(var(--spacing) * 9);
   }
   .w-72 {
     width: calc(var(--spacing) * 72);
@@ -2988,12 +3010,6 @@
   .bg-basalt-background {
     background-color: hsl(var(--basalt-background));
   }
-  .bg-basalt-background\/80 {
-    background-color: hsl(var(--basalt-background));
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--basalt-background)) 80%, transparent);
-    }
-  }
   .bg-basalt-border {
     background-color: hsl(var(--basalt-border));
   }
@@ -3041,6 +3057,12 @@
   }
   .bg-basalt-primary {
     background-color: hsl(var(--basalt-primary));
+  }
+  .bg-basalt-primary\/10 {
+    background-color: hsl(var(--basalt-primary));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--basalt-primary)) 10%, transparent);
+    }
   }
   .bg-basalt-scrim {
     background-color: hsl(var(--basalt-scrim));
@@ -3320,6 +3342,9 @@
   .pt-basalt-card {
     padding-top: var(--basalt-space-card);
   }
+  .pt-basalt-card-lg {
+    padding-top: var(--basalt-space-card-lg);
+  }
   .pt-basalt-layout {
     padding-top: var(--basalt-space-layout);
   }
@@ -3337,6 +3362,9 @@
   }
   .pb-0 {
     padding-bottom: 0px;
+  }
+  .pb-basalt-card {
+    padding-bottom: var(--basalt-space-card);
   }
   .pb-basalt-card-sm {
     padding-bottom: var(--basalt-space-card-sm);
@@ -3534,6 +3562,9 @@
   .text-basalt-popover-foreground {
     color: hsl(var(--basalt-popover-foreground));
   }
+  .text-basalt-primary {
+    color: hsl(var(--basalt-primary));
+  }
   .text-basalt-primary-foreground {
     color: hsl(var(--basalt-primary-foreground));
   }
@@ -3669,10 +3700,6 @@
   }
   .ring-1 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .ring-2 {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-basalt-border {

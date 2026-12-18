@@ -41,7 +41,7 @@ export const API = [
 				name: "mark",
 				type: "React.ReactNode",
 				required: false,
-				description: "Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark).",
+				description: "Optional 80px circular brand mark or artwork rendered at the top of the card body.\nOmit to render a clean circular brand-initial monogram tinted with the site accent;\npass null to hide the emblem (for example on tall forms).",
 			},
 			{
 				name: "title",
@@ -66,12 +66,6 @@ export const API = [
 				type: "React.ReactNode",
 				required: true,
 				description: "Sign-in actions or form controls rendered below the divider.",
-			},
-			{
-				name: "hint",
-				type: "React.ReactNode",
-				required: false,
-				description: "Optional helper note rendered below the action group.",
 			},
 			{
 				name: "status",

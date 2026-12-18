@@ -92,7 +92,6 @@ function Controls() {
 					roleLabel="VISITOR"
 					badgeId="ID 2026-1218"
 					title="Welcome back"
-					subtitle="Sign in to your workspace."
 					status="Microsoft Entra ID"
 				>
 					<LoginProviderButton provider="microsoft" />

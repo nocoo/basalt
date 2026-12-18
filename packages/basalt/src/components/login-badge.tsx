@@ -67,7 +67,7 @@ const DEFAULT_PROVIDER_LABELS: Record<LoginProviderKind, string> = {
 	microsoft: "Sign in with Microsoft",
 	google: "Sign in with Google",
 	github: "Sign in with GitHub",
-	cloudflare: "Continue with Cloudflare Access",
+	cloudflare: "Sign in with Cloudflare",
 	passkey: "Sign in with Passkey",
 	sso: "Sign in with SSO",
 };
@@ -257,7 +257,9 @@ export interface LoginBadgeProps
 	 */
 	showBarcode?: boolean;
 	/**
-	 * Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark).
+	 * Optional 80px circular brand mark or artwork rendered at the top of the card body.
+	 * Omit to render a clean circular brand-initial monogram tinted with the site accent;
+	 * pass null to hide the emblem (for example on tall forms).
 	 */
 	mark?: ReactNode;
 	/**
@@ -276,10 +278,6 @@ export interface LoginBadgeProps
 	 * Sign-in actions or form controls rendered below the divider.
 	 */
 	children: ReactNode;
-	/**
-	 * Optional helper note rendered below the action group.
-	 */
-	hint?: ReactNode;
 	/**
 	 * Optional concise provider or environment status displayed in the bottom strip.
 	 * Omit to hide the bottom strip completely.
@@ -310,7 +308,6 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 			subtitle,
 			error,
 			children,
-			hint,
 			status,
 			statusTone = "success",
 			statusPulse,
@@ -323,6 +320,9 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 		const showMetaRow = Boolean(resolvedBadgeId) || showBarcode;
 		const shouldPulse = statusPulse ?? statusTone !== "neutral";
 		const hasStatus = status !== undefined && status !== null && status !== false && status !== "";
+		const hasMark = mark !== undefined && mark !== null && mark !== false;
+		const showMonogram = mark === undefined;
+		const hasEmblem = hasMark || showMonogram;
 
 		return (
 			<div
@@ -330,7 +330,7 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 				data-basalt-surface-root=""
 				data-slot="login-badge"
 				className={cn(
-					"basalt-login-badge relative flex flex-col overflow-hidden rounded-basalt-lg bg-basalt-card ring-1 ring-basalt-border/80 animate-basalt-tab-in motion-reduce:animate-none",
+					"basalt-login-badge relative flex flex-col overflow-hidden bg-basalt-card ring-1 ring-basalt-border/80 animate-basalt-tab-in motion-reduce:animate-none",
 					className,
 				)}
 				{...props}
@@ -341,7 +341,7 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 				>
 					<div className="flex items-center justify-between gap-basalt-space-lg">
 						<div
-							className="basalt-login-badge-slot h-3.5 w-7 shrink-0 rounded-basalt-full bg-basalt-background/80"
+							className="basalt-login-badge-slot h-2.5 w-9 shrink-0 rounded-basalt-full bg-basalt-background"
 							aria-hidden="true"
 						/>
 						<div className="flex min-w-0 items-center gap-basalt-space-md">
@@ -351,16 +351,16 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 							</span>
 						</div>
 						{roleLabel ? (
-							<span className="shrink-0 text-basalt-xs font-medium uppercase tracking-widest text-basalt-primary-foreground/75">
+							<span className="shrink-0 whitespace-nowrap text-basalt-xs font-medium uppercase tracking-widest text-basalt-primary-foreground/75">
 								{roleLabel}
 							</span>
 						) : (
-							<span className="w-7 shrink-0" aria-hidden="true" />
+							<span className="w-9 shrink-0" aria-hidden="true" />
 						)}
 					</div>
 					{showMetaRow ? (
 						<div className="mt-basalt-card-sm flex items-center justify-between gap-basalt-space-lg">
-							<span className="font-mono text-basalt-xs tracking-wider text-basalt-primary-foreground/60">
+							<span className="min-w-0 truncate whitespace-nowrap font-mono text-basalt-xs tracking-wider text-basalt-primary-foreground/60">
 								{resolvedBadgeId}
 							</span>
 							{showBarcode ? <BadgeBarcode /> : null}
@@ -370,61 +370,65 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 
 				<div
 					data-slot="login-badge-body"
-					className="flex flex-1 flex-col items-center justify-center px-basalt-card py-basalt-card"
+					className="basalt-login-badge-stage flex flex-1 flex-col items-center px-basalt-card pt-basalt-card-lg pb-basalt-card"
 				>
-					{mark ? (
-						<div
-							data-slot="login-badge-mark"
-							className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-basalt-full bg-basalt-secondary ring-2 ring-basalt-border shadow-basalt-control"
-						>
-							{mark}
-						</div>
-					) : null}
+					<div className="flex w-full flex-1 flex-col items-center justify-center">
+						{hasMark ? (
+							<div
+								data-slot="login-badge-mark"
+								className="basalt-login-badge-emblem flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-basalt-full bg-basalt-card"
+							>
+								{mark}
+							</div>
+						) : showMonogram ? (
+							<div
+								data-slot="login-badge-emblem"
+								aria-hidden="true"
+								className="basalt-login-badge-emblem flex size-20 shrink-0 items-center justify-center rounded-basalt-full bg-basalt-primary/10 text-basalt-3xl font-semibold tracking-tight text-basalt-primary uppercase"
+							>
+								{brandName.trim().charAt(0)}
+							</div>
+						) : null}
 
-					<div
-						className={cn(
-							"flex flex-col items-center gap-basalt-space-sm text-center",
-							mark && "mt-basalt-card",
-						)}
-					>
-						<h1 className="text-basalt-xl font-semibold tracking-tight text-basalt-foreground">
-							{title}
-						</h1>
-						{subtitle ? (
-							<p className="text-basalt-sm text-basalt-muted-foreground">{subtitle}</p>
+						<div
+							className={cn(
+								"flex w-full flex-col items-center gap-basalt-space-xs text-center",
+								hasEmblem && "mt-basalt-card",
+							)}
+						>
+							<h1 className="w-full truncate text-basalt-xl font-semibold tracking-tight text-basalt-foreground">
+								{title}
+							</h1>
+							{subtitle ? (
+								<p className="w-full truncate text-basalt-sm text-basalt-muted-foreground">
+									{subtitle}
+								</p>
+							) : null}
+						</div>
+
+						{error ? (
+							<Banner
+								tone="danger"
+								size="sm"
+								role="alert"
+								description={error}
+								className="mt-basalt-card-sm w-full text-left"
+							/>
 						) : null}
 					</div>
 
-					{error ? (
-						<Banner
-							tone="danger"
-							size="sm"
-							role="alert"
-							description={error}
-							className="mt-basalt-card-sm w-full"
-						/>
-					) : null}
-
-					<div className="my-basalt-card h-px w-full bg-basalt-border" aria-hidden="true" />
-
-					<div data-slot="login-badge-actions" className="flex w-full flex-col gap-basalt-space-lg">
+					<div
+						data-slot="login-badge-actions"
+						className="flex w-full shrink-0 flex-col gap-basalt-space-lg pt-basalt-card"
+					>
 						{children}
 					</div>
-
-					{hint ? (
-						<p
-							data-slot="login-badge-hint"
-							className="mt-basalt-space-lg text-center text-basalt-xs text-basalt-muted-foreground"
-						>
-							{hint}
-						</p>
-					) : null}
 				</div>
 
 				{hasStatus ? (
 					<div
 						data-slot="login-badge-status"
-						className="flex shrink-0 items-center justify-center gap-basalt-space-lg border-t border-basalt-border bg-basalt-secondary/50 px-basalt-card py-basalt-card-sm"
+						className="flex shrink-0 items-center justify-center gap-basalt-space-lg border-t border-basalt-border bg-basalt-secondary/50 px-basalt-card py-basalt-space-lg"
 					>
 						<span
 							aria-hidden="true"
@@ -434,7 +438,9 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 								shouldPulse && "animate-basalt-pulse motion-reduce:animate-none",
 							)}
 						/>
-						<p className="truncate text-basalt-xs text-basalt-muted-foreground">{status}</p>
+						<p className="truncate whitespace-nowrap text-basalt-xs text-basalt-muted-foreground">
+							{status}
+						</p>
 					</div>
 				) : null}
 			</div>
@@ -520,10 +526,11 @@ export const LoginProviderButton = forwardRef<HTMLButtonElement, LoginProviderBu
 			return (
 				<Button
 					variant={variant}
+					size="lg"
 					loading={loading}
 					disabled={disabled}
 					asChild
-					className={cn("w-full", className)}
+					className={cn("w-full whitespace-nowrap", className)}
 				>
 					<a
 						href={blocked ? undefined : href}
@@ -540,7 +547,7 @@ export const LoginProviderButton = forwardRef<HTMLButtonElement, LoginProviderBu
 						}
 					>
 						{resolvedIcon}
-						{resolvedLabel}
+						<span className="truncate">{resolvedLabel}</span>
 					</a>
 				</Button>
 			);
@@ -551,14 +558,15 @@ export const LoginProviderButton = forwardRef<HTMLButtonElement, LoginProviderBu
 				ref={ref}
 				type={type}
 				variant={variant}
+				size="lg"
 				icon={resolvedIcon}
 				loading={loading}
 				disabled={disabled}
-				className={cn("w-full", className)}
+				className={cn("w-full whitespace-nowrap", className)}
 				onClick={onClick}
 				{...props}
 			>
-				{resolvedLabel}
+				<span className="truncate">{resolvedLabel}</span>
 			</Button>
 		);
 	},

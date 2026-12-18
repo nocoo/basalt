@@ -477,7 +477,7 @@ export interface WidgetProps {
 			digest.update(first[relative] ?? "");
 		}
 		expect(digest.digest("hex")).toBe(
-			"2104df689d84b3c74f620051c0764233bac53218811e66f8aafb51e61b5c1467",
+			"e322e8e4cdce165fe9e799590f9b7c5e8d36e8f12c929423df68e2650ec121a0",
 		);
 	}, 60_000);
 

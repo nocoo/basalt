@@ -494,7 +494,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"login-badge": {
 		"file": "packages/basalt/src/components/login-badge.tsx",
-		"hash": "58a906d63abdee80",
+		"hash": "912c4aaaf58d59da",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/login-badge.js.map (sourcesContent[0])"
 	}

@@ -14005,7 +14005,7 @@
 			"importPath": "@nocoo/basalt/components/login-badge",
 			"subpath": "./components/login-badge",
 			"sourceFile": "packages/basalt/src/components/login-badge.tsx",
-			"sourceHash": "58a906d63abdee80",
+			"sourceHash": "912c4aaaf58d59da",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -14128,7 +14128,7 @@
 									"name": "mark",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark)."
+									"description": "Optional 80px circular brand mark or artwork rendered at the top of the card body.\nOmit to render a clean circular brand-initial monogram tinted with the site accent;\npass null to hide the emblem (for example on tall forms)."
 								},
 								{
 									"name": "title",
@@ -14153,12 +14153,6 @@
 									"type": "React.ReactNode",
 									"required": true,
 									"description": "Sign-in actions or form controls rendered below the divider."
-								},
-								{
-									"name": "hint",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Optional helper note rendered below the action group."
 								},
 								{
 									"name": "status",
@@ -14323,7 +14317,7 @@
 							"name": "mark",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark)."
+							"description": "Optional 80px circular brand mark or artwork rendered at the top of the card body.\nOmit to render a clean circular brand-initial monogram tinted with the site accent;\npass null to hide the emblem (for example on tall forms)."
 						},
 						{
 							"name": "title",
@@ -14348,12 +14342,6 @@
 							"type": "React.ReactNode",
 							"required": true,
 							"description": "Sign-in actions or form controls rendered below the divider."
-						},
-						{
-							"name": "hint",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional helper note rendered below the action group."
 						},
 						{
 							"name": "status",
@@ -35220,7 +35208,7 @@
 			"exportName": "LoginBadge",
 			"importPath": "@nocoo/basalt/components/login-badge",
 			"sourceFile": "packages/basalt/src/components/login-badge.tsx",
-			"sourceHash": "58a906d63abdee80",
+			"sourceHash": "912c4aaaf58d59da",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#login-badge",
@@ -35270,7 +35258,7 @@
 							"name": "mark",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark)."
+							"description": "Optional 80px circular brand mark or artwork rendered at the top of the card body.\nOmit to render a clean circular brand-initial monogram tinted with the site accent;\npass null to hide the emblem (for example on tall forms)."
 						},
 						{
 							"name": "title",
@@ -35295,12 +35283,6 @@
 							"type": "React.ReactNode",
 							"required": true,
 							"description": "Sign-in actions or form controls rendered below the divider."
-						},
-						{
-							"name": "hint",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional helper note rendered below the action group."
 						},
 						{
 							"name": "status",
