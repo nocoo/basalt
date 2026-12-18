@@ -11,6 +11,21 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.6.5] - 2026-12-18
+
+### Added
+
+- Add login-badge component suite
+
+### Changed
+
+- Refine login-badge layout and proportions
+
+### Fixed
+
+- Use exact sign-in locator in showcase e2e
+- Disable cloudflare plugin in vite dev
+
 ## [3.6.4] - 2026-12-17
 
 ### Changed
