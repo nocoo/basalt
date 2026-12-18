@@ -1,6 +1,6 @@
 {
 	"packageVersion": "4.0.0-pending",
-	"sourceBaseline": "4.0-overhaul (98 paths / 545 symbols)",
+	"sourceBaseline": "4.0-overhaul (99 paths / 553 symbols)",
 	"capturedAfter": "P1.1-P1.6 plus round-1 review fixes; package manifests remain 3.4.2 until release",
 	"entries": [
 		{
@@ -3189,6 +3189,51 @@
 				},
 				{
 					"name": "ComboboxProps",
+					"value": false,
+					"type": true
+				}
+			]
+		},
+		{
+			"path": "@nocoo/basalt/components/login-badge",
+			"symbols": [
+				{
+					"name": "LoginBadge",
+					"value": true,
+					"type": false
+				},
+				{
+					"name": "LoginBadgeProps",
+					"value": false,
+					"type": true
+				},
+				{
+					"name": "LoginBadgeStatusTone",
+					"value": false,
+					"type": true
+				},
+				{
+					"name": "LoginProviderButton",
+					"value": true,
+					"type": false
+				},
+				{
+					"name": "LoginProviderButtonProps",
+					"value": false,
+					"type": true
+				},
+				{
+					"name": "LoginProviderKind",
+					"value": false,
+					"type": true
+				},
+				{
+					"name": "LoginScreen",
+					"value": true,
+					"type": false
+				},
+				{
+					"name": "LoginScreenProps",
 					"value": false,
 					"type": true
 				}

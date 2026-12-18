@@ -33,8 +33,8 @@ describe("ui catalog", () => {
 
 	it("lists unique catalog slugs", () => {
 		const slugs = CATALOG.map((entry) => entry.slug);
-		expect(slugs).toHaveLength(81);
-		expect(new Set(slugs).size).toBe(81);
+		expect(slugs).toHaveLength(82);
+		expect(new Set(slugs).size).toBe(82);
 	});
 
 	it("renders the categorized index with orthogonal release and page states", () => {
@@ -75,7 +75,7 @@ describe("ui catalog", () => {
 		expect(tablesGrid).toHaveClass("@[44rem]/island:grid-cols-2");
 		expect(tablesGrid).not.toHaveClass("@[60rem]/island:grid-cols-3");
 		expect(tablesGrid).not.toHaveClass("@[84rem]/island:grid-cols-4");
-		expect(document.querySelectorAll("[data-catalog-card]")).toHaveLength(81);
+		expect(document.querySelectorAll("[data-catalog-card]")).toHaveLength(82);
 		expect(document.querySelectorAll('[data-catalog-card="input"]')).toHaveLength(1);
 		expect(screen.queryByText("Input (with validation)")).not.toBeInTheDocument();
 
@@ -176,7 +176,7 @@ describe("ui catalog", () => {
 	it("canonicalizes invalid and repeated owned URL values without removing foreign values", async () => {
 		renderCatalog("/ui?release=catalog&foreign=one&q=input&q=button&category=unknown&foreign=two");
 		expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("");
-		expect(document.querySelector("[data-result-summary]")).toHaveTextContent("42 results");
+		expect(document.querySelector("[data-result-summary]")).toHaveTextContent("43 results");
 		await waitFor(() => {
 			expect(document.querySelector("[data-router-location]")).toHaveAttribute(
 				"data-router-location",
@@ -201,8 +201,8 @@ describe("ui catalog", () => {
 
 		fireEvent.click(filters.getByRole("button", { name: "Reset filters" }));
 		expect(filters.getByRole("searchbox", { name: "Search" })).toHaveFocus();
-		expect(document.querySelector("[data-result-summary]")).toHaveTextContent("81 results");
-		expect(document.querySelectorAll("[data-catalog-card]")).toHaveLength(81);
+		expect(document.querySelector("[data-result-summary]")).toHaveTextContent("82 results");
+		expect(document.querySelectorAll("[data-catalog-card]")).toHaveLength(82);
 		expect(filters.queryByRole("button", { name: "Reset filters" })).not.toBeInTheDocument();
 		expect(document.querySelector("[data-router-location]")).toHaveAttribute(
 			"data-router-location",

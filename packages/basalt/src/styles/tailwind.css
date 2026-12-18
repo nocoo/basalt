@@ -250,6 +250,7 @@
 	--shadow-basalt-card: var(--basalt-shadow-card);
 	--shadow-basalt-floating: var(--basalt-shadow-floating);
 	--shadow-basalt-modal: var(--basalt-shadow-modal);
+	--shadow-basalt-badge: var(--basalt-shadow-badge);
 	--shadow-basalt-well: var(--basalt-shadow-well);
 	--shadow-basalt-knob: var(--basalt-shadow-knob);
 	--font-basalt-sans: var(--basalt-font-sans);

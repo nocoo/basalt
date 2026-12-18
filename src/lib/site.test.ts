@@ -221,7 +221,7 @@ describe("site metadata", () => {
 		expect(agents).toContain("@nocoo/basalt/styles/standalone");
 		expect(agents).toContain('"use client"');
 		expect(agents).toContain("<Toaster />");
-		expect(agents).toContain("## Components (81)");
+		expect(agents).toContain("## Components (82)");
 		expect(agents).toMatch(/\|\s*Button\s*\|\s*`button`\s*\|\s*action\s*\|/);
 		expect(agents).toMatch(/\|\s*Chart\s*\|\s*`chart`\s*\|\s*layout\s*\|/);
 		expect(agents).toContain("## Templates (7)");

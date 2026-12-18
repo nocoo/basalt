@@ -404,8 +404,8 @@ export interface WidgetProps {
 			.filter((relative) => relative.startsWith(`${GENERATED_SHARD_DIR}/`))
 			.map((relative) => path.basename(relative, ".ts"))
 			.sort();
-		expect(slugs).toHaveLength(81);
-		expect(Object.keys(first)).toHaveLength(82);
+		expect(slugs).toHaveLength(82);
+		expect(Object.keys(first)).toHaveLength(83);
 		expect(first[GENERATED_RELATIVE_PATH]).toContain('from "./catalog-api/button"');
 		expect(first[GENERATED_RELATIVE_PATH]).not.toContain('name: "Button"');
 		const joined = slugs.map((slug) => first[catalogApiShardRelativePath(slug)] ?? "").join("\n");
@@ -477,7 +477,7 @@ export interface WidgetProps {
 			digest.update(first[relative] ?? "");
 		}
 		expect(digest.digest("hex")).toBe(
-			"bf2429326b32d442b878271a1d9ab37b4ba65bbcb5c4e9323000c1052f6db6e3",
+			"2104df689d84b3c74f620051c0764233bac53218811e66f8aafb51e61b5c1467",
 		);
 	}, 60_000);
 

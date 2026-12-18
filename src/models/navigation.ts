@@ -275,6 +275,7 @@ export const CATALOG_ICON_IDS: Readonly<Record<string, NavIconId>> = {
 	"link-button": "external-link",
 	"link-provider": "link",
 	loader: "loader",
+	"login-badge": "log-in",
 	meter: "gauge",
 	"multi-select": "chevrons-up-down",
 	"page-header": "layout-template",

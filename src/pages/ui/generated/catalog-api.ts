@@ -43,6 +43,7 @@ import { API as linkApi } from "./catalog-api/link";
 import { API as linkButtonApi } from "./catalog-api/link-button";
 import { API as linkProviderApi } from "./catalog-api/link-provider";
 import { API as loaderApi } from "./catalog-api/loader";
+import { API as loginBadgeApi } from "./catalog-api/login-badge";
 import { API as meterApi } from "./catalog-api/meter";
 import { API as multiSelectApi } from "./catalog-api/multi-select";
 import { API as pageHeaderApi } from "./catalog-api/page-header";
@@ -126,6 +127,7 @@ export const CATALOG_API = {
 	"link-button": linkButtonApi,
 	"link-provider": linkProviderApi,
 	loader: loaderApi,
+	"login-badge": loginBadgeApi,
 	meter: meterApi,
 	"multi-select": multiSelectApi,
 	"page-header": pageHeaderApi,

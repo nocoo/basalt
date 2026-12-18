@@ -2,10 +2,10 @@
 // biome-ignore format: generated deterministic pure-data manifest
 export const PUBLIC_SURFACE_MANIFEST = {
 	"packageVersion": "3.6.4",
-	"totalModules": 108,
-	"totalSymbols": 717,
-	"totalValues": 391,
-	"totalTypes": 326,
+	"totalModules": 109,
+	"totalSymbols": 725,
+	"totalValues": 394,
+	"totalTypes": 331,
 	"totalCssExports": 4,
 	"modules": [
 		{
@@ -4213,6 +4213,80 @@ export const PUBLIC_SURFACE_MANIFEST = {
 					"ownerDoc": "INTEGRATION.md#loading",
 					"ownerKind": "framework-chrome",
 					"originModule": "@nocoo/basalt/components/loading-screen"
+				}
+			]
+		},
+		{
+			"subpath": "./components/login-badge",
+			"importPath": "@nocoo/basalt/components/login-badge",
+			"sourceFile": "packages/basalt/src/components/login-badge.tsx",
+			"ownerDoc": "src/pages/ui/login-badge",
+			"ownerKind": "catalog-component",
+			"summary": "Login Badge component documentation and catalog playground",
+			"symbols": [
+				{
+					"name": "LoginBadgeStatusTone",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginProviderKind",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginScreenProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginScreen",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginBadgeProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginBadge",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginProviderButtonProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginProviderButton",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/login-badge"
 				}
 			]
 		},

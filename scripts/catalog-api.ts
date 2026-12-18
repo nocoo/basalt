@@ -1479,6 +1479,24 @@ export const CATALOG_API_TARGETS: CatalogApiTarget[] = [
 		propsType: "ComboboxProps",
 		surface: "Combobox",
 	},
+	{
+		slug: "login-badge",
+		sourceFile: "packages/basalt/src/components/login-badge.tsx",
+		propsType: "LoginBadgeProps",
+		surface: "LoginBadge",
+	},
+	{
+		slug: "login-badge",
+		sourceFile: "packages/basalt/src/components/login-badge.tsx",
+		propsType: "LoginScreenProps",
+		surface: "LoginScreen",
+	},
+	{
+		slug: "login-badge",
+		sourceFile: "packages/basalt/src/components/login-badge.tsx",
+		propsType: "LoginProviderButtonProps",
+		surface: "LoginProviderButton",
+	},
 ];
 
 export const DEFAULT_TSCONFIG = "tsconfig.catalog-api.json";

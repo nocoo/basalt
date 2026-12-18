@@ -56,6 +56,7 @@ const DATA_LAYOUT_SCENARIOS = {
 	],
 	"table-pager": ["table-pager-range-navigation", "table-pager-disabled-and-localized"],
 	"resource-list": ["resource-list-default"],
+	"login-badge": ["login-badge-providers", "login-badge-site-accents", "login-badge-states"],
 } as const;
 
 const DATA_LAYOUT_DESCRIPTIONS = {
@@ -71,14 +72,14 @@ const DATA_LAYOUT_DESCRIPTIONS = {
 describe("data-layout catalog content family", () => {
 	it("owns all data-layout slugs and generated owners", () => {
 		expect(Object.keys(dataLayout)).toEqual(Object.keys(DATA_LAYOUT_SCENARIOS));
-		expect(Object.keys(dataLayout)).toHaveLength(11);
+		expect(Object.keys(dataLayout)).toHaveLength(12);
 		expect(
 			Object.entries(CATALOG_CONTENT_FAMILY)
 				.filter(([, family]) => family === "data-layout")
 				.map(([slug]) => slug)
 				.sort(),
 		).toEqual(Object.keys(DATA_LAYOUT_SCENARIOS).sort());
-		expect(Object.keys(CATALOG_CONTENT_FAMILY)).toHaveLength(81);
+		expect(Object.keys(CATALOG_CONTENT_FAMILY)).toHaveLength(82);
 	});
 
 	it("keeps the scenarios in their audited order", () => {
@@ -100,7 +101,7 @@ describe("data-layout catalog content family", () => {
 			).toBe(true);
 			count += examples.length;
 		}
-		expect(count).toBe(31);
+		expect(count).toBe(34);
 	});
 
 	it("preserves every EXTRA docs field and implementation source", () => {

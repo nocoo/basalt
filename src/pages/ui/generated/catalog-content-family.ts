@@ -44,6 +44,7 @@ export const CATALOG_CONTENT_FAMILY = {
 	"link-button": "foundation",
 	"link-provider": "foundation",
 	loader: "feedback",
+	"login-badge": "data-layout",
 	meter: "feedback",
 	"multi-select": "forms",
 	"page-header": "data-layout",

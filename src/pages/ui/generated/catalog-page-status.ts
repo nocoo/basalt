@@ -82,4 +82,5 @@ export const CATALOG_PAGE_STATUS = {
 	progress: "ready",
 	pagination: "ready",
 	combobox: "ready",
+	"login-badge": "ready",
 } as const;

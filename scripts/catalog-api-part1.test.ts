@@ -1458,8 +1458,26 @@ describe("catalog API generator contract 1/4", () => {
 				propsType: "ComboboxProps",
 				surface: "Combobox",
 			},
+			{
+				slug: "login-badge",
+				sourceFile: "packages/basalt/src/components/login-badge.tsx",
+				propsType: "LoginBadgeProps",
+				surface: "LoginBadge",
+			},
+			{
+				slug: "login-badge",
+				sourceFile: "packages/basalt/src/components/login-badge.tsx",
+				propsType: "LoginScreenProps",
+				surface: "LoginScreen",
+			},
+			{
+				slug: "login-badge",
+				sourceFile: "packages/basalt/src/components/login-badge.tsx",
+				propsType: "LoginProviderButtonProps",
+				surface: "LoginProviderButton",
+			},
 		]);
-		expect(CATALOG_API_TARGETS).toHaveLength(231);
+		expect(CATALOG_API_TARGETS).toHaveLength(234);
 		expect(
 			CATALOG_API_TARGETS.filter((target) => target.allowEmpty === true).map(
 				(target) => target.surface,
@@ -1590,6 +1608,7 @@ describe("catalog API generator contract 1/4", () => {
 			"progress",
 			"pagination",
 			"combobox",
+			"login-badge",
 		]);
 		expect(generated.button?.map((prop) => prop.name)).toEqual([
 			"variant",

@@ -163,6 +163,7 @@ Root barrel is small leaves and providers. Shell chrome is granular.
 | `@nocoo/basalt/components/page-header`    | `PageHeader`                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `@nocoo/basalt/components/section-rule`   | `SectionRule`                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `@nocoo/basalt/components/loading-screen` | `LoadingScreen`                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `@nocoo/basalt/components/login-badge`    | `LoginScreen`, `LoginBadge`, `LoginProviderButton`                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `@nocoo/basalt/providers/theme`           | `useTheme` (if not taking `ThemeProvider` from the root)                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `@nocoo/basalt/components/chart`          | `ChartFrame`, legend, tooltip, palette and series utilities                                                                                                                                                                                                                                                                                                                                                                                              |
 | `@nocoo/basalt/components/stat-card`      | `StatCard`, `StatGrid`                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -171,7 +172,7 @@ Root barrel is small leaves and providers. Shell chrome is granular.
 | `@nocoo/basalt/icons`                    | Icon exports from Lucide                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `@nocoo/basalt/primitives/*`             | Headless Radix primitive exports used by Basalt                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-Off the root barrel: `AppShell`, `AppMain`, `AppSkipLink`, `AppHeader`, `PageHeader`, `SectionRule`, `LoadingScreen`, chart chrome, DatePicker, DataTable. Import those from the granular paths above. `LayerCard` is on the root barrel **and** `@nocoo/basalt/components/layer-card`.
+Off the root barrel: `AppShell`, `AppMain`, `AppSkipLink`, `AppHeader`, `PageHeader`, `SectionRule`, `LoadingScreen`, `LoginScreen`, `LoginBadge`, `LoginProviderButton`, chart chrome, DatePicker, DataTable. Import those from the granular paths above. `LayerCard` is on the root barrel **and** `@nocoo/basalt/components/layer-card`.
 
 ---
 
@@ -685,39 +686,35 @@ Product title and version live in `SidebarHeader`, not in `AppHeader`. Read the 
 
 Login is **not** inside `AppShell`. It is a centered badge on the full viewport.
 
-Shape: a fixed badge width, `rounded-basalt-lg`, `bg-basalt-card` and a hairline ring. Three bands: the primary strip on top, the body holding the mark and actions, and the status footer at the bottom. The body grows with its content, so a sign-in form fits without a fixed aspect ratio.
+Shape: ISO/IEC 7810 ID-1 portrait bank-card ratio (`288px` width, `53.98:85.6` minimum height), `rounded-basalt-lg`, `bg-basalt-card` and a hairline ring. Three bands: the primary strip on top (with lanyard slot, brand, role tag, ID, and barcode), the body holding the circular mark, title, error `Banner`, and low-key `LoginProviderButton` actions, and the optional status strip at the bottom. The body grows naturally with forms or errors.
 
 ```tsx excerpt:login-badge-page
+import {
+	LoginBadge,
+	LoginProviderButton,
+	LoginScreen,
+} from "@nocoo/basalt/components/login-badge";
+import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
+
 export function LoginPage() {
 	return (
-		<div className="basalt-ui relative flex min-h-dvh items-center justify-center bg-basalt-background p-basalt-space-lg">
-			<div
-				data-basalt-surface-root=""
-				className="flex w-72 max-w-full flex-col overflow-hidden rounded-basalt-lg bg-basalt-card ring-1 ring-basalt-border"
+		<LoginScreen actions={<ThemeToggle aria-label="Toggle theme" />}>
+			<LoginBadge
+				brandName="Acme"
+				roleLabel="VISITOR"
+				title="Welcome"
+				subtitle="Sign in to continue"
+				status="Microsoft Entra ID"
 			>
-				<div className="flex items-center justify-between gap-basalt-space-lg bg-basalt-primary px-basalt-space-lg py-basalt-space-lg">
-					<span className="text-basalt-base font-semibold text-basalt-primary-foreground">
-						Acme
-					</span>
-					<span className="text-basalt-xs font-medium uppercase tracking-widest text-basalt-primary-foreground/80">
-						Visitor
-					</span>
-				</div>
-				<div className="flex flex-1 flex-col items-center gap-basalt-space-lg px-basalt-space-lg py-basalt-space-lg">
-					<p className="text-basalt-xl font-semibold text-basalt-foreground">Welcome</p>
-					<p className="text-basalt-sm text-basalt-muted-foreground">Sign in to continue</p>
-					<Button className="w-full">Continue</Button>
-				</div>
-				<div className="border-t border-basalt-border px-basalt-space-lg py-basalt-space-lg">
-					<p className="text-basalt-xs text-basalt-muted-foreground">Secure sign-in</p>
-				</div>
-			</div>
-		</div>
+				<LoginProviderButton provider="microsoft" />
+				<LoginProviderButton provider="google" href="/api/auth/google" />
+			</LoginBadge>
+		</LoginScreen>
 	);
 }
 ```
 
-Swap the primary action for the real identity provider. Keep the badge proportions and the three bands (primary header, body, status footer).
+Swap the `LoginProviderButton` actions or form children for your identity provider. Keep the brand color on the header strip (`bg-basalt-primary`) and keep sign-in actions low-key (`outline` / `secondary`) so they never compete with the header strip.
 
 ---
 

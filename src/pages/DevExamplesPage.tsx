@@ -17,6 +17,7 @@ import {
 import { Kbd } from "@nocoo/basalt/components/kbd";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { Loader } from "@nocoo/basalt/components/loader";
+import { LoginBadge, LoginProviderButton } from "@nocoo/basalt/components/login-badge";
 import { Meter } from "@nocoo/basalt/components/meter";
 import { Pagination } from "@nocoo/basalt/components/pagination";
 import { Progress } from "@nocoo/basalt/components/progress";
@@ -84,6 +85,19 @@ function Controls() {
 					defaultValue="react"
 					className="w-40"
 				/>
+			</LayerCard.Body>
+			<LayerCard.Body className="flex justify-center border-t border-basalt-border">
+				<LoginBadge
+					brandName="Northstar"
+					roleLabel="VISITOR"
+					badgeId="ID 2026-1218"
+					title="Welcome back"
+					subtitle="Sign in to your workspace."
+					status="Microsoft Entra ID"
+				>
+					<LoginProviderButton provider="microsoft" />
+					<LoginProviderButton provider="google" />
+				</LoginBadge>
 			</LayerCard.Body>
 		</LayerCard>
 	);

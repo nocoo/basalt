@@ -18,7 +18,7 @@ Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basa
 - **Next.js App Router**: Keep interactive Basalt components in `"use client"` modules and adapt framework routing with `LinkProvider`.
 - **Notifications**: Mount one global `<Toaster />` at the application root (without an `id`) and trigger notifications via `toast()`.
 
-## Components (81)
+## Components (82)
 
 | Name                     | Slug                       | Category  | Import                                              | Root            | Markdown                                            |
 | ------------------------ | -------------------------- | --------- | --------------------------------------------------- | --------------- | --------------------------------------------------- |
@@ -103,6 +103,7 @@ Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basa
 | Progress                 | `progress`                 | primitive | `@nocoo/basalt/components/progress`                 | `@nocoo/basalt` | https://basaltui.com/ui/progress.md                 |
 | Pagination               | `pagination`               | action    | `@nocoo/basalt/components/pagination`               | `@nocoo/basalt` | https://basaltui.com/ui/pagination.md               |
 | Combobox                 | `combobox`                 | action    | `@nocoo/basalt/components/combobox`                 | `@nocoo/basalt` | https://basaltui.com/ui/combobox.md                 |
+| Login Badge              | `login-badge`              | card      | `@nocoo/basalt/components/login-badge`              | subpath only    | https://basaltui.com/ui/login-badge.md              |
 
 ## Templates (7)
 

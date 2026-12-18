@@ -1,12 +1,12 @@
 {
 	"packageName": "@nocoo/basalt",
 	"packageVersion": "3.6.4",
-	"totalModules": 108,
-	"totalSymbols": 717,
-	"totalValues": 391,
-	"totalTypes": 326,
+	"totalModules": 109,
+	"totalSymbols": 725,
+	"totalValues": 394,
+	"totalTypes": 331,
 	"totalCssExports": 4,
-	"totalCatalogEntries": 81,
+	"totalCatalogEntries": 82,
 	"modules": [
 		{
 			"displayName": "AlertDialog",
@@ -13996,6 +13996,484 @@
 					"ownerDoc": "INTEGRATION.md#loading",
 					"packageDoc": "ai/INTEGRATION.md#loading",
 					"originModule": "@nocoo/basalt/components/loading-screen"
+				}
+			]
+		},
+		{
+			"displayName": "Login Badge",
+			"exportName": "LoginBadge",
+			"importPath": "@nocoo/basalt/components/login-badge",
+			"subpath": "./components/login-badge",
+			"sourceFile": "packages/basalt/src/components/login-badge.tsx",
+			"sourceHash": "58a906d63abdee80",
+			"rootAvailable": false,
+			"maturity": "ready",
+			"kind": "catalog-component",
+			"ownerDoc": "src/pages/ui/login-badge",
+			"packageDoc": "ai/registry.json#login-badge",
+			"summary": "Login Badge component documentation and catalog playground",
+			"peers": ["react"],
+			"optionalPeers": [],
+			"symbols": [
+				{
+					"name": "LoginBadgeStatusTone",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginProviderKind",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginScreenProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginScreen",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginBadgeProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginBadge",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginProviderButtonProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				},
+				{
+					"name": "LoginProviderButton",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/login-badge",
+					"packageDoc": "ai/registry.json#login-badge",
+					"originModule": "@nocoo/basalt/components/login-badge"
+				}
+			],
+			"catalogEntries": [
+				{
+					"slug": "login-badge",
+					"name": "Login Badge",
+					"exportName": "LoginBadge",
+					"rootAvailable": false,
+					"maturity": "ready",
+					"packageDoc": "ai/registry.json#login-badge",
+					"api": [
+						{
+							"name": "LoginBadge",
+							"props": [
+								{
+									"name": "brandName",
+									"type": "string",
+									"required": true,
+									"description": "Product or workspace name shown in the primary header strip."
+								},
+								{
+									"name": "brandLogo",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Optional compact brand emblem rendered beside brandName in the header strip."
+								},
+								{
+									"name": "roleLabel",
+									"type": "string",
+									"required": false,
+									"default": "\"VISITOR\"",
+									"description": "Short uppercase role tag on the trailing side of the header strip (e.g. \"ADMIN\" or \"VISITOR\")."
+								},
+								{
+									"name": "badgeId",
+									"type": "string",
+									"required": false,
+									"description": "Monospace identifier displayed below the brand row. Defaults to UTC \"ID YYYY-MMDD\". Pass an\nexplicit string (or empty string to hide) when deterministic SSR output is required."
+								},
+								{
+									"name": "showBarcode",
+									"type": "boolean",
+									"required": false,
+									"default": "true",
+									"description": "Render the decorative barcode beside badgeId in the header strip."
+								},
+								{
+									"name": "mark",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark)."
+								},
+								{
+									"name": "title",
+									"type": "string",
+									"required": true,
+									"description": "Primary heading inside the badge body."
+								},
+								{
+									"name": "subtitle",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Concise supporting description rendered below title."
+								},
+								{
+									"name": "error",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Authentication error message rendered inside a danger Banner above the action divider."
+								},
+								{
+									"name": "children",
+									"type": "React.ReactNode",
+									"required": true,
+									"description": "Sign-in actions or form controls rendered below the divider."
+								},
+								{
+									"name": "hint",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Optional helper note rendered below the action group."
+								},
+								{
+									"name": "status",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Optional concise provider or environment status displayed in the bottom strip.\nOmit to hide the bottom strip completely."
+								},
+								{
+									"name": "statusTone",
+									"type": "LoginBadgeStatusTone",
+									"required": false,
+									"default": "\"success\"",
+									"description": "Semantic tone of the status indicator dot when status is provided."
+								},
+								{
+									"name": "statusPulse",
+									"type": "boolean",
+									"required": false,
+									"default": "true when statusTone is not \"neutral\"",
+									"description": "Animate the status indicator dot gently (respects prefers-reduced-motion)."
+								}
+							]
+						},
+						{
+							"name": "LoginScreen",
+							"props": [
+								{
+									"name": "actions",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Top-right utility actions rendered outside the badge (for example ProjectLinks and ThemeToggle)."
+								},
+								{
+									"name": "footer",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Optional quiet caption or site footer rendered below the centered badge."
+								},
+								{
+									"name": "ambientGlow",
+									"type": "boolean",
+									"required": false,
+									"default": "true",
+									"description": "Render a subtle theme-aware ambient radial glow behind the centered badge."
+								},
+								{
+									"name": "children",
+									"type": "React.ReactNode",
+									"required": true,
+									"description": "Centered login content, typically a LoginBadge."
+								}
+							]
+						},
+						{
+							"name": "LoginProviderButton",
+							"props": [
+								{
+									"name": "provider",
+									"type": "LoginProviderKind",
+									"required": false,
+									"description": "Built-in identity provider glyph and default label."
+								},
+								{
+									"name": "icon",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Custom icon rendered at the start of the button; overrides the built-in provider mark."
+								},
+								{
+									"name": "variant",
+									"type": "\"outline\" | \"secondary\"",
+									"required": false,
+									"default": "\"outline\"",
+									"description": "Quiet surface variant. Restricted to matte low-key options so sign-in actions never compete\nwith the brand header strip."
+								},
+								{
+									"name": "loading",
+									"type": "boolean",
+									"required": false,
+									"default": "false",
+									"description": "Display a loading spinner and block repeated activation."
+								},
+								{
+									"name": "disabled",
+									"type": "boolean",
+									"required": false,
+									"default": "false",
+									"description": "Disable interaction."
+								},
+								{
+									"name": "href",
+									"type": "string",
+									"required": false,
+									"description": "Optional full-page navigation URL for redirect-based OAuth or Access endpoints."
+								},
+								{
+									"name": "target",
+									"type": "\"_blank\" | \"_parent\" | \"_self\" | \"_top\" | string & {}",
+									"required": false,
+									"description": "Anchor target when href is set."
+								},
+								{
+									"name": "rel",
+									"type": "string",
+									"required": false,
+									"description": "Anchor rel when href is set."
+								},
+								{
+									"name": "children",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Button label; defaults to a standard provider label when provider is specified."
+								},
+								{
+									"name": "className",
+									"type": "string",
+									"required": false,
+									"description": "Additional classes merged onto the button."
+								}
+							]
+						}
+					]
+				}
+			],
+			"api": [
+				{
+					"name": "LoginBadge",
+					"props": [
+						{
+							"name": "brandName",
+							"type": "string",
+							"required": true,
+							"description": "Product or workspace name shown in the primary header strip."
+						},
+						{
+							"name": "brandLogo",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional compact brand emblem rendered beside brandName in the header strip."
+						},
+						{
+							"name": "roleLabel",
+							"type": "string",
+							"required": false,
+							"default": "\"VISITOR\"",
+							"description": "Short uppercase role tag on the trailing side of the header strip (e.g. \"ADMIN\" or \"VISITOR\")."
+						},
+						{
+							"name": "badgeId",
+							"type": "string",
+							"required": false,
+							"description": "Monospace identifier displayed below the brand row. Defaults to UTC \"ID YYYY-MMDD\". Pass an\nexplicit string (or empty string to hide) when deterministic SSR output is required."
+						},
+						{
+							"name": "showBarcode",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "Render the decorative barcode beside badgeId in the header strip."
+						},
+						{
+							"name": "mark",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark)."
+						},
+						{
+							"name": "title",
+							"type": "string",
+							"required": true,
+							"description": "Primary heading inside the badge body."
+						},
+						{
+							"name": "subtitle",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Concise supporting description rendered below title."
+						},
+						{
+							"name": "error",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Authentication error message rendered inside a danger Banner above the action divider."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "Sign-in actions or form controls rendered below the divider."
+						},
+						{
+							"name": "hint",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional helper note rendered below the action group."
+						},
+						{
+							"name": "status",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional concise provider or environment status displayed in the bottom strip.\nOmit to hide the bottom strip completely."
+						},
+						{
+							"name": "statusTone",
+							"type": "LoginBadgeStatusTone",
+							"required": false,
+							"default": "\"success\"",
+							"description": "Semantic tone of the status indicator dot when status is provided."
+						},
+						{
+							"name": "statusPulse",
+							"type": "boolean",
+							"required": false,
+							"default": "true when statusTone is not \"neutral\"",
+							"description": "Animate the status indicator dot gently (respects prefers-reduced-motion)."
+						}
+					]
+				},
+				{
+					"name": "LoginScreen",
+					"props": [
+						{
+							"name": "actions",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Top-right utility actions rendered outside the badge (for example ProjectLinks and ThemeToggle)."
+						},
+						{
+							"name": "footer",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional quiet caption or site footer rendered below the centered badge."
+						},
+						{
+							"name": "ambientGlow",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "Render a subtle theme-aware ambient radial glow behind the centered badge."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "Centered login content, typically a LoginBadge."
+						}
+					]
+				},
+				{
+					"name": "LoginProviderButton",
+					"props": [
+						{
+							"name": "provider",
+							"type": "LoginProviderKind",
+							"required": false,
+							"description": "Built-in identity provider glyph and default label."
+						},
+						{
+							"name": "icon",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Custom icon rendered at the start of the button; overrides the built-in provider mark."
+						},
+						{
+							"name": "variant",
+							"type": "\"outline\" | \"secondary\"",
+							"required": false,
+							"default": "\"outline\"",
+							"description": "Quiet surface variant. Restricted to matte low-key options so sign-in actions never compete\nwith the brand header strip."
+						},
+						{
+							"name": "loading",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Display a loading spinner and block repeated activation."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Disable interaction."
+						},
+						{
+							"name": "href",
+							"type": "string",
+							"required": false,
+							"description": "Optional full-page navigation URL for redirect-based OAuth or Access endpoints."
+						},
+						{
+							"name": "target",
+							"type": "\"_blank\" | \"_parent\" | \"_self\" | \"_top\" | string & {}",
+							"required": false,
+							"description": "Anchor target when href is set."
+						},
+						{
+							"name": "rel",
+							"type": "string",
+							"required": false,
+							"description": "Anchor rel when href is set."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Button label; defaults to a standard provider label when provider is specified."
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false,
+							"description": "Additional classes merged onto the button."
+						}
+					]
 				}
 			]
 		},
@@ -34731,6 +35209,216 @@
 							"type": "string",
 							"required": false,
 							"description": "Additional classes merged onto the root container."
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "login-badge",
+			"name": "Login Badge",
+			"exportName": "LoginBadge",
+			"importPath": "@nocoo/basalt/components/login-badge",
+			"sourceFile": "packages/basalt/src/components/login-badge.tsx",
+			"sourceHash": "58a906d63abdee80",
+			"rootAvailable": false,
+			"maturity": "ready",
+			"packageDoc": "ai/registry.json#login-badge",
+			"guide": {
+				"useWhen": "Rendering a standalone authentication gate outside AppShell with a bank-card-proportioned visitor badge, site-accent header strip, low-key provider actions, and optional status bar.",
+				"avoidWhen": "Building an in-app settings form or dashboard page inside ContentIsland, or placing high-saturation primary buttons in the badge body.",
+				"instead": "layer-card",
+				"placement": "As the centered child of LoginScreen on a dedicated /login or session-gate route outside Sidebar and ContentIsland."
+			},
+			"api": [
+				{
+					"name": "LoginBadge",
+					"props": [
+						{
+							"name": "brandName",
+							"type": "string",
+							"required": true,
+							"description": "Product or workspace name shown in the primary header strip."
+						},
+						{
+							"name": "brandLogo",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional compact brand emblem rendered beside brandName in the header strip."
+						},
+						{
+							"name": "roleLabel",
+							"type": "string",
+							"required": false,
+							"default": "\"VISITOR\"",
+							"description": "Short uppercase role tag on the trailing side of the header strip (e.g. \"ADMIN\" or \"VISITOR\")."
+						},
+						{
+							"name": "badgeId",
+							"type": "string",
+							"required": false,
+							"description": "Monospace identifier displayed below the brand row. Defaults to UTC \"ID YYYY-MMDD\". Pass an\nexplicit string (or empty string to hide) when deterministic SSR output is required."
+						},
+						{
+							"name": "showBarcode",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "Render the decorative barcode beside badgeId in the header strip."
+						},
+						{
+							"name": "mark",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional circular emblem rendered at the top of the card body (typically a 96px brand image or mark)."
+						},
+						{
+							"name": "title",
+							"type": "string",
+							"required": true,
+							"description": "Primary heading inside the badge body."
+						},
+						{
+							"name": "subtitle",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Concise supporting description rendered below title."
+						},
+						{
+							"name": "error",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Authentication error message rendered inside a danger Banner above the action divider."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "Sign-in actions or form controls rendered below the divider."
+						},
+						{
+							"name": "hint",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional helper note rendered below the action group."
+						},
+						{
+							"name": "status",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional concise provider or environment status displayed in the bottom strip.\nOmit to hide the bottom strip completely."
+						},
+						{
+							"name": "statusTone",
+							"type": "LoginBadgeStatusTone",
+							"required": false,
+							"default": "\"success\"",
+							"description": "Semantic tone of the status indicator dot when status is provided."
+						},
+						{
+							"name": "statusPulse",
+							"type": "boolean",
+							"required": false,
+							"default": "true when statusTone is not \"neutral\"",
+							"description": "Animate the status indicator dot gently (respects prefers-reduced-motion)."
+						}
+					]
+				},
+				{
+					"name": "LoginScreen",
+					"props": [
+						{
+							"name": "actions",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Top-right utility actions rendered outside the badge (for example ProjectLinks and ThemeToggle)."
+						},
+						{
+							"name": "footer",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional quiet caption or site footer rendered below the centered badge."
+						},
+						{
+							"name": "ambientGlow",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "Render a subtle theme-aware ambient radial glow behind the centered badge."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "Centered login content, typically a LoginBadge."
+						}
+					]
+				},
+				{
+					"name": "LoginProviderButton",
+					"props": [
+						{
+							"name": "provider",
+							"type": "LoginProviderKind",
+							"required": false,
+							"description": "Built-in identity provider glyph and default label."
+						},
+						{
+							"name": "icon",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Custom icon rendered at the start of the button; overrides the built-in provider mark."
+						},
+						{
+							"name": "variant",
+							"type": "\"outline\" | \"secondary\"",
+							"required": false,
+							"default": "\"outline\"",
+							"description": "Quiet surface variant. Restricted to matte low-key options so sign-in actions never compete\nwith the brand header strip."
+						},
+						{
+							"name": "loading",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Display a loading spinner and block repeated activation."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Disable interaction."
+						},
+						{
+							"name": "href",
+							"type": "string",
+							"required": false,
+							"description": "Optional full-page navigation URL for redirect-based OAuth or Access endpoints."
+						},
+						{
+							"name": "target",
+							"type": "\"_blank\" | \"_parent\" | \"_self\" | \"_top\" | string & {}",
+							"required": false,
+							"description": "Anchor target when href is set."
+						},
+						{
+							"name": "rel",
+							"type": "string",
+							"required": false,
+							"description": "Anchor rel when href is set."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Button label; defaults to a standard provider label when provider is specified."
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false,
+							"description": "Additional classes merged onto the button."
 						}
 					]
 				}

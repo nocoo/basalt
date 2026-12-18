@@ -257,6 +257,14 @@ export const REGISTERED_CATALOG_HELPERS: Record<string, string[]> = {
 		"UploadLabels",
 	],
 	"@nocoo/basalt/components/button": ["buttonVariants"],
+	"@nocoo/basalt/components/login-badge": [
+		"LoginBadgeStatusTone",
+		"LoginProviderButton",
+		"LoginProviderButtonProps",
+		"LoginProviderKind",
+		"LoginScreen",
+		"LoginScreenProps",
+	],
 	"@nocoo/basalt/components/command-palette": [
 		"CommandEmpty",
 		"CommandEmptyProps",

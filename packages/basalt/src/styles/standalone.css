@@ -4,11 +4,14 @@
 @layer theme, base, components, utilities;
 @layer theme {
   :root, :host {
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
     --spacing: 0.25rem;
     --container-3xl: 48rem;
     --font-weight-normal: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
+    --tracking-tight: -0.025em;
     --tracking-wider: 0.05em;
     --tracking-widest: 0.1em;
     --animate-spin: spin 1s linear infinite;
@@ -244,6 +247,16 @@
   --basalt-shadow-card-foot: inset 0 -1px 0 0 rgb(0 0 0 / 0.03);
   --basalt-shadow-floating: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 12px 28px -8px rgb(0 0 0 / 0.12);
   --basalt-shadow-modal: 0 8px 24px -6px rgb(0 0 0 / 0.1), 0 24px 60px -18px rgb(0 0 0 / 0.26);
+  --basalt-shadow-badge: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 8px rgb(0 0 0 / 0.04), 0 12px 24px rgb(0 0 0 / 0.06),
+		0 24px 48px rgb(0 0 0 / 0.04), 0 0 0 0.5px rgb(0 0 0 / 0.02), 0 0 60px rgb(0 0 0 / 0.03);
+  --basalt-shadow-badge-slot: inset 0 1.5px 3px rgb(0 0 0 / 0.35), inset 0 -0.5px 1px rgb(255 255 255 / 0.12);
+  --basalt-login-glow: radial-gradient(
+		ellipse 70% 55% at 50% 50%,
+		hsl(var(--basalt-foreground) / 0.045) 0%,
+		hsl(var(--basalt-foreground) / 0.032) 26%,
+		hsl(var(--basalt-foreground) / 0.015) 54%,
+		transparent 100%
+	);
   --basalt-chart-blue: 204 88% 62%;
   --basalt-chart-pink: 345 88% 72%;
   --basalt-chart-green: 113 58% 62%;
@@ -350,6 +363,16 @@
   --basalt-shadow-floating: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 4px 12px -2px rgb(0 0 0 / 0.4),
 		0 16px 32px -8px rgb(0 0 0 / 0.5);
   --basalt-shadow-modal: inset 0 1px 0 0 rgb(255 255 255 / 0.07), 0 24px 60px -18px rgb(0 0 0 / 0.7);
+  --basalt-shadow-badge: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 4px 12px rgb(0 0 0 / 0.32),
+		0 16px 36px rgb(0 0 0 / 0.42), 0 28px 60px rgb(0 0 0 / 0.36);
+  --basalt-shadow-badge-slot: inset 0 1.5px 3px rgb(0 0 0 / 0.55), inset 0 -0.5px 1px rgb(255 255 255 / 0.1);
+  --basalt-login-glow: radial-gradient(
+		ellipse 70% 55% at 50% 50%,
+		hsl(var(--basalt-foreground) / 0.055) 0%,
+		hsl(var(--basalt-foreground) / 0.032) 28%,
+		hsl(var(--basalt-foreground) / 0.014) 56%,
+		transparent 100%
+	);
   --basalt-scrim: 0 0% 0% / 0.6;
   --basalt-well: hsl(var(--basalt-foreground) / 0.1);
   --basalt-meter-track-fill: var(--basalt-well);
@@ -501,6 +524,18 @@
 }
 [data-basalt-surface] > [data-slot="card-well"]:last-child:not([data-outlined]) {
   box-shadow: var(--basalt-shadow-card-foot);
+}
+.basalt-login-badge {
+  width: var(--basalt-space-72);
+  max-width: 100%;
+  min-height: calc(var(--basalt-space-72) * 85.6 / 53.98);
+  box-shadow: var(--basalt-shadow-badge);
+}
+.basalt-login-badge-slot {
+  box-shadow: var(--basalt-shadow-badge-slot);
+}
+.basalt-login-glow {
+  background: var(--basalt-login-glow);
 }
 [data-basalt-table][data-density="compact"] > :where(thead, tbody, tfoot) > tr > :where(th, td), [data-basalt-table][data-density="compact"] > tr > :where(th, td) {
   height: var(--basalt-size-table-row-compact);
@@ -1807,11 +1842,17 @@
   .top-1\/2 {
     top: calc(1 / 2 * 100%);
   }
+  .top-4 {
+    top: calc(var(--spacing) * 4);
+  }
   .top-basalt-card-sm {
     top: var(--basalt-space-card-sm);
   }
   .right-0 {
     right: 0px;
+  }
+  .right-4 {
+    right: calc(var(--spacing) * 4);
   }
   .right-basalt-4 {
     right: var(--basalt-space-4);
@@ -1966,6 +2007,12 @@
   .mt-auto {
     margin-top: auto;
   }
+  .mt-basalt-card {
+    margin-top: var(--basalt-space-card);
+  }
+  .mt-basalt-card-sm {
+    margin-top: var(--basalt-space-card-sm);
+  }
   .mt-basalt-layout {
     margin-top: var(--basalt-space-layout);
   }
@@ -2029,6 +2076,14 @@
   .aspect-square {
     aspect-ratio: 1 / 1;
   }
+  .size-2 {
+    width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 2);
+  }
+  .size-24 {
+    width: calc(var(--spacing) * 24);
+    height: calc(var(--spacing) * 24);
+  }
   .size-basalt-1_5 {
     width: var(--basalt-space-1_5);
     height: var(--basalt-space-1_5);
@@ -2076,6 +2131,12 @@
   .size-full {
     width: 100%;
     height: 100%;
+  }
+  .h-3\.5 {
+    height: calc(var(--spacing) * 3.5);
+  }
+  .h-5 {
+    height: calc(var(--spacing) * 5);
   }
   .h-7 {
     height: calc(var(--spacing) * 7);
@@ -2223,6 +2284,9 @@
   }
   .min-h-dvh {
     min-height: 100dvh;
+  }
+  .w-7 {
+    width: calc(var(--spacing) * 7);
   }
   .w-72 {
     width: calc(var(--spacing) * 72);
@@ -2429,6 +2493,9 @@
   }
   .animate-basalt-spin {
     animation: basalt-spin 1s linear infinite;
+  }
+  .animate-basalt-tab-in {
+    animation: basalt-tab-in var(--basalt-motion-normal) var(--basalt-motion-ease);
   }
   .animate-spin {
     animation: var(--animate-spin);
@@ -2921,6 +2988,12 @@
   .bg-basalt-background {
     background-color: hsl(var(--basalt-background));
   }
+  .bg-basalt-background\/80 {
+    background-color: hsl(var(--basalt-background));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--basalt-background)) 80%, transparent);
+    }
+  }
   .bg-basalt-border {
     background-color: hsl(var(--basalt-border));
   }
@@ -2929,6 +3002,9 @@
   }
   .bg-basalt-control {
     background-color: var(--basalt-control-fill);
+  }
+  .bg-basalt-danger {
+    background-color: hsl(var(--basalt-danger));
   }
   .bg-basalt-danger-solid {
     background-color: hsl(var(--basalt-danger-solid));
@@ -2954,6 +3030,9 @@
   .bg-basalt-muted {
     background-color: hsl(var(--basalt-muted));
   }
+  .bg-basalt-muted-foreground {
+    background-color: hsl(var(--basalt-muted-foreground));
+  }
   .bg-basalt-on-solid {
     background-color: hsl(var(--basalt-on-solid));
   }
@@ -2969,8 +3048,17 @@
   .bg-basalt-secondary {
     background-color: hsl(var(--basalt-secondary));
   }
+  .bg-basalt-secondary\/50 {
+    background-color: hsl(var(--basalt-secondary));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--basalt-secondary)) 50%, transparent);
+    }
+  }
   .bg-basalt-selected {
     background-color: hsl(var(--basalt-selected));
+  }
+  .bg-basalt-success {
+    background-color: hsl(var(--basalt-success));
   }
   .bg-basalt-success-solid {
     background-color: hsl(var(--basalt-success-solid));
@@ -3007,6 +3095,9 @@
   }
   .bg-basalt-tag-warning {
     background-color: var(--basalt-tag-warning);
+  }
+  .bg-basalt-warning {
+    background-color: hsl(var(--basalt-warning));
   }
   .bg-basalt-warning-solid {
     background-color: hsl(var(--basalt-warning-solid));
@@ -3289,6 +3380,9 @@
   .font-basalt-sans {
     font-family: var(--basalt-font-sans);
   }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
   .text-basalt-3xl {
     font-size: var(--basalt-text-3xl);
     line-height: var(--tw-leading, var(--basalt-leading-tight));
@@ -3368,6 +3462,10 @@
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
   }
+  .tracking-tight {
+    --tw-tracking: var(--tracking-tight);
+    letter-spacing: var(--tracking-tight);
+  }
   .tracking-wider {
     --tw-tracking: var(--tracking-wider);
     letter-spacing: var(--tracking-wider);
@@ -3438,6 +3536,18 @@
   }
   .text-basalt-primary-foreground {
     color: hsl(var(--basalt-primary-foreground));
+  }
+  .text-basalt-primary-foreground\/60 {
+    color: hsl(var(--basalt-primary-foreground));
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, hsl(var(--basalt-primary-foreground)) 60%, transparent);
+    }
+  }
+  .text-basalt-primary-foreground\/75 {
+    color: hsl(var(--basalt-primary-foreground));
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, hsl(var(--basalt-primary-foreground)) 75%, transparent);
+    }
   }
   .text-basalt-primary-foreground\/80 {
     color: hsl(var(--basalt-primary-foreground));
@@ -3559,6 +3669,10 @@
   }
   .ring-1 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .ring-2 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-basalt-border {

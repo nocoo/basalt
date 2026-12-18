@@ -491,5 +491,11 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 		"hash": "b291470303692bc2",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/combobox.js.map (sourcesContent[0])"
+	},
+	"login-badge": {
+		"file": "packages/basalt/src/components/login-badge.tsx",
+		"hash": "58a906d63abdee80",
+		"kind": "sourcemap",
+		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/login-badge.js.map (sourcesContent[0])"
 	}
 };

@@ -23,7 +23,7 @@ describe("navigation model", () => {
 	it("maps every catalog entry to an icon without dead planned slugs", () => {
 		const catalogSlugs = CATALOG.map((entry) => entry.slug).sort();
 		expect(Object.keys(CATALOG_ICON_IDS).sort()).toEqual(catalogSlugs);
-		expect(Object.keys(CATALOG_ICON_IDS)).toHaveLength(81);
+		expect(Object.keys(CATALOG_ICON_IDS)).toHaveLength(82);
 	});
 
 	it("keeps routes, titles, and 4-partition IA coherent", () => {
@@ -130,7 +130,7 @@ describe("navigation model", () => {
 		expect(all.templateGroups).toHaveLength(TEMPLATE_NAV_GROUPS.length);
 		expect(all.patterns).toHaveLength(PATTERN_NAV_ITEMS.length);
 		expect(all.foundations).toHaveLength(FOUNDATION_NAV_ITEMS.length);
-		expect(all.catalogEntries).toHaveLength(81);
+		expect(all.catalogEntries).toHaveLength(82);
 
 		const filtered = buildCommandPaletteResults("actions overview");
 		expect(filtered.templateGroups).toEqual([]);

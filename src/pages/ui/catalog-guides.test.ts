@@ -17,7 +17,7 @@ describe("catalog component guides", () => {
 		}
 		expect(mergedSlugs.length).toBe(coreSlugs.length + extendedSlugs.length);
 		expect(new Set(mergedSlugs)).toEqual(new Set(catalogSlugs));
-		expect(mergedSlugs).toHaveLength(81);
+		expect(mergedSlugs).toHaveLength(82);
 	});
 
 	it("provides non-empty guidance and valid slug references for every entry", () => {

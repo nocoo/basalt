@@ -229,6 +229,18 @@
 	--basalt-shadow-card-foot: inset 0 -1px 0 0 rgb(0 0 0 / 0.03);
 	--basalt-shadow-floating: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 12px 28px -8px rgb(0 0 0 / 0.12);
 	--basalt-shadow-modal: 0 8px 24px -6px rgb(0 0 0 / 0.1), 0 24px 60px -18px rgb(0 0 0 / 0.26);
+	--basalt-shadow-badge:
+		0 1px 2px rgb(0 0 0 / 0.06), 0 4px 8px rgb(0 0 0 / 0.04), 0 12px 24px rgb(0 0 0 / 0.06),
+		0 24px 48px rgb(0 0 0 / 0.04), 0 0 0 0.5px rgb(0 0 0 / 0.02), 0 0 60px rgb(0 0 0 / 0.03);
+	--basalt-shadow-badge-slot:
+		inset 0 1.5px 3px rgb(0 0 0 / 0.35), inset 0 -0.5px 1px rgb(255 255 255 / 0.12);
+	--basalt-login-glow: radial-gradient(
+		ellipse 70% 55% at 50% 50%,
+		hsl(var(--basalt-foreground) / 0.045) 0%,
+		hsl(var(--basalt-foreground) / 0.032) 26%,
+		hsl(var(--basalt-foreground) / 0.015) 54%,
+		transparent 100%
+	);
 	/* Match the classic candy swatches; gray and preference ownership stay independent. */
 	--basalt-chart-blue: 204 88% 62%;
 	--basalt-chart-pink: 345 88% 72%;
@@ -342,6 +354,18 @@
 		0 16px 32px -8px rgb(0 0 0 / 0.5);
 	--basalt-shadow-modal:
 		inset 0 1px 0 0 rgb(255 255 255 / 0.07), 0 24px 60px -18px rgb(0 0 0 / 0.7);
+	--basalt-shadow-badge:
+		inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 4px 12px rgb(0 0 0 / 0.32),
+		0 16px 36px rgb(0 0 0 / 0.42), 0 28px 60px rgb(0 0 0 / 0.36);
+	--basalt-shadow-badge-slot:
+		inset 0 1.5px 3px rgb(0 0 0 / 0.55), inset 0 -0.5px 1px rgb(255 255 255 / 0.1);
+	--basalt-login-glow: radial-gradient(
+		ellipse 70% 55% at 50% 50%,
+		hsl(var(--basalt-foreground) / 0.055) 0%,
+		hsl(var(--basalt-foreground) / 0.032) 28%,
+		hsl(var(--basalt-foreground) / 0.014) 56%,
+		transparent 100%
+	);
 	--basalt-scrim: 0 0% 0% / 0.6;
 	--basalt-well: hsl(var(--basalt-foreground) / 0.1);
 	--basalt-meter-track-fill: var(--basalt-well);
@@ -518,6 +542,23 @@
 
 [data-basalt-surface] > [data-slot="card-well"]:last-child:not([data-outlined]) {
 	box-shadow: var(--basalt-shadow-card-foot);
+}
+
+/* ISO/IEC 7810 ID-1 bank card portrait ratio (53.98mm x 85.60mm):
+   min-height keeps exact bank card geometry when compact and expands naturally with forms/errors. */
+.basalt-login-badge {
+	width: var(--basalt-space-72);
+	max-width: 100%;
+	min-height: calc(var(--basalt-space-72) * 85.6 / 53.98);
+	box-shadow: var(--basalt-shadow-badge);
+}
+
+.basalt-login-badge-slot {
+	box-shadow: var(--basalt-shadow-badge-slot);
+}
+
+.basalt-login-glow {
+	background: var(--basalt-login-glow);
 }
 
 [data-basalt-table][data-density="compact"] > :where(thead, tbody, tfoot) > tr > :where(th, td),

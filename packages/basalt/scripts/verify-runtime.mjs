@@ -15,7 +15,16 @@ if (!existsSync(baselinePath)) {
 }
 
 const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
-const forbidden = ["AppHeader", "AppMain", "AppShell", "AppSkipLink", "LoadingScreen"];
+const forbidden = [
+	"AppHeader",
+	"AppMain",
+	"AppShell",
+	"AppSkipLink",
+	"LoadingScreen",
+	"LoginBadge",
+	"LoginProviderButton",
+	"LoginScreen",
+];
 const required = ["Button", "ThemeProvider", "ThemeToggle", "Toaster", "LinkProvider"];
 
 function assertDist(url, suffix) {

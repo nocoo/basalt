@@ -289,29 +289,31 @@ export const TEMPLATE_MANIFEST: readonly TemplateMetadata[] = [
 		slug: "visitor-login",
 		category: "standalone",
 		featured: true,
-		heightRem: 42,
+		heightRem: 52,
 		fileName: "VisitorLoginTemplate.tsx",
 		title: "Visitor login",
-		description: "A compact sign-in badge with optional verification.",
+		description:
+			"A bank-card-proportioned visitor badge with OAuth providers and optional verification.",
 		parts: [
 			{
 				id: "login-brand",
 				label: "Identity header",
 				summary:
-					"High-contrast primary brand strip introducing the workspace authentication badge.",
-				components: ["layer-card"],
+					"Primary brand strip with lanyard slot, workspace name, role tag, and badge barcode inside LoginBadge.",
+				components: ["login-badge"],
 			},
 			{
 				id: "login-form",
-				label: "Credentials & 2FA form",
-				summary: "Accessible email, password, and conditional one-time verification code inputs.",
-				components: ["label", "input", "switch", "button"],
+				label: "Providers & 2FA form",
+				summary:
+					"Low-key LoginProviderButton actions paired with accessible email, password, and conditional verification inputs.",
+				components: ["login-badge", "label", "input", "switch", "button"],
 			},
 			{
 				id: "login-footer",
-				label: "Security notice footer",
-				summary: "Quiet footer slot clarifying session boundary and compliance messaging.",
-				components: ["layer-card"],
+				label: "Status strip",
+				summary: "Quiet bottom status bar clarifying provider or environment boundary.",
+				components: ["login-badge"],
 			},
 		],
 		customizeSteps: [

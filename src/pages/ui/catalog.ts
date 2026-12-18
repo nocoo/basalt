@@ -777,6 +777,15 @@ export const CATALOG: CatalogEntry[] = [
 		kind: "stable",
 		category: "action",
 	},
+	{
+		slug: "login-badge",
+		name: "Login Badge",
+		exportName: "LoginBadge",
+		importPath: "@nocoo/basalt/components/login-badge",
+		hasRootBarrel: false,
+		kind: "catalog",
+		category: "card",
+	},
 ];
 
 export const CATALOG_BY_SLUG = new Map(CATALOG.map((entry) => [entry.slug, entry]));

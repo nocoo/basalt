@@ -8,6 +8,7 @@ import { CHART_EXAMPLES } from "../../examples/chart";
 import { DATA_TABLE_EXAMPLES } from "../../examples/data-table";
 import { DESCRIPTION_LIST_EXAMPLES } from "../../examples/description-list";
 import { GRID_EXAMPLES } from "../../examples/grid";
+import { LOGIN_BADGE_EXAMPLES } from "../../examples/login-badge";
 import { PAGE_HEADER_EXAMPLES } from "../../examples/page-header";
 import { RESOURCE_LIST_EXAMPLES } from "../../examples/resource-list";
 import { RESPONSIVE_MASTER_DETAIL_EXAMPLES } from "../../examples/responsive-master-detail";
@@ -19,6 +20,7 @@ import { API as chartApi } from "../../generated/catalog-api/chart";
 import { API as dataTableApi } from "../../generated/catalog-api/data-table";
 import { API as descriptionListApi } from "../../generated/catalog-api/description-list";
 import { API as gridApi } from "../../generated/catalog-api/grid";
+import { API as loginBadgeApi } from "../../generated/catalog-api/login-badge";
 import { API as pageHeaderApi } from "../../generated/catalog-api/page-header";
 import { API as resourceListApi } from "../../generated/catalog-api/resource-list";
 import { API as responsiveMasterDetailApi } from "../../generated/catalog-api/responsive-master-detail";
@@ -265,5 +267,20 @@ export default function Example() {
 			api: resourceListApi,
 		},
 		examples: RESOURCE_LIST_EXAMPLES,
+	},
+	"login-badge": {
+		docs: {
+			description:
+				"Bank-card-proportioned visitor authentication badge with site-accent brand header, barcode, quiet LoginProviderButton actions, error Banner, and optional status strip.",
+			usage: LOGIN_BADGE_EXAMPLES[0].code,
+			variants: [],
+			api: loginBadgeApi,
+			provenance: provenanceFromLegacy({
+				repo: "larky",
+				sha: "45d86b9d",
+				file: "packages/web/src/components/LoginBadge.tsx",
+			}),
+		},
+		examples: LOGIN_BADGE_EXAMPLES,
 	},
 });

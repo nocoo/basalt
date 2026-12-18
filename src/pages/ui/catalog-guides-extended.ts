@@ -359,4 +359,13 @@ export const CATALOG_GUIDES_EXTENDED: Readonly<Record<string, CatalogComponentGu
 		placement:
 			"Inside ContentIsland (L1), keeping business queries, selection state, and mutations in the page ViewModel.",
 	},
+	"login-badge": {
+		useWhen:
+			"Rendering a standalone authentication gate outside AppShell with a bank-card-proportioned visitor badge, site-accent header strip, low-key provider actions, and optional status bar.",
+		avoidWhen:
+			"Building an in-app settings form or dashboard page inside ContentIsland, or placing high-saturation primary buttons in the badge body.",
+		instead: "layer-card",
+		placement:
+			"As the centered child of LoginScreen on a dedicated /login or session-gate route outside Sidebar and ContentIsland.",
+	},
 };

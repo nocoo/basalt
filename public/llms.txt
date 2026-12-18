@@ -12,7 +12,7 @@ Fetch raw Markdown directly instead of scraping HTML:
 - Component pages: `https://basaltui.com/ui/<slug>.md`
 - Category overviews: `https://basaltui.com/ui/overview/<category>.md`
 - Application templates: `https://basaltui.com/templates/<slug>.md`
-- [UI index (Markdown)](https://basaltui.com/ui.md): All 81 components grouped by category
+- [UI index (Markdown)](https://basaltui.com/ui.md): All 82 components grouped by category
 - [Templates index (Markdown)](https://basaltui.com/templates.md): All 7 page templates
 - [Markdown route catalog](https://basaltui.com/md-catalog.json): Machine-readable index of all Markdown routes
 

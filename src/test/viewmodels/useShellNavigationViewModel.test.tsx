@@ -42,7 +42,7 @@ describe("useShellNavigationViewModel", () => {
 		});
 
 		expect(result.current.title).toBe("Analytics overview");
-		expect(result.current.commandResults.catalogEntries).toHaveLength(81);
+		expect(result.current.commandResults.catalogEntries).toHaveLength(82);
 		expect(result.current.patternNavItems).toHaveLength(4);
 		expect(result.current.foundationNavItems).toHaveLength(5);
 		expect(result.current.libraryIndexItem.path).toBe("/ui");
