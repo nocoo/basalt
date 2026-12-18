@@ -5,11 +5,11 @@ export async function assertConsumerTemplates(page: Page, url: string) {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto(`${url}/template`);
 	await page.getByRole("heading", { name: "Welcome back" }).waitFor();
-	const card = page.locator("main [data-basalt-surface]").first();
-	assert.equal(await card.evaluate((node) => getComputedStyle(node).maxWidth), "288px");
+	const card = page.locator('main [data-slot="login-badge"]').first();
+	assert.equal(await card.evaluate((node) => getComputedStyle(node).width), "256px");
 	await page.getByLabel("Email").fill("visitor@example.com");
 	await page.getByLabel("Password").fill("password");
-	await page.getByRole("button", { name: "Sign in" }).click();
+	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	await page
 		.getByRole("status")
 		.getByText(/No credentials were sent/)

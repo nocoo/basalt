@@ -199,7 +199,7 @@ export async function assertTemplatesShowcase(page: Page, baseUrl: string) {
 	await page.getByLabel("Password").fill("demo-only");
 	await page.getByRole("switch", { name: "Use verification code" }).click();
 	await page.getByLabel("Verification code", { exact: true }).fill("123456");
-	await page.getByRole("button", { name: "Sign in" }).click();
+	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	await page.getByRole("status").getByText("Demo verified. No credentials were sent.").waitFor();
 	await page.goto(`${baseUrl}/view/document-page`);
 	await page.getByRole("heading", { name: "Terms of Service" }).waitFor();
