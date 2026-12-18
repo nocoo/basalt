@@ -64,10 +64,13 @@ function shellRuntimeChunk(id: string): string | undefined {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(() => {
+export default defineConfig(({ command, isPreview }) => {
 	// @cloudflare/config requires Node.js (throws under Bun), and Vitest tests use
 	// Vite's runnable Node `ssr` environment via `server.ssrLoadModule(...)`.
+	// During `vite` dev, the edge Worker stamps production hash-only CSP headers that
+	// block Vite's injected `/@react-refresh` inline script, leaving routes blank.
 	const useCloudflare =
+		(command === "build" || Boolean(isPreview)) &&
 		!process.versions.bun &&
 		!process.env.VITEST &&
 		process.env.BASALT_DISABLE_CLOUDFLARE_PLUGIN !== "1";
