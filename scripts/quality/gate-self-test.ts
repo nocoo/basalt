@@ -879,7 +879,7 @@ function workflowContractProbe() {
 	const files = readdirSync(workflowsDir)
 		.filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"))
 		.sort();
-	const baseCiPin = "88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26";
+	const baseCiPin = "a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27";
 	const unpinned: string[] = [];
 	for (const file of files) {
 		const lines = readFileSync(join(workflowsDir, file), "utf8").split("\n");
@@ -893,7 +893,7 @@ function workflowContractProbe() {
 	record(
 		"workflow-base-ci-pin",
 		unpinned.length === 0,
-		unpinned.length ? `unpinned: ${unpinned.join(",")}` : "all base-ci refs pinned to v2026.26",
+		unpinned.length ? `unpinned: ${unpinned.join(",")}` : "all base-ci refs pinned to v2026.27",
 	);
 
 	const qualitySlots = readFileSync(join(workflowsDir, "quality-slots.yml"), "utf8");

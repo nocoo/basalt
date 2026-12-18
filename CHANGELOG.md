@@ -11,6 +11,12 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.6.6] - 2026-12-19
+
+### Changed
+
+- Upgrade CI Node.js to 26.15.1 (CVE-2026-143945) and base-ci to v2026.27
+
 ## [3.6.5] - 2026-12-18
 
 ### Added
