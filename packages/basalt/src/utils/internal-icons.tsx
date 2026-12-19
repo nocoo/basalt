@@ -66,6 +66,13 @@ export const ArrowUp = /* @__PURE__ */ createIcon(
 		<path d="M12 19V5" />
 	</>,
 );
+export const ArrowUpRight = /* @__PURE__ */ createIcon(
+	"ArrowUpRight",
+	<>
+		<path d="M7 7h10v10" />
+		<path d="M7 17 17 7" />
+	</>,
+);
 export const ArrowUpDown = /* @__PURE__ */ createIcon(
 	"ArrowUpDown",
 	<>
@@ -92,6 +99,13 @@ export const ChevronsRight = /* @__PURE__ */ createIcon(
 	<>
 		<path d="m6 17 5-5-5-5" />
 		<path d="m13 17 5-5-5-5" />
+	</>,
+);
+export const ChevronsUpDown = /* @__PURE__ */ createIcon(
+	"ChevronsUpDown",
+	<>
+		<path d="m7 15 5 5 5-5" />
+		<path d="m7 9 5-5 5 5" />
 	</>,
 );
 export const Circle = /* @__PURE__ */ createIcon("Circle", <circle cx="12" cy="12" r="10" />);

@@ -2,15 +2,19 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { LinkProvider } from "../providers/link";
+import { DropdownMenuItem } from "./dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./sheet";
 import {
 	ContentIsland,
 	SIDEBAR_DEFAULT_WIDTH_PX,
 	Sidebar,
+	SidebarAction,
 	SidebarBrand,
+	SidebarCard,
 	SidebarDrawer,
 	SidebarFooter,
 	SidebarGroup,
+	SidebarGroupAction,
 	SidebarHeader,
 	SidebarIconItem,
 	type SidebarIconItemProps,
@@ -20,6 +24,8 @@ import {
 	SidebarPartition,
 	SidebarProvider,
 	SidebarSearch,
+	SidebarSubList,
+	SidebarSwitcher,
 	SidebarToggle,
 	SidebarUser,
 	useSidebar,
@@ -1174,6 +1180,477 @@ describe("ContentIsland", () => {
 			"md:p-basalt-layout-lg",
 			"lg:px-basalt-layout-xl",
 			"md:rounded-basalt-island",
+		);
+	});
+});
+
+describe("Sidebar extracted controls and fixes", () => {
+	it("persists uncontrolled collapsed state with storageKey and handles legacy values", () => {
+		const key = "basalt-test-sidebar-collapsed";
+		window.localStorage.setItem(key, "1");
+		function Probe() {
+			const { collapsed, railCollapsed, setCollapsed } = useSidebar();
+			return (
+				<button type="button" onClick={() => setCollapsed(!collapsed)}>
+					{collapsed ? "collapsed" : "expanded"}:{railCollapsed ? "rail" : "full"}
+				</button>
+			);
+		}
+		const { unmount } = render(
+			<SidebarProvider storageKey={key}>
+				<Probe />
+			</SidebarProvider>,
+		);
+		const btn = screen.getByRole("button");
+		expect(btn).toHaveTextContent("collapsed:rail");
+		fireEvent.click(btn);
+		expect(btn).toHaveTextContent("expanded:full");
+		expect(window.localStorage.getItem(key)).toBe("false");
+		unmount();
+
+		window.localStorage.setItem(key, "invalid");
+		render(
+			<SidebarProvider storageKey={key} defaultCollapsed={false}>
+				<Probe />
+			</SidebarProvider>,
+		);
+		expect(screen.getByRole("button")).toHaveTextContent("expanded:full");
+		window.localStorage.removeItem(key);
+	});
+
+	it("hides the inherited Sheet close button in SidebarDrawer by default and allows opt-in", async () => {
+		const { rerender } = render(
+			<SidebarDrawer open>
+				<Sidebar resizable={false}>
+					<SidebarHeader>
+						<SidebarBrand
+							logo={<span>B</span>}
+							name="Basalt"
+							action={<SidebarToggle mode="dismiss" />}
+						/>
+					</SidebarHeader>
+				</Sidebar>
+			</SidebarDrawer>,
+		);
+		expect(
+			document.querySelector('[data-slot="sidebar-drawer"] > [data-slot="sheet-close"]'),
+		).toBeNull();
+		rerender(
+			<SidebarDrawer open showCloseButton>
+				<Sidebar resizable={false}>
+					<SidebarNav>Body</SidebarNav>
+				</Sidebar>
+			</SidebarDrawer>,
+		);
+		await waitFor(() =>
+			expect(
+				document.querySelector('[data-slot="sidebar-drawer"] > [data-slot="sheet-close"]'),
+			).not.toBeNull(),
+		);
+	});
+
+	it("keeps SidebarPartition and SidebarGroup visible while a collapsed rail peeks", () => {
+		render(
+			<SidebarProvider defaultCollapsed peek>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarPartition count={3} action={<button type="button">+</button>}>
+							Workspace
+						</SidebarPartition>
+						<SidebarGroup label="Projects" count={2}>
+							<SidebarItem icon={<span>I</span>} label="Inbox" />
+						</SidebarGroup>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: "Projects" })).not.toBeInTheDocument();
+		const aside = document.querySelector("[data-basalt-sidebar]");
+		if (!aside) throw new Error("expected sidebar aside");
+		fireEvent.mouseEnter(aside);
+		expect(screen.getByText("Workspace")).toBeVisible();
+		expect(screen.getByText("3")).toBeVisible();
+		expect(screen.getByRole("button", { name: /Projects/ })).toBeVisible();
+		expect(screen.getByText("2")).toBeVisible();
+		fireEvent.mouseLeave(aside);
+		expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
+	});
+
+	it("supports controlled open state, static mode, hover chevron, and SidebarGroupAction", () => {
+		const onOpenChange = vi.fn();
+		const { rerender } = render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarGroup
+							label="Saved"
+							open={false}
+							onOpenChange={onOpenChange}
+							chevronVisibility="hover"
+							count={4}
+							action={<SidebarGroupAction aria-label="Add saved">+</SidebarGroupAction>}
+						>
+							<SidebarItem label="Hidden child" />
+						</SidebarGroup>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.queryByText("Hidden child")).not.toBeInTheDocument();
+		const trigger = screen.getByRole("button", { name: /Saved/ });
+		expect(trigger.closest('[data-slot="sidebar-group"]')).toHaveAttribute("data-chevron", "hover");
+		fireEvent.click(trigger);
+		expect(onOpenChange).toHaveBeenCalledWith(true);
+		expect(screen.getByRole("button", { name: "Add saved" })).toHaveAttribute(
+			"data-slot",
+			"sidebar-group-action-button",
+		);
+		rerender(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarGroup
+							label="Static"
+							collapsible={false}
+							count={5}
+							action={<SidebarGroupAction aria-label="Static action">+</SidebarGroupAction>}
+						>
+							<SidebarItem label="Always visible" />
+						</SidebarGroup>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.getByText("Static")).toBeVisible();
+		expect(screen.getByText("5")).toBeVisible();
+		expect(screen.getByText("Always visible")).toBeVisible();
+		expect(screen.queryByRole("button", { name: /Static$/ })).not.toBeInTheDocument();
+	});
+
+	it("registers global keyboard shortcuts in SidebarSearch when registerShortcut is enabled", () => {
+		const onClick = vi.fn();
+		render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarSearch shortcut="⌘K" registerShortcut onClick={onClick}>
+							Search
+						</SidebarSearch>
+						<input aria-label="Field" />
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		fireEvent.keyDown(document, { key: "k", metaKey: true });
+		expect(onClick).toHaveBeenCalledTimes(1);
+		fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+		expect(onClick).toHaveBeenCalledTimes(2);
+		fireEvent.keyDown(document, { key: "k", altKey: true, metaKey: true });
+		expect(onClick).toHaveBeenCalledTimes(2);
+
+		const onSlash = vi.fn();
+		render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarSearch shortcut="/" registerShortcut onClick={onSlash}>
+							Find
+						</SidebarSearch>
+						<input aria-label="Typing" />
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		fireEvent.keyDown(screen.getByRole("textbox", { name: "Typing" }), { key: "/" });
+		expect(onSlash).not.toHaveBeenCalled();
+		fireEvent.keyDown(document, { key: "/" });
+		expect(onSlash).toHaveBeenCalledTimes(1);
+	});
+
+	it("renders structured SidebarItem adornments, sibling actions, and auto-collapses with tooltip and dot", async () => {
+		const onAction = vi.fn();
+		const { rerender } = render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem
+							href="/inbox"
+							icon={<span>I</span>}
+							label="Inbox"
+							subtitle="Team queue"
+							count={6}
+							countTone="attention"
+							badge="Beta"
+							badgeTone="info"
+							shortcut="⌘J"
+							dot="success"
+							external
+							active
+							variant="primary"
+							actions={
+								<button type="button" onClick={onAction}>
+									More
+								</button>
+							}
+						/>
+						<SidebarItem icon={<span>S</span>} label="Syncing" count={12} loading />
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const row = document.querySelector('[data-slot="sidebar-item-row"]');
+		if (!row) throw new Error("expected sidebar item row");
+		const link = screen.getByRole("link", { name: /Inbox/ });
+		const more = screen.getByRole("button", { name: "More" });
+		expect(row).toHaveAttribute("data-hover-selected", "true");
+		expect(link).not.toContainElement(more);
+		expect(screen.getByText("Team queue")).toBeVisible();
+		expect(screen.getByText("6")).toHaveClass("bg-basalt-foreground");
+		expect(screen.getByText("Beta")).toBeVisible();
+		expect(screen.getByText("⌘J")).toBeVisible();
+		expect(document.querySelector('[data-slot="sidebar-status-dot"]')).toHaveAttribute(
+			"data-tone",
+			"success",
+		);
+		fireEvent.click(more);
+		expect(onAction).toHaveBeenCalledTimes(1);
+		expect(screen.queryByText("12")).not.toBeInTheDocument();
+
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem
+							href="/inbox"
+							icon={<span>I</span>}
+							label="Inbox"
+							count={6}
+							dot="warning"
+							actions={<button type="button">More</button>}
+						/>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const collapsedLink = screen.getByRole("link", { name: "Inbox" });
+		expect(collapsedLink).toHaveClass("w-basalt-control");
+		expect(screen.queryByRole("button", { name: "More" })).not.toBeInTheDocument();
+		expect(collapsedLink.querySelector('[data-slot="sidebar-status-dot"]')).toHaveAttribute(
+			"data-tone",
+			"warning",
+		);
+		fireEvent.focus(collapsedLink);
+		const tip = await screen.findByRole("tooltip");
+		expect(tip).toHaveTextContent("Inbox · 6");
+	});
+
+	it("renders SidebarAction, SidebarSwitcher, SidebarSubList, and SidebarCard across expanded and collapsed states", async () => {
+		const onAction = vi.fn();
+		const onCard = vi.fn();
+		const { rerender } = render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarSwitcher icon={<span>W</span>} label="Acme" subtitle="Production" />
+						<SidebarAction icon={<span>+</span>} variant="dashed" shortcut="⌘N" onClick={onAction}>
+							New item
+						</SidebarAction>
+						<SidebarSubList>
+							<SidebarItem label="Sub" />
+						</SidebarSubList>
+					</SidebarNav>
+					<SidebarFooter>
+						<SidebarCard
+							collapsedIcon={<span>R</span>}
+							dot="success"
+							tooltip="Runtime healthy"
+							onClick={onCard}
+						>
+							Healthy
+						</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.getByRole("button", { name: /Acme/ })).toHaveAttribute(
+			"data-slot",
+			"sidebar-switcher",
+		);
+		expect(screen.getByText("Production")).toBeVisible();
+		fireEvent.click(screen.getByRole("button", { name: /New item/ }));
+		expect(onAction).toHaveBeenCalledTimes(1);
+		expect(document.querySelector('[data-slot="sidebar-sub-list"]')).toBeVisible();
+		fireEvent.click(screen.getByRole("button", { name: "Healthy" }));
+		expect(onCard).toHaveBeenCalledTimes(1);
+
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarSwitcher icon={<span>W</span>} label="Acme" subtitle="Production" />
+						<SidebarAction icon={<span>+</span>} href="/new" shortcut="⌘N">
+							New item
+						</SidebarAction>
+						<SidebarSubList>
+							<SidebarItem label="Sub" />
+						</SidebarSubList>
+					</SidebarNav>
+					<SidebarFooter>
+						<SidebarCard
+							collapsedIcon={<span>R</span>}
+							dot="success"
+							tooltip="Runtime healthy"
+							onClick={onCard}
+						>
+							Healthy
+						</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(document.querySelector('[data-slot="sidebar-sub-list"]')).toBeNull();
+		const actionLink = screen.getByRole("link", { name: "New item" });
+		expect(actionLink).toHaveAttribute("href", "/new");
+		fireEvent.focus(screen.getByRole("button", { name: "Acme" }));
+		expect(await screen.findByRole("tooltip")).toHaveTextContent("Acme · Production");
+		const beacon = screen.getByRole("button", { name: "Runtime healthy" });
+		expect(beacon).toHaveAttribute("data-collapsed");
+		expect(beacon.querySelector('[data-slot="sidebar-status-dot"]')).toHaveAttribute(
+			"data-tone",
+			"success",
+		);
+	});
+
+	it("renders SidebarCard as a static div or hides it when collapsed without collapsedIcon", () => {
+		const { rerender } = render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarCard>Status info</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.getByText("Status info")).toHaveAttribute("data-slot", "sidebar-card");
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarCard>Status info</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.queryByText("Status info")).not.toBeInTheDocument();
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarCard collapsedIcon={<span>R</span>}>Status info</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(document.querySelector('[data-slot="sidebar-card"]')).toHaveAttribute("data-collapsed");
+	});
+
+	it("supports SidebarUser subtitle, signOutDisabled, and expanded/collapsed account menu", async () => {
+		const onSignOut = vi.fn();
+		const { rerender } = render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser
+							name="Ada"
+							subtitle="Admin"
+							email="ada@example.com"
+							onSignOut={onSignOut}
+							signOutDisabled
+						/>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.getByText("Admin")).toBeVisible();
+		expect(screen.queryByText("ada@example.com")).not.toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Sign out" })).toBeDisabled();
+
+		rerender(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser
+							name="Ada"
+							subtitle="Admin"
+							avatar={<span>AV</span>}
+							menu={<DropdownMenuItem onSelect={onSignOut}>Sign out</DropdownMenuItem>}
+						/>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const trigger = screen.getByRole("button", { name: /Ada/ });
+		fireEvent.pointerDown(trigger, { button: 0 });
+		fireEvent.click(trigger);
+		const menuItem = await screen.findByRole("menuitem", { name: "Sign out" });
+		fireEvent.click(menuItem);
+		expect(onSignOut).toHaveBeenCalledTimes(1);
+
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser
+							name="Ada"
+							subtitle="Admin"
+							avatar={<span>AV</span>}
+							menu={<DropdownMenuItem onSelect={onSignOut}>Sign out</DropdownMenuItem>}
+						/>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const avatarButton = screen.getByRole("button", { name: "Ada" });
+		fireEvent.pointerDown(avatarButton, { button: 0 });
+		fireEvent.click(avatarButton);
+		expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeVisible();
+	});
+
+	it("marks Sidebar with data-nav-overflow when SidebarNav has content below the fold", () => {
+		render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem label="Top" />
+					</SidebarNav>
+					<SidebarFooter>Footer</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const aside = document.querySelector("[data-basalt-sidebar]");
+		const nav = document.querySelector('[data-slot="sidebar-nav"]');
+		if (!aside || !nav) throw new Error("expected sidebar aside and nav");
+		Object.defineProperty(nav, "scrollHeight", { configurable: true, value: 600 });
+		Object.defineProperty(nav, "clientHeight", { configurable: true, value: 300 });
+		Object.defineProperty(nav, "scrollTop", { configurable: true, writable: true, value: 0 });
+		fireEvent.scroll(nav);
+		expect(aside).toHaveAttribute("data-nav-overflow");
+		Object.defineProperty(nav, "scrollTop", { configurable: true, writable: true, value: 300 });
+		fireEvent.scroll(nav);
+		expect(aside).not.toHaveAttribute("data-nav-overflow");
+	});
+
+	it("renders a corner dot on SidebarIconItem", () => {
+		render(
+			<SidebarIconItem dot="danger" aria-label="Alerts">
+				<span>A</span>
+			</SidebarIconItem>,
+		);
+		const btn = screen.getByRole("button", { name: "Alerts" });
+		expect(btn.querySelector('[data-slot="sidebar-status-dot"]')).toHaveAttribute(
+			"data-tone",
+			"danger",
 		);
 	});
 });

@@ -10,20 +10,32 @@ import {
 	type RefObject,
 	useCallback,
 	useContext,
+	useEffect,
 	useLayoutEffect,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from "react";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
-import { ChevronUp, LogOut, PanelLeft, Search } from "../utils/internal-icons";
+import {
+	ArrowUpRight,
+	ChevronsUpDown,
+	ChevronUp,
+	Loader2,
+	LogOut,
+	PanelLeft,
+	Search,
+} from "../utils/internal-icons";
 import { NAV_ITEM_CLASS, NAV_LIST_CLASS, NAV_ROW_CLASS } from "../utils/navigation";
 import { FOCUS_INSET, OVERLAY_LAYER, OVERLAY_MOTION } from "../utils/overlay";
+import { createPreferenceStore } from "../utils/preference-store";
 import { useHoverHighlight } from "../utils/use-hover-highlight";
-import { Badge } from "./badge";
+import { Badge, type BadgeTone, type BadgeVariant } from "./badge";
 import { Button, type ButtonProps, LinkButton } from "./button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible";
 import { Dialog, DialogOverlay, DialogPortal } from "./dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdown-menu";
 import { Kbd } from "./kbd";
 import { Link } from "./link";
 import {
@@ -38,12 +50,21 @@ import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
 export type SidebarSide = "left" | "right";
+export type SidebarDotTone = "neutral" | "info" | "success" | "warning" | "danger";
+export type SidebarDot = boolean | SidebarDotTone;
+export type SidebarItemVariant = "default" | "primary";
+export type SidebarCountTone = "neutral" | "attention";
+export type SidebarActionVariant = "primary" | "secondary" | "outline" | "dashed";
 
 export interface SidebarContextValue {
 	/**
 	 * Whether the sidebar is currently collapsed.
 	 */
 	collapsed: boolean;
+	/**
+	 * Whether the sidebar is effectively rendered as a collapsed icon rail (`collapsed && !(peek && peeking)`).
+	 */
+	railCollapsed: boolean;
 	/**
 	 * Callback to update the collapsed state.
 	 */
@@ -88,6 +109,55 @@ export interface SidebarContextValue {
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
 
+function isRailCollapsed(context: SidebarContextValue | null): boolean {
+	return Boolean(context?.collapsed && !(context.peek && context.peeking));
+}
+
+function getTooltipSide(context: SidebarContextValue | null): "left" | "right" {
+	return context?.side === "right" ? "left" : "right";
+}
+
+const DOT_TONE_CLASS: Record<SidebarDotTone, string> = {
+	neutral: "bg-basalt-muted-foreground",
+	info: "bg-basalt-info-solid",
+	success: "bg-basalt-success-solid",
+	warning: "bg-basalt-warning-solid",
+	danger: "bg-basalt-danger-solid",
+};
+
+function resolveDotTone(dot: SidebarDot | undefined): SidebarDotTone | null {
+	if (!dot) return null;
+	return dot === true ? "info" : dot;
+}
+
+function SidebarStatusDot({
+	dot,
+	corner = false,
+	className,
+}: {
+	dot: SidebarDot | undefined;
+	corner?: boolean;
+	className?: string;
+}) {
+	const tone = resolveDotTone(dot);
+	if (!tone) return null;
+	return (
+		<span
+			data-slot="sidebar-status-dot"
+			data-tone={tone}
+			aria-hidden="true"
+			className={cn(
+				"shrink-0 rounded-basalt-full",
+				DOT_TONE_CLASS[tone],
+				corner
+					? "pointer-events-none absolute top-basalt-space-sm right-basalt-space-sm size-basalt-1_5 ring-2 ring-basalt-background"
+					: "size-basalt-1_5",
+				className,
+			)}
+		/>
+	);
+}
+
 /**
  * Accesses the sidebar context value. Must be used within a `SidebarProvider`; throws an error if called outside.
  * Returns the active sidebar state and control callbacks.
@@ -98,6 +168,16 @@ export function useSidebar(): SidebarContextValue {
 		throw new Error("useSidebar must be used within SidebarProvider");
 	}
 	return context;
+}
+
+type StoredCollapsed = "true" | "false" | "1" | "0";
+
+function isStoredCollapsed(value: unknown): value is StoredCollapsed {
+	return value === "true" || value === "false" || value === "1" || value === "0";
+}
+
+function normalizeStoredCollapsed(value: StoredCollapsed): StoredCollapsed {
+	return value === "true" || value === "1" ? "true" : "false";
 }
 
 export type SidebarProviderProps = {
@@ -114,6 +194,11 @@ export type SidebarProviderProps = {
 	 * Called when the collapsed state changes.
 	 */
 	onCollapsedChange?: (collapsed: boolean) => void;
+	/**
+	 * Optional `localStorage` key to persist the uncontrolled collapsed state safely across reloads and tabs.
+	 * SSR-safe: hydrates to `defaultCollapsed` on the server before reading storage on the client.
+	 */
+	storageKey?: string;
 	/**
 	 * Which edge the sidebar occupies.
 	 * @default left
@@ -149,6 +234,7 @@ export function SidebarProvider({
 	collapsed,
 	defaultCollapsed = false,
 	onCollapsedChange,
+	storageKey,
 	side = "left",
 	loading = false,
 	peek = false,
@@ -156,16 +242,37 @@ export function SidebarProvider({
 	defaultWidth = SIDEBAR_DEFAULT_WIDTH_PX,
 	children,
 }: SidebarProviderProps) {
-	const [uncontrolled, setUncontrolled] = useState(defaultCollapsed);
-	const [peeking, setPeeking] = useState(false);
+	const persist = Boolean(storageKey);
+	const defaultStored: StoredCollapsed = defaultCollapsed ? "true" : "false";
+	const [store] = useState(() =>
+		createPreferenceStore<StoredCollapsed>({
+			storageKey: storageKey ?? "",
+			defaultValue: defaultStored,
+			persist,
+			isValid: isStoredCollapsed,
+			normalize: normalizeStoredCollapsed,
+			eventName: "basalt:sidebar-collapsed-change",
+		}),
+	);
+	useEffect(() => {
+		store.updateConfig({
+			storageKey: storageKey ?? "",
+			defaultValue: defaultStored,
+			persist,
+		});
+	}, [store, storageKey, defaultStored, persist]);
+	const getServerSnapshot = useCallback(() => defaultStored, [defaultStored]);
+	const stored = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
 	const [width, setWidthState] = useState(() => clampSidebarWidth(defaultWidth));
 	const setWidth = useCallback((next: number) => {
 		setWidthState(clampSidebarWidth(next));
 	}, []);
+	const [peeking, setPeeking] = useState(false);
 	const lastFocusRef = useRef<HTMLElement | null>(null);
-	const prevCollapsed = useRef(collapsed ?? defaultCollapsed);
+	const resolved = collapsed ?? stored === "true";
+	const railCollapsed = resolved && !(peek && peeking);
+	const prevCollapsed = useRef(resolved);
 	const prevOverlay = useRef(overlay);
-	const resolved = collapsed ?? uncontrolled;
 	useLayoutEffect(() => {
 		if (
 			overlay &&
@@ -184,16 +291,17 @@ export function SidebarProvider({
 				lastFocusRef.current = document.activeElement;
 			}
 			if (collapsed === undefined) {
-				setUncontrolled(next);
+				store.setValue(next ? "true" : "false");
 			}
 			onCollapsedChange?.(next);
 		},
-		[collapsed, onCollapsedChange],
+		[collapsed, onCollapsedChange, store],
 	);
 	return (
 		<SidebarContext.Provider
 			value={{
 				collapsed: resolved,
+				railCollapsed,
 				setCollapsed,
 				side,
 				loading,
@@ -242,9 +350,11 @@ function SidebarResize({
 	width: number;
 	onWidth: (next: number) => void;
 }) {
+	const [resizing, setResizing] = useState(false);
 	const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
 		event.preventDefault();
 		event.currentTarget.setPointerCapture(event.pointerId);
+		setResizing(true);
 		const startX = event.clientX;
 		const startWidth = width;
 		const target = event.currentTarget;
@@ -253,6 +363,7 @@ function SidebarResize({
 			onWidth(clampSidebarWidth(startWidth + delta));
 		};
 		const onUp = () => {
+			setResizing(false);
 			target.removeEventListener("pointermove", onMove);
 			target.removeEventListener("pointerup", onUp);
 			target.removeEventListener("pointercancel", onUp);
@@ -264,6 +375,8 @@ function SidebarResize({
 	return (
 		<div
 			role="separator"
+			data-slot="sidebar-resize"
+			data-resizing={resizing ? "" : undefined}
 			aria-orientation="vertical"
 			aria-valuenow={width}
 			aria-valuemin={180}
@@ -288,6 +401,42 @@ function SidebarResize({
 	);
 }
 
+function useNavOverflow(rootRef: RefObject<HTMLElement | null>) {
+	useEffect(() => {
+		const root = rootRef.current;
+		if (!root) return;
+		const nav = root.querySelector<HTMLElement>('[data-slot="sidebar-nav"]');
+		if (!nav) {
+			root.removeAttribute("data-nav-overflow");
+			return;
+		}
+		const update = () => {
+			const hasMoreBelow =
+				nav.scrollHeight > nav.clientHeight + 1 &&
+				nav.scrollTop + nav.clientHeight < nav.scrollHeight - 1;
+			if (hasMoreBelow) {
+				root.setAttribute("data-nav-overflow", "");
+			} else {
+				root.removeAttribute("data-nav-overflow");
+			}
+		};
+		update();
+		nav.addEventListener("scroll", update, { passive: true });
+		const resizeObserver =
+			typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+		resizeObserver?.observe(nav);
+		const mutationObserver =
+			typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null;
+		mutationObserver?.observe(nav, { childList: true, subtree: true });
+		return () => {
+			nav.removeEventListener("scroll", update);
+			resizeObserver?.disconnect();
+			mutationObserver?.disconnect();
+			root.removeAttribute("data-nav-overflow");
+		};
+	});
+}
+
 export function Sidebar({
 	collapsed: collapsedProp,
 	resizable = true,
@@ -299,12 +448,13 @@ export function Sidebar({
 	...props
 }: SidebarProps) {
 	const context = useContext(SidebarContext);
-	const collapsed = context
-		? context.collapsed && !(context.peek && context.peeking)
-		: (collapsedProp ?? false);
+	const asideRef = useRef<HTMLElement | null>(null);
+	const overlayRef = useRef<HTMLDivElement | null>(null);
+	const collapsed = context ? isRailCollapsed(context) : (collapsedProp ?? false);
 	const side = context?.side ?? "left";
 	const overlay = context?.overlay ?? false;
 	const width = context?.width ?? SIDEBAR_DEFAULT_WIDTH_PX;
+	useNavOverflow(overlay && context ? overlayRef : asideRef);
 	const body = context?.loading ? (
 		<div
 			className="flex flex-col gap-basalt-space-lg px-basalt-layout-lg py-basalt-space-lg"
@@ -342,6 +492,7 @@ export function Sidebar({
 						onMouseEnter={onMouseEnter}
 						onMouseLeave={onMouseLeave}
 						ref={(node) => {
+							overlayRef.current = node;
 							if (
 								node &&
 								document.activeElement instanceof HTMLElement &&
@@ -382,6 +533,7 @@ export function Sidebar({
 	}
 	return (
 		<aside
+			ref={asideRef}
 			data-basalt-sidebar=""
 			data-collapsed={collapsed ? "" : undefined}
 			data-side={side}
@@ -400,7 +552,7 @@ export function Sidebar({
 			}}
 			className={cn(
 				frameClass,
-				"sticky overflow-hidden transition-[width] basalt-motion duration-basalt-normal ease-basalt",
+				"sticky overflow-hidden",
 				side === "right" ? "order-last" : undefined,
 				collapsed && "w-basalt-rail",
 			)}
@@ -415,6 +567,12 @@ export function Sidebar({
 
 const SIDEBAR_ROW_CLASS =
 	"basalt-sidebar-row text-basalt-md leading-basalt-row [&>svg:first-child]:size-basalt-icon-lg [&>svg:first-child]:mx-[calc((var(--basalt-size-sidebar-brand-slot)-var(--basalt-size-icon-lg))/2)]";
+
+const SIDEBAR_ICON_SLOT_CLASS =
+	"flex size-basalt-icon-lg shrink-0 items-center justify-center [&>svg]:size-basalt-icon-lg [&>svg]:shrink-0";
+
+const SIDEBAR_ICON_SLOT_EXPANDED_CLASS =
+	"mx-[calc((var(--basalt-size-sidebar-brand-slot)-var(--basalt-size-icon-lg))/2)]";
 
 export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {}
 
@@ -597,25 +755,53 @@ function SidebarCollapseToggle({
 	);
 }
 
+function parseShortcut(shortcut: string): { mod: boolean; key: string } | null {
+	const trimmed = shortcut.trim();
+	if (!trimmed) return null;
+	if (trimmed === "/") return { mod: false, key: "/" };
+	const compact = trimmed.replace(/\s+/g, "");
+	const modMatch = compact.match(/^(?:⌘|Cmd\+|Ctrl\+|Mod\+)(.+)$/i);
+	if (modMatch) {
+		return { mod: true, key: modMatch[1].toLowerCase() };
+	}
+	if (compact.length === 1) {
+		return { mod: false, key: compact.toLowerCase() };
+	}
+	return null;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+	if (!(target instanceof HTMLElement)) return false;
+	const tag = target.tagName;
+	return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
 /**
  * Props for `SidebarSearch`. Renders a native `<button>` element and accepts all standard button HTML attributes and click handlers.
  */
 export interface SidebarSearchProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	/**
-	 * Shortcut key display label rendered inside the trailing kbd tag. Note: this is a visual label only and does not register a global keyboard shortcut.
+	 * Shortcut key display label rendered inside the trailing kbd tag.
 	 * @default "⌘K"
 	 */
 	shortcut?: string;
+	/**
+	 * Register a global keyboard listener matching `shortcut` (for example `⌘K` or `/`) that clicks this button.
+	 * Editable fields (`input`, `textarea`, `select`, `contentEditable`) are ignored.
+	 * @default false
+	 */
+	registerShortcut?: boolean;
 }
 
 export function SidebarSearch({
 	shortcut = "⌘K",
+	registerShortcut = false,
 	className,
 	children,
 	...props
 }: SidebarSearchProps) {
 	const context = useContext(SidebarContext);
-	const collapsed = Boolean(context?.collapsed && !(context.peek && context.peeking));
+	const collapsed = isRailCollapsed(context);
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	// The tooltip only exists in the collapsed rail. Radix closes a hoverable tooltip from its
 	// mounted content, so a hover that crossed the expanded row (no content) would otherwise
@@ -625,6 +811,29 @@ export function SidebarSearch({
 	useLayoutEffect(() => {
 		setTooltipOpen(collapsed && buttonRef.current === document.activeElement);
 	}, [collapsed]);
+	useEffect(() => {
+		if (!registerShortcut) return;
+		const parsed = parseShortcut(shortcut);
+		if (!parsed) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.defaultPrevented || event.isComposing) return;
+			const keyMatch = event.key.toLowerCase() === parsed.key;
+			if (!keyMatch) return;
+			if (parsed.mod) {
+				if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+			} else {
+				if (event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) {
+					return;
+				}
+			}
+			const button = buttonRef.current;
+			if (!button || button.disabled) return;
+			event.preventDefault();
+			button.click();
+		};
+		document.addEventListener("keydown", onKeyDown);
+		return () => document.removeEventListener("keydown", onKeyDown);
+	}, [registerShortcut, shortcut]);
 	const button = (
 		<button
 			type="button"
@@ -664,11 +873,244 @@ export function SidebarSearch({
 			<Tooltip delayDuration={0} open={collapsed && tooltipOpen} onOpenChange={setTooltipOpen}>
 				<TooltipTrigger asChild>{button}</TooltipTrigger>
 				{collapsed ? (
-					<TooltipContent side={context?.side === "right" ? "left" : "right"} sideOffset={8}>
+					<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
 						{children}
 						{shortcut ? ` (${shortcut})` : null}
 					</TooltipContent>
 				) : null}
+			</Tooltip>
+		</TooltipProvider>
+	);
+}
+
+const SIDEBAR_ACTION_VARIANT_CLASS: Record<SidebarActionVariant, string> = {
+	primary:
+		"bg-basalt-primary text-basalt-primary-foreground hover:bg-basalt-primary-hover hover:text-basalt-primary-foreground",
+	secondary:
+		"bg-basalt-secondary text-basalt-foreground border border-basalt-border/70 hover:bg-basalt-hover",
+	outline:
+		"bg-transparent text-basalt-foreground border border-basalt-border hover:bg-basalt-hover",
+	dashed:
+		"bg-transparent text-basalt-muted-foreground border border-dashed border-basalt-border hover:border-basalt-foreground/40 hover:bg-basalt-hover hover:text-basalt-foreground",
+};
+
+export interface SidebarActionProps extends Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	"children"
+> {
+	/** Visual emphasis of the sidebar action row. @default "primary" */
+	variant?: SidebarActionVariant;
+	/** Leading icon centered on the collapsed rail axis. */
+	icon?: ReactNode;
+	/** Optional trailing keyboard shortcut label (visual only). Hidden when collapsed. */
+	shortcut?: string;
+	/** Tooltip content shown beside the collapsed icon button. Defaults to `children`. */
+	tooltip?: ReactNode;
+	/** Optional route interpreted by `LinkProvider`; renders as a link instead of a button. */
+	href?: string;
+	/** Visible action label (rendered `sr-only` when collapsed). */
+	children: ReactNode;
+}
+
+/**
+ * Full-width primary or creation CTA placed near the top of `SidebarNav` (or inside a group).
+ * Automatically shrinks to a centered icon button with a tooltip on a collapsed rail.
+ */
+export function SidebarAction({
+	variant = "primary",
+	icon,
+	shortcut,
+	tooltip,
+	href,
+	className,
+	children,
+	type = "button",
+	...props
+}: SidebarActionProps) {
+	const context = useContext(SidebarContext);
+	const collapsed = isRailCollapsed(context);
+	const ariaLabel =
+		props["aria-label"] ?? (collapsed && typeof children === "string" ? children : undefined);
+	const sharedClass = cn(
+		BASALT_UI_CLASS,
+		NAV_ROW_CLASS,
+		FOCUS_INSET,
+		SIDEBAR_ROW_CLASS,
+		"cursor-pointer font-medium transition-colors basalt-motion no-underline hover:no-underline disabled:pointer-events-none disabled:opacity-50",
+		SIDEBAR_ACTION_VARIANT_CLASS[variant],
+		collapsed ? "relative w-basalt-control justify-center px-0" : "w-full",
+		className,
+	);
+	const inner = (
+		<>
+			{icon ? (
+				<span
+					className={cn(SIDEBAR_ICON_SLOT_CLASS, !collapsed && SIDEBAR_ICON_SLOT_EXPANDED_CLASS)}
+				>
+					{icon}
+				</span>
+			) : null}
+			<span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate text-left"}>
+				{children}
+			</span>
+			{!collapsed && shortcut ? (
+				<Kbd
+					className={cn(
+						"pointer-events-none hidden sm:inline-flex",
+						variant === "primary" &&
+							"border-basalt-primary-foreground/25 bg-basalt-primary-foreground/15 text-basalt-primary-foreground",
+					)}
+				>
+					{shortcut}
+				</Kbd>
+			) : null}
+		</>
+	);
+	const control =
+		href !== undefined ? (
+			<Link
+				href={href}
+				data-slot="sidebar-action"
+				data-variant={variant}
+				aria-label={ariaLabel}
+				className={sharedClass}
+				onClick={props.onClick as unknown as AnchorHTMLAttributes<HTMLAnchorElement>["onClick"]}
+			>
+				{inner}
+			</Link>
+		) : (
+			<button
+				type={type}
+				data-slot="sidebar-action"
+				data-variant={variant}
+				aria-label={ariaLabel}
+				className={sharedClass}
+				{...props}
+			>
+				{inner}
+			</button>
+		);
+	if (!collapsed) return control;
+	return (
+		<TooltipProvider>
+			<Tooltip delayDuration={0}>
+				<TooltipTrigger asChild>{control}</TooltipTrigger>
+				<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
+					{tooltip ?? children}
+					{shortcut ? ` (${shortcut})` : null}
+				</TooltipContent>
+			</Tooltip>
+		</TooltipProvider>
+	);
+}
+
+export interface SidebarSwitcherProps extends Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	"children"
+> {
+	/** Leading mark or icon centered on the collapsed rail axis. */
+	icon?: ReactNode;
+	/** Primary workspace, repository, tenant, or environment name. */
+	label: ReactNode;
+	/** Optional secondary metadata (branch, role, region). Hidden when collapsed. */
+	subtitle?: ReactNode;
+	/** Tooltip shown on the collapsed rail. Defaults to `label`. */
+	tooltip?: ReactNode;
+	/** Render onto a single child element (for example a `DropdownMenuTrigger` or `PopoverTrigger`). */
+	asChild?: boolean;
+}
+
+/**
+ * Context switcher trigger (workspace, repository, tenant, or environment).
+ * Automatically shrinks to a centered icon button with a tooltip on a collapsed rail.
+ */
+export function SidebarSwitcher({
+	icon,
+	label,
+	subtitle,
+	tooltip,
+	asChild = false,
+	type = "button",
+	className,
+	...props
+}: SidebarSwitcherProps) {
+	const context = useContext(SidebarContext);
+	const collapsed = isRailCollapsed(context);
+	const ariaLabel =
+		props["aria-label"] ?? (collapsed && typeof label === "string" ? label : undefined);
+	const classes = cn(
+		BASALT_UI_CLASS,
+		FOCUS_INSET,
+		"flex shrink-0 cursor-pointer items-center gap-basalt-row-gap rounded-basalt-md border border-basalt-border bg-basalt-secondary text-left text-basalt-foreground transition-colors basalt-motion hover:bg-basalt-hover disabled:pointer-events-none disabled:opacity-50",
+		collapsed
+			? "h-basalt-control w-basalt-control justify-center px-0 py-0"
+			: "min-h-basalt-control w-full px-basalt-row-x py-basalt-row-y",
+		className,
+	);
+	const content = (
+		<>
+			{icon ? (
+				<span
+					className={cn(
+						"flex size-basalt-icon-lg shrink-0 items-center justify-center [&>svg]:size-basalt-icon-lg",
+					)}
+					aria-hidden="true"
+				>
+					{icon}
+				</span>
+			) : null}
+			{collapsed ? (
+				<span className="sr-only">{label}</span>
+			) : (
+				<>
+					<span className="min-w-0 flex-1">
+						<span className="block truncate text-basalt-md font-medium leading-basalt-tight">
+							{label}
+						</span>
+						{subtitle != null ? (
+							<span className="block truncate text-basalt-xs text-basalt-muted-foreground leading-basalt-tight">
+								{subtitle}
+							</span>
+						) : null}
+					</span>
+					<ChevronsUpDown
+						className="size-basalt-icon shrink-0 text-basalt-muted-foreground"
+						aria-hidden="true"
+					/>
+				</>
+			)}
+		</>
+	);
+	const trigger = asChild ? (
+		<Slot data-slot="sidebar-switcher" aria-label={ariaLabel} className={classes} {...props}>
+			{content}
+		</Slot>
+	) : (
+		<button
+			type={type}
+			data-slot="sidebar-switcher"
+			aria-label={ariaLabel}
+			className={classes}
+			{...props}
+		>
+			{content}
+		</button>
+	);
+	if (!collapsed) return trigger;
+	return (
+		<TooltipProvider>
+			<Tooltip delayDuration={0}>
+				<TooltipTrigger asChild>{trigger}</TooltipTrigger>
+				<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
+					{tooltip ?? (
+						<>
+							{label}
+							{subtitle != null && (typeof subtitle === "string" || typeof subtitle === "number")
+								? ` · ${subtitle}`
+								: null}
+						</>
+					)}
+				</TooltipContent>
 			</Tooltip>
 		</TooltipProvider>
 	);
@@ -692,29 +1134,86 @@ export function SidebarNav({ className, ...props }: SidebarNavProps) {
 	);
 }
 
-export interface SidebarPartitionProps extends HTMLAttributes<HTMLParagraphElement> {}
+export interface SidebarPartitionProps extends HTMLAttributes<HTMLElement> {
+	/** Optional tabular item count shown at the trailing edge. */
+	count?: ReactNode;
+	/** Optional compact trailing action rendered beside the partition label. */
+	action?: ReactNode;
+}
 
-export function SidebarPartition({ className, ...props }: SidebarPartitionProps) {
+export function SidebarPartition({
+	count,
+	action,
+	className,
+	children,
+	...props
+}: SidebarPartitionProps) {
 	const context = useContext(SidebarContext);
-	if (context?.collapsed) {
+	if (isRailCollapsed(context)) {
 		return null;
 	}
+	const baseClass =
+		"shrink-0 px-basalt-row-x pt-basalt-layout pb-basalt-space-sm text-basalt-xs font-medium tracking-wider text-basalt-muted-foreground uppercase";
+	if (count === undefined && action === undefined) {
+		return (
+			<p data-slot="sidebar-partition" className={cn(baseClass, className)} {...props}>
+				{children}
+			</p>
+		);
+	}
 	return (
-		<p
+		<div
 			data-slot="sidebar-partition"
-			className={cn(
-				"shrink-0 px-basalt-row-x pt-basalt-layout pb-basalt-space-lg text-basalt-xs font-semibold tracking-wider text-basalt-foreground uppercase",
-				className,
-			)}
+			className={cn(baseClass, "flex items-center justify-between gap-basalt-row-gap", className)}
 			{...props}
-		/>
+		>
+			<span className="min-w-0 truncate">{children}</span>
+			<div className="flex shrink-0 items-center gap-basalt-space-sm">
+				{count != null ? (
+					<span className="text-basalt-xs font-normal tabular-nums text-basalt-muted-foreground">
+						{count}
+					</span>
+				) : null}
+				{action}
+			</div>
+		</div>
 	);
 }
 
 type SidebarRowProps = {
 	/** Mark the item as the current page. @default false */
 	active?: boolean;
-	/** Item content. */
+	/** Visual emphasis of the row. @default "default" */
+	variant?: SidebarItemVariant;
+	/** Leading icon placed in the centered rail slot. Enables automatic collapsed icon-rail rendering. */
+	icon?: ReactNode;
+	/** Primary row label. Enables automatic collapsed icon-rail rendering with a tooltip. */
+	label?: ReactNode;
+	/** Optional secondary muted line rendered under `label` when expanded. */
+	subtitle?: ReactNode;
+	/** Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip. */
+	count?: ReactNode;
+	/** Emphasis style for `count`. @default "neutral" */
+	countTone?: SidebarCountTone;
+	/** Optional compact trailing badge rendered via `Badge`. Hidden when collapsed. */
+	badge?: ReactNode;
+	/** Semantic tone of `badge`. @default "neutral" */
+	badgeTone?: BadgeTone;
+	/** Surface style of `badge`. @default "soft" */
+	badgeVariant?: BadgeVariant;
+	/** Optional trailing keyboard shortcut label. Hidden when collapsed. */
+	shortcut?: string;
+	/** Status or unread indicator dot. Repositions to the icon corner when collapsed. */
+	dot?: SidebarDot;
+	/** Show a spinning loader in the trailing slot (replacing `count`). */
+	loading?: boolean;
+	/** Show a subtle trailing external-link indicator (`ArrowUpRight`). */
+	external?: boolean;
+	/** Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus. */
+	actions?: ReactNode;
+	/** Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count`). */
+	tooltip?: ReactNode;
+	/** Item content (used when `icon`/`label` are omitted, or appended alongside them). */
 	children?: ReactNode;
 	/** Additional CSS classes. */
 	className?: string;
@@ -759,57 +1258,244 @@ function rejectDisabledAsChild(props: { asChild?: boolean; disabled?: boolean })
 	}
 }
 
+function renderItemTrailing(props: SidebarRowProps) {
+	const {
+		count,
+		countTone = "neutral",
+		badge,
+		badgeTone,
+		badgeVariant,
+		shortcut,
+		dot,
+		loading,
+		external,
+	} = props;
+	const hasTrailing =
+		dot || loading || count != null || badge != null || Boolean(shortcut) || external;
+	if (!hasTrailing) return null;
+	return (
+		<span
+			data-slot="sidebar-item-trailing"
+			className="flex shrink-0 items-center gap-basalt-space-sm"
+		>
+			<SidebarStatusDot dot={dot} />
+			{loading ? (
+				<Loader2
+					className="size-basalt-icon-sm animate-spin text-basalt-muted-foreground"
+					aria-hidden="true"
+				/>
+			) : count != null ? (
+				<span
+					data-slot="sidebar-item-count"
+					className={cn(
+						"text-basalt-xs tabular-nums leading-basalt-tight",
+						countTone === "attention"
+							? "rounded-basalt-full bg-basalt-foreground px-basalt-space-md py-basalt-space-xs font-medium text-basalt-background"
+							: "text-basalt-muted-foreground",
+					)}
+				>
+					{count}
+				</span>
+			) : null}
+			{badge != null ? (
+				<Badge
+					tone={badgeTone}
+					variant={badgeVariant}
+					className="text-basalt-xs leading-basalt-tight"
+				>
+					{badge}
+				</Badge>
+			) : null}
+			{shortcut ? (
+				<Kbd className="pointer-events-none hidden sm:inline-flex">{shortcut}</Kbd>
+			) : null}
+			{external ? (
+				<ArrowUpRight
+					className="size-basalt-icon-sm text-basalt-muted-foreground"
+					aria-hidden="true"
+				/>
+			) : null}
+		</span>
+	);
+}
+
+function renderStructuredContent(props: SidebarRowProps, collapsed: boolean) {
+	const iconSlot = props.icon ? (
+		<span className={cn(SIDEBAR_ICON_SLOT_CLASS, !collapsed && SIDEBAR_ICON_SLOT_EXPANDED_CLASS)}>
+			{props.icon}
+		</span>
+	) : null;
+	if (collapsed) {
+		return (
+			<>
+				{iconSlot}
+				<span className="sr-only">{props.label ?? props.children}</span>
+				<SidebarStatusDot dot={props.dot} corner />
+			</>
+		);
+	}
+	return (
+		<>
+			{iconSlot}
+			<span className="min-w-0 flex-1 text-left">
+				{props.label != null ? (
+					<span className="block truncate">{props.label}</span>
+				) : (
+					props.children
+				)}
+				{props.subtitle != null ? (
+					<span className="block truncate text-basalt-xs font-normal text-basalt-muted-foreground leading-basalt-tight">
+						{props.subtitle}
+					</span>
+				) : null}
+			</span>
+			{renderItemTrailing(props)}
+		</>
+	);
+}
+
+function defaultCollapsedTooltip(props: SidebarRowProps): ReactNode {
+	if (props.tooltip !== undefined) return props.tooltip;
+	const base = props.label ?? props.children;
+	if (props.count != null && (typeof props.count === "string" || typeof props.count === "number")) {
+		return (
+			<>
+				{base} <span className="text-basalt-muted-foreground">· {props.count}</span>
+			</>
+		);
+	}
+	return base;
+}
+
 export function SidebarItem(props: SidebarItemProps) {
 	rejectDisabledAsChild(props);
+	const context = useContext(SidebarContext);
+	const isStructured = props.icon !== undefined || props.label !== undefined;
+	const collapsed = isStructured && isRailCollapsed(context);
+	const hasActions = !collapsed && props.actions !== undefined && props.actions !== null;
+	const variant = props.variant ?? "default";
+	const active = props.active ?? false;
+	const {
+		icon: _icon,
+		label: _label,
+		subtitle: _subtitle,
+		count: _count,
+		countTone: _countTone,
+		badge: _badge,
+		badgeTone: _badgeTone,
+		badgeVariant: _badgeVariant,
+		shortcut: _shortcut,
+		dot: _dot,
+		loading: _loading,
+		external: _external,
+		actions: _actions,
+		tooltip: _tooltip,
+		variant: _variant,
+		active: _active,
+		children,
+		className,
+		...rest
+	} = props;
+
+	const content = isStructured ? renderStructuredContent(props, collapsed) : children;
+	const ariaLabel =
+		rest["aria-label"] ?? (collapsed && typeof props.label === "string" ? props.label : undefined);
 	const rowClass = cn(
 		NAV_ITEM_CLASS,
 		SIDEBAR_ROW_CLASS,
-		"w-full text-inherit no-underline hover:no-underline",
-		props.className,
+		collapsed ? "relative w-basalt-control justify-center px-0" : "w-full",
+		variant === "primary" &&
+			"bg-basalt-primary text-basalt-primary-foreground hover:bg-basalt-primary-hover hover:text-basalt-primary-foreground",
+		"text-inherit no-underline hover:no-underline",
+		hasActions ? "flex-1 hover:bg-transparent" : className,
 	);
+
+	const hoverAttrs = hasActions
+		? {}
+		: {
+				"data-basalt-hover-item": "",
+				"data-sidebar-row": "",
+				"data-hover-selected": active,
+			};
+
+	let element: ReactNode;
 	if (typeof props.href === "string") {
-		const { href, active = false, children, className: _className, ...linkProps } = props;
-		return (
+		const { href, ...linkProps } = rest as Omit<SidebarLinkRowProps, keyof SidebarRowProps>;
+		element = (
 			<Link
 				{...linkProps}
 				href={href}
 				aria-current={active ? "page" : undefined}
+				aria-label={ariaLabel}
+				data-slot={hasActions ? "sidebar-item-main" : undefined}
+				{...hoverAttrs}
+				className={rowClass}
+			>
+				{content}
+			</Link>
+		);
+	} else {
+		const {
+			asChild = false,
+			type = "button",
+			...buttonProps
+		} = rest as Omit<SidebarButtonRowProps | SidebarSlotRowProps, keyof SidebarRowProps>;
+		const sharedProps = {
+			"aria-current": active ? ("page" as const) : undefined,
+			"aria-label": ariaLabel,
+			"data-slot": hasActions ? "sidebar-item-main" : undefined,
+			...hoverAttrs,
+			className: rowClass,
+		};
+		element = asChild ? (
+			<Slot {...buttonProps} {...sharedProps}>
+				{content}
+			</Slot>
+		) : (
+			<button {...buttonProps} type={type} {...sharedProps}>
+				{content}
+			</button>
+		);
+	}
+
+	if (hasActions) {
+		const isDisabled = "disabled" in props && Boolean(props.disabled);
+		return (
+			<div
+				data-slot="sidebar-item-row"
 				data-basalt-hover-item=""
 				data-sidebar-row=""
 				data-hover-selected={active}
-				className={rowClass}
+				data-disabled={isDisabled ? "" : undefined}
+				className={cn(
+					BASALT_UI_CLASS,
+					"basalt-nav-item rounded-basalt-md",
+					variant === "primary" &&
+						"bg-basalt-primary text-basalt-primary-foreground hover:bg-basalt-primary-hover hover:text-basalt-primary-foreground",
+					isDisabled && "pointer-events-none opacity-50",
+					className,
+				)}
 			>
-				{children}
-			</Link>
+				{element}
+				<div data-slot="sidebar-item-actions">{props.actions}</div>
+			</div>
 		);
 	}
-	const {
-		asChild = false,
-		type = "button",
-		active = false,
-		children,
-		className: _className,
-		...buttonProps
-	} = props;
-	const sharedProps = {
-		"aria-current": active ? ("page" as const) : undefined,
-		"data-basalt-hover-item": "",
-		"data-sidebar-row": "",
-		"data-hover-selected": active,
-		className: rowClass,
-	};
-	if (asChild) {
+
+	if (collapsed) {
 		return (
-			<Slot {...buttonProps} {...sharedProps}>
-				{children}
-			</Slot>
+			<TooltipProvider>
+				<Tooltip delayDuration={0}>
+					<TooltipTrigger asChild>{element}</TooltipTrigger>
+					<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
+						{defaultCollapsedTooltip(props)}
+					</TooltipContent>
+				</Tooltip>
+			</TooltipProvider>
 		);
 	}
-	return (
-		<button {...buttonProps} type={type} {...sharedProps}>
-			{children}
-		</button>
-	);
+
+	return element;
 }
 
 export type SidebarIconItemProps =
@@ -817,14 +1503,41 @@ export type SidebarIconItemProps =
 
 export function SidebarIconItem(props: SidebarIconItemProps) {
 	rejectDisabledAsChild(props);
+	const {
+		icon: _icon,
+		label: _label,
+		subtitle: _subtitle,
+		count: _count,
+		countTone: _countTone,
+		badge: _badge,
+		badgeTone: _badgeTone,
+		badgeVariant: _badgeVariant,
+		shortcut: _shortcut,
+		dot,
+		loading: _loading,
+		external: _external,
+		actions: _actions,
+		tooltip: _tooltip,
+		variant: _variant,
+		active = false,
+		children,
+		className,
+		...rest
+	} = props;
 	const rowClass = cn(
 		NAV_ITEM_CLASS,
 		SIDEBAR_ROW_CLASS,
 		"relative w-basalt-control justify-center text-inherit no-underline hover:no-underline",
-		props.className,
+		className,
+	);
+	const inner = (
+		<>
+			{children}
+			<SidebarStatusDot dot={dot} corner />
+		</>
 	);
 	if (typeof props.href === "string") {
-		const { href, active = false, children, className: _className, ...linkProps } = props;
+		const { href, ...linkProps } = rest as Omit<SidebarLinkRowProps, keyof SidebarRowProps>;
 		return (
 			<Link
 				{...linkProps}
@@ -835,18 +1548,15 @@ export function SidebarIconItem(props: SidebarIconItemProps) {
 				data-hover-selected={active}
 				className={rowClass}
 			>
-				{children}
+				{inner}
 			</Link>
 		);
 	}
 	const {
 		asChild = false,
 		type = "button",
-		active = false,
-		children,
-		className: _className,
 		...buttonProps
-	} = props;
+	} = rest as Omit<SidebarButtonRowProps | SidebarSlotRowProps, keyof SidebarRowProps>;
 	const sharedProps = {
 		"aria-current": active ? ("page" as const) : undefined,
 		"data-basalt-hover-item": "",
@@ -863,24 +1573,46 @@ export function SidebarIconItem(props: SidebarIconItemProps) {
 	}
 	return (
 		<button {...buttonProps} type={type} {...sharedProps}>
-			{children}
+			{inner}
 		</button>
 	);
 }
 
 /**
- * Props for `SidebarGroup`. Uncontrolled collapsible section that accepts only the documented properties. It does not accept controlled open props or arbitrary DOM attributes.
+ * Props for `SidebarGroup`. Supports both uncontrolled (`defaultOpen`) and controlled (`open` / `onOpenChange`) disclosure, plus optional `count`, `action`, and static (`collapsible={false}`) modes.
  */
 export interface SidebarGroupProps {
 	/**
-	 * Section label displayed on the group trigger.
+	 * Section label displayed on the group header.
 	 */
 	label: ReactNode;
+	/**
+	 * Controlled open state for the collapsible group.
+	 */
+	open?: boolean;
+	/**
+	 * Called when the open state changes.
+	 */
+	onOpenChange?: (open: boolean) => void;
 	/**
 	 * Uncontrolled initial open state for the collapsible group.
 	 * @default true
 	 */
 	defaultOpen?: boolean;
+	/**
+	 * Allow collapsing/expanding the group. When `false`, renders a static compact section header.
+	 * @default true
+	 */
+	collapsible?: boolean;
+	/**
+	 * Optional tabular count rendered beside the group label.
+	 */
+	count?: ReactNode;
+	/**
+	 * Controls whether the disclosure chevron stays visible or reveals on hover/focus/collapsed state.
+	 * @default "always"
+	 */
+	chevronVisibility?: "always" | "hover";
 	/**
 	 * Optional sibling action rendered beside the group trigger.
 	 */
@@ -891,10 +1623,30 @@ export interface SidebarGroupProps {
 	children: ReactNode;
 }
 
-export function SidebarGroup({ label, defaultOpen = true, action, children }: SidebarGroupProps) {
-	const [open, setOpen] = useState(defaultOpen);
+export function SidebarGroup({
+	label,
+	open: openProp,
+	onOpenChange,
+	defaultOpen = true,
+	collapsible = true,
+	count,
+	chevronVisibility = "always",
+	action,
+	children,
+}: SidebarGroupProps) {
+	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+	const open = openProp ?? uncontrolledOpen;
+	const setOpen = useCallback(
+		(next: boolean) => {
+			if (openProp === undefined) {
+				setUncontrolledOpen(next);
+			}
+			onOpenChange?.(next);
+		},
+		[openProp, onOpenChange],
+	);
 	const context = useContext(SidebarContext);
-	if (context?.collapsed) {
+	if (isRailCollapsed(context)) {
 		return (
 			<div
 				data-slot="sidebar-group"
@@ -905,11 +1657,37 @@ export function SidebarGroup({ label, defaultOpen = true, action, children }: Si
 			</div>
 		);
 	}
+	if (!collapsible) {
+		return (
+			<div data-slot="sidebar-group" className="shrink-0 pt-basalt-layout-sm">
+				<div className="flex items-center gap-basalt-space-xs">
+					<div
+						data-slot="sidebar-group-label"
+						className="flex min-w-0 flex-1 items-center justify-between gap-basalt-row-gap px-basalt-row-x py-basalt-row-y text-basalt-xs font-semibold leading-basalt-row tracking-wider text-basalt-muted-foreground uppercase"
+					>
+						<span className="min-w-0 truncate">{label}</span>
+						{count != null ? (
+							<span className="shrink-0 font-normal tabular-nums text-basalt-muted-foreground">
+								{count}
+							</span>
+						) : null}
+					</div>
+					{action ? (
+						<div data-slot="sidebar-group-action" className="shrink-0">
+							{action}
+						</div>
+					) : null}
+				</div>
+				<div className="flex flex-col gap-basalt-nav-gap pt-basalt-nav-gap">{children}</div>
+			</div>
+		);
+	}
 	return (
 		<Collapsible
 			open={open}
 			onOpenChange={setOpen}
 			data-slot="sidebar-group"
+			data-chevron={chevronVisibility}
 			className="shrink-0 pt-basalt-layout-sm"
 		>
 			<div className="flex items-center gap-basalt-space-xs">
@@ -922,22 +1700,168 @@ export function SidebarGroup({ label, defaultOpen = true, action, children }: Si
 							FOCUS_INSET,
 						)}
 					>
-						<span className="min-w-0 truncate">{label}</span>
-						<ChevronUp
-							className={cn(
-								"size-basalt-icon me-[calc((var(--basalt-size-icon-lg)-var(--basalt-size-icon))/2)] text-basalt-muted-foreground transition-transform basalt-motion duration-basalt-normal",
-								OVERLAY_MOTION,
-								!open && "rotate-180",
-							)}
-						/>
+						<span className="min-w-0 truncate">{label}</span>{" "}
+						<span className="flex shrink-0 items-center gap-basalt-space-sm">
+							{count != null ? (
+								<span className="font-normal tabular-nums text-basalt-muted-foreground">
+									{count}
+								</span>
+							) : null}
+							<ChevronUp
+								data-slot="sidebar-group-chevron"
+								className={cn(
+									"size-basalt-icon me-[calc((var(--basalt-size-icon-lg)-var(--basalt-size-icon))/2)] text-basalt-muted-foreground transition-transform basalt-motion duration-basalt-normal",
+									OVERLAY_MOTION,
+									!open && "rotate-180",
+								)}
+							/>
+						</span>
 					</button>
 				</CollapsibleTrigger>
-				{action ? <div className="shrink-0">{action}</div> : null}
+				{action ? (
+					<div data-slot="sidebar-group-action" className="shrink-0">
+						{action}
+					</div>
+				) : null}
 			</div>
 			<CollapsibleContent unstyled>
 				<div className="flex flex-col gap-basalt-nav-gap pt-basalt-nav-gap">{children}</div>
 			</CollapsibleContent>
 		</Collapsible>
+	);
+}
+
+export interface SidebarGroupActionProps extends Omit<ButtonProps, "size"> {}
+
+/** Compact icon button intended for the `action` slot beside a `SidebarGroup` or `SidebarPartition` label. */
+export function SidebarGroupAction({
+	variant = "ghost",
+	className,
+	...props
+}: SidebarGroupActionProps) {
+	return (
+		<Button
+			variant={variant}
+			size="icon-sm"
+			data-slot="sidebar-group-action-button"
+			className={cn(
+				"shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+export interface SidebarSubListProps extends HTMLAttributes<HTMLDivElement> {}
+
+/** Indented nested navigation container with a vertical guide line aligned to the parent icon center. Hidden when the sidebar is collapsed. */
+export function SidebarSubList({ className, ...props }: SidebarSubListProps) {
+	const context = useContext(SidebarContext);
+	if (isRailCollapsed(context)) {
+		return null;
+	}
+	return (
+		<div
+			data-slot="sidebar-sub-list"
+			className={cn("basalt-sidebar-sub-list", className)}
+			{...props}
+		/>
+	);
+}
+
+export interface SidebarCardProps extends Omit<HTMLAttributes<HTMLElement>, "onClick"> {
+	/** Optional icon shown as a compact rail beacon when the sidebar is collapsed. */
+	collapsedIcon?: ReactNode;
+	/** Optional status dot displayed on the collapsed icon beacon. */
+	dot?: SidebarDot;
+	/** Tooltip shown on the collapsed icon beacon. */
+	tooltip?: ReactNode;
+	/** Makes the card clickable (renders a `<button>` instead of a `<div>`). */
+	onClick?: () => void;
+}
+
+/**
+ * Compact L2 surface card for runtime status, telemetry, quota, or connection info inside `SidebarFooter` or below `SidebarNav`.
+ * Hides on the collapsed rail unless `collapsedIcon` is provided.
+ */
+export function SidebarCard({
+	collapsedIcon,
+	dot,
+	tooltip,
+	onClick,
+	className,
+	children,
+	...props
+}: SidebarCardProps) {
+	const context = useContext(SidebarContext);
+	const collapsed = isRailCollapsed(context);
+	if (collapsed) {
+		if (!collapsedIcon) return null;
+		const beaconClass = cn(
+			BASALT_UI_CLASS,
+			FOCUS_INSET,
+			"relative flex h-basalt-control w-basalt-control shrink-0 items-center justify-center rounded-basalt-md border border-basalt-border/60 bg-basalt-secondary text-basalt-foreground [&>svg]:size-basalt-icon-lg",
+			onClick && "cursor-pointer transition-colors basalt-motion hover:bg-basalt-hover",
+			className,
+		);
+		const beacon = onClick ? (
+			<button
+				type="button"
+				data-slot="sidebar-card"
+				data-collapsed=""
+				aria-label={props["aria-label"] ?? (typeof tooltip === "string" ? tooltip : undefined)}
+				onClick={onClick}
+				className={beaconClass}
+			>
+				{collapsedIcon}
+				<SidebarStatusDot dot={dot} corner />
+			</button>
+		) : (
+			<div data-slot="sidebar-card" data-collapsed="" className={beaconClass}>
+				{collapsedIcon}
+				<SidebarStatusDot dot={dot} corner />
+			</div>
+		);
+		if (!tooltip) return beacon;
+		return (
+			<TooltipProvider>
+				<Tooltip delayDuration={0}>
+					<TooltipTrigger asChild>{beacon}</TooltipTrigger>
+					<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
+						{tooltip}
+					</TooltipContent>
+				</Tooltip>
+			</TooltipProvider>
+		);
+	}
+	const cardClass = cn(
+		BASALT_UI_CLASS,
+		"rounded-basalt-md border border-basalt-border/60 bg-basalt-secondary p-basalt-card-sm text-left text-basalt-sm text-basalt-foreground",
+		onClick &&
+			cn(
+				FOCUS_INSET,
+				"w-full cursor-pointer transition-colors basalt-motion hover:bg-basalt-hover",
+			),
+		className,
+	);
+	if (onClick) {
+		return (
+			<button
+				type="button"
+				data-slot="sidebar-card"
+				onClick={onClick}
+				className={cardClass}
+				{...props}
+			>
+				{children}
+			</button>
+		);
+	}
+	return (
+		<div data-slot="sidebar-card" className={cardClass} {...props}>
+			{children}
+		</div>
 	);
 }
 
@@ -962,6 +1886,10 @@ export interface SidebarUserProps {
 	 */
 	name: ReactNode;
 	/**
+	 * Secondary identity line (role, team, or session mode). Takes precedence over `email`.
+	 */
+	subtitle?: ReactNode;
+	/**
 	 * Optional user email or secondary text.
 	 */
 	email?: ReactNode;
@@ -973,6 +1901,11 @@ export interface SidebarUserProps {
 	 * Trailing action slot (e.g. settings or logout button). Hidden on the collapsed rail.
 	 */
 	action?: ReactNode;
+	/**
+	 * Account menu items (`DropdownMenuItem`, `DropdownMenuSeparator`, etc.).
+	 * When provided, the entire user row (and the collapsed rail avatar) opens a `DropdownMenu`.
+	 */
+	menu?: ReactNode;
 	/**
 	 * Tooltip shown beside the avatar on the collapsed rail.
 	 * @default name
@@ -989,6 +1922,11 @@ export interface SidebarUserProps {
 	 */
 	signOutHref?: string;
 	/**
+	 * Disable the sign-out button (for example during an active request or local免登录 session).
+	 * @default false
+	 */
+	signOutDisabled?: boolean;
+	/**
 	 * Accessible name and tooltip of the sign-out control.
 	 * @default "Sign out"
 	 */
@@ -1002,10 +1940,12 @@ export interface SidebarUserProps {
 function SidebarUserSignOut({
 	href,
 	onSignOut,
+	disabled,
 	label,
 }: {
 	href: string | undefined;
 	onSignOut: (() => void) | undefined;
+	disabled: boolean;
 	label: string;
 }) {
 	const glyph = <LogOut aria-hidden="true" />;
@@ -1027,6 +1967,7 @@ function SidebarUserSignOut({
 				type="button"
 				variant="ghost"
 				size="icon-sm"
+				disabled={disabled}
 				aria-label={label}
 				className="shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground"
 				onClick={onSignOut}
@@ -1049,42 +1990,113 @@ function SidebarUserSignOut({
 /**
  * Footer identity row. Inside a collapsed `SidebarProvider` rail (and not peeking) it renders only
  * the avatar, with `tooltip` (default `name`) on hover, so apps do not branch on `collapsed`.
- * Pass `onSignOut` or `signOutHref` for the standard expanded-row sign-out button.
+ * Pass `menu` to make the whole row (and collapsed avatar) a `DropdownMenu` trigger, or pass
+ * `onSignOut` / `signOutHref` for the standard expanded-row sign-out button.
  */
 export function SidebarUser({
 	name,
+	subtitle,
 	email,
 	avatar,
 	action,
+	menu,
 	tooltip,
 	onSignOut,
 	signOutHref,
+	signOutDisabled = false,
 	signOutLabel = "Sign out",
 	className,
 }: SidebarUserProps) {
 	const context = useContext(SidebarContext);
-	const collapsed = Boolean(context?.collapsed && !(context.peek && context.peeking));
+	const collapsed = isRailCollapsed(context);
+	const secondary = subtitle ?? email;
 	if (collapsed) {
 		if (!avatar) return null;
+		const avatarContent = menu ? (
+			<button
+				type="button"
+				data-slot="sidebar-user-avatar"
+				aria-label={typeof (tooltip ?? name) === "string" ? String(tooltip ?? name) : "Account"}
+				className={cn(
+					FOCUS_INSET,
+					"inline-flex shrink-0 cursor-pointer rounded-basalt-full transition-opacity basalt-motion hover:opacity-90",
+				)}
+			>
+				{avatar}
+			</button>
+		) : (
+			<span data-slot="sidebar-user-avatar" className="inline-flex shrink-0">
+				{avatar}
+			</span>
+		);
 		return (
 			<div
 				data-slot="sidebar-user"
 				data-collapsed=""
 				className={cn("flex items-center", className)}
 			>
-				<TooltipProvider>
-					<Tooltip delayDuration={0}>
-						<TooltipTrigger asChild>
-							<span data-slot="sidebar-user-avatar" className="inline-flex shrink-0">
-								{avatar}
-							</span>
-						</TooltipTrigger>
-						<TooltipContent side={context?.side === "right" ? "left" : "right"} sideOffset={8}>
-							{tooltip ?? name}
-						</TooltipContent>
-					</Tooltip>
-				</TooltipProvider>
+				{menu ? (
+					<DropdownMenu>
+						<TooltipProvider>
+							<Tooltip delayDuration={0}>
+								<TooltipTrigger asChild>
+									<DropdownMenuTrigger asChild>{avatarContent}</DropdownMenuTrigger>
+								</TooltipTrigger>
+								<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
+									{tooltip ?? name}
+								</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+						<DropdownMenuContent side={getTooltipSide(context)} align="end" sideOffset={8}>
+							{menu}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				) : (
+					<TooltipProvider>
+						<Tooltip delayDuration={0}>
+							<TooltipTrigger asChild>{avatarContent}</TooltipTrigger>
+							<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
+								{tooltip ?? name}
+							</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
+				)}
 			</div>
+		);
+	}
+	if (menu) {
+		return (
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<button
+						type="button"
+						data-slot="sidebar-user"
+						className={cn(
+							BASALT_UI_CLASS,
+							FOCUS_INSET,
+							"flex w-full cursor-pointer items-center gap-basalt-space-lg rounded-basalt-md px-basalt-space-sm py-basalt-space-sm text-left transition-colors basalt-motion hover:bg-basalt-hover",
+							className,
+						)}
+					>
+						{avatar}
+						<div className="min-w-0 flex-1">
+							<p className="truncate text-basalt-md font-medium text-basalt-foreground">{name}</p>
+							{secondary ? (
+								<p className="truncate text-basalt-sm leading-[var(--basalt-leading-inline)] text-basalt-muted-foreground">
+									{secondary}
+								</p>
+							) : null}
+						</div>
+						<ChevronsUpDown
+							className="size-basalt-icon shrink-0 text-basalt-muted-foreground"
+							aria-hidden="true"
+						/>
+					</button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent side="top" align="start" sideOffset={8}>
+					{menu}
+				</DropdownMenuContent>
+			</DropdownMenu>
 		);
 	}
 	return (
@@ -1095,15 +2107,20 @@ export function SidebarUser({
 			{avatar}
 			<div className="min-w-0 flex-1">
 				<p className="truncate text-basalt-md font-medium text-basalt-foreground">{name}</p>
-				{email ? (
+				{secondary ? (
 					<p className="truncate text-basalt-sm leading-[var(--basalt-leading-inline)] text-basalt-muted-foreground">
-						{email}
+						{secondary}
 					</p>
 				) : null}
 			</div>
 			{action}
 			{signOutHref !== undefined || onSignOut ? (
-				<SidebarUserSignOut href={signOutHref} onSignOut={onSignOut} label={signOutLabel} />
+				<SidebarUserSignOut
+					href={signOutHref}
+					onSignOut={onSignOut}
+					disabled={signOutDisabled}
+					label={signOutLabel}
+				/>
 			) : null}
 		</div>
 	);
@@ -1142,6 +2159,12 @@ export interface SidebarDrawerProps {
 	 */
 	description?: ReactNode;
 	/**
+	 * Show the inherited `SheetContent` close button. Defaults to `false` so it does not overlap
+	 * `SidebarToggle mode="dismiss"` inside the brand header.
+	 * @default false
+	 */
+	showCloseButton?: boolean;
+	/**
 	 * Whether the sheet is modal.
 	 * @default true
 	 */
@@ -1159,6 +2182,7 @@ export function SidebarDrawer({
 	returnFocusRef,
 	title = "Navigation",
 	description = "Application navigation links and actions.",
+	showCloseButton = false,
 	modal,
 }: SidebarDrawerProps) {
 	return (
@@ -1167,6 +2191,7 @@ export function SidebarDrawer({
 				id={id}
 				data-slot="sidebar-drawer"
 				side="left"
+				showCloseButton={showCloseButton}
 				className="basalt-sidebar-drawer max-h-dvh w-[var(--basalt-size-sidebar-width)] max-w-[var(--basalt-size-sidebar-width)] border-r-0 bg-basalt-background p-0 sm:p-0"
 				onCloseAutoFocus={(event) => {
 					if (returnFocusRef?.current) {

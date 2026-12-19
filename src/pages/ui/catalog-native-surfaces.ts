@@ -183,10 +183,17 @@ export const DOCUMENTED_NATIVE_ONLY_SURFACES: Record<string, NativeOnlySurfaceDo
 		forwardsRef: false,
 		forwardsRestProps: true,
 	},
-	SidebarPartition: {
+	SidebarGroupAction: {
 		justification:
-			"Sidebar section label paragraph partition; inherits HTMLParagraphElement attributes without component-specific props.",
-		inheritedElement: "HTMLParagraphElement",
+			"Compact icon button intended for the action slot beside a SidebarGroup or SidebarPartition label; inherits ButtonProps (except size).",
+		inheritedElement: "HTMLButtonElement",
+		forwardsRef: false,
+		forwardsRestProps: true,
+	},
+	SidebarSubList: {
+		justification:
+			"Indented nested navigation container with a vertical guide line aligned to the parent icon center; inherits HTMLDivElement attributes.",
+		inheritedElement: "HTMLDivElement",
 		forwardsRef: false,
 		forwardsRestProps: true,
 	},

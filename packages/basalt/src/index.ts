@@ -90,10 +90,13 @@ export {
 export {
 	ContentIsland,
 	Sidebar,
+	SidebarAction,
 	SidebarBrand,
+	SidebarCard,
 	SidebarDrawer,
 	SidebarFooter,
 	SidebarGroup,
+	SidebarGroupAction,
 	SidebarHeader,
 	SidebarIconItem,
 	SidebarItem,
@@ -101,6 +104,8 @@ export {
 	SidebarPartition,
 	SidebarProvider,
 	SidebarSearch,
+	SidebarSubList,
+	SidebarSwitcher,
 	SidebarToggle,
 	SidebarUser,
 } from "./components/sidebar";

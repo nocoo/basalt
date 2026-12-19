@@ -3,9 +3,9 @@
 export const PUBLIC_SURFACE_MANIFEST = {
 	"packageVersion": "3.6.7",
 	"totalModules": 109,
-	"totalSymbols": 725,
-	"totalValues": 394,
-	"totalTypes": 331,
+	"totalSymbols": 745,
+	"totalValues": 404,
+	"totalTypes": 341,
 	"totalCssExports": 4,
 	"modules": [
 		{
@@ -689,7 +689,23 @@ export const PUBLIC_SURFACE_MANIFEST = {
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
+					"name": "SidebarAction",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
 					"name": "SidebarBrand",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarCard",
 					"isValue": true,
 					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
@@ -714,6 +730,14 @@ export const PUBLIC_SURFACE_MANIFEST = {
 				},
 				{
 					"name": "SidebarGroup",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarGroupAction",
 					"isValue": true,
 					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
@@ -770,6 +794,22 @@ export const PUBLIC_SURFACE_MANIFEST = {
 				},
 				{
 					"name": "SidebarSearch",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarSubList",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarSwitcher",
 					"isValue": true,
 					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
@@ -5187,6 +5227,22 @@ export const PUBLIC_SURFACE_MANIFEST = {
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
+					"name": "SidebarAction",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarSwitcher",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
 					"name": "SidebarNav",
 					"isValue": true,
 					"isType": false,
@@ -5227,6 +5283,30 @@ export const PUBLIC_SURFACE_MANIFEST = {
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
+					"name": "SidebarGroupAction",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarSubList",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarCard",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
 					"name": "SidebarFooter",
 					"isValue": true,
 					"isType": false,
@@ -5260,6 +5340,46 @@ export const PUBLIC_SURFACE_MANIFEST = {
 				},
 				{
 					"name": "SidebarSide",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarDotTone",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarDot",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarItemVariant",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarCountTone",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarActionVariant",
 					"isValue": false,
 					"isType": true,
 					"ownerDoc": "src/pages/ui/sidebar",
@@ -5331,6 +5451,22 @@ export const PUBLIC_SURFACE_MANIFEST = {
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
+					"name": "SidebarActionProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarSwitcherProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
 					"name": "SidebarNavProps",
 					"isValue": false,
 					"isType": true,
@@ -5364,6 +5500,30 @@ export const PUBLIC_SURFACE_MANIFEST = {
 				},
 				{
 					"name": "SidebarGroupProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarGroupActionProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarSubListProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarCardProps",
 					"isValue": false,
 					"isType": true,
 					"ownerDoc": "src/pages/ui/sidebar",

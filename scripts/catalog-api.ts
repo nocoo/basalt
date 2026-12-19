@@ -677,6 +677,18 @@ export const CATALOG_API_TARGETS: CatalogApiTarget[] = [
 	{
 		slug: "sidebar",
 		sourceFile: "packages/basalt/src/components/sidebar.tsx",
+		propsType: "SidebarActionProps",
+		surface: "SidebarAction",
+	},
+	{
+		slug: "sidebar",
+		sourceFile: "packages/basalt/src/components/sidebar.tsx",
+		propsType: "SidebarSwitcherProps",
+		surface: "SidebarSwitcher",
+	},
+	{
+		slug: "sidebar",
+		sourceFile: "packages/basalt/src/components/sidebar.tsx",
 		propsType: "SidebarNavProps",
 		surface: "SidebarNav",
 		allowEmpty: true,
@@ -686,7 +698,6 @@ export const CATALOG_API_TARGETS: CatalogApiTarget[] = [
 		sourceFile: "packages/basalt/src/components/sidebar.tsx",
 		propsType: "SidebarPartitionProps",
 		surface: "SidebarPartition",
-		allowEmpty: true,
 	},
 	{
 		slug: "sidebar",
@@ -705,6 +716,26 @@ export const CATALOG_API_TARGETS: CatalogApiTarget[] = [
 		sourceFile: "packages/basalt/src/components/sidebar.tsx",
 		propsType: "SidebarGroupProps",
 		surface: "SidebarGroup",
+	},
+	{
+		slug: "sidebar",
+		sourceFile: "packages/basalt/src/components/sidebar.tsx",
+		propsType: "SidebarGroupActionProps",
+		surface: "SidebarGroupAction",
+		allowEmpty: true,
+	},
+	{
+		slug: "sidebar",
+		sourceFile: "packages/basalt/src/components/sidebar.tsx",
+		propsType: "SidebarSubListProps",
+		surface: "SidebarSubList",
+		allowEmpty: true,
+	},
+	{
+		slug: "sidebar",
+		sourceFile: "packages/basalt/src/components/sidebar.tsx",
+		propsType: "SidebarCardProps",
+		surface: "SidebarCard",
 	},
 	{
 		slug: "sidebar",

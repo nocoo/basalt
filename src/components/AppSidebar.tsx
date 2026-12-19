@@ -7,6 +7,11 @@ import {
 	CommandList,
 	CommandPalette,
 } from "@nocoo/basalt/components/command-palette";
+import {
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+} from "@nocoo/basalt/components/dropdown-menu";
 import { Link } from "@nocoo/basalt/components/link";
 import { Separator } from "@nocoo/basalt/components/separator";
 import {
@@ -15,7 +20,6 @@ import {
 	SidebarFooter,
 	SidebarGroup,
 	SidebarHeader,
-	SidebarIconItem,
 	SidebarItem,
 	SidebarNav,
 	SidebarPartition,
@@ -24,7 +28,6 @@ import {
 	SidebarToggle,
 	SidebarUser,
 } from "@nocoo/basalt/components/sidebar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@nocoo/basalt/components/tooltip";
 import {
 	Activity,
 	AlignLeft,
@@ -70,6 +73,7 @@ import {
 	Loader,
 	Loader2,
 	LogIn,
+	LogOut,
 	type LucideIcon,
 	Megaphone,
 	Menu,
@@ -105,7 +109,7 @@ import {
 	Wallet,
 	Wrench,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { BasaltLogo } from "@/components/BasaltLogo";
 import { APP_VERSION } from "@/lib/version";
@@ -212,24 +216,19 @@ function NavItemButton({
 		<SidebarItem
 			href={path}
 			active={!external && currentPath === path}
+			icon={<Icon aria-hidden="true" />}
+			label={label}
+			external={external}
 			data-catalog-slug={catalogSlug}
 			target={external ? "_blank" : undefined}
 			rel={external ? "noopener noreferrer" : undefined}
-		>
-			<Icon className="size-basalt-icon-lg shrink-0" />
-			<span className="flex-1 truncate text-left">{label}</span>
-			{external ? (
-				<span className="flex size-basalt-icon-lg shrink-0 items-center justify-center">
-					<ExternalLink className="size-basalt-icon-sm text-basalt-muted-foreground" />
-				</span>
-			) : null}
-		</SidebarItem>
+		/>
 	);
 }
 
 function NavGroupSection({ group, currentPath }: { group: ShellNavGroup; currentPath: string }) {
 	return (
-		<SidebarGroup label={group.label} defaultOpen={group.defaultOpen}>
+		<SidebarGroup label={group.label} count={group.items.length} defaultOpen={group.defaultOpen}>
 			{group.items.map((item) => (
 				<NavItemButton
 					key={item.path}
@@ -271,16 +270,26 @@ function LibraryNav({
 	indexItem,
 	categoryGroups,
 	currentPath,
+	collapsed,
 }: {
 	indexItem: ShellNavItem;
 	categoryGroups: ReturnType<typeof useShellNavigationViewModel>["libraryCategoryGroups"];
 	currentPath: string;
+	collapsed: boolean;
 }) {
+	if (collapsed) {
+		return <NavFlatList items={[indexItem]} currentPath={currentPath} />;
+	}
 	return (
 		<div>
 			<NavFlatList items={[indexItem]} currentPath={currentPath} />
 			{categoryGroups.map((group) => (
-				<SidebarGroup key={group.category} label={group.label} defaultOpen>
+				<SidebarGroup
+					key={group.category}
+					label={group.label}
+					count={group.items.length}
+					defaultOpen
+				>
 					{group.items.map((item) => (
 						<NavItemButton
 							key={item.path}
@@ -294,28 +303,6 @@ function LibraryNav({
 				</SidebarGroup>
 			))}
 		</div>
-	);
-}
-
-function CollapsedNavItem({ item, currentPath }: { item: ShellNavItem; currentPath: string }) {
-	const Icon = NAV_ICONS[item.iconId];
-	return (
-		<Tooltip delayDuration={0}>
-			<TooltipTrigger asChild>
-				<SidebarIconItem
-					href={item.path}
-					active={!item.external && currentPath === item.path}
-					aria-label={item.label}
-					target={item.external ? "_blank" : undefined}
-					rel={item.external ? "noopener noreferrer" : undefined}
-				>
-					<Icon className="size-basalt-icon-lg" />
-				</SidebarIconItem>
-			</TooltipTrigger>
-			<TooltipContent side="right" sideOffset={8}>
-				{item.label}
-			</TooltipContent>
-		</Tooltip>
 	);
 }
 
@@ -344,18 +331,6 @@ export function AppSidebar({
 			setSearchQuery("");
 		}
 	}, []);
-
-	// ⌘K / Ctrl+K shortcut
-	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-				e.preventDefault();
-				handleSearchOpenChange(!searchOpen);
-			}
-		};
-		document.addEventListener("keydown", handleKeyDown);
-		return () => document.removeEventListener("keydown", handleKeyDown);
-	}, [handleSearchOpenChange, searchOpen]);
 
 	const handleSelect = useCallback(
 		(path: string) => {
@@ -397,40 +372,65 @@ export function AppSidebar({
 					/>
 				</SidebarHeader>
 				<SidebarNav>
-					<SidebarSearch onClick={() => setSearchOpen(true)}>Search</SidebarSearch>
-					{collapsed ? (
-						vm.collapsedNavItems.map((item) => (
-							<CollapsedNavItem key={item.path} item={item} currentPath={vm.pathname} />
-						))
-					) : (
-						<>
-							<SidebarPartition>Templates</SidebarPartition>
-							{vm.templateNavGroups.map((group) => (
-								<NavGroupSection key={group.id} group={group} currentPath={vm.pathname} />
-							))}
-							<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
-							<SidebarPartition>Patterns</SidebarPartition>
-							<NavFlatList items={vm.patternNavItems} currentPath={vm.pathname} />
-							<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
-							<SidebarPartition>Foundations</SidebarPartition>
-							<NavFlatList items={vm.foundationNavItems} currentPath={vm.pathname} />
-							<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
-							<SidebarPartition>Library</SidebarPartition>
-							<LibraryNav
-								indexItem={vm.libraryIndexItem}
-								categoryGroups={vm.libraryCategoryGroups}
-								currentPath={vm.pathname}
-							/>
-						</>
-					)}
+					<SidebarSearch registerShortcut onClick={() => handleSearchOpenChange(!searchOpen)}>
+						Search
+					</SidebarSearch>
+					<SidebarPartition>Templates</SidebarPartition>
+					{vm.templateNavGroups.map((group) => (
+						<NavGroupSection key={group.id} group={group} currentPath={vm.pathname} />
+					))}
+					{!collapsed ? (
+						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
+					) : null}
+					<SidebarPartition>Patterns</SidebarPartition>
+					<NavFlatList items={vm.patternNavItems} currentPath={vm.pathname} />
+					{!collapsed ? (
+						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
+					) : null}
+					<SidebarPartition>Foundations</SidebarPartition>
+					<NavFlatList items={vm.foundationNavItems} currentPath={vm.pathname} />
+					{!collapsed ? (
+						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
+					) : null}
+					<SidebarPartition>Library</SidebarPartition>
+					<LibraryNav
+						indexItem={vm.libraryIndexItem}
+						categoryGroups={vm.libraryCategoryGroups}
+						currentPath={vm.pathname}
+						collapsed={collapsed}
+					/>
 				</SidebarNav>
 				<SidebarFooter>
 					<SidebarUser
 						name="Zheng Li"
-						email="zhengli@example.com"
+						subtitle="Design system team"
 						avatar={<AvatarInitials name="Zheng Li" initials="ZL" />}
-						onSignOut={() => {}}
-						signOutLabel="Log out"
+						menu={
+							<>
+								<DropdownMenuLabel className="font-normal">
+									<div className="flex flex-col gap-basalt-space-xs">
+										<p className="text-basalt-md font-medium text-basalt-foreground">Zheng Li</p>
+										<p className="text-basalt-xs text-basalt-muted-foreground">
+											zhengli@example.com
+										</p>
+									</div>
+								</DropdownMenuLabel>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem onSelect={() => navigate("/settings")}>
+									<Settings className="size-basalt-icon" aria-hidden="true" />
+									Workspace settings
+								</DropdownMenuItem>
+								<DropdownMenuItem onSelect={() => navigate("/ui")}>
+									<BookOpen className="size-basalt-icon" aria-hidden="true" />
+									Component library
+								</DropdownMenuItem>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem onSelect={() => {}}>
+									<LogOut className="size-basalt-icon" aria-hidden="true" />
+									Log out
+								</DropdownMenuItem>
+							</>
+						}
 					/>
 				</SidebarFooter>
 				<CommandPalette

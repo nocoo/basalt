@@ -335,19 +335,34 @@ interaction contracts; do not change their containment as a global workaround.
   cannot clip it. Disabled controls retain
   subdued opacity and cannot become moving-hover targets; selection never lowers
   opacity or mutes its primary label.
-- SidebarPartition is a major section label (11px / `text-basalt-xs`, semibold,
-  uppercase, 16px top spacing). SidebarGroup is a compact disclosure label
-  (11px / `text-basalt-xs`, semibold, uppercase, 22px line box, 6px vertical / 8px horizontal inset, 12px
-  group separation), not a destination or hover-highlight target. Ordinary sidebar
-  destinations use 13px (`text-basalt-md`) text and 6px vertical / 8px horizontal row insets. Sidebar owns
+- SidebarPartition is a calm major section label (11px / `text-basalt-xs`, medium,
+  uppercase, muted foreground, 16px top spacing, optional `count`/`action`).
+  SidebarGroup is a compact disclosure label (11px / `text-basalt-xs`, semibold,
+  uppercase, 22px line box, 6px vertical / 8px horizontal inset, 12px group
+  separation, supporting controlled `open`/`onOpenChange`, `collapsible={false}`,
+  `count`, `chevronVisibility`, and `SidebarGroupAction`), not a destination or
+  hover-highlight target. Ordinary sidebar destinations use 13px (`text-basalt-md`)
+  text and 6px vertical / 8px horizontal row insets; structured `SidebarItem`
+  props (`icon`, `label`, `subtitle`, `count`, `countTone`, `badge`, `shortcut`,
+  `dot`, `loading`, `external`, `variant`, sibling `actions`) auto-collapse to a
+  centered icon button with tooltip and corner status dot on the collapsed rail.
+  `SidebarAction`, `SidebarSwitcher`, `SidebarSubList` (guide-line nested list),
+  and `SidebarCard` (L2 footer/status card with optional collapsed beacon) follow
+  the same rail axis. `SidebarUser` accepts `subtitle`, `signOutDisabled`, and
+  `menu` (account dropdown on both expanded rows and collapsed avatars).
+  `SidebarProvider` accepts SSR-safe `storageKey` persistence, and
+  `SidebarDrawer` defaults `showCloseButton={false}` so it never overlaps
+  `SidebarToggle mode="dismiss"`. Sidebar owns
   a private 24px content column: its 16px region inset composes with the row's
   8px inset, without changing the shared 8px navigation inset used by other
   components. Header, search, group and destination content align to that column;
   the footer uses a fixed 16px avatar inset so its 36px avatar stays stationary
-  through collapse. `SidebarBrand` centers its 24px logo on the 20px brand column,
+  through collapse and gains a hairline divider when `SidebarNav` has overflow
+  below the fold. `SidebarBrand` centers its 24px logo on the 20px brand column,
   keeping the logo center on the 68px rail axis during the width transition. Its action remains
   reachable below the header when collapsed. Groups preserve keyboard expansion
-  and chevron motion; collapsed rails omit labels. Icons stay centered on the 68px
+  and chevron motion; collapsed rails omit labels and insert short centered
+  separators between groups. Icons stay centered on the 68px
   collapsed rail. Do not trade the rail axis for a global left-edge alignment.
 - Content wells use the actual surface hierarchy, not selected tokens or muted
   fills. Skeletons, progress tracks and decorative code marks may remain subdued.

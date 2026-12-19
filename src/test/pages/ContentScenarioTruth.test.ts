@@ -225,9 +225,12 @@ describe("content scenario truth", () => {
 		expect(usage).toContain("Sidebar");
 		expect(usage).toContain("SidebarItem");
 		expect(usage).toContain("SidebarNav");
-		expect(usage).toContain("SidebarIconItem");
+		expect(usage).toContain("SidebarAction");
+		expect(usage).toContain("SidebarSwitcher");
+		expect(usage).toContain("SidebarSubList");
+		expect(usage).toContain("SidebarCard");
 		expect(usage).toContain("Creamery Ops");
-		expect(usage).toContain("Urgent to-dos this morning");
+		expect(usage).toContain("Drawings");
 		expect(usage).toBe(scenario("sidebar", "sidebar-default").code);
 		expect(scenario("sidebar", "sidebar-provider").code).toContain("ContentIsland");
 	});
@@ -273,9 +276,12 @@ describe("content scenario truth", () => {
 		expectUsageImportsCover(CATALOG_DOCS.grid?.usage ?? "", ["Grid", "GridItem"]);
 		expectUsageImportsCover(CATALOG_DOCS.sidebar?.usage ?? "", [
 			"Sidebar",
+			"SidebarAction",
+			"SidebarCard",
 			"SidebarItem",
-			"SidebarIconItem",
 			"SidebarNav",
+			"SidebarSubList",
+			"SidebarSwitcher",
 		]);
 	});
 

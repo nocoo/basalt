@@ -656,6 +656,18 @@ describe("catalog API generator contract 1/4", () => {
 			{
 				slug: "sidebar",
 				sourceFile: "packages/basalt/src/components/sidebar.tsx",
+				propsType: "SidebarActionProps",
+				surface: "SidebarAction",
+			},
+			{
+				slug: "sidebar",
+				sourceFile: "packages/basalt/src/components/sidebar.tsx",
+				propsType: "SidebarSwitcherProps",
+				surface: "SidebarSwitcher",
+			},
+			{
+				slug: "sidebar",
+				sourceFile: "packages/basalt/src/components/sidebar.tsx",
 				propsType: "SidebarNavProps",
 				surface: "SidebarNav",
 				allowEmpty: true,
@@ -665,7 +677,6 @@ describe("catalog API generator contract 1/4", () => {
 				sourceFile: "packages/basalt/src/components/sidebar.tsx",
 				propsType: "SidebarPartitionProps",
 				surface: "SidebarPartition",
-				allowEmpty: true,
 			},
 			{
 				slug: "sidebar",
@@ -684,6 +695,26 @@ describe("catalog API generator contract 1/4", () => {
 				sourceFile: "packages/basalt/src/components/sidebar.tsx",
 				propsType: "SidebarGroupProps",
 				surface: "SidebarGroup",
+			},
+			{
+				slug: "sidebar",
+				sourceFile: "packages/basalt/src/components/sidebar.tsx",
+				propsType: "SidebarGroupActionProps",
+				surface: "SidebarGroupAction",
+				allowEmpty: true,
+			},
+			{
+				slug: "sidebar",
+				sourceFile: "packages/basalt/src/components/sidebar.tsx",
+				propsType: "SidebarSubListProps",
+				surface: "SidebarSubList",
+				allowEmpty: true,
+			},
+			{
+				slug: "sidebar",
+				sourceFile: "packages/basalt/src/components/sidebar.tsx",
+				propsType: "SidebarCardProps",
+				surface: "SidebarCard",
 			},
 			{
 				slug: "sidebar",
@@ -1477,7 +1508,7 @@ describe("catalog API generator contract 1/4", () => {
 				surface: "LoginProviderButton",
 			},
 		]);
-		expect(CATALOG_API_TARGETS).toHaveLength(234);
+		expect(CATALOG_API_TARGETS).toHaveLength(239);
 		expect(
 			CATALOG_API_TARGETS.filter((target) => target.allowEmpty === true).map(
 				(target) => target.surface,
@@ -1493,7 +1524,8 @@ describe("catalog API generator contract 1/4", () => {
 			"CommandShortcut",
 			"SidebarHeader",
 			"SidebarNav",
-			"SidebarPartition",
+			"SidebarGroupAction",
+			"SidebarSubList",
 			"SidebarFooter",
 			"PopoverTitle",
 			"PopoverDescription",

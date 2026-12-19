@@ -2,7 +2,6 @@ import { Button } from "@nocoo/basalt/components/button";
 import {
 	ContentIsland,
 	Sidebar,
-	SidebarIconItem,
 	SidebarItem,
 	SidebarNav,
 	SidebarProvider,
@@ -11,25 +10,11 @@ import {
 import { Home, Settings } from "@nocoo/basalt/icons";
 
 function Navigation() {
-	const { collapsed, peeking } = useSidebar();
 	return (
 		<Sidebar>
 			<SidebarNav>
-				{[
-					{ label: "Catalog", icon: Home },
-					{ label: "Settings", icon: Settings },
-				].map(({ label, icon: Icon }, index) =>
-					collapsed && !peeking ? (
-						<SidebarIconItem key={label} active={index === 0} aria-label={label} title={label}>
-							<Icon aria-hidden="true" />
-						</SidebarIconItem>
-					) : (
-						<SidebarItem key={label} active={index === 0}>
-							<Icon aria-hidden="true" />
-							{label}
-						</SidebarItem>
-					),
-				)}
+				<SidebarItem active icon={<Home aria-hidden="true" />} label="Catalog" />
+				<SidebarItem icon={<Settings aria-hidden="true" />} label="Settings" />
 			</SidebarNav>
 		</Sidebar>
 	);
