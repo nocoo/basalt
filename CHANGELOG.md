@@ -11,6 +11,16 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.6.7] - 2026-12-19
+
+### Changed
+
+- Migrate to bun 1.5 and base-ci v2026.28
+
+### Fixed
+
+- Gate coverage from lcov.info
+
 ## [3.6.6] - 2026-12-19
 
 ### Changed
