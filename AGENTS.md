@@ -13,6 +13,9 @@ Docs: [README](README.md) · [DESIGN](DESIGN.md) · [INTEGRATION](INTEGRATION.md
 - Cloudflare CLI (`cf@1.0.0`): config lives in `cloudflare.config.ts`; run `bun run cf:typegen` (`cf workers types` → `.cloudflare/types/index.d.ts`), `bun run build` (Vite + `@cloudflare/vite-plugin@2.0.0` under Node.js → `.cloudflare/output/v1/workers/default/` + prerendered HTML/MD), and `bun run deploy:check` (`cf deploy --prebuilt --dry-run`). Do not run `cf build` directly at workspace root (use `bun run build`).
 - Extra gates: `design:check`/`test:browser` run in `L4`; `consumer:next` needs network; `test:layouts` needs WebKit.
 - Release gates: `bun run package:prepublish` checks pack/consumers/E2E; `bun run release` aligns versions/changelog.
+- Bun 1.5 toolchain: `bun run check` (`bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun check --no-script -b`); `bun test --parallel --coverage` runs L1 without 4 Vitest shards (keep `typescript` `7.0.2` for `packages/basalt` `tsc` `.d.ts` emit and `types:check`, and `typescript-api` `5.9.3` for AST scripts; keep DOM test deps for component tests).
+- Formatter/linter gaps vs Biome: `[fmt].ignorePatterns` excludes `index.html` (`_headers` CSP `sha256-` inline scripts), `public/**/*.html` (inline `<script>`), `src/pages/ui/generated/**` (deterministic generated tables), `packages/basalt/src/styles/standalone.css`, and docs/config/YAML/lockfiles; `bun lint` lacks `css/*`, `html/*`, `performance/noDelete`, and `security.noSecrets` (covered by G1 `gitleaks`), and disables `typescript/no-empty-object-type` to match Biome and preserve public `.d.ts` interfaces.
+- Hooks: zero-dep `.githooks/pre-commit` (`bun fmt --staged --no-script`, `bun lint --staged --no-script --max-warnings=0`, index snapshot `bun check --no-script -b`, `S3` workflow lint when workflows staged, `gitleaks git --staged --no-banner --redact` if installed) + preserved `.githooks/pre-push` (`core.hooksPath = .githooks`).
 
 ## Invariants
 
@@ -29,5 +32,5 @@ Docs: [README](README.md) · [DESIGN](DESIGN.md) · [INTEGRATION](INTEGRATION.md
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml); `quality / Z1: Gate` required on `main`).
 
 - `L2 Runtime`: `N/A` (Worker mocks `ASSETS` in L1); `L3 Integration`: `N/A` (static catalog/Worker, no storage boundary).
-- `L1 Unit`: >=90% stmts/funcs/lines, >=85% branches on `src/{models,viewmodels,lib}` + `packages/basalt/src` (showcase Views excluded).
+- `L1 Unit`: >=90% aggregate lines & functions via `base-ci` `bun-test` (`lcov_gate.ts`; Bun LCOV lacks `BRF/BRH` branch records; `source-globs` cover `src/{models,viewmodels,lib}` + `packages/basalt/src`, showcase Views excluded).
 - `P1` blocks on Next.js SSR; cross-browser layouts and full showcase sweep run non-blocking in `.github/workflows/nightly.yml`.

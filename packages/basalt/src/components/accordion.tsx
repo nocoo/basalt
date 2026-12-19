@@ -13,18 +13,17 @@ type RadixAccordionMultipleProps = React.ComponentPropsWithoutRef<
 > & { type: "multiple" };
 type RadixAccordionItemProps = React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>;
 
-export interface AccordionSingleProps
-	extends Omit<
-		RadixAccordionSingleProps,
-		| "type"
-		| "value"
-		| "defaultValue"
-		| "onValueChange"
-		| "collapsible"
-		| "disabled"
-		| "orientation"
-		| "dir"
-	> {
+export interface AccordionSingleProps extends Omit<
+	RadixAccordionSingleProps,
+	| "type"
+	| "value"
+	| "defaultValue"
+	| "onValueChange"
+	| "collapsible"
+	| "disabled"
+	| "orientation"
+	| "dir"
+> {
 	/**
 	 * Single-expansion mode where at most one item is open.
 	 */
@@ -64,11 +63,10 @@ export interface AccordionSingleProps
 	dir?: RadixAccordionSingleProps["dir"];
 }
 
-export interface AccordionMultipleProps
-	extends Omit<
-		RadixAccordionMultipleProps,
-		"type" | "value" | "defaultValue" | "onValueChange" | "disabled" | "orientation" | "dir"
-	> {
+export interface AccordionMultipleProps extends Omit<
+	RadixAccordionMultipleProps,
+	"type" | "value" | "defaultValue" | "onValueChange" | "disabled" | "orientation" | "dir"
+> {
 	/**
 	 * Multiple-expansion mode where multiple items can be open concurrently.
 	 */
@@ -184,8 +182,10 @@ export const AccordionTrigger = React.forwardRef<
 ));
 AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 
-export interface AccordionContentProps
-	extends Omit<RadixAccordionContentProps, "asChild" | "forceMount"> {
+export interface AccordionContentProps extends Omit<
+	RadixAccordionContentProps,
+	"asChild" | "forceMount"
+> {
 	/**
 	 * Change the default rendered div element to the child element, merging props and behavior.
 	 * Content forwards ref to HTMLDivElement and inherits native div attributes.

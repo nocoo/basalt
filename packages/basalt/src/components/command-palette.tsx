@@ -22,8 +22,10 @@ const Command = React.forwardRef<
 ));
 Command.displayName = CommandPrimitive.displayName;
 
-export interface CommandPaletteProps
-	extends Omit<DialogProps, "open" | "defaultOpen" | "onOpenChange" | "children" | "modal"> {
+export interface CommandPaletteProps extends Omit<
+	DialogProps,
+	"open" | "defaultOpen" | "onOpenChange" | "children" | "modal"
+> {
 	/**
 	 * Command palette structure elements, including CommandPaletteTrigger and inner command items.
 	 * Note: Triggers must be direct children of CommandPalette (child.type === CommandPaletteTrigger)
@@ -120,8 +122,10 @@ export function CommandPalette({
 
 type RadixCommandInputProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>;
 
-export interface CommandInputProps
-	extends Omit<RadixCommandInputProps, "value" | "onValueChange" | "asChild"> {
+export interface CommandInputProps extends Omit<
+	RadixCommandInputProps,
+	"value" | "onValueChange" | "asChild"
+> {
 	/**
 	 * Optional controlled state for the search input value.
 	 * Note: Underlying cmdk input excludes standard onChange/type props in favor of value/onValueChange.
@@ -275,8 +279,10 @@ CommandEmpty.displayName = CommandPrimitive.Empty.displayName;
 
 type RadixCommandGroupProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>;
 
-export interface CommandGroupProps
-	extends Omit<RadixCommandGroupProps, "heading" | "value" | "forceMount" | "asChild"> {
+export interface CommandGroupProps extends Omit<
+	RadixCommandGroupProps,
+	"heading" | "value" | "forceMount" | "asChild"
+> {
 	/**
 	 * Heading to render for this group of command items.
 	 */
@@ -314,8 +320,10 @@ CommandGroup.displayName = CommandPrimitive.Group.displayName;
 
 type RadixCommandSeparatorProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator>;
 
-export interface CommandSeparatorProps
-	extends Omit<RadixCommandSeparatorProps, "alwaysRender" | "asChild"> {
+export interface CommandSeparatorProps extends Omit<
+	RadixCommandSeparatorProps,
+	"alwaysRender" | "asChild"
+> {
 	/**
 	 * Whether this separator should always be rendered. Useful when automatic filtering is disabled.
 	 * When false (default), visible only when the search query is empty.
@@ -343,11 +351,10 @@ CommandSeparator.displayName = CommandPrimitive.Separator.displayName;
 
 type RadixCommandItemProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item>;
 
-export interface CommandItemProps
-	extends Omit<
-		RadixCommandItemProps,
-		"disabled" | "onSelect" | "value" | "keywords" | "forceMount" | "asChild"
-	> {
+export interface CommandItemProps extends Omit<
+	RadixCommandItemProps,
+	"disabled" | "onSelect" | "value" | "keywords" | "forceMount" | "asChild"
+> {
 	/**
 	 * Whether this item is currently disabled from selection.
 	 * @default false

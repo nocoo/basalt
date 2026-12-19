@@ -7,11 +7,10 @@ type RadixHoverCardProps = React.ComponentPropsWithoutRef<typeof HoverCardPrimit
 type RadixHoverCardTriggerProps = React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Trigger>;
 type RadixHoverCardContentProps = React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Content>;
 
-export interface HoverCardProps
-	extends Omit<
-		RadixHoverCardProps,
-		"open" | "defaultOpen" | "onOpenChange" | "openDelay" | "closeDelay"
-	> {
+export interface HoverCardProps extends Omit<
+	RadixHoverCardProps,
+	"open" | "defaultOpen" | "onOpenChange" | "openDelay" | "closeDelay"
+> {
 	/**
 	 * Controlled open state of the hover card.
 	 */
@@ -49,25 +48,24 @@ export interface HoverCardTriggerProps extends Omit<RadixHoverCardTriggerProps, 
 
 export const HoverCardTrigger = HoverCardPrimitive.Trigger;
 
-export interface HoverCardContentProps
-	extends Omit<
-		RadixHoverCardContentProps,
-		| "side"
-		| "sideOffset"
-		| "align"
-		| "alignOffset"
-		| "avoidCollisions"
-		| "collisionBoundary"
-		| "collisionPadding"
-		| "arrowPadding"
-		| "sticky"
-		| "hideWhenDetached"
-		| "forceMount"
-		| "onEscapeKeyDown"
-		| "onPointerDownOutside"
-		| "onFocusOutside"
-		| "onInteractOutside"
-	> {
+export interface HoverCardContentProps extends Omit<
+	RadixHoverCardContentProps,
+	| "side"
+	| "sideOffset"
+	| "align"
+	| "alignOffset"
+	| "avoidCollisions"
+	| "collisionBoundary"
+	| "collisionPadding"
+	| "arrowPadding"
+	| "sticky"
+	| "hideWhenDetached"
+	| "forceMount"
+	| "onEscapeKeyDown"
+	| "onPointerDownOutside"
+	| "onFocusOutside"
+	| "onInteractOutside"
+> {
 	/**
 	 * Preferred placement side relative to trigger.
 	 * @default "bottom"

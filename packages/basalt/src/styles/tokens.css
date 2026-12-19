@@ -115,9 +115,7 @@
 	--basalt-space-row-y: var(--basalt-space-md);
 	--basalt-space-row-gap: var(--basalt-space-lg);
 	--basalt-space-row-content: calc(
-		var(--basalt-space-row-x) +
-		var(--basalt-size-icon-lg) +
-		var(--basalt-space-row-gap)
+		var(--basalt-space-row-x) + var(--basalt-size-icon-lg) + var(--basalt-space-row-gap)
 	);
 	--basalt-size-action: var(--basalt-size-control);
 	--basalt-space-nav-inset: var(--basalt-space-lg);
@@ -125,9 +123,7 @@
 	--basalt-space-nav-gap: var(--basalt-space-sm);
 	--basalt-size-rail: 4.25rem;
 	--basalt-size-sidebar-brand-slot: calc(
-		var(--basalt-size-rail) -
-		2 *
-		var(--basalt-space-layout-lg)
+		var(--basalt-size-rail) - 2 * var(--basalt-space-layout-lg)
 	);
 	--basalt-size-sidebar-logo: 1.5rem;
 	--basalt-size-sidebar-width: 15rem;
@@ -637,15 +633,15 @@
 
 /* Persistent selection is independent of the moving pointer/keyboard highlight. */
 :is(.basalt-choice, [data-basalt-hover-item]):not(
-	[role="menuitemcheckbox"],
-	[role="menuitemradio"]
-):is(
-	[data-hover-selected="true"],
-	[aria-pressed="true"],
-	[aria-current="page"],
-	[aria-current="true"],
-	[data-state="checked"]
-) {
+		[role="menuitemcheckbox"],
+		[role="menuitemradio"]
+	):is(
+		[data-hover-selected="true"],
+		[aria-pressed="true"],
+		[aria-current="page"],
+		[aria-current="true"],
+		[data-state="checked"]
+	) {
 	background-color: hsl(var(--basalt-selected));
 	color: hsl(var(--basalt-selected-foreground));
 	box-shadow: var(--basalt-selected-edge);
@@ -1124,8 +1120,7 @@
 		inline-size: var(--basalt-size-sidebar-logo);
 		block-size: var(--basalt-size-sidebar-logo);
 		margin-inline-start: calc(
-			(var(--basalt-size-sidebar-brand-slot) - var(--basalt-size-sidebar-logo)) /
-			2
+			(var(--basalt-size-sidebar-brand-slot) - var(--basalt-size-sidebar-logo)) / 2
 		);
 	}
 	.basalt-action-inset {
@@ -1222,8 +1217,7 @@
 		position: absolute;
 		inset-block-start: 100%;
 		inset-inline-start: calc(
-			(var(--basalt-size-sidebar-brand-slot) - var(--basalt-size-control)) /
-			2
+			(var(--basalt-size-sidebar-brand-slot) - var(--basalt-size-control)) / 2
 		);
 		z-index: 1;
 		margin: 0;

@@ -48,8 +48,10 @@ type RadixContextMenuSubContentProps = React.ComponentPropsWithoutRef<
 	typeof ContextMenuPrimitive.SubContent
 >;
 
-export interface ContextMenuProps
-	extends Omit<RadixContextMenuProps, "open" | "onOpenChange" | "dir" | "modal"> {
+export interface ContextMenuProps extends Omit<
+	RadixContextMenuProps,
+	"open" | "onOpenChange" | "dir" | "modal"
+> {
 	/**
 	 * Controlled open state of the context menu.
 	 * When set to true before pointer trigger interaction, positions at the top-left of the viewport.
@@ -71,8 +73,10 @@ export interface ContextMenuProps
 
 export const ContextMenu = ContextMenuPrimitive.Root;
 
-export interface ContextMenuTriggerProps
-	extends Omit<RadixContextMenuTriggerProps, "disabled" | "asChild"> {
+export interface ContextMenuTriggerProps extends Omit<
+	RadixContextMenuTriggerProps,
+	"disabled" | "asChild"
+> {
 	/**
 	 * Disable the context menu trigger from opening on right-click.
 	 * @default false
@@ -87,8 +91,10 @@ export interface ContextMenuTriggerProps
 
 export const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
 
-export interface ContextMenuGroupProps
-	extends Omit<RadixContextMenuGroupProps, "asChild" | "children"> {
+export interface ContextMenuGroupProps extends Omit<
+	RadixContextMenuGroupProps,
+	"asChild" | "children"
+> {
 	/** Menu items or elements grouped together. */
 	children?: React.ReactNode;
 	/**
@@ -100,8 +106,10 @@ export interface ContextMenuGroupProps
 
 export const ContextMenuGroup = ContextMenuPrimitive.Group;
 
-export interface ContextMenuPortalProps
-	extends Omit<RadixContextMenuPortalProps, "container" | "forceMount" | "children"> {
+export interface ContextMenuPortalProps extends Omit<
+	RadixContextMenuPortalProps,
+	"container" | "forceMount" | "children"
+> {
 	/** Content to render into the portal target. */
 	children?: React.ReactNode;
 	/** Specify a container element to portal the content into. */
@@ -112,8 +120,10 @@ export interface ContextMenuPortalProps
 
 export const ContextMenuPortal = ContextMenuPrimitive.Portal;
 
-export interface ContextMenuSubProps
-	extends Omit<RadixContextMenuSubProps, "open" | "defaultOpen" | "onOpenChange" | "children"> {
+export interface ContextMenuSubProps extends Omit<
+	RadixContextMenuSubProps,
+	"open" | "defaultOpen" | "onOpenChange" | "children"
+> {
 	/** Submenu trigger and content elements. */
 	children?: React.ReactNode;
 	/** Controlled open state of the submenu. */
@@ -129,11 +139,10 @@ export interface ContextMenuSubProps
 
 export const ContextMenuSub = ContextMenuPrimitive.Sub;
 
-export interface ContextMenuRadioGroupProps
-	extends Omit<
-		RadixContextMenuRadioGroupProps,
-		"value" | "onValueChange" | "asChild" | "children"
-	> {
+export interface ContextMenuRadioGroupProps extends Omit<
+	RadixContextMenuRadioGroupProps,
+	"value" | "onValueChange" | "asChild" | "children"
+> {
 	/** Radio item elements grouped together. */
 	children?: React.ReactNode;
 	/** Value of the currently selected radio item. */
@@ -149,25 +158,24 @@ export interface ContextMenuRadioGroupProps
 
 export const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
 
-export interface ContextMenuContentProps
-	extends Omit<
-		RadixContextMenuContentProps,
-		| "loop"
-		| "alignOffset"
-		| "avoidCollisions"
-		| "collisionBoundary"
-		| "collisionPadding"
-		| "arrowPadding"
-		| "sticky"
-		| "hideWhenDetached"
-		| "forceMount"
-		| "asChild"
-		| "onCloseAutoFocus"
-		| "onEscapeKeyDown"
-		| "onPointerDownOutside"
-		| "onFocusOutside"
-		| "onInteractOutside"
-	> {
+export interface ContextMenuContentProps extends Omit<
+	RadixContextMenuContentProps,
+	| "loop"
+	| "alignOffset"
+	| "avoidCollisions"
+	| "collisionBoundary"
+	| "collisionPadding"
+	| "arrowPadding"
+	| "sticky"
+	| "hideWhenDetached"
+	| "forceMount"
+	| "asChild"
+	| "onCloseAutoFocus"
+	| "onEscapeKeyDown"
+	| "onPointerDownOutside"
+	| "onFocusOutside"
+	| "onInteractOutside"
+> {
 	/**
 	 * Whether keyboard navigation should loop around item boundaries.
 	 * @default false
@@ -245,8 +253,10 @@ export const ContextMenuContent = React.forwardRef<
 });
 ContextMenuContent.displayName = "ContextMenuContent";
 
-export interface ContextMenuItemProps
-	extends Omit<RadixContextMenuItemProps, "disabled" | "onSelect" | "textValue" | "asChild"> {
+export interface ContextMenuItemProps extends Omit<
+	RadixContextMenuItemProps,
+	"disabled" | "onSelect" | "textValue" | "asChild"
+> {
 	/**
 	 * Visual emphasis of the menu item.
 	 * @default "default"
@@ -288,11 +298,10 @@ export const ContextMenuItem = React.forwardRef<
 ));
 ContextMenuItem.displayName = "ContextMenuItem";
 
-export interface ContextMenuCheckboxItemProps
-	extends Omit<
-		RadixContextMenuCheckboxItemProps,
-		"checked" | "onCheckedChange" | "disabled" | "onSelect" | "textValue" | "asChild"
-	> {
+export interface ContextMenuCheckboxItemProps extends Omit<
+	RadixContextMenuCheckboxItemProps,
+	"checked" | "onCheckedChange" | "disabled" | "onSelect" | "textValue" | "asChild"
+> {
 	/** Checked state of the item. */
 	checked?: RadixContextMenuCheckboxItemProps["checked"];
 	/** Callback invoked when the checked state changes. */
@@ -341,11 +350,10 @@ export const ContextMenuCheckboxItem = React.forwardRef<
 ));
 ContextMenuCheckboxItem.displayName = "ContextMenuCheckboxItem";
 
-export interface ContextMenuRadioItemProps
-	extends Omit<
-		RadixContextMenuRadioItemProps,
-		"value" | "disabled" | "onSelect" | "textValue" | "asChild"
-	> {
+export interface ContextMenuRadioItemProps extends Omit<
+	RadixContextMenuRadioItemProps,
+	"value" | "disabled" | "onSelect" | "textValue" | "asChild"
+> {
 	/** Unique value associated with this radio item. */
 	value: RadixContextMenuRadioItemProps["value"];
 	/**
@@ -441,8 +449,10 @@ export const ContextMenuSeparator = React.forwardRef<
 ));
 ContextMenuSeparator.displayName = "ContextMenuSeparator";
 
-export interface ContextMenuSubTriggerProps
-	extends Omit<RadixContextMenuSubTriggerProps, "disabled" | "textValue" | "asChild"> {
+export interface ContextMenuSubTriggerProps extends Omit<
+	RadixContextMenuSubTriggerProps,
+	"disabled" | "textValue" | "asChild"
+> {
 	/**
 	 * Indent label to align with checkable menu items.
 	 * @default false
@@ -491,8 +501,10 @@ export const ContextMenuSubTrigger = React.forwardRef<
 ));
 ContextMenuSubTrigger.displayName = "ContextMenuSubTrigger";
 
-export interface ContextMenuSubContentProps
-	extends Omit<RadixContextMenuSubContentProps, "forceMount" | "asChild"> {
+export interface ContextMenuSubContentProps extends Omit<
+	RadixContextMenuSubContentProps,
+	"forceMount" | "asChild"
+> {
 	/** Force mounting submenu content in DOM for external animation controls. */
 	forceMount?: true;
 	/**

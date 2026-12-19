@@ -438,12 +438,15 @@ describe("next consumer gate helpers", () => {
 		expect(rootManifest).toContain("playwright:install");
 		const rootScripts = (JSON.parse(rootManifest) as { scripts: Record<string, string> }).scripts;
 		for (const scriptName of ["test", "test:coverage", "test:watch"] as const) {
-			expect(rootScripts[scriptName]).toContain("--exclude scripts/consumer-browser.test.ts");
-			expect(rootScripts[scriptName]).toContain("--exclude scripts/consumer-gate.browser.test.ts");
+			expect(rootScripts[scriptName]).toContain(
+				"--path-ignore-patterns=scripts/consumer-browser.test.ts",
+			);
+			expect(rootScripts[scriptName]).toContain(
+				"--path-ignore-patterns=scripts/consumer-gate.browser.test.ts",
+			);
 		}
 		expect(rootScripts["test:browser"]).toContain("scripts/consumer-browser.test.ts");
 		expect(rootScripts["test:browser"]).toContain("scripts/consumer-gate.browser.test.ts");
-		expect(rootScripts["test:browser"]).toContain("--maxWorkers=1");
 		expect(rootScripts["consumer:next"]).toBe("bun scripts/consumer-gate.ts next");
 		const runner = readFileSync("scripts/consumer-gate.ts", "utf8");
 		expect(runner).toContain("nextStartLaunch");

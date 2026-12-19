@@ -15,11 +15,10 @@ type RadixToggleGroupMultipleProps = React.ComponentPropsWithoutRef<
 > & { type: "multiple" };
 type RadixToggleGroupItemProps = React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item>;
 
-export interface ToggleGroupSingleProps
-	extends Omit<
-		RadixToggleGroupSingleProps,
-		"type" | "value" | "defaultValue" | "onValueChange" | "disabled" | "rovingFocus" | "orientation"
-	> {
+export interface ToggleGroupSingleProps extends Omit<
+	RadixToggleGroupSingleProps,
+	"type" | "value" | "defaultValue" | "onValueChange" | "disabled" | "rovingFocus" | "orientation"
+> {
 	/**
 	 * Single-selection mode.
 	 */
@@ -53,11 +52,10 @@ export interface ToggleGroupSingleProps
 	orientation?: RadixToggleGroupSingleProps["orientation"];
 }
 
-export interface ToggleGroupMultipleProps
-	extends Omit<
-		RadixToggleGroupMultipleProps,
-		"type" | "value" | "defaultValue" | "onValueChange" | "disabled" | "rovingFocus" | "orientation"
-	> {
+export interface ToggleGroupMultipleProps extends Omit<
+	RadixToggleGroupMultipleProps,
+	"type" | "value" | "defaultValue" | "onValueChange" | "disabled" | "rovingFocus" | "orientation"
+> {
 	/**
 	 * Multiple-selection mode.
 	 */
@@ -144,8 +142,10 @@ export const ToggleGroup = React.forwardRef<
 });
 ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
 
-export interface ToggleGroupItemProps
-	extends Omit<RadixToggleGroupItemProps, "value" | "disabled"> {
+export interface ToggleGroupItemProps extends Omit<
+	RadixToggleGroupItemProps,
+	"value" | "disabled"
+> {
 	/**
 	 * Unique item value within the group. Forwards ref to HTMLButtonElement.
 	 */

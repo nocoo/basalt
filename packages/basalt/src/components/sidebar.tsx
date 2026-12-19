@@ -497,8 +497,10 @@ export function SidebarBrand({
 	);
 }
 
-export interface SidebarToggleProps
-	extends Omit<ButtonProps, "children" | "size" | "aria-expanded"> {
+export interface SidebarToggleProps extends Omit<
+	ButtonProps,
+	"children" | "size" | "aria-expanded"
+> {
 	/** Accessible label while the sidebar is collapsed. @default "Expand sidebar" */
 	expandLabel?: string;
 	/** Accessible label while the sidebar is expanded. @default "Collapse sidebar" */

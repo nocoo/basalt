@@ -41,13 +41,7 @@ export interface MarkdownCatalogRoute {
 	path: string;
 	url: string;
 	kind:
-		| "home"
-		| "ui-index"
-		| "category"
-		| "component"
-		| "templates-index"
-		| "template"
-		| "agent-doc";
+		"home" | "ui-index" | "category" | "component" | "templates-index" | "template" | "agent-doc";
 	title: string;
 	description: string;
 }

@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import * as ts from "typescript-api";
 import { CATALOG } from "../src/pages/ui/catalog";
@@ -661,7 +660,7 @@ export function generateCatalogSourceFilesModule(
 	const table: Record<string, CatalogSourceLocationInfo> = {};
 	for (const cat of registry.catalogEntries) {
 		const isBundle = Boolean(sourcesBundle[cat.sourceFile]);
-		let packageReadLocation = "";
+		let packageReadLocation: string;
 		if (isBundle) {
 			packageReadLocation = `node_modules/@nocoo/basalt/ai/sources.json ("${cat.sourceFile}")`;
 		} else {
@@ -738,36 +737,18 @@ export function generateSourcesBundle(
 	return sourcesBundle;
 }
 
-const require = createRequire(import.meta.url);
-const BIOME_BIN = require.resolve("@biomejs/biome/bin/biome");
-const biomeRequire = createRequire(BIOME_BIN);
-const BIOME_NATIVE_BIN = (() => {
-	const pkgMap: Record<string, Partial<Record<string, string>>> = {
-		darwin: { x64: "@biomejs/cli-darwin-x64/biome", arm64: "@biomejs/cli-darwin-arm64/biome" },
-		linux: { x64: "@biomejs/cli-linux-x64/biome", arm64: "@biomejs/cli-linux-arm64/biome" },
-	};
-	const target = pkgMap[process.platform]?.[process.arch];
-	if (!target || existsSync("/etc/alpine-release")) return null;
-	try {
-		return biomeRequire.resolve(target);
-	} catch {
-		return null;
-	}
-})();
-
 export function formatJsonDeterministic(rawJson: string, filePath = "registry.json"): string {
-	const command = BIOME_NATIVE_BIN ?? process.execPath;
-	const args = BIOME_NATIVE_BIN
-		? ["format", `--stdin-file-path=${filePath}`]
-		: [BIOME_BIN, "format", `--stdin-file-path=${filePath}`];
-	const formatted = execFileSync(command, args, {
-		input: rawJson,
-		encoding: "utf8",
-		stdio: ["pipe", "pipe", "pipe"],
-		maxBuffer: 10 * 1024 * 1024,
-		timeout: 30000,
-	});
-	return formatted;
+	return execFileSync(
+		process.execPath,
+		["fmt", "--no-script", "--use-tabs", "--print-width=100", `--stdin-filepath=${filePath}`],
+		{
+			input: rawJson,
+			encoding: "utf8",
+			stdio: ["pipe", "pipe", "pipe"],
+			maxBuffer: 10 * 1024 * 1024,
+			timeout: 30000,
+		},
+	);
 }
 
 export function syncAiPackageAssets(

@@ -1,17 +1,12 @@
 import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
 
-// Node 26 ships an experimental global Web Storage API that shadows the
-// `localStorage` jsdom would otherwise expose via `window`; without a
-// `--localstorage-file` (or `--no-experimental-webstorage`) the resulting
-// binding is unusable, and components that read `localStorage` at render
-// time (e.g. ThemeToggle) throw under Vitest. Install a minimal in-memory
-// Storage shim as a Node 26 compatibility layer.
-//
-// This is NOT a jsdom opaque-origin issue — Vitest's default jsdom URL is
-// already `http://localhost:3000/`, and setting `environmentOptions.jsdom.url`
-// does not fix it. Do not replace this shim with a URL config.
-{
+afterEach(() => {
+	cleanup();
+});
+
+if (typeof window !== "undefined") {
 	const store = new Map<string, string>();
 	const shim: Storage = {
 		get length() {
@@ -29,25 +24,25 @@ import { vi } from "vitest";
 	};
 	Object.defineProperty(globalThis, "localStorage", { value: shim, writable: true });
 	Object.defineProperty(window, "localStorage", { value: shim, writable: true });
-}
 
-Object.defineProperty(window, "matchMedia", {
-	writable: true,
-	value: (query: string) => ({
-		matches: false,
-		media: query,
-		onchange: null,
-		addListener: () => {},
-		removeListener: () => {},
-		addEventListener: () => {},
-		removeEventListener: () => {},
-		dispatchEvent: () => {},
-	}),
-});
+	Object.defineProperty(window, "matchMedia", {
+		writable: true,
+		value: (query: string) => ({
+			matches: false,
+			media: query,
+			onchange: null,
+			addListener: () => {},
+			removeListener: () => {},
+			addEventListener: () => {},
+			removeEventListener: () => {},
+			dispatchEvent: () => {},
+		}),
+	});
 
-class ResizeObserverStub {
-	observe() {}
-	unobserve() {}
-	disconnect() {}
+	class ResizeObserverStub {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	}
+	vi.stubGlobal("ResizeObserver", ResizeObserverStub);
 }
-vi.stubGlobal("ResizeObserver", ResizeObserverStub);

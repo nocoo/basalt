@@ -22,8 +22,10 @@ type RadixDialogDescriptionProps = React.ComponentPropsWithoutRef<
 	typeof DialogPrimitive.Description
 >;
 
-export interface SheetProps
-	extends Omit<RadixDialogProps, "open" | "defaultOpen" | "onOpenChange" | "modal"> {
+export interface SheetProps extends Omit<
+	RadixDialogProps,
+	"open" | "defaultOpen" | "onOpenChange" | "modal"
+> {
 	/** Controlled open state of the sheet drawer. */
 	open?: RadixDialogProps["open"];
 	/**
@@ -113,22 +115,21 @@ const SIDE = {
 
 export type SheetSide = keyof typeof SIDE;
 
-export interface SheetContentProps
-	extends Omit<
-		RadixDialogContentProps,
-		| "side"
-		| "showCloseButton"
-		| "closeLabel"
-		| "asChild"
-		| "forceMount"
-		| "trapFocus"
-		| "onOpenAutoFocus"
-		| "onCloseAutoFocus"
-		| "onEscapeKeyDown"
-		| "onPointerDownOutside"
-		| "onFocusOutside"
-		| "onInteractOutside"
-	> {
+export interface SheetContentProps extends Omit<
+	RadixDialogContentProps,
+	| "side"
+	| "showCloseButton"
+	| "closeLabel"
+	| "asChild"
+	| "forceMount"
+	| "trapFocus"
+	| "onOpenAutoFocus"
+	| "onCloseAutoFocus"
+	| "onEscapeKeyDown"
+	| "onPointerDownOutside"
+	| "onFocusOutside"
+	| "onInteractOutside"
+> {
 	/**
 	 * Edge of the screen where the drawer panel is positioned and anchored.
 	 * @default "right"

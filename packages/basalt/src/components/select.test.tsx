@@ -1,7 +1,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { type ComponentPropsWithoutRef, type ComponentPropsWithRef, createRef } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTROL_SURFACE_CLASS } from "../utils/control-surface";
 import {
 	Select,
@@ -38,6 +38,10 @@ const SIZE_CLASS = {
 } as const;
 
 describe("Select", () => {
+	beforeEach(() => {
+		Element.prototype.scrollIntoView = vi.fn();
+	});
+
 	it("renders a trigger", () => {
 		render(
 			<Select>

@@ -76,7 +76,7 @@ export async function assertHoverAndDensity(page: Page, baseUrl: string) {
 				try {
 					await assertMovingHighlight(group);
 				} catch (error) {
-					throw new Error(`${slug} ${width}/${dark}: ${error}`);
+					throw new Error(`${slug} ${width}/${dark}: ${error}`, { cause: error });
 				}
 				await page.emulateMedia({ reducedMotion: "reduce" });
 				await group.locator("[data-basalt-hover-item]").first().hover();

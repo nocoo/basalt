@@ -129,8 +129,10 @@ function InputGroupSuffix({ className, children, ...props }: InputGroupSuffixPro
 }
 InputGroupSuffix.displayName = "InputGroup.Suffix";
 
-export interface InputGroupButtonProps
-	extends Omit<ButtonProps, "variant" | "size" | "asChild" | "loading" | "icon"> {
+export interface InputGroupButtonProps extends Omit<
+	ButtonProps,
+	"variant" | "size" | "asChild" | "loading" | "icon"
+> {
 	/**
 	 * Visual style for the nested action.
 	 * @default ghost

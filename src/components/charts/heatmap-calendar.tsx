@@ -227,7 +227,7 @@ function ValuesHeatmap({
 			return;
 		}
 
-		let nextIdx = currentIndex;
+		let nextIdx: number;
 		if (e.key === "ArrowRight") {
 			nextIdx = Math.min(values.length - 1, currentIndex + 1);
 		} else if (e.key === "ArrowLeft") {

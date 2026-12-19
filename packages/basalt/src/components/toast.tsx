@@ -194,31 +194,30 @@ export type ToasterToastOptions = NonNullable<SonnerComponentProps["toastOptions
 export type ToasterIcons = NonNullable<SonnerComponentProps["icons"]>;
 export type ToasterSwipeDirection = NonNullable<SonnerComponentProps["swipeDirections"]>[number];
 
-export interface ToasterProps
-	extends Omit<
-		SonnerComponentProps,
-		| "id"
-		| "invert"
-		| "theme"
-		| "position"
-		| "hotkey"
-		| "richColors"
-		| "expand"
-		| "duration"
-		| "gap"
-		| "visibleToasts"
-		| "closeButton"
-		| "toastOptions"
-		| "className"
-		| "style"
-		| "offset"
-		| "mobileOffset"
-		| "dir"
-		| "swipeDirections"
-		| "icons"
-		| "containerAriaLabel"
-		| "customAriaLabel"
-	> {
+export interface ToasterProps extends Omit<
+	SonnerComponentProps,
+	| "id"
+	| "invert"
+	| "theme"
+	| "position"
+	| "hotkey"
+	| "richColors"
+	| "expand"
+	| "duration"
+	| "gap"
+	| "visibleToasts"
+	| "closeButton"
+	| "toastOptions"
+	| "className"
+	| "style"
+	| "offset"
+	| "mobileOffset"
+	| "dir"
+	| "swipeDirections"
+	| "icons"
+	| "containerAriaLabel"
+	| "customAriaLabel"
+> {
 	/**
 	 * Unique identifier for this toaster instance. When set, only toasts dispatched with a matching toasterId will display here. Basalt standard toast options do not expose toasterId, so global un-identified mounting is recommended.
 	 */

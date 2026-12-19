@@ -158,7 +158,7 @@ describe("nested surface CSS", () => {
 					if (declaration.prop === "box-shadow") {
 						if (declaration.value === "var(--basalt-selected-edge)") selectedEdgeCount++;
 						else if (declaration.value === "none") resetShadowCount++;
-						else expect.fail(`Unexpected box-shadow on ${rule.selector}: ${declaration.value}`);
+						else throw new Error(`Unexpected box-shadow on ${rule.selector}: ${declaration.value}`);
 					} else {
 						expect(declaration.prop).not.toMatch(/^(?:border|outline)/);
 					}

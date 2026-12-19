@@ -12,8 +12,10 @@ type RadixPopoverTriggerProps = React.ComponentPropsWithoutRef<typeof PopoverPri
 type RadixPopoverCloseProps = React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Close>;
 type RadixPopoverContentProps = React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>;
 
-export interface PopoverProps
-	extends Omit<RadixPopoverProps, "children" | "open" | "defaultOpen" | "onOpenChange" | "modal"> {
+export interface PopoverProps extends Omit<
+	RadixPopoverProps,
+	"children" | "open" | "defaultOpen" | "onOpenChange" | "modal"
+> {
 	/**
 	 * Popover structure elements, typically PopoverTrigger and PopoverContent.
 	 */
@@ -62,29 +64,28 @@ export interface PopoverCloseProps extends Omit<RadixPopoverCloseProps, "asChild
 
 export const PopoverClose = PopoverPrimitive.Close;
 
-export interface PopoverContentProps
-	extends Omit<
-		RadixPopoverContentProps,
-		| "side"
-		| "sideOffset"
-		| "align"
-		| "alignOffset"
-		| "avoidCollisions"
-		| "collisionBoundary"
-		| "collisionPadding"
-		| "arrowPadding"
-		| "sticky"
-		| "hideWhenDetached"
-		| "updatePositionStrategy"
-		| "forceMount"
-		| "asChild"
-		| "onOpenAutoFocus"
-		| "onCloseAutoFocus"
-		| "onEscapeKeyDown"
-		| "onPointerDownOutside"
-		| "onFocusOutside"
-		| "onInteractOutside"
-	> {
+export interface PopoverContentProps extends Omit<
+	RadixPopoverContentProps,
+	| "side"
+	| "sideOffset"
+	| "align"
+	| "alignOffset"
+	| "avoidCollisions"
+	| "collisionBoundary"
+	| "collisionPadding"
+	| "arrowPadding"
+	| "sticky"
+	| "hideWhenDetached"
+	| "updatePositionStrategy"
+	| "forceMount"
+	| "asChild"
+	| "onOpenAutoFocus"
+	| "onCloseAutoFocus"
+	| "onEscapeKeyDown"
+	| "onPointerDownOutside"
+	| "onFocusOutside"
+	| "onInteractOutside"
+> {
 	/**
 	 * Preferred placement side relative to trigger.
 	 * @default "bottom"

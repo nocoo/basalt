@@ -61,8 +61,10 @@ type RadixDialogDescriptionProps = React.ComponentPropsWithoutRef<
 >;
 type RadixDialogCloseProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>;
 
-export interface DialogProps
-	extends Omit<RadixDialogProps, "open" | "defaultOpen" | "onOpenChange" | "modal"> {
+export interface DialogProps extends Omit<
+	RadixDialogProps,
+	"open" | "defaultOpen" | "onOpenChange" | "modal"
+> {
 	/** Controlled open state of the dialog. */
 	open?: RadixDialogProps["open"];
 	/**
@@ -101,8 +103,10 @@ export interface DialogCloseProps extends Omit<RadixDialogCloseProps, "asChild">
 
 export const DialogClose = DialogPrimitive.Close;
 
-export interface DialogPortalProps
-	extends Omit<RadixDialogPortalProps, "container" | "forceMount"> {
+export interface DialogPortalProps extends Omit<
+	RadixDialogPortalProps,
+	"container" | "forceMount"
+> {
 	/** Target container element where the dialog overlay and content portal should mount. */
 	container?: RadixDialogPortalProps["container"];
 	/** Used to force mounting when controlling transition animations externally. */
@@ -111,8 +115,10 @@ export interface DialogPortalProps
 
 export const DialogPortal = DialogPrimitive.Portal;
 
-export interface DialogOverlayProps
-	extends Omit<RadixDialogOverlayProps, "asChild" | "forceMount"> {
+export interface DialogOverlayProps extends Omit<
+	RadixDialogOverlayProps,
+	"asChild" | "forceMount"
+> {
 	/**
 	 * Change the default rendered div element to the child element, merging props and behavior.
 	 * @default false
@@ -135,23 +141,22 @@ export const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = "DialogOverlay";
 
-export interface DialogContentProps
-	extends Omit<
-		RadixDialogContentProps,
-		| "size"
-		| "disablePointerDismissal"
-		| "showCloseButton"
-		| "closeLabel"
-		| "asChild"
-		| "forceMount"
-		| "trapFocus"
-		| "onOpenAutoFocus"
-		| "onCloseAutoFocus"
-		| "onEscapeKeyDown"
-		| "onPointerDownOutside"
-		| "onFocusOutside"
-		| "onInteractOutside"
-	> {
+export interface DialogContentProps extends Omit<
+	RadixDialogContentProps,
+	| "size"
+	| "disablePointerDismissal"
+	| "showCloseButton"
+	| "closeLabel"
+	| "asChild"
+	| "forceMount"
+	| "trapFocus"
+	| "onOpenAutoFocus"
+	| "onCloseAutoFocus"
+	| "onEscapeKeyDown"
+	| "onPointerDownOutside"
+	| "onFocusOutside"
+	| "onInteractOutside"
+> {
 	/**
 	 * Fixed desktop width preset. Dialog panel scrolls vertically when content overflows available viewport height.
 	 * @default "md"

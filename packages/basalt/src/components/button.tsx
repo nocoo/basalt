@@ -40,7 +40,8 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-	extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type">,
+	extends
+		Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type">,
 		Omit<VariantProps<typeof buttonVariants>, "variant" | "size"> {
 	/**
 	 * Visual style variant.
@@ -206,7 +207,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = "Button";
 
 export interface LinkButtonProps
-	extends React.AnchorHTMLAttributes<HTMLAnchorElement>,
+	extends
+		React.AnchorHTMLAttributes<HTMLAnchorElement>,
 		Omit<VariantProps<typeof buttonVariants>, "variant" | "size"> {
 	/**
 	 * Visual style variant.

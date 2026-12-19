@@ -1,0 +1,84 @@
+#!/usr/bin/env sh
+
+set -e
+
+command -v git >/dev/null 2>&1 || { echo "pre-commit: git is required" >&2; exit 1; }
+command -v bun >/dev/null 2>&1 || { echo "pre-commit: bun is required" >&2; exit 1; }
+
+bun fmt --staged --no-script
+bun lint --staged --no-script --max-warnings=0
+
+repo=$(git rev-parse --show-toplevel)
+staged=$(git diff --cached --name-only)
+snapshot=
+cleanup() {
+	status=$?
+	trap - EXIT INT TERM HUP
+	if [ -n "$snapshot" ]; then
+		rm -rf "$snapshot" || :
+		snapshot=
+	fi
+	exit "$status"
+}
+trap cleanup EXIT
+trap "exit 130" INT
+trap "exit 143" TERM
+trap "exit 129" HUP
+
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/basalt-index-XXXXXX")
+snapshot=$(cd "$snapshot" && pwd -P)
+git checkout-index --all --force --prefix="$snapshot/"
+
+if [ ! -d "$repo/node_modules" ] || [ ! -d "$repo/packages/basalt/node_modules" ]; then
+	echo "pre-commit: installed node_modules (root and packages/basalt) are required" >&2
+	exit 1
+fi
+
+link_modules() {
+	src=$1
+	dst=$2
+	mkdir -p "$dst"
+	for entry in "$src"/* "$src"/.[!.]*; do
+		[ -e "$entry" ] || continue
+		name=${entry##*/}
+		case $name in
+		.vite | .vitest | .vite-temp | .cache | .tmp | .mf)
+			mkdir -p "$dst/$name"
+			;;
+		.old_modules-*)
+			;;
+		*)
+			ln -s "$entry" "$dst/$name"
+			;;
+		esac
+	done
+}
+
+link_modules "$repo/node_modules" "$snapshot/node_modules"
+link_modules "$repo/packages/basalt/node_modules" "$snapshot/packages/basalt/node_modules"
+if [ -d "$repo/.cloudflare/types" ]; then
+	mkdir -p "$snapshot/.cloudflare"
+	ln -s "$repo/.cloudflare/types" "$snapshot/.cloudflare/types"
+fi
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+
+(
+	cd "$snapshot"
+	if [ ! -f ".cloudflare/types/index.d.ts" ]; then
+		bun run cf:typegen
+	fi
+	bun check --no-script -b
+)
+
+if printf '%s\n' "$staged" | grep -Eq '^\.github/workflows/'; then
+	(
+		cd "$snapshot"
+		bun run scripts/quality/workflow-lint.ts
+	)
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+	gitleaks git --staged --no-banner --redact --config="$repo/.gitleaks.toml" --gitleaks-ignore-path="$repo"
+fi

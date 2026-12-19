@@ -252,7 +252,7 @@ export function findInstalledPackages(
 		if (!dir || !exists(dir)) {
 			continue;
 		}
-		let entries: string[] = [];
+		let entries: string[];
 		try {
 			entries = readdirSync(dir);
 		} catch {
@@ -264,7 +264,7 @@ export function findInstalledPackages(
 			}
 			const path = join(dir, name);
 			if (name.startsWith("@")) {
-				let scoped: string[] = [];
+				let scoped: string[];
 				try {
 					scoped = readdirSync(path);
 				} catch {
@@ -428,7 +428,7 @@ function parseHeavyTsx(source: string): SwcNode {
 		return parseSync(source, { syntax: "typescript", tsx: true }) as SwcNode;
 	} catch (error) {
 		const detail = error instanceof Error ? error.message : String(error);
-		throw new Error(`heavy consumer has syntax errors: ${detail}`);
+		throw new Error(`heavy consumer has syntax errors: ${detail}`, { cause: error });
 	}
 }
 

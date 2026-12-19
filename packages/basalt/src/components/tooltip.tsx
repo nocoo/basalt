@@ -8,11 +8,10 @@ type RadixTooltipProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.
 type RadixTooltipTriggerProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>;
 type RadixTooltipContentProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>;
 
-export interface TooltipProviderProps
-	extends Omit<
-		RadixTooltipProviderProps,
-		"children" | "delayDuration" | "skipDelayDuration" | "disableHoverableContent"
-	> {
+export interface TooltipProviderProps extends Omit<
+	RadixTooltipProviderProps,
+	"children" | "delayDuration" | "skipDelayDuration" | "disableHoverableContent"
+> {
 	/**
 	 * Application or component tree wrapped by the tooltip provider context.
 	 */
@@ -37,16 +36,10 @@ export interface TooltipProviderProps
 
 export const TooltipProvider: React.FC<TooltipProviderProps> = TooltipPrimitive.Provider;
 
-export interface TooltipProps
-	extends Omit<
-		RadixTooltipProps,
-		| "children"
-		| "open"
-		| "defaultOpen"
-		| "onOpenChange"
-		| "delayDuration"
-		| "disableHoverableContent"
-	> {
+export interface TooltipProps extends Omit<
+	RadixTooltipProps,
+	"children" | "open" | "defaultOpen" | "onOpenChange" | "delayDuration" | "disableHoverableContent"
+> {
 	/**
 	 * Content elements rendered within the tooltip root, typically a TooltipTrigger and TooltipContent.
 	 */
@@ -89,26 +82,25 @@ export interface TooltipTriggerProps extends Omit<RadixTooltipTriggerProps, "asC
 
 export const TooltipTrigger = TooltipPrimitive.Trigger;
 
-export interface TooltipContentProps
-	extends Omit<
-		RadixTooltipContentProps,
-		| "aria-label"
-		| "onEscapeKeyDown"
-		| "onPointerDownOutside"
-		| "side"
-		| "sideOffset"
-		| "align"
-		| "alignOffset"
-		| "avoidCollisions"
-		| "collisionBoundary"
-		| "collisionPadding"
-		| "arrowPadding"
-		| "sticky"
-		| "hideWhenDetached"
-		| "updatePositionStrategy"
-		| "forceMount"
-		| "asChild"
-	> {
+export interface TooltipContentProps extends Omit<
+	RadixTooltipContentProps,
+	| "aria-label"
+	| "onEscapeKeyDown"
+	| "onPointerDownOutside"
+	| "side"
+	| "sideOffset"
+	| "align"
+	| "alignOffset"
+	| "avoidCollisions"
+	| "collisionBoundary"
+	| "collisionPadding"
+	| "arrowPadding"
+	| "sticky"
+	| "hideWhenDetached"
+	| "updatePositionStrategy"
+	| "forceMount"
+	| "asChild"
+> {
 	/**
 	 * A more descriptive accessible label announced by screen readers.
 	 */

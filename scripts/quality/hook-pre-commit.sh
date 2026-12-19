@@ -31,7 +31,7 @@ snapshot=$(mktemp -d "${TMPDIR:-/tmp}/basalt-index-XXXXXX")
 snapshot=$(cd "$snapshot" && pwd -P)
 git checkout-index --all --prefix="$snapshot/"
 
-for manifest in package.json bun.lock packages/basalt/package.json vitest.config.ts biome.json tsconfig.app.json tsconfig.node.json; do
+for manifest in package.json bun.lock packages/basalt/package.json bunfig.toml tsconfig.app.json tsconfig.node.json; do
 	if [ ! -f "$snapshot/$manifest" ] || ! cmp -s "$snapshot/$manifest" "$repo/$manifest"; then
 		echo "pre-commit: staged $manifest must match the installed worktree copy (run bun install)" >&2
 		exit 1

@@ -40,7 +40,8 @@ const BannerContext = createContext<{ tone: BannerTone; size: BannerSize }>({
 });
 
 export interface BannerProps
-	extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children">,
+	extends
+		Omit<HTMLAttributes<HTMLDivElement>, "title" | "children">,
 		Omit<VariantProps<typeof bannerVariants>, "tone" | "size"> {
 	/**
 	 * Semantic tone of the banner.
@@ -96,11 +97,10 @@ export interface BannerProps
 	children?: HTMLAttributes<HTMLDivElement>["children"];
 }
 
-export interface BannerActionProps
-	extends Omit<
-		ButtonProps,
-		"variant" | "size" | "asChild" | "type" | "loading" | "icon" | "children"
-	> {
+export interface BannerActionProps extends Omit<
+	ButtonProps,
+	"variant" | "size" | "asChild" | "type" | "loading" | "icon" | "children"
+> {
 	/**
 	 * Visual style variant. Preserves "ghost" and "secondary"; all other values
 	 * are mapped contextually to "destructive" (when parent Banner tone is "danger")

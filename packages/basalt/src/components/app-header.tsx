@@ -17,8 +17,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tool
 const HEADER_ACTION_CLASS =
 	"text-basalt-muted-foreground hover:text-basalt-foreground [&_svg]:size-[1.125rem]";
 
-export interface HeaderActionProps
-	extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> {
+export interface HeaderActionProps extends Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	"children" | "aria-label"
+> {
 	/**
 	 * Accessible name and default tooltip text.
 	 */
@@ -115,8 +117,10 @@ export const HeaderAction = forwardRef<HTMLButtonElement | HTMLAnchorElement, He
 	},
 );
 
-export interface AppHeaderMenuButtonProps
-	extends Omit<HeaderActionProps, "label" | "children" | "href" | "external" | "newTabLabel"> {
+export interface AppHeaderMenuButtonProps extends Omit<
+	HeaderActionProps,
+	"label" | "children" | "href" | "external" | "newTabLabel"
+> {
 	/**
 	 * Accessible name and tooltip.
 	 * @default "Open navigation"
@@ -180,8 +184,10 @@ function HexlyGlyph() {
 	);
 }
 
-export interface GitHubLinkProps
-	extends Omit<HeaderActionProps, "label" | "children" | "href" | "external"> {
+export interface GitHubLinkProps extends Omit<
+	HeaderActionProps,
+	"label" | "children" | "href" | "external"
+> {
 	/**
 	 * Repository as `owner/name`, or a full URL.
 	 */
@@ -203,8 +209,10 @@ export function GitHubLink({ repo, label = "GitHub repository", ...props }: GitH
 	);
 }
 
-export interface HexlyLinkProps
-	extends Omit<HeaderActionProps, "label" | "children" | "href" | "external"> {
+export interface HexlyLinkProps extends Omit<
+	HeaderActionProps,
+	"label" | "children" | "href" | "external"
+> {
 	/**
 	 * hexly.ai project slug, as in `https://hexly.ai/projects/<project>`.
 	 */

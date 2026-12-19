@@ -505,7 +505,6 @@ export async function executeRelease(
 	}
 
 	ctx.updateChangelog(changelog);
-	await ctx.run("bun", ["run", "biome", "format", "--write", "CHANGELOG.md"]);
 
 	// Regenerate public surface manifest and package registry with new version
 	const genResult = await ctx.run("bun", ["scripts/catalog-api-cli.ts", "generate"]);

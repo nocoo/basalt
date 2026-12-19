@@ -26,7 +26,8 @@ const toggleVariants = cva(
 type RadixToggleProps = React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>;
 
 export interface ToggleProps
-	extends Omit<RadixToggleProps, "pressed" | "defaultPressed" | "onPressedChange" | "disabled">,
+	extends
+		Omit<RadixToggleProps, "pressed" | "defaultPressed" | "onPressedChange" | "disabled">,
 		Omit<VariantProps<typeof toggleVariants>, "variant" | "size"> {
 	/**
 	 * Visual style variant.

@@ -614,7 +614,7 @@ export function DatePicker({
 			return;
 		}
 		const pending = pendingFocus.current;
-		let index = 0;
+		let index: number;
 		if (pending) {
 			if (pending.targetMonthKey === activeMonthKey) {
 				pendingFocus.current = null;
@@ -738,7 +738,7 @@ export function DatePicker({
 					: compareCivil(
 								parseIso(next) ?? { y: 1, m: 1, d: 1 },
 								parseIso(current.from) ?? { y: 1, m: 1, d: 1 },
-							) < 0
+						  ) < 0
 						? { from: next, to: current.from }
 						: { from: current.from, to: next };
 			if (rangeValue === undefined) {
@@ -1165,10 +1165,10 @@ export function DatePicker({
 									const thisDate = parseIso(iso);
 									const inSelectedRange = Boolean(
 										fromDate &&
-											toDate &&
-											thisDate &&
-											compareCivil(thisDate, fromDate) >= 0 &&
-											compareCivil(thisDate, toDate) <= 0,
+										toDate &&
+										thisDate &&
+										compareCivil(thisDate, fromDate) >= 0 &&
+										compareCivil(thisDate, toDate) <= 0,
 									);
 									const isRangeEdge = iso === rangeFrom || iso === rangeTo;
 									const isSelected =

@@ -52,11 +52,10 @@ type RadixDropdownMenuSubContentProps = React.ComponentPropsWithoutRef<
 	typeof DropdownMenuPrimitive.SubContent
 >;
 
-export interface DropdownMenuProps
-	extends Omit<
-		RadixDropdownMenuProps,
-		"open" | "defaultOpen" | "onOpenChange" | "dir" | "modal" | "children"
-	> {
+export interface DropdownMenuProps extends Omit<
+	RadixDropdownMenuProps,
+	"open" | "defaultOpen" | "onOpenChange" | "dir" | "modal" | "children"
+> {
 	/** Structure elements comprising the dropdown menu, typically trigger and content. */
 	children?: React.ReactNode;
 	/** The controlled open state of the dropdown menu. */
@@ -82,8 +81,10 @@ export interface DropdownMenuProps
 
 export const DropdownMenu: React.FC<DropdownMenuProps> = DropdownMenuPrimitive.Root;
 
-export interface DropdownMenuTriggerProps
-	extends Omit<RadixDropdownMenuTriggerProps, "asChild" | "children"> {
+export interface DropdownMenuTriggerProps extends Omit<
+	RadixDropdownMenuTriggerProps,
+	"asChild" | "children"
+> {
 	/** Trigger element content. */
 	children?: React.ReactNode;
 	/**
@@ -95,8 +96,10 @@ export interface DropdownMenuTriggerProps
 
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 
-export interface DropdownMenuGroupProps
-	extends Omit<RadixDropdownMenuGroupProps, "asChild" | "children"> {
+export interface DropdownMenuGroupProps extends Omit<
+	RadixDropdownMenuGroupProps,
+	"asChild" | "children"
+> {
 	/** Menu items or elements grouped together. */
 	children?: React.ReactNode;
 	/**
@@ -108,8 +111,10 @@ export interface DropdownMenuGroupProps
 
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
-export interface DropdownMenuPortalProps
-	extends Omit<RadixDropdownMenuPortalProps, "container" | "forceMount" | "children"> {
+export interface DropdownMenuPortalProps extends Omit<
+	RadixDropdownMenuPortalProps,
+	"container" | "forceMount" | "children"
+> {
 	/** Content to render into the portal target. */
 	children?: React.ReactNode;
 	/** Specify a container element to portal the content into. */
@@ -120,8 +125,10 @@ export interface DropdownMenuPortalProps
 
 export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 
-export interface DropdownMenuSubProps
-	extends Omit<RadixDropdownMenuSubProps, "open" | "defaultOpen" | "onOpenChange" | "children"> {
+export interface DropdownMenuSubProps extends Omit<
+	RadixDropdownMenuSubProps,
+	"open" | "defaultOpen" | "onOpenChange" | "children"
+> {
 	/** Submenu trigger and content elements. */
 	children?: React.ReactNode;
 	/** The controlled open state of the submenu. */
@@ -137,11 +144,10 @@ export interface DropdownMenuSubProps
 
 export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
-export interface DropdownMenuRadioGroupProps
-	extends Omit<
-		RadixDropdownMenuRadioGroupProps,
-		"value" | "onValueChange" | "asChild" | "children"
-	> {
+export interface DropdownMenuRadioGroupProps extends Omit<
+	RadixDropdownMenuRadioGroupProps,
+	"value" | "onValueChange" | "asChild" | "children"
+> {
 	/** Radio item elements grouped together. */
 	children?: React.ReactNode;
 	/** The value of the currently selected radio item. */
@@ -157,29 +163,28 @@ export interface DropdownMenuRadioGroupProps
 
 export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
-export interface DropdownMenuContentProps
-	extends Omit<
-		RadixDropdownMenuContentProps,
-		| "side"
-		| "sideOffset"
-		| "align"
-		| "alignOffset"
-		| "avoidCollisions"
-		| "collisionBoundary"
-		| "collisionPadding"
-		| "arrowPadding"
-		| "sticky"
-		| "hideWhenDetached"
-		| "updatePositionStrategy"
-		| "loop"
-		| "onCloseAutoFocus"
-		| "onEscapeKeyDown"
-		| "onPointerDownOutside"
-		| "onFocusOutside"
-		| "onInteractOutside"
-		| "forceMount"
-		| "asChild"
-	> {
+export interface DropdownMenuContentProps extends Omit<
+	RadixDropdownMenuContentProps,
+	| "side"
+	| "sideOffset"
+	| "align"
+	| "alignOffset"
+	| "avoidCollisions"
+	| "collisionBoundary"
+	| "collisionPadding"
+	| "arrowPadding"
+	| "sticky"
+	| "hideWhenDetached"
+	| "updatePositionStrategy"
+	| "loop"
+	| "onCloseAutoFocus"
+	| "onEscapeKeyDown"
+	| "onPointerDownOutside"
+	| "onFocusOutside"
+	| "onInteractOutside"
+	| "forceMount"
+	| "asChild"
+> {
 	/**
 	 * Preferred placement side relative to trigger.
 	 * @default "bottom"
@@ -278,8 +283,10 @@ export const DropdownMenuContent = React.forwardRef<
 });
 DropdownMenuContent.displayName = "DropdownMenuContent";
 
-export interface DropdownMenuItemProps
-	extends Omit<RadixDropdownMenuItemProps, "disabled" | "onSelect" | "textValue" | "asChild"> {
+export interface DropdownMenuItemProps extends Omit<
+	RadixDropdownMenuItemProps,
+	"disabled" | "onSelect" | "textValue" | "asChild"
+> {
 	/**
 	 * Visual emphasis of the menu item.
 	 * @default "default"
@@ -321,11 +328,10 @@ export const DropdownMenuItem = React.forwardRef<
 ));
 DropdownMenuItem.displayName = "DropdownMenuItem";
 
-export interface DropdownMenuCheckboxItemProps
-	extends Omit<
-		RadixDropdownMenuCheckboxItemProps,
-		"checked" | "onCheckedChange" | "disabled" | "onSelect" | "textValue" | "asChild"
-	> {
+export interface DropdownMenuCheckboxItemProps extends Omit<
+	RadixDropdownMenuCheckboxItemProps,
+	"checked" | "onCheckedChange" | "disabled" | "onSelect" | "textValue" | "asChild"
+> {
 	/** Checked state of the item. */
 	checked?: RadixDropdownMenuCheckboxItemProps["checked"];
 	/** Event handler called when the checked state changes. */
@@ -374,11 +380,10 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
 ));
 DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 
-export interface DropdownMenuRadioItemProps
-	extends Omit<
-		RadixDropdownMenuRadioItemProps,
-		"value" | "disabled" | "onSelect" | "textValue" | "asChild"
-	> {
+export interface DropdownMenuRadioItemProps extends Omit<
+	RadixDropdownMenuRadioItemProps,
+	"value" | "disabled" | "onSelect" | "textValue" | "asChild"
+> {
 	/** Unique value associated with this radio item. */
 	value: RadixDropdownMenuRadioItemProps["value"];
 	/**
@@ -453,8 +458,10 @@ export const DropdownMenuLabel = React.forwardRef<
 ));
 DropdownMenuLabel.displayName = "DropdownMenuLabel";
 
-export interface DropdownMenuSeparatorProps
-	extends Omit<RadixDropdownMenuSeparatorProps, "asChild"> {
+export interface DropdownMenuSeparatorProps extends Omit<
+	RadixDropdownMenuSeparatorProps,
+	"asChild"
+> {
 	/**
 	 * Change the default rendered div element to the child element.
 	 * @default false
@@ -475,8 +482,10 @@ export const DropdownMenuSeparator = React.forwardRef<
 ));
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 
-export interface DropdownMenuSubTriggerProps
-	extends Omit<RadixDropdownMenuSubTriggerProps, "disabled" | "textValue" | "asChild"> {
+export interface DropdownMenuSubTriggerProps extends Omit<
+	RadixDropdownMenuSubTriggerProps,
+	"disabled" | "textValue" | "asChild"
+> {
 	/**
 	 * Indent label to align with checkable menu items.
 	 * @default false
@@ -525,8 +534,10 @@ export const DropdownMenuSubTrigger = React.forwardRef<
 ));
 DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
 
-export interface DropdownMenuSubContentProps
-	extends Omit<RadixDropdownMenuSubContentProps, "forceMount" | "asChild"> {
+export interface DropdownMenuSubContentProps extends Omit<
+	RadixDropdownMenuSubContentProps,
+	"forceMount" | "asChild"
+> {
 	/** Force mounting submenu content in DOM for external animation controls. */
 	forceMount?: true;
 	/**

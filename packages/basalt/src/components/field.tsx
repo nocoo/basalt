@@ -11,8 +11,10 @@ type FieldControlProps = {
 	"aria-invalid"?: boolean | "true" | "false";
 };
 
-export interface FieldProps
-	extends Omit<React.ComponentPropsWithoutRef<"div">, "children" | "className"> {
+export interface FieldProps extends Omit<
+	React.ComponentPropsWithoutRef<"div">,
+	"children" | "className"
+> {
 	/**
 	 * Visible label.
 	 */

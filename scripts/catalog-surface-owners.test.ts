@@ -333,9 +333,8 @@ describe("public surface documentation ownership and freshness", () => {
 	});
 
 	it("registers documented native-only surfaces with explicit strategies", async () => {
-		const { DOCUMENTED_NATIVE_ONLY_SURFACES, formatNativeSurfaceStrategy } = await import(
-			"../src/pages/ui/catalog-native-surfaces"
-		);
+		const { DOCUMENTED_NATIVE_ONLY_SURFACES, formatNativeSurfaceStrategy } =
+			await import("../src/pages/ui/catalog-native-surfaces");
 		const keys = Object.keys(DOCUMENTED_NATIVE_ONLY_SURFACES);
 		expect(keys).toEqual([
 			"Code",

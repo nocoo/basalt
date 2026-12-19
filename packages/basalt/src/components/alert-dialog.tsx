@@ -34,8 +34,10 @@ type RadixAlertDialogCancelProps = React.ComponentPropsWithoutRef<
 	typeof AlertDialogPrimitive.Cancel
 >;
 
-export interface AlertDialogProps
-	extends Omit<RadixAlertDialogProps, "open" | "defaultOpen" | "onOpenChange"> {
+export interface AlertDialogProps extends Omit<
+	RadixAlertDialogProps,
+	"open" | "defaultOpen" | "onOpenChange"
+> {
 	/** Controlled open state of the alert dialog. */
 	open?: RadixAlertDialogProps["open"];
 	/**
@@ -59,8 +61,10 @@ export interface AlertDialogTriggerProps extends Omit<RadixAlertDialogTriggerPro
 
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 
-export interface AlertDialogPortalProps
-	extends Omit<RadixAlertDialogPortalProps, "container" | "forceMount"> {
+export interface AlertDialogPortalProps extends Omit<
+	RadixAlertDialogPortalProps,
+	"container" | "forceMount"
+> {
 	/** Target container element where the alert dialog overlay and content portal should mount. */
 	container?: RadixAlertDialogPortalProps["container"];
 	/** Used to force mounting when controlling transition animations externally. */
@@ -69,8 +73,10 @@ export interface AlertDialogPortalProps
 
 export const AlertDialogPortal = AlertDialogPrimitive.Portal;
 
-export interface AlertDialogOverlayProps
-	extends Omit<RadixAlertDialogOverlayProps, "asChild" | "forceMount"> {
+export interface AlertDialogOverlayProps extends Omit<
+	RadixAlertDialogOverlayProps,
+	"asChild" | "forceMount"
+> {
 	/**
 	 * Change the default rendered div element to the child element, merging props and behavior.
 	 * @default false
@@ -93,17 +99,16 @@ export const AlertDialogOverlay = React.forwardRef<
 ));
 AlertDialogOverlay.displayName = "AlertDialogOverlay";
 
-export interface AlertDialogContentProps
-	extends Omit<
-		RadixAlertDialogContentProps,
-		| "size"
-		| "asChild"
-		| "forceMount"
-		| "trapFocus"
-		| "onOpenAutoFocus"
-		| "onCloseAutoFocus"
-		| "onEscapeKeyDown"
-	> {
+export interface AlertDialogContentProps extends Omit<
+	RadixAlertDialogContentProps,
+	| "size"
+	| "asChild"
+	| "forceMount"
+	| "trapFocus"
+	| "onOpenAutoFocus"
+	| "onCloseAutoFocus"
+	| "onEscapeKeyDown"
+> {
 	/**
 	 * Fixed desktop width preset, shared with Dialog. Content scrolls vertically when overflowing available height.
 	 * @default "base"
@@ -163,8 +168,10 @@ export const AlertDialogTitle = React.forwardRef<
 ));
 AlertDialogTitle.displayName = "AlertDialogTitle";
 
-export interface AlertDialogDescriptionProps
-	extends Omit<RadixAlertDialogDescriptionProps, "asChild"> {
+export interface AlertDialogDescriptionProps extends Omit<
+	RadixAlertDialogDescriptionProps,
+	"asChild"
+> {
 	/**
 	 * Change the default rendered paragraph element to the child element, merging props and behavior.
 	 * @default false

@@ -22,8 +22,10 @@ export function Code({ className, ...props }: CodeProps & HTMLAttributes<HTMLEle
 	);
 }
 
-export interface CodeBlockProps
-	extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title" | "className"> {
+export interface CodeBlockProps extends Omit<
+	HTMLAttributes<HTMLDivElement>,
+	"children" | "title" | "className"
+> {
 	/** Exact source text. Copy preserves whitespace and original line endings. */
 	children: string;
 	/** Filename or label shown in the header. When omitted on a copyable block, only a right-aligned copy bar renders. */

@@ -74,9 +74,10 @@ export async function assertOverlayMotion(page: Page, baseUrl: string) {
 				const demo = page.locator("[data-hero-scenario]");
 				// Resolve the trigger while the page is reachable: an open modal overlay marks the
 				// rest of the document aria-hidden, which hides it from role queries.
-				const trigger = await (["select", "autocomplete"].includes(slug)
-					? demo.getByRole("combobox")
-					: demo.getByRole("button")
+				const trigger = await (
+					["select", "autocomplete"].includes(slug)
+						? demo.getByRole("combobox")
+						: demo.getByRole("button")
 				)
 					.first()
 					.elementHandle();

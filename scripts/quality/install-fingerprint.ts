@@ -50,7 +50,7 @@ function expandWorkspace(root: string, pattern: string): string[] {
 				if (existsSync(join(candidate, "package.json"))) next.push(candidate);
 				continue;
 			}
-			let entries: string[] = [];
+			let entries: string[];
 			try {
 				entries = readdirSync(directory);
 			} catch {

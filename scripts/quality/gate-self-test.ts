@@ -107,7 +107,7 @@ function installFixture(root: string) {
 function writeFixturePackage(
 	root: string,
 	failing: string | undefined,
-	packageManager = "bun@1.4.0",
+	packageManager = "bun@1.5.0",
 ) {
 	const scripts: Record<string, string> = {
 		typecheck: failing === "S1" ? "exit 1" : "true",
@@ -463,9 +463,9 @@ function pushFixture(root: string) {
 	run("git", ["init", "-q"], { cwd: root });
 	run("git", ["config", "user.email", "self-test@example.invalid"], { cwd: root });
 	run("git", ["config", "user.name", "Gate Self Test"], { cwd: root });
-	mkdirSync(join(root, ".husky"), { recursive: true });
+	mkdirSync(join(root, ".githooks"), { recursive: true });
 	mkdirSync(join(root, "node_modules"), { recursive: true });
-	cpSync(join(repoRoot, ".husky/pre-push"), join(root, ".husky/pre-push"));
+	cpSync(join(repoRoot, ".githooks/pre-push"), join(root, ".githooks/pre-push"));
 	cpSync(join(repoRoot, "scripts/quality"), join(root, "scripts/quality"), {
 		recursive: true,
 	});
@@ -505,21 +505,21 @@ function pushHookProbes() {
 	const rangeFile = join(tempRoot("basalt-push-range-"), "ranges.txt");
 	const env = { GATE_PROBE_RANGE_FILE: rangeFile };
 
-	const badPush = run(".husky/pre-push", [], {
+	const badPush = run(".githooks/pre-push", [], {
 		cwd: root,
 		env,
 		input: `refs/heads/bad ${bad} refs/heads/bad ${good}\n`,
 	});
 	expectReject("push-non-current-oid", badPush, /stub gate rejected/);
 
-	const goodPush = run(".husky/pre-push", [], {
+	const goodPush = run(".githooks/pre-push", [], {
 		cwd: root,
 		env,
 		input: `refs/heads/good ${good} refs/heads/good 0000000000000000000000000000000000000000\n`,
 	});
 	record("push-good-oid", goodPush.status === 0, `exit=${goodPush.status}`);
 
-	const deletion = run(".husky/pre-push", [], {
+	const deletion = run(".githooks/pre-push", [], {
 		cwd: root,
 		env,
 		input: `(delete) 0000000000000000000000000000000000000000 refs/heads/gone ${good}\n`,
@@ -557,7 +557,7 @@ function newRefRangeProbes() {
 	);
 
 	const rangeFile = join(tempRoot("basalt-push-range-"), "ranges.txt");
-	const push = run(".husky/pre-push", [], {
+	const push = run(".githooks/pre-push", [], {
 		cwd: root,
 		env: { GATE_PROBE_RANGE_FILE: rangeFile },
 		input: `refs/heads/feature ${good} refs/heads/feature 0000000000000000000000000000000000000000\n`,
@@ -581,7 +581,7 @@ function fingerprintProbes() {
 	const good = run("git", ["rev-parse", "HEAD"], { cwd: root }).stdout.trim();
 	const input = `refs/heads/good ${good} refs/heads/good 0000000000000000000000000000000000000000\n`;
 
-	const matching = run(".husky/pre-push", [], { cwd: root, input });
+	const matching = run(".githooks/pre-push", [], { cwd: root, input });
 	const matchingOutput = `${matching.stdout}\n${matching.stderr}`;
 	record(
 		"push-reuses-proven-install",
@@ -597,7 +597,7 @@ function fingerprintProbes() {
 	rmSync(join(root, "node_modules/.cache/basalt-install-fingerprint.json"), {
 		force: true,
 	});
-	const missing = run(".husky/pre-push", [], { cwd: root, input });
+	const missing = run(".githooks/pre-push", [], { cwd: root, input });
 	const missingOutput = `${missing.stdout}\n${missing.stderr}`;
 	record(
 		"push-missing-fingerprint-installs",
@@ -609,7 +609,7 @@ function fingerprintProbes() {
 		join(root, "node_modules/.cache/basalt-install-fingerprint.json"),
 		`${JSON.stringify({ version: 2, toolchain: "bun@0.0.0", digest: "stale" })}\n`,
 	);
-	const stale = run(".husky/pre-push", [], { cwd: root, input });
+	const stale = run(".githooks/pre-push", [], { cwd: root, input });
 	const staleOutput = `${stale.stdout}\n${stale.stderr}`;
 	record(
 		"push-stale-fingerprint-installs",
@@ -764,7 +764,7 @@ await new Promise(() => {});
 	expectReject("detached-server-step-timeout", result, /timeout/);
 	const pid = existsSync(pidFile) ? Number.parseInt(readFileSync(pidFile, "utf8").trim(), 10) : 0;
 	record("detached-server-started", pid > 0, `pid=${pid}`);
-	let alive = false;
+	let alive: boolean;
 	try {
 		process.kill(pid, 0);
 		alive = true;
@@ -879,7 +879,7 @@ function workflowContractProbe() {
 	const files = readdirSync(workflowsDir)
 		.filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"))
 		.sort();
-	const baseCiPin = "a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27";
+	const baseCiPin = "75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28";
 	const unpinned: string[] = [];
 	for (const file of files) {
 		const lines = readFileSync(join(workflowsDir, file), "utf8").split("\n");
@@ -893,7 +893,7 @@ function workflowContractProbe() {
 	record(
 		"workflow-base-ci-pin",
 		unpinned.length === 0,
-		unpinned.length ? `unpinned: ${unpinned.join(",")}` : "all base-ci refs pinned to v2026.27",
+		unpinned.length ? `unpinned: ${unpinned.join(",")}` : "all base-ci refs pinned to v2026.28",
 	);
 
 	const qualitySlots = readFileSync(join(workflowsDir, "quality-slots.yml"), "utf8");

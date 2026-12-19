@@ -43,14 +43,14 @@ export const SLOTS: SlotDefinition[] = [
 		id: "S1",
 		name: "S1: Types",
 		stages: ["pre-commit"],
-		target: "tsc --noEmit for app and node lanes",
+		target: "bun check -b for app and node lanes",
 		steps: [{ label: "typecheck", command: "bun run typecheck", timeoutMs: 5 * MINUTE }],
 	},
 	{
 		id: "S2",
 		name: "S2: Lint",
 		stages: ["pre-commit"],
-		target: "Biome check-only with 0 errors and 0 warnings",
+		target: "bun fmt --check and bun lint with 0 errors and 0 warnings",
 		steps: [{ label: "lint", command: "bun run lint", timeoutMs: 3 * MINUTE }],
 	},
 	{
@@ -86,13 +86,13 @@ export const SLOTS: SlotDefinition[] = [
 		id: "L1",
 		name: "L1: Unit",
 		stages: ["pre-push"],
-		target: "shared B1 package build, Vitest coverage, 90/85/90/90 floors",
+		target: "shared B1 package build, bun test coverage, 90/90 aggregate LCOV gate",
 		steps: [
 			{
 				label: "coverage",
 				command: "bun run test:coverage",
 				timeoutMs: 6 * MINUTE,
-				expect: { pattern: /Tests\s+(\d+)\s+passed/, label: "passed tests", min: 1 },
+				expect: { pattern: /(\d+)\s+pass\b/, label: "passed tests", min: 1 },
 			},
 			{
 				label: "coverage report",

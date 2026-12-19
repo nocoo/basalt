@@ -27,9 +27,9 @@ export async function assertConsumerGeometry(
 		const doc = frame.contentDocument;
 		return Boolean(
 			doc.getElementById("raw-btn") &&
-				doc.getElementById("raw-input") &&
-				doc.getElementById("raw-textarea") &&
-				doc.getElementById("raw-table"),
+			doc.getElementById("raw-input") &&
+			doc.getElementById("raw-textarea") &&
+			doc.getElementById("raw-table"),
 		);
 	});
 

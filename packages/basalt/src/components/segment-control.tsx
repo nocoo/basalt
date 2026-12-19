@@ -20,11 +20,10 @@ export interface SegmentControlAllOption {
 	disabled?: boolean;
 }
 
-export interface SegmentControlProps
-	extends Omit<
-		React.HTMLAttributes<HTMLFieldSetElement>,
-		"children" | "onChange" | "defaultValue"
-	> {
+export interface SegmentControlProps extends Omit<
+	React.HTMLAttributes<HTMLFieldSetElement>,
+	"children" | "onChange" | "defaultValue"
+> {
 	/** The currently selected value. */
 	value?: string;
 	/** Uncontrolled initial selected value. */

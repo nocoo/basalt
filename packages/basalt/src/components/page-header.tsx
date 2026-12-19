@@ -9,8 +9,10 @@ export interface PageHeaderBreadcrumb {
 	icon?: React.ReactNode;
 }
 
-export interface PageHeaderProps
-	extends Omit<React.HTMLAttributes<HTMLElement>, "title" | "className"> {
+export interface PageHeaderProps extends Omit<
+	React.HTMLAttributes<HTMLElement>,
+	"title" | "className"
+> {
 	/** The page title, rendered as the only heading. */
 	title: React.ReactNode;
 	/** Supporting text below the title. */

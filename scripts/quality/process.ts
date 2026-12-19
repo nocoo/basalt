@@ -56,7 +56,7 @@ export class PgidRegistry {
 
 	static list(directory = process.env.GATE_PGID_REGISTRY, owner?: string): number[] {
 		if (!directory) return [];
-		let names: string[] = [];
+		let names: string[];
 		try {
 			names = readdirSync(directory);
 		} catch {
@@ -67,7 +67,7 @@ export class PgidRegistry {
 			const pgid = Number.parseInt(name, 10);
 			if (!Number.isFinite(pgid) || pgid <= 0) continue;
 			if (owner !== undefined) {
-				let content = "";
+				let content: string;
 				try {
 					content = readFileSync(join(directory, name), "utf8");
 				} catch {

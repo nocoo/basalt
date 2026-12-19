@@ -226,7 +226,7 @@ describe("package registry generator and AI package assets", () => {
 			// Copy minimal structure needed for generatePackageRegistry and freshness checks
 			const filesToCopy = [
 				"package.json",
-				"biome.json",
+				"bunfig.toml",
 				"INTEGRATION.md",
 				"DESIGN.md",
 				"packages/basalt/package.json",

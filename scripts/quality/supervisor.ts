@@ -34,23 +34,23 @@ async function readStdin(): Promise<string> {
 	return Buffer.concat(chunks).toString("utf8");
 }
 
-let child: ReturnType<typeof Bun.spawn> | undefined;
+const state: { child?: ReturnType<typeof Bun.spawn> } = {};
 let settled = false;
 let exitCode = 1;
 let cleaning: Promise<void> | undefined;
 
 function ownedGroups(): number[] {
 	const groups = new Set(PgidRegistry.list(registryDir));
-	if (child) groups.add(child.pid);
+	if (state.child) groups.add(state.child.pid);
 	return [...groups];
 }
 
 async function terminateOwnedGroups(): Promise<void> {
 	const groups = ownedGroups();
 	for (const pgid of groups) killProcessGroup(pgid, "SIGTERM");
-	if (child) await Promise.race([child.exited, sleep(1500)]);
+	if (state.child) await Promise.race([state.child.exited, sleep(1500)]);
 	for (const pgid of new Set([...groups, ...ownedGroups()])) killProcessGroup(pgid, "SIGKILL");
-	if (child) await child.exited;
+	if (state.child) await state.child.exited;
 }
 
 /**
@@ -96,7 +96,7 @@ if (stdinRead === "timeout") {
 	await finish(1, `${stage}: hook lifecycle exceeded ${formatMs(budgetMs)} while reading stdin`);
 }
 
-child = Bun.spawn(["sh", hookPath], {
+state.child = Bun.spawn(["sh", hookPath], {
 	cwd: root,
 	env: {
 		...process.env,
@@ -110,15 +110,15 @@ child = Bun.spawn(["sh", hookPath], {
 });
 
 try {
-	child.stdin.write(stdinRead);
-	child.stdin.end();
+	state.child.stdin.write(stdinRead);
+	state.child.stdin.end();
 } catch {
 	// The hook body exited before reading stdin; its exit code decides the result.
 }
 
 let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
 const finished = await Promise.race([
-	child.exited,
+	state.child.exited,
 	new Promise<"timeout">((resolveTimeout) => {
 		deadlineTimer = setTimeout(
 			() => resolveTimeout("timeout"),

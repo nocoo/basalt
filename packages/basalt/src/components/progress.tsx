@@ -20,8 +20,10 @@ const TONE_FILL_CLASSES: Record<ProgressTone, string> = {
 	danger: "bg-basalt-danger-solid",
 };
 
-export interface ProgressProps
-	extends Omit<ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>, "value" | "max"> {
+export interface ProgressProps extends Omit<
+	ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
+	"value" | "max"
+> {
 	/**
 	 * Current completion value in `0..max`. Omit or pass `null` for an indeterminate task.
 	 */

@@ -6,20 +6,19 @@ import { FOCUS_RING } from "../utils/overlay";
 
 type RadixSliderRootProps = React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>;
 
-export interface SliderProps
-	extends Omit<
-		RadixSliderRootProps,
-		| "value"
-		| "defaultValue"
-		| "onValueChange"
-		| "onValueCommit"
-		| "disabled"
-		| "name"
-		| "min"
-		| "max"
-		| "step"
-		| "orientation"
-	> {
+export interface SliderProps extends Omit<
+	RadixSliderRootProps,
+	| "value"
+	| "defaultValue"
+	| "onValueChange"
+	| "onValueCommit"
+	| "disabled"
+	| "name"
+	| "min"
+	| "max"
+	| "step"
+	| "orientation"
+> {
 	/**
 	 * Controlled value array for the slider. Forwards ref to root span element.
 	 * When multiple values are provided, renders a thumb for each value.

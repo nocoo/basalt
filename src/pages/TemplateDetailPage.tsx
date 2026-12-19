@@ -166,12 +166,14 @@ function TemplateWorkbench({
 		);
 	}
 
+	const { effectiveTheme, setActivePartId } = vm;
+
 	useEffect(() => {
 		frameRef.current?.contentWindow?.postMessage(
-			createTemplateThemeMessage(vm.effectiveTheme),
+			createTemplateThemeMessage(effectiveTheme),
 			window.location.origin,
 		);
-	}, [vm.effectiveTheme]);
+	}, [effectiveTheme]);
 
 	useEffect(() => clearReadyFallbackTimer, [clearReadyFallbackTimer]);
 
@@ -184,7 +186,7 @@ function TemplateWorkbench({
 				clearReadyFallbackTimer();
 				setReadyFrameKey(frameKey);
 				frameRef.current?.contentWindow?.postMessage(
-					createTemplateThemeMessage(vm.effectiveTheme),
+					createTemplateThemeMessage(effectiveTheme),
 					window.location.origin,
 				);
 				if (pendingFocusRef.current) {
@@ -196,11 +198,11 @@ function TemplateWorkbench({
 				}
 				return;
 			}
-			vm.setActivePartId(parsed.partId);
+			setActivePartId(parsed.partId);
 		}
 		window.addEventListener("message", onMessage);
 		return () => window.removeEventListener("message", onMessage);
-	}, [slug, frameKey, vm.effectiveTheme, vm.setActivePartId, clearReadyFallbackTimer]);
+	}, [slug, frameKey, effectiveTheme, setActivePartId, clearReadyFallbackTimer]);
 
 	function focusPart(partId: string) {
 		const wasPreview = vm.mode === "preview";

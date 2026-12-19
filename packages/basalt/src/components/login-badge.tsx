@@ -231,8 +231,10 @@ export const LoginScreen = forwardRef<HTMLElement, LoginScreenProps>(
 );
 LoginScreen.displayName = "LoginScreen";
 
-export interface LoginBadgeProps
-	extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> {
+export interface LoginBadgeProps extends Omit<
+	HTMLAttributes<HTMLDivElement>,
+	"title" | "children"
+> {
 	/**
 	 * Product or workspace name shown in the primary header strip.
 	 */

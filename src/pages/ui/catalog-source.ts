@@ -143,7 +143,7 @@ export function catalogSourceCopyText(docs: CatalogDocs, slug?: string): string 
 	const viewerHref = slug ? catalogSourceViewerHref(slug, docs.implementationSource.hash) : "";
 	const sourceFile = docs.implementationSource.file;
 
-	let packageReadLocation = "";
+	let packageReadLocation: string;
 	const meta = slug ? CATALOG_SOURCE_FILES[slug] : undefined;
 	if (meta?.packageReadLocation) {
 		packageReadLocation = `Published package source location: ${meta.packageReadLocation}`;

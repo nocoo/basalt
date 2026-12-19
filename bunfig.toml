@@ -1,0 +1,72 @@
+[fmt]
+useTabs = true
+printWidth = 100
+singleQuote = false
+semi = true
+ignorePatterns = [
+	"**/*.md",
+	"**/*.toml",
+	"**/*.yml",
+	"**/*.yaml",
+	"bun.lock",
+	".github/workflows/**",
+	"index.html",
+	"public/**/*.html",
+	"src/pages/ui/generated/**",
+	"dist/**",
+	"coverage/**",
+	".cloudflare/**",
+	"node_modules/**",
+	"packages/basalt/src/styles/standalone.css",
+]
+
+[lint]
+maxWarnings = 0
+ignorePatterns = [
+	"dist/**",
+	"coverage/**",
+	".cloudflare/**",
+	"node_modules/**",
+]
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+"vitest/no-focused-tests" = "error"
+"vitest/no-disabled-tests" = "error"
+"react/no-danger" = "error"
+"typescript/no-non-null-assertion" = "error"
+"typescript/no-empty-object-type" = "off"
+
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx"]
+rules = { "react/component-hook-factories" = "off" }
+
+[[lint.overrides]]
+files = ["packages/basalt/src/components/date-picker.tsx"]
+rules = { "jsx_a11y/no-noninteractive-element-to-interactive-role" = "off" }
+
+[test]
+environment = "jsdom"
+preload = ["./src/test/setup.ts"]
+timeout = 30000
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"
+coveragePathIgnorePatterns = [
+	"**/node_modules/**",
+	"src/test/**",
+	"packages/basalt/**/*.test.ts",
+	"packages/basalt/**/*.test.tsx",
+	"packages/basalt/src/index.ts",
+	"src/components/**",
+	"src/pages/**",
+	"src/views/**",
+	"src/templates/**",
+	"src/hooks/**",
+	"src/main.tsx",
+	"src/App.tsx",
+	"**/index.ts",
+	"src/**/*.d.ts",
+	"src/models/types.ts",
+]

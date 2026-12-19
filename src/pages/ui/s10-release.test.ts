@@ -13,11 +13,12 @@ describe("S10 release evidence", () => {
 	});
 
 	it("locks System0 coverage thresholds and the prepublish plus dependency gates", () => {
-		const vitest = readFileSync(path.join(ROOT, "vitest.config.ts"), "utf8");
-		expect(vitest).toContain("statements: 90");
-		expect(vitest).toContain("branches: 85");
-		expect(vitest).toContain("functions: 90");
-		expect(vitest).toContain("lines: 90");
+		const qualityWorkflow = readFileSync(
+			path.join(ROOT, ".github/workflows/quality-slots.yml"),
+			"utf8",
+		);
+		expect(qualityWorkflow).toContain('min-lines: "90"');
+		expect(qualityWorkflow).toContain('min-functions: "90"');
 		const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as {
 			version: string;
 			scripts: Record<string, string>;
@@ -31,7 +32,7 @@ describe("S10 release evidence", () => {
 		expect(prepublishCommands).toContain("pack:check");
 		expect(prepublishCommands).toContain("publint");
 		expect(prepublishCommands).toContain("consumer:next");
-		expect(readFileSync(path.join(ROOT, ".husky/pre-push"), "utf8")).toContain(
+		expect(readFileSync(path.join(ROOT, ".githooks/pre-push"), "utf8")).toContain(
 			"supervisor.ts --hook=pre-push",
 		);
 		expect(readFileSync(path.join(ROOT, "scripts/quality/hook-pre-push.sh"), "utf8")).toContain(

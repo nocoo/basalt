@@ -29,3 +29,6 @@ coverage/
 
 # npm pack artifacts (never commit tarballs)
 *.tgz
+
+# bun check incremental cache
+*.tsbuildinfo

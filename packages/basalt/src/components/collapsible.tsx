@@ -12,11 +12,10 @@ type RadixCollapsibleContentProps = React.ComponentPropsWithoutRef<
 	typeof CollapsiblePrimitive.CollapsibleContent
 >;
 
-export interface CollapsibleProps
-	extends Omit<
-		RadixCollapsibleProps,
-		"open" | "defaultOpen" | "onOpenChange" | "disabled" | "asChild" | "children"
-	> {
+export interface CollapsibleProps extends Omit<
+	RadixCollapsibleProps,
+	"open" | "defaultOpen" | "onOpenChange" | "disabled" | "asChild" | "children"
+> {
 	/**
 	 * Collapsible structure elements, typically CollapsibleTrigger and CollapsibleContent.
 	 */
@@ -50,8 +49,10 @@ export interface CollapsibleProps
 
 export const Collapsible: React.FC<CollapsibleProps> = CollapsiblePrimitive.Root;
 
-export interface CollapsibleTriggerProps
-	extends Omit<RadixCollapsibleTriggerProps, "asChild" | "children"> {
+export interface CollapsibleTriggerProps extends Omit<
+	RadixCollapsibleTriggerProps,
+	"asChild" | "children"
+> {
 	/**
 	 * Content of the trigger button. When asChild is false, automatically renders
 	 * a text container span alongside an animated ChevronDown icon.
@@ -102,8 +103,10 @@ export const CollapsibleTrigger = React.forwardRef<
 });
 CollapsibleTrigger.displayName = CollapsiblePrimitive.CollapsibleTrigger.displayName;
 
-export interface CollapsibleContentProps
-	extends Omit<RadixCollapsibleContentProps, "unstyled" | "forceMount" | "asChild"> {
+export interface CollapsibleContentProps extends Omit<
+	RadixCollapsibleContentProps,
+	"unstyled" | "forceMount" | "asChild"
+> {
 	/**
 	 * Render children without the default inset border container.
 	 * Note: When unstyled is false (default), children are wrapped in an inner inset border div.
