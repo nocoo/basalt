@@ -2303,11 +2303,15 @@ export const SidebarCard = forwardRef<HTMLButtonElement | HTMLDivElement, Sideba
 			</TooltipProvider>
 		);
 	},
-) as (
-	props:
-		| (SidebarCardButtonProps & { ref?: Ref<HTMLButtonElement> })
-		| (SidebarCardStaticProps & { ref?: Ref<HTMLDivElement> }),
-) => ReactElement | null;
+) as {
+	(props: SidebarCardButtonProps & { ref?: Ref<HTMLButtonElement> }): ReactElement | null;
+	(props: SidebarCardStaticProps & { ref?: Ref<HTMLDivElement> }): ReactElement | null;
+	(
+		props:
+			| (SidebarCardButtonProps & { ref?: Ref<HTMLButtonElement> })
+			| (SidebarCardStaticProps & { ref?: Ref<HTMLDivElement> }),
+	): ReactElement | null;
+};
 
 export interface SidebarFooterProps extends HTMLAttributes<HTMLDivElement> {}
 

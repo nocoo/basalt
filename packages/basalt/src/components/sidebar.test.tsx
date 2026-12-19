@@ -2138,8 +2138,27 @@ describe("Sidebar extracted controls and fixes", () => {
 				<Sidebar>
 					<SidebarSearch registerShortcut shortcut="Ctrl+K" onClick={onSearch} />
 					<ActionWrap href="/new">New</ActionWrap>
+					<SidebarAction
+						onFocus={(event) => {
+							void event.currentTarget.tagName;
+						}}
+						ref={(node) => {
+							void node?.tagName;
+						}}
+					>
+						Run
+					</SidebarAction>
 					<SidebarNav>
 						<ItemWrap label="Home" />
+						<SidebarItem
+							label="Alerts"
+							onFocus={(event) => {
+								void event.currentTarget.tagName;
+							}}
+							ref={(node) => {
+								void node?.tagName;
+							}}
+						/>
 					</SidebarNav>
 					<SidebarFooter>
 						<CardWrap
@@ -2149,6 +2168,17 @@ describe("Sidebar extracted controls and fixes", () => {
 						>
 							Status
 						</CardWrap>
+						<SidebarCard
+							onClick={() => {}}
+							onFocus={(event) => {
+								void event.currentTarget.focus();
+							}}
+							ref={(node) => {
+								node?.focus();
+							}}
+						>
+							Help
+						</SidebarCard>
 					</SidebarFooter>
 				</Sidebar>
 				<div role="dialog" aria-modal="true" hidden>
