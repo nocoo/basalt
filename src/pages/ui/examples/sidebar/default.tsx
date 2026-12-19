@@ -2,9 +2,12 @@ import { AvatarInitials } from "@nocoo/basalt/components/avatar";
 import { Badge } from "@nocoo/basalt/components/badge";
 import { Button } from "@nocoo/basalt/components/button";
 import {
+	DropdownMenu,
+	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
+	DropdownMenuTrigger,
 } from "@nocoo/basalt/components/dropdown-menu";
 import {
 	Sidebar,
@@ -38,6 +41,11 @@ import {
 } from "@nocoo/basalt/icons";
 import { useState } from "react";
 
+const workspaces = [
+	{ name: "North Clinic", env: "Production" },
+	{ name: "West Studio", env: "Staging" },
+];
+
 const primaryItems = [
 	{ label: "Home", icon: Home, href: "/ui/sidebar?destination=home" },
 	{
@@ -64,17 +72,18 @@ const drawings = [
 export default function SidebarDefault() {
 	const [collapsed, setCollapsed] = useState(false);
 	const [active, setActive] = useState("Home");
+	const [workspace, setWorkspace] = useState(workspaces[0]);
 	return (
 		<SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
-			<Sidebar className="h-[36rem] max-w-full">
+			<Sidebar className="h-[41rem] max-w-full">
 				<SidebarHeader>
 					<SidebarBrand
 						logo={
 							<span aria-hidden="true" className="grid size-5 place-items-center font-semibold">
-								CO
+								CR
 							</span>
 						}
-						name="Creamery Ops"
+						name="Creamery"
 						version="v1.0.0"
 						action={
 							<SidebarToggle
@@ -85,11 +94,22 @@ export default function SidebarDefault() {
 					/>
 				</SidebarHeader>
 				<SidebarNav aria-label="Example care team">
-					<SidebarSwitcher
-						icon={<Layers aria-hidden="true" />}
-						label="North Clinic"
-						subtitle="Production"
-					/>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<SidebarSwitcher
+								icon={<Layers aria-hidden="true" />}
+								label={workspace.name}
+								subtitle={workspace.env}
+							/>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="start" sideOffset={6}>
+							{workspaces.map((option) => (
+								<DropdownMenuItem key={option.name} onSelect={() => setWorkspace(option)}>
+									{option.name} · {option.env}
+								</DropdownMenuItem>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
 					<SidebarAction
 						icon={<Plus aria-hidden="true" />}
 						shortcut="⌘N"
@@ -128,10 +148,23 @@ export default function SidebarDefault() {
 							icon={<Folder aria-hidden="true" />}
 							label="Drawings"
 							count={38}
+							active={active === "Drawings"}
 							actions={
-								<Button variant="ghost" size="icon-sm" aria-label="Drawings options">
-									<Ellipsis aria-hidden="true" />
-								</Button>
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<Button variant="ghost" size="icon-sm" aria-label="Drawings options">
+											<Ellipsis aria-hidden="true" />
+										</Button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end" sideOffset={4}>
+										<DropdownMenuItem onSelect={() => setActive("Rename drawings")}>
+											Rename
+										</DropdownMenuItem>
+										<DropdownMenuItem onSelect={() => setActive("Archive drawings")}>
+											Archive
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
 							}
 							onClick={() => setActive("Drawings")}
 						/>

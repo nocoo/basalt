@@ -1200,7 +1200,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--basalt-space-nav-gap);
-		margin-inline-start: calc(var(--basalt-space-row-x) + var(--basalt-size-icon-lg) / 2);
+		margin-inline-start: calc(
+			var(--basalt-space-row-x) + var(--basalt-size-sidebar-brand-slot) / 2
+		);
 		padding-inline-start: var(--basalt-space-row-gap);
 		border-inline-start: var(--basalt-border-width) solid hsl(var(--basalt-border) / 0.7);
 	}
@@ -1210,17 +1212,13 @@
 		align-items: center;
 		min-inline-size: 0;
 	}
-	[data-slot="sidebar-item-row"]:is(:hover, :focus-within, :has([data-state="open"]))
-		> [data-slot="sidebar-item-main"] {
-		padding-inline-end: calc(var(--basalt-size-control-sm) + var(--basalt-space-sm));
-	}
 	[data-slot="sidebar-resize"]::after {
 		content: "";
 		position: absolute;
 		inset-block: var(--basalt-space-layout);
-		inset-inline-start: 50%;
+		inset-inline: 0;
+		margin-inline: auto;
 		inline-size: 2px;
-		transform: translateX(-50%);
 		border-radius: var(--basalt-radius-full);
 		background-color: transparent;
 		transition: background-color var(--basalt-motion-normal) var(--basalt-motion-ease);
@@ -1229,27 +1227,71 @@
 		background-color: hsl(var(--basalt-foreground) / 0.18);
 	}
 	[data-slot="sidebar-resize"]:focus-visible {
-		outline: none;
+		outline: var(--basalt-focus-width) solid hsl(var(--basalt-ring));
+		outline-offset: calc(-1 * var(--basalt-focus-offset));
+	}
+	@media (forced-colors: active) {
+		[data-slot="sidebar-resize"]:focus-visible {
+			outline: 2px solid Highlight;
+		}
 	}
 	[data-slot="sidebar-item-row"] [data-slot="sidebar-item-actions"] {
 		position: absolute;
-		inset-block: 0;
-		inset-inline-end: var(--basalt-space-xs);
-		display: flex;
-		align-items: center;
-		gap: var(--basalt-space-xs);
+		inset-inline-end: 0;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
 		opacity: 0;
+		white-space: nowrap;
 		pointer-events: none;
+		clip-path: inset(50%);
 		transition: opacity var(--basalt-motion-normal) var(--basalt-motion-ease);
 	}
-	[data-slot="sidebar-item-row"]:is(:hover, :focus-within, :has([data-state="open"]))
+	[data-slot="sidebar-item-row"]:is(
+			:hover,
+			:focus-within,
+			:has([data-slot="sidebar-item-actions"] [aria-expanded="true"])
+		)
 		[data-slot="sidebar-item-trailing"] {
-		visibility: hidden;
+		display: none;
 	}
-	[data-slot="sidebar-item-row"]:is(:hover, :focus-within, :has([data-state="open"]))
+	[data-slot="sidebar-item-row"]:is(
+			:hover,
+			:focus-within,
+			:has([data-slot="sidebar-item-actions"] [aria-expanded="true"])
+		)
 		[data-slot="sidebar-item-actions"] {
+		position: static;
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: var(--basalt-space-xs);
+		inline-size: auto;
+		block-size: auto;
+		overflow: visible;
 		opacity: 1;
 		pointer-events: auto;
+		clip-path: none;
+		padding-inline-end: var(--basalt-space-xs);
+	}
+	@media (hover: none), (pointer: coarse) {
+		[data-slot="sidebar-item-row"] [data-slot="sidebar-item-actions"] {
+			position: static;
+			display: flex;
+			flex-shrink: 0;
+			align-items: center;
+			gap: var(--basalt-space-xs);
+			inline-size: auto;
+			block-size: auto;
+			overflow: visible;
+			opacity: 1;
+			pointer-events: auto;
+			clip-path: none;
+			padding-inline-end: var(--basalt-space-xs);
+		}
+		[data-slot="sidebar-group"][data-chevron="hover"] [data-slot="sidebar-group-chevron"] {
+			opacity: 1;
+		}
 	}
 	[data-slot="sidebar-group"][data-chevron="hover"] [data-slot="sidebar-group-chevron"] {
 		opacity: 0;
@@ -1283,10 +1325,10 @@
 		content: "";
 		position: absolute;
 		inset-block-start: var(--basalt-space-xs);
-		inset-inline-start: 50%;
+		inset-inline: 0;
+		margin-inline: auto;
 		inline-size: var(--basalt-space-5);
 		block-size: var(--basalt-border-width);
-		transform: translateX(-50%);
 		background-color: hsl(var(--basalt-border));
 	}
 	[data-basalt-sidebar][data-collapsed] [data-slot="sidebar-brand-copy"] {
@@ -1335,7 +1377,7 @@
 		[data-basalt-sidebar],
 		[data-basalt-sidebar]:not([data-overlay]),
 		[data-slot="sidebar-resize"]::after,
-		[data-slot="sidebar-item-actions"],
+		[data-slot="sidebar-item-row"] [data-slot="sidebar-item-actions"],
 		[data-slot="sidebar-group-chevron"],
 		.basalt-sidebar-footer {
 			transition: none;

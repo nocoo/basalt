@@ -33,9 +33,9 @@ describe("package registry generator and AI package assets", () => {
 		expect(registry.packageName).toBe("@nocoo/basalt");
 		expect(registry.packageVersion).toBe(rootPkg.version);
 		expect(registry.totalModules).toBe(109);
-		expect(registry.totalSymbols).toBe(745);
+		expect(registry.totalSymbols).toBe(743);
 		expect(registry.totalValues).toBe(404);
-		expect(registry.totalTypes).toBe(341);
+		expect(registry.totalTypes).toBe(339);
 		expect(registry.totalCssExports).toBe(4);
 		expect(registry.totalCatalogEntries).toBe(82);
 

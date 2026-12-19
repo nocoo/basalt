@@ -2,7 +2,13 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { LinkProvider } from "../providers/link";
-import { DropdownMenuItem } from "./dropdown-menu";
+import { Badge } from "./badge";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./sheet";
 import {
 	ContentIsland,
@@ -34,7 +40,7 @@ import {
 describe("Sidebar", () => {
 	it("owns one inset boundary across top-level rows, groups and collapsed chrome", () => {
 		render(
-			<Sidebar collapsed>
+			<Sidebar>
 				<SidebarHeader>Header</SidebarHeader>
 				<SidebarNav aria-label="Workspace">
 					<SidebarItem>Home</SidebarItem>
@@ -1387,13 +1393,11 @@ describe("Sidebar extracted controls and fixes", () => {
 							subtitle="Team queue"
 							count={6}
 							countTone="attention"
-							badge="Beta"
-							badgeTone="info"
+							badge={<Badge tone="info">Beta</Badge>}
 							shortcut="⌘J"
 							dot="success"
 							external
 							active
-							variant="primary"
 							actions={
 								<button type="button" onClick={onAction}>
 									More
@@ -1449,6 +1453,206 @@ describe("Sidebar extracted controls and fixes", () => {
 		fireEvent.focus(collapsedLink);
 		const tip = await screen.findByRole("tooltip");
 		expect(tip).toHaveTextContent("Inbox · 6");
+	});
+
+	it("preserves SidebarItem data-slot, handles empty actions, and keeps sibling actions enabled when main is disabled", () => {
+		const onAction = vi.fn();
+		const canEdit = false;
+		const { rerender } = render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem data-slot="consumer-item" href="/a">
+							Alpha
+						</SidebarItem>
+						<SidebarItem
+							icon={<span>B</span>}
+							label="Beta"
+							count={4}
+							actions={canEdit && <button type="button">Edit</button>}
+						/>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.getByRole("link", { name: "Alpha" })).toHaveAttribute(
+			"data-slot",
+			"consumer-item",
+		);
+		expect(document.querySelector('[data-slot="sidebar-item-actions"]')).toBeNull();
+		expect(screen.getByText("4")).toBeVisible();
+
+		rerender(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem
+							icon={<span>C</span>}
+							label="Gamma"
+							disabled
+							actions={
+								<button type="button" onClick={onAction}>
+									Inspect
+								</button>
+							}
+						/>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.getByRole("button", { name: "Gamma" })).toBeDisabled();
+		const inspect = screen.getByRole("button", { name: "Inspect" });
+		fireEvent.click(inspect);
+		expect(onAction).toHaveBeenCalledTimes(1);
+	});
+
+	it("keeps DOM identity and focus across collapse for SidebarItem, SidebarAction, SidebarSwitcher, and SidebarGroup", () => {
+		const { rerender } = render(
+			<SidebarProvider collapsed={false}>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarSwitcher icon={<span>W</span>} label="Acme" />
+						<SidebarAction icon={<span>+</span>}>Create</SidebarAction>
+						<SidebarGroup label="Docs">
+							<SidebarItem icon={<span>D</span>} label="Guide" />
+						</SidebarGroup>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const guide = screen.getByRole("button", { name: "Guide" });
+		guide.focus();
+		expect(guide).toHaveFocus();
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarSwitcher icon={<span>W</span>} label="Acme" />
+						<SidebarAction icon={<span>+</span>}>Create</SidebarAction>
+						<SidebarGroup label="Docs">
+							<SidebarItem icon={<span>D</span>} label="Guide" />
+						</SidebarGroup>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const collapsedGuide = screen.getByRole("button", { name: "Guide" });
+		expect(collapsedGuide).toBe(guide);
+		expect(collapsedGuide).toHaveFocus();
+	});
+
+	it("propagates standalone Sidebar collapsed state, monogram fallbacks, and outer switcher menu trigger", async () => {
+		const onSelect = vi.fn();
+		render(
+			<Sidebar collapsed>
+				<SidebarNav>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<SidebarSwitcher label="North" />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent>
+							<DropdownMenuItem onSelect={onSelect}>West</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
+					<SidebarAction>Create</SidebarAction>
+					<SidebarGroup label="Hidden">
+						<SidebarItem label="Reports" />
+					</SidebarGroup>
+				</SidebarNav>
+			</Sidebar>,
+		);
+		expect(screen.queryByRole("button", { name: "Hidden" })).not.toBeInTheDocument();
+		const switcher = screen.getByRole("button", { name: "North" });
+		expect(switcher).toHaveTextContent("N");
+		expect(screen.getByRole("button", { name: "Create" })).toHaveTextContent("C");
+		expect(screen.getByRole("button", { name: "Reports" })).toHaveTextContent("R");
+		fireEvent.pointerDown(switcher, { button: 0 });
+		fireEvent.click(switcher);
+		const west = await screen.findByRole("menuitem", { name: "West" });
+		fireEvent.click(west);
+		expect(onSelect).toHaveBeenCalledTimes(1);
+	});
+
+	it("forwards link attributes on SidebarAction and guards storageKey changes and shortcuts", () => {
+		const keyA = "basalt-test-key-a";
+		const keyB = "basalt-test-key-b";
+		window.localStorage.setItem(keyA, "true");
+		window.localStorage.setItem(keyB, "false");
+		function StateProbe() {
+			const { collapsed } = useSidebar();
+			return <span data-testid="state">{String(collapsed)}</span>;
+		}
+		const { rerender } = render(
+			<SidebarProvider storageKey={keyA}>
+				<StateProbe />
+			</SidebarProvider>,
+		);
+		expect(screen.getByTestId("state")).toHaveTextContent("true");
+		rerender(
+			<SidebarProvider storageKey={keyB}>
+				<StateProbe />
+			</SidebarProvider>,
+		);
+		expect(screen.getByTestId("state")).toHaveTextContent("false");
+		window.localStorage.removeItem(keyA);
+		window.localStorage.removeItem(keyB);
+
+		const onSearch = vi.fn();
+		render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarAction href="https://example.com" target="_blank" rel="noopener">
+							Docs
+						</SidebarAction>
+						<SidebarSearch shortcut="⌘+K" registerShortcut onClick={onSearch}>
+							Search
+						</SidebarSearch>
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const actionLink = screen.getByRole("link", { name: "Docs" });
+		expect(actionLink).toHaveAttribute("target", "_blank");
+		expect(actionLink).toHaveAttribute("rel", "noopener");
+		expect(screen.getByRole("button", { name: /Search/ })).toHaveAttribute(
+			"aria-keyshortcuts",
+			"Meta+K Control+K",
+		);
+		fireEvent.keyDown(document, { key: "k", metaKey: true, repeat: true });
+		expect(onSearch).not.toHaveBeenCalled();
+	});
+
+	it("suppresses signOutHref navigation when disabled and preserves menu trigger without avatar", async () => {
+		const onSignOut = vi.fn();
+		const { rerender } = render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser name="Ada" signOutHref="/logout" signOutDisabled />
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.queryByRole("link", { name: "Sign out" })).not.toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Sign out" })).toBeDisabled();
+
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser
+							name="Ada"
+							menu={<DropdownMenuItem onSelect={onSignOut}>Sign out</DropdownMenuItem>}
+						/>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const trigger = screen.getByRole("button", { name: "Ada" });
+		fireEvent.pointerDown(trigger, { button: 0 });
+		fireEvent.click(trigger);
+		expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeVisible();
 	});
 
 	it("renders SidebarAction, SidebarSwitcher, SidebarSubList, and SidebarCard across expanded and collapsed states", async () => {
@@ -1526,6 +1730,23 @@ describe("Sidebar extracted controls and fixes", () => {
 			"data-tone",
 			"success",
 		);
+	});
+
+	it("forwards DOM attributes and keyboard focusability on collapsed SidebarCard", () => {
+		render(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarCard id="runtime-card" collapsedIcon={<span>R</span>} tooltip="Healthy">
+							Status info
+						</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const card = document.getElementById("runtime-card");
+		expect(card).toHaveAttribute("data-slot", "sidebar-card");
+		expect(card).toHaveAttribute("tabindex", "0");
 	});
 
 	it("renders SidebarCard as a static div or hides it when collapsed without collapsedIcon", () => {

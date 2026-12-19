@@ -430,7 +430,7 @@ Use `SidebarNav` for vertical lists, including standalone lists of `EditableNavI
 Place `SidebarBrand` in `SidebarHeader` with a 24px mark and `SidebarToggle` in its action slot. The fixed mark slot starts at 22px and ends at 46px, keeping its center on the 34px rail axis throughout the width transition. Pass the version as plain text: `SidebarBrand` renders it as a secondary badge (version pill) in the 12px auxiliary tier. It comes from the app `package.json` at build time. On a collapsed rail that is not peeking, the product name and version hide through `[data-basalt-sidebar][data-collapsed]` on `[data-slot="sidebar-brand-copy"]`; the mark slot stays visible. `SidebarPartition` aligns with row text. `SidebarGroup` adds only section spacing, never a second item gutter.
 
 ```tsx excerpt:sidebar-expanded-structure
-<SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
+<SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed} storageKey="app:sidebar">
 	<Sidebar>
 		<SidebarHeader>
 			<SidebarBrand
@@ -441,38 +441,41 @@ Place `SidebarBrand` in `SidebarHeader` with a 24px mark and `SidebarToggle` in 
 			/>
 		</SidebarHeader>
 		<SidebarNav>
-			<SidebarSearch onClick={() => setSearchOpen(true)}>Search</SidebarSearch>
+			<SidebarSearch registerShortcut onClick={() => setSearchOpen(true)}>
+				Search
+			</SidebarSearch>
 			{groups.map((group) => (
-				<div key={group.label}>
-					<SidebarPartition>{group.label}</SidebarPartition>
-					<div className="flex flex-col gap-basalt-nav-gap">
-						{group.items.map((item) => (
-							<SidebarItem key={item.href} active={active(item.href)} href={item.href}>
-								<item.icon className="size-basalt-icon-lg shrink-0" />
-								<span className="flex-1 truncate text-left">{item.label}</span>
-							</SidebarItem>
-						))}
-					</div>
-				</div>
+				<SidebarGroup key={group.label} label={group.label} count={group.items.length}>
+					{group.items.map((item) => (
+						<SidebarItem
+							key={item.href}
+							active={active(item.href)}
+							href={item.href}
+							icon={<item.icon aria-hidden="true" />}
+							label={item.label}
+							count={item.count}
+						/>
+					))}
+				</SidebarGroup>
 			))}
 		</SidebarNav>
 		<SidebarFooter>
-			<SidebarUser name={name} email={email} avatar={avatar} />
+			<SidebarUser name={name} subtitle={role} avatar={avatar} menu={accountMenu} />
 		</SidebarFooter>
 	</Sidebar>
 </SidebarProvider>;
 ```
 
-SidebarPartition marks a major section; SidebarGroup is a smaller uppercase, semibold disclosure label with a 22px line box, 6px vertical and 8px horizontal insets, and 12px group separation. Both labels use 11px text. Group labels do not participate in the destination hover layer. Do not restyle them as ordinary SidebarItem rows or add per-page indentation repairs.
+SidebarPartition marks a major section (11px uppercase, muted medium, optional `count` pill beside the label and trailing `action`); SidebarGroup is a compact uppercase, semibold disclosure label with a 22px line box, 6px vertical and 8px horizontal insets, 12px group separation, optional `count` pill wired via `aria-labelledby`/`aria-describedby`, controlled `open`/`onOpenChange`, static `collapsible={false}`, `chevronVisibility="hover"`, and `SidebarGroupAction`. Group labels do not participate in the destination hover layer. Do not restyle them as ordinary SidebarItem rows or add per-page indentation repairs.
 
 ### Collapsed tree
 
-Control `collapsed` through `SidebarProvider`. The element becomes 68px. Children are icon-sized and centered. Still no inner width/height wrapper.
+Control `collapsed` through `SidebarProvider` (or pass `storageKey` for SSR-safe persistence). The element becomes 68px. Structured `SidebarItem`, `SidebarAction`, `SidebarSwitcher`, `SidebarSearch`, `SidebarCard`, and `SidebarUser` instances automatically switch between expanded rows and centered rail icons with tooltips while preserving focus identity — do not write manual `collapsed ? <SidebarIconItem> : <SidebarItem>` branches.
 
-The 68px rail uses `--basalt-size-rail`. `SidebarBrand` keeps the mark stationary at the 24px `--basalt-size-sidebar-logo` size, centered on the rail axis (pass an `img`/`svg`, optionally wrapped in one link, without size classes), and moves its action below the header, where a `SidebarToggle` takes the same 34×34px row box as `SidebarSearch` and `SidebarIconItem`; the footer remains left-aligned with the avatar fixed 16px from the rail edge. `SidebarSearch` and `SidebarIconItem` keep the 34px control width and 16px sidebar icon size, and derive their 34px minimum height from the sidebar line box and padding. The navigation region centers icon rows on that same rail axis without caller margin overrides. `SidebarSearch` automatically exposes its collapsed tooltip and accessible name; keep the same instance in both states. `SidebarUser` does the same for the footer: on a collapsed, non-peeking rail it renders only its `avatar` (in the same position as the expanded row) with a right-side tooltip showing `tooltip` (default `name`), and hides `email` and `action`. Render one `SidebarUser` in both states; do not branch on `collapsed` or hand-write an avatar tooltip. For signing out, pass `onSignOut` (button) or `signOutHref` (link, e.g. an Access logout URL) with an optional `signOutLabel` (default "Sign out"): the expanded row then ends with the standard muted LogOut icon button and a top tooltip, and the collapsed rail hides it with the other row content. Do not hand-write a sign-out button in `action`.
+The 68px rail uses `--basalt-size-rail`. `SidebarBrand` keeps the mark stationary at the 24px `--basalt-size-sidebar-logo` size, centered on the rail axis (pass an `img`/`svg`, optionally wrapped in one link, without size classes), and moves its action below the header, where a `SidebarToggle` takes the same 34×34px row box as `SidebarSearch` and `SidebarItem`; the footer remains left-aligned with the avatar fixed 16px from the rail edge in both identity and `menu` modes. `SidebarDrawer` defaults `showCloseButton={false}` so it never overlaps `SidebarToggle mode="dismiss"` inside the brand header (apps upgrading from `<3.7` that omitted `SidebarToggle mode="dismiss"` should add it or opt in with `showCloseButton`). For signing out without a menu, pass `onSignOut` (button) or `signOutHref` (link, e.g. an Access logout URL) with optional `signOutDisabled` and `signOutLabel` (default "Sign out"). `SidebarIconItem` remains exported for manual icon-rail compositions.
 
 ```tsx excerpt:sidebar-collapsed-structure
-<SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
+<SidebarProvider storageKey="app:sidebar" peek>
 	<Sidebar>
 		<SidebarHeader>
 			<SidebarBrand
@@ -483,28 +486,28 @@ The 68px rail uses `--basalt-size-rail`. `SidebarBrand` keeps the mark stationar
 			/>
 		</SidebarHeader>
 		<SidebarNav>
-			<SidebarSearch onClick={() => setSearchOpen(true)}>Search</SidebarSearch>
+			<SidebarSearch registerShortcut onClick={() => setSearchOpen(true)}>
+				Search
+			</SidebarSearch>
 			{items.map((item) => (
-				<Tooltip key={item.href} delayDuration={0}>
-					<TooltipTrigger asChild>
-						<SidebarIconItem active={active(item.href)} aria-label={item.label} href={item.href}>
-							<item.icon className="size-basalt-icon-lg" />
-						</SidebarIconItem>
-					</TooltipTrigger>
-					<TooltipContent side="right" sideOffset={8}>{item.label}</TooltipContent>
-				</Tooltip>
+				<SidebarItem
+					key={item.href}
+					active={active(item.href)}
+					href={item.href}
+					icon={<item.icon aria-hidden="true" />}
+					label={item.label}
+					dot={item.unread ? "info" : undefined}
+				/>
 			))}
 		</SidebarNav>
 		<SidebarFooter>
-			<SidebarUser name={name} email={email} avatar={avatar} />
+			<SidebarUser name={name} subtitle={role} avatar={avatar} menu={accountMenu} />
 		</SidebarFooter>
 	</Sidebar>
 </SidebarProvider>;
 ```
 
-Render expanded **or** collapsed navigation from the same `collapsed` flag when item labels need separate representations. Keep one `Sidebar` and one `SidebarSearch`; the provider controls the search form, width and animation.
-
-Portaled UI (`CommandPalette`, dialogs) may be a sibling of these regions inside `Sidebar`. They leave the document via a portal and do not participate in the column.
+Keep one `Sidebar`, one `SidebarSearch` (mount `registerShortcut` on only one visible instance per document), and one structured `SidebarItem` tree across expanded, collapsed, and peeking states. Portaled UI (`CommandPalette`, dialogs) may be a sibling of these regions inside `Sidebar`. They leave the document via a portal and do not participate in the column.
 
 ---
 

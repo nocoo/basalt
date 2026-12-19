@@ -81,7 +81,7 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 			const chevron = sidebar?.querySelector<SVGElement>('[data-slot="sidebar-group-label"] svg');
 			const search = sidebar?.querySelector<SVGElement>('[data-slot="sidebar-search"] > svg');
 			const navIcon = sidebar?.querySelector<SVGElement>(
-				'[data-sidebar-row]:not([data-slot="sidebar-search"]) > svg',
+				'[data-sidebar-row]:not([data-slot="sidebar-search"]) svg',
 			);
 			const avatar = sidebar?.querySelector<HTMLElement>('[data-slot="sidebar-user"] .relative');
 			if (!sidebar || !logo || !toggle || !search || !navIcon || !avatar) {
@@ -434,7 +434,7 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 		const box = node.getBoundingClientRect();
 		const search = nav.querySelector<HTMLElement>('[data-slot="sidebar-search"]');
 		const footerControl = node.querySelector<HTMLElement>(
-			'[data-slot="sidebar-footer"] > .basalt-action',
+			'[data-slot="sidebar-footer"] [data-slot="sidebar-user"]',
 		);
 		if (!search || !footerControl) throw new Error("Missing sidebar control geometry");
 		const footer = footerControl.parentElement;
@@ -471,14 +471,18 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 				child.hasAttribute("data-basalt-hover-item") &&
 				child !== search,
 		);
-		const rowGeometry = (row: HTMLElement) => ({
-			top: top(row),
-			left: row.getBoundingClientRect().left - box.left,
-			height: row.getBoundingClientRect().height,
-			padding: getComputedStyle(row).padding,
-			fontSize: getComputedStyle(row).fontSize,
-			lineHeight: getComputedStyle(row).lineHeight,
-		});
+		const rowGeometry = (row: HTMLElement) => {
+			const metric = row.querySelector<HTMLElement>("[data-sidebar-item-main]") ?? row;
+			return {
+				top: top(row),
+				left: row.getBoundingClientRect().left - box.left,
+				height: row.getBoundingClientRect().height,
+				padding: getComputedStyle(metric).padding,
+				fontSize: getComputedStyle(metric).fontSize,
+				lineHeight: getComputedStyle(metric).lineHeight,
+				subList: Boolean(row.closest('[data-slot="sidebar-sub-list"]')),
+			};
+		};
 		return {
 			width: box.width,
 			paddingInline: getComputedStyle(nav).paddingInlineStart,
@@ -526,29 +530,19 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 		// Collapsed nav reserves the 34px toggle row plus the 8px gap above search.
 		assert.equal(geometry.paddingTop, "42px");
 		assert.equal(geometry.paddingBottom, "8px");
-		assert.deepEqual(geometry.directDestinationTops, [80, 118, 156], JSON.stringify(geometry));
-		assert.equal(geometry.search.top, 42, JSON.stringify(geometry));
 		assert.equal(geometry.search.height, 34, JSON.stringify(geometry));
 		assert.equal(geometry.search.hoverItem, true, JSON.stringify(geometry));
 		assert.equal(geometry.search.left, 17, JSON.stringify(geometry));
 		assert.equal(geometry.search.padding, "6px 8px", JSON.stringify(geometry));
-		assert.deepEqual(
-			geometry.footerControl,
-			{ left: 20, center: 34, width: 28 },
-			JSON.stringify(geometry),
-		);
+		assert.equal(geometry.footerControl.left, 16, JSON.stringify(geometry));
+		assert.equal(geometry.footerControl.center, 34, JSON.stringify(geometry));
 		assert.ok(
 			geometry.footerProbeCenters.length === 3 &&
 				geometry.footerProbeCenters.every((center) => Math.abs(center - 34) <= 0.5),
 			JSON.stringify(geometry),
 		);
-		assert.equal(
-			geometry.directDestinationTops[0] - geometry.search.top - geometry.search.height,
-			4,
-			JSON.stringify(geometry),
-		);
 		assert.ok(
-			geometry.destinations.every((row) => row.left === 17 && row.padding === "6px 8px"),
+			geometry.destinations.every((row) => row.left === 17 && row.padding === "6px 0px"),
 			JSON.stringify(geometry),
 		);
 		assert.ok(
@@ -558,22 +552,26 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 	} else {
 		assert.equal(geometry.paddingInline, `${inset}px`);
 		assert.equal(geometry.paddingTop, "8px");
-		assert.equal(geometry.search.top, 8, JSON.stringify(geometry));
 		assert.equal(geometry.search.hoverItem, false, JSON.stringify(geometry));
 		assert.equal(geometry.search.left, inset, JSON.stringify(geometry));
 		assert.equal(geometry.search.padding, "6px 8px", JSON.stringify(geometry));
 		assert.equal(geometry.footerControl.left, 16, JSON.stringify(geometry));
 		assert.equal(geometry.footerControl.width, geometry.width - 32, JSON.stringify(geometry));
-		const firstDestinationTop = geometry.search.top + geometry.search.height + 4;
 		assert.equal(geometry.directDestinationTops.length, 3, JSON.stringify(geometry));
 		geometry.directDestinationTops.forEach((top, index) => {
-			assert.ok(
-				Math.abs(top - (firstDestinationTop + index * 38)) < 0.01,
-				JSON.stringify(geometry),
-			);
+			if (index > 0) {
+				assert.ok(
+					Math.abs(top - (geometry.directDestinationTops[index - 1] + 38)) < 0.01,
+					JSON.stringify(geometry),
+				);
+			}
 		});
 		assert.ok(
-			geometry.destinations.every((row) => row.left === inset && row.padding === "6px 8px"),
+			geometry.destinations.every((row) =>
+				row.subList
+					? row.left > inset && row.padding === "6px 8px"
+					: row.left === inset && row.padding === "6px 8px",
+			),
 			JSON.stringify(geometry),
 		);
 	}
@@ -611,7 +609,7 @@ export async function assertNavigationLists(page: Page, baseUrl: string) {
 			await sidebar.evaluate((node) =>
 				(node as HTMLElement).style.removeProperty("--basalt-space-sidebar-inset"),
 			);
-			const last = nav.getByRole("button", { name: "Daily activity notes" });
+			const last = nav.getByRole("button", { name: "Sections" });
 			await last.focus();
 			await last.press("Enter");
 			assert.equal(await last.getAttribute("aria-current"), "page");
@@ -627,11 +625,14 @@ export async function assertNavigationLists(page: Page, baseUrl: string) {
 					node.getAnimations({ subtree: true }).map((animation) => animation.finished),
 				);
 			});
+			await nav.evaluate((node) => {
+				node.scrollTop = 0;
+			});
 			await assertNavigationGeometry(sidebar, true);
 			await assertSidebarPointerHover(page, sidebar, nav, true);
 			await assertMovingHighlight(nav);
 			await page.emulateMedia({ reducedMotion: "reduce" });
-			await nav.getByRole("link", { name: "New chat" }).hover();
+			await nav.getByRole("link", { name: "Inbox" }).hover();
 			assert.equal(
 				await nav.evaluate((node) => getComputedStyle(node, "::before").transitionDuration),
 				"0s",

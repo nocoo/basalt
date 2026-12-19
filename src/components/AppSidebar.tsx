@@ -416,7 +416,7 @@ export function AppSidebar({
 									</div>
 								</DropdownMenuLabel>
 								<DropdownMenuSeparator />
-								<DropdownMenuItem onSelect={() => navigate("/settings")}>
+								<DropdownMenuItem onSelect={() => navigate("/templates/workspace-settings")}>
 									<Settings className="size-basalt-icon" aria-hidden="true" />
 									Workspace settings
 								</DropdownMenuItem>
@@ -425,7 +425,7 @@ export function AppSidebar({
 									Component library
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
-								<DropdownMenuItem onSelect={() => {}}>
+								<DropdownMenuItem onSelect={() => navigate("/templates/visitor-login")}>
 									<LogOut className="size-basalt-icon" aria-hidden="true" />
 									Log out
 								</DropdownMenuItem>

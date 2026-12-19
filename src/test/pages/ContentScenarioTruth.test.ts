@@ -229,7 +229,7 @@ describe("content scenario truth", () => {
 		expect(usage).toContain("SidebarSwitcher");
 		expect(usage).toContain("SidebarSubList");
 		expect(usage).toContain("SidebarCard");
-		expect(usage).toContain("Creamery Ops");
+		expect(usage).toContain("Creamery");
 		expect(usage).toContain("Drawings");
 		expect(usage).toBe(scenario("sidebar", "sidebar-default").code);
 		expect(scenario("sidebar", "sidebar-provider").code).toContain("ContentIsland");

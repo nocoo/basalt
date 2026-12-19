@@ -2,9 +2,9 @@
 	"packageName": "@nocoo/basalt",
 	"packageVersion": "3.6.7",
 	"totalModules": 109,
-	"totalSymbols": 745,
+	"totalSymbols": 743,
 	"totalValues": 404,
-	"totalTypes": 341,
+	"totalTypes": 339,
 	"totalCssExports": 4,
 	"totalCatalogEntries": 82,
 	"modules": [
@@ -18143,7 +18143,7 @@
 			"importPath": "@nocoo/basalt/components/sidebar",
 			"subpath": "./components/sidebar",
 			"sourceFile": "packages/basalt/src/components/sidebar.tsx",
-			"sourceHash": "68388d71564a2132",
+			"sourceHash": "fd7d302e476a8845",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -18330,23 +18330,7 @@
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
-					"name": "SidebarDotTone",
-					"isValue": false,
-					"isType": true,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"packageDoc": "ai/registry.json#sidebar",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
 					"name": "SidebarDot",
-					"isValue": false,
-					"isType": true,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"packageDoc": "ai/registry.json#sidebar",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
-					"name": "SidebarItemVariant",
 					"isValue": false,
 					"isType": true,
 					"ownerDoc": "src/pages/ui/sidebar",
@@ -18581,7 +18565,7 @@
 									"name": "storageKey",
 									"type": "string",
 									"required": false,
-									"description": "Optional `localStorage` key to persist the uncontrolled collapsed state safely across reloads and tabs.\nSSR-safe: hydrates to `defaultCollapsed` on the server before reading storage on the client."
+									"description": "Optional `localStorage` key to persist the uncontrolled collapsed state safely across reloads and tabs.\nSSR-safe: renders `defaultCollapsed` on the server before reading storage on the client."
 								},
 								{
 									"name": "side",
@@ -18795,7 +18779,7 @@
 									"type": "boolean",
 									"required": false,
 									"default": "false",
-									"description": "Register a global keyboard listener matching `shortcut` (for example `⌘K` or `/`) that clicks this button.\nEditable fields (`input`, `textarea`, `select`, `contentEditable`) are ignored."
+									"description": "Register a document keyboard listener matching `shortcut` (supports `⌘K`, `⌘+K`, `Cmd+K`, `Ctrl+K`, `Mod+K`, optional `Shift+`, or `/`) that clicks this button.\nMount on only one active instance per document; editable fields, IME composition, repeats, hidden/inert buttons, and buttons outside an open modal dialog are ignored."
 								}
 							]
 						},
@@ -18804,7 +18788,7 @@
 							"props": [
 								{
 									"name": "variant",
-									"type": "SidebarActionVariant",
+									"type": "\"dashed\" | \"outline\" | \"primary\" | \"secondary\"",
 									"required": false,
 									"default": "\"primary\"",
 									"description": "Visual emphasis of the sidebar action row."
@@ -18828,16 +18812,27 @@
 									"description": "Tooltip content shown beside the collapsed icon button. Defaults to `children`."
 								},
 								{
-									"name": "href",
-									"type": "string",
-									"required": false,
-									"description": "Optional route interpreted by `LinkProvider`; renders as a link instead of a button."
-								},
-								{
 									"name": "children",
 									"type": "React.ReactNode",
 									"required": true,
 									"description": "Visible action label (rendered `sr-only` when collapsed)."
+								},
+								{
+									"name": "className",
+									"type": "string",
+									"required": false,
+									"description": "Additional CSS classes."
+								},
+								{
+									"name": "disabled",
+									"type": "boolean",
+									"required": false
+								},
+								{
+									"name": "href",
+									"type": "string",
+									"required": false,
+									"description": "Route interpreted by `LinkProvider`; renders as a link instead of a button."
 								}
 							]
 						},
@@ -18866,13 +18861,7 @@
 									"name": "tooltip",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Tooltip shown on the collapsed rail. Defaults to `label`."
-								},
-								{
-									"name": "asChild",
-									"type": "boolean",
-									"required": false,
-									"description": "Render onto a single child element (for example a `DropdownMenuTrigger` or `PopoverTrigger`)."
+									"description": "Tooltip shown on the collapsed rail. Defaults to `label` plus scalar `subtitle`."
 								}
 							]
 						},
@@ -18887,13 +18876,13 @@
 									"name": "count",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Optional tabular item count shown at the trailing edge."
+									"description": "Optional tabular item count badge shown beside the partition label."
 								},
 								{
 									"name": "action",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Optional compact trailing action rendered beside the partition label."
+									"description": "Optional compact trailing action rendered on the far side of the partition header."
 								}
 							]
 						},
@@ -18908,11 +18897,10 @@
 									"description": "Mark the item as the current page."
 								},
 								{
-									"name": "variant",
-									"type": "\"default\" | \"primary\"",
+									"name": "className",
+									"type": "string",
 									"required": false,
-									"default": "\"default\"",
-									"description": "Visual emphasis of the row."
+									"description": "Additional CSS classes."
 								},
 								{
 									"name": "icon",
@@ -18936,7 +18924,7 @@
 									"name": "count",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip."
+									"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip unless `loading`."
 								},
 								{
 									"name": "countTone",
@@ -18949,27 +18937,13 @@
 									"name": "badge",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Optional compact trailing badge rendered via `Badge`. Hidden when collapsed."
-								},
-								{
-									"name": "badgeTone",
-									"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\"",
-									"required": false,
-									"default": "\"neutral\"",
-									"description": "Semantic tone of `badge`."
-								},
-								{
-									"name": "badgeVariant",
-									"type": "\"outline\" | \"soft\" | \"solid\"",
-									"required": false,
-									"default": "\"soft\"",
-									"description": "Surface style of `badge`."
+									"description": "Optional compact trailing badge slot (pass a `<Badge>` element). Hidden when collapsed."
 								},
 								{
 									"name": "shortcut",
 									"type": "string",
 									"required": false,
-									"description": "Optional trailing keyboard shortcut label. Hidden when collapsed."
+									"description": "Optional trailing keyboard shortcut label (visual only). Hidden when collapsed."
 								},
 								{
 									"name": "dot",
@@ -18981,43 +18955,42 @@
 									"name": "loading",
 									"type": "boolean",
 									"required": false,
-									"description": "Show a spinning loader in the trailing slot (replacing `count`)."
+									"description": "Show a spinning loader in the trailing slot (replacing `count`) and mark the row `aria-busy`."
 								},
 								{
 									"name": "external",
 									"type": "boolean",
 									"required": false,
-									"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`)."
+									"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`). Does not set `target` or `rel`."
 								},
 								{
 									"name": "actions",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus."
+									"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus; always visible on coarse-pointer/touch devices.\nSeparate row actions rendered as a sibling outside the navigation link/button."
 								},
 								{
 									"name": "tooltip",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count`)."
+									"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count` when not loading)."
 								},
 								{
 									"name": "children",
 									"type": "React.ReactNode",
 									"required": false,
-									"description": "Item content (used when `icon`/`label` are omitted, or appended alongside them)."
-								},
-								{
-									"name": "className",
-									"type": "string",
-									"required": false,
-									"description": "Additional CSS classes."
+									"description": "Freeform row content.\nChild element to slot onto."
 								},
 								{
 									"name": "asChild",
 									"type": "boolean",
 									"required": false,
 									"description": "Render the item onto its single enabled child element."
+								},
+								{
+									"name": "disabled",
+									"type": "boolean",
+									"required": false
 								},
 								{
 									"name": "href",
@@ -19038,122 +19011,38 @@
 									"description": "Mark the item as the current page."
 								},
 								{
-									"name": "variant",
-									"type": "\"default\" | \"primary\"",
-									"required": false,
-									"default": "\"default\"",
-									"description": "Visual emphasis of the row."
-								},
-								{
-									"name": "icon",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Leading icon placed in the centered rail slot. Enables automatic collapsed icon-rail rendering."
-								},
-								{
-									"name": "label",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Primary row label. Enables automatic collapsed icon-rail rendering with a tooltip."
-								},
-								{
-									"name": "subtitle",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Optional secondary muted line rendered under `label` when expanded."
-								},
-								{
-									"name": "count",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip."
-								},
-								{
-									"name": "countTone",
-									"type": "\"attention\" | \"neutral\"",
-									"required": false,
-									"default": "\"neutral\"",
-									"description": "Emphasis style for `count`."
-								},
-								{
-									"name": "badge",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Optional compact trailing badge rendered via `Badge`. Hidden when collapsed."
-								},
-								{
-									"name": "badgeTone",
-									"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\"",
-									"required": false,
-									"default": "\"neutral\"",
-									"description": "Semantic tone of `badge`."
-								},
-								{
-									"name": "badgeVariant",
-									"type": "\"outline\" | \"soft\" | \"solid\"",
-									"required": false,
-									"default": "\"soft\"",
-									"description": "Surface style of `badge`."
-								},
-								{
-									"name": "shortcut",
-									"type": "string",
-									"required": false,
-									"description": "Optional trailing keyboard shortcut label. Hidden when collapsed."
-								},
-								{
-									"name": "dot",
-									"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
-									"required": false,
-									"description": "Status or unread indicator dot. Repositions to the icon corner when collapsed."
-								},
-								{
-									"name": "loading",
-									"type": "boolean",
-									"required": false,
-									"description": "Show a spinning loader in the trailing slot (replacing `count`)."
-								},
-								{
-									"name": "external",
-									"type": "boolean",
-									"required": false,
-									"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`)."
-								},
-								{
-									"name": "actions",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus."
-								},
-								{
-									"name": "tooltip",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count`)."
-								},
-								{
-									"name": "children",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Item content (used when `icon`/`label` are omitted, or appended alongside them)."
-								},
-								{
 									"name": "className",
 									"type": "string",
 									"required": false,
 									"description": "Additional CSS classes."
 								},
 								{
+									"name": "dot",
+									"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
+									"required": false,
+									"description": "Optional corner status or unread indicator dot."
+								},
+								{
 									"name": "asChild",
 									"type": "boolean",
 									"required": false,
-									"description": "Render the item onto its single enabled child element."
+									"description": "Render onto a single child element."
+								},
+								{
+									"name": "disabled",
+									"type": "boolean",
+									"required": false
 								},
 								{
 									"name": "href",
 									"type": "string",
 									"required": false,
 									"description": "Application route interpreted by LinkProvider."
+								},
+								{
+									"name": "children",
+									"type": "React.ReactNode",
+									"required": false
 								}
 							]
 						},
@@ -19167,10 +19056,35 @@
 									"description": "Section label displayed on the group header."
 								},
 								{
+									"name": "count",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Optional tabular count badge displayed beside the group label."
+								},
+								{
+									"name": "action",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Optional sibling action rendered beside the group trigger."
+								},
+								{
+									"name": "children",
+									"type": "React.ReactNode",
+									"required": true,
+									"description": "Navigation items rendered inside the group."
+								},
+								{
+									"name": "collapsible",
+									"type": "boolean",
+									"required": false,
+									"default": "true",
+									"description": "Allow collapsing/expanding the group in the expanded layout. On the collapsed rail, items remain rendered regardless of `open`.\nRender a static non-collapsible section header."
+								},
+								{
 									"name": "open",
 									"type": "boolean",
 									"required": false,
-									"description": "Controlled open state for the collapsible group."
+									"description": "Controlled open state for the expanded layout disclosure."
 								},
 								{
 									"name": "onOpenChange",
@@ -19186,36 +19100,11 @@
 									"description": "Uncontrolled initial open state for the collapsible group."
 								},
 								{
-									"name": "collapsible",
-									"type": "boolean",
-									"required": false,
-									"default": "true",
-									"description": "Allow collapsing/expanding the group. When `false`, renders a static compact section header."
-								},
-								{
-									"name": "count",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Optional tabular count rendered beside the group label."
-								},
-								{
 									"name": "chevronVisibility",
 									"type": "\"always\" | \"hover\"",
 									"required": false,
 									"default": "\"always\"",
-									"description": "Controls whether the disclosure chevron stays visible or reveals on hover/focus/collapsed state."
-								},
-								{
-									"name": "action",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Optional sibling action rendered beside the group trigger."
-								},
-								{
-									"name": "children",
-									"type": "React.ReactNode",
-									"required": true,
-									"description": "Navigation items rendered inside the group."
+									"description": "Controls whether the disclosure chevron stays visible or reveals on hover/focus/closed state (always visible on coarse-pointer/touch devices)."
 								}
 							]
 						},
@@ -19238,7 +19127,7 @@
 								},
 								{
 									"name": "dot",
-									"type": "SidebarDot",
+									"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
 									"required": false,
 									"description": "Optional status dot displayed on the collapsed icon beacon."
 								},
@@ -19249,10 +19138,21 @@
 									"description": "Tooltip shown on the collapsed icon beacon."
 								},
 								{
-									"name": "onClick",
-									"type": "() => void",
+									"name": "className",
+									"type": "string",
 									"required": false,
-									"description": "Makes the card clickable (renders a `<button>` instead of a `<div>`)."
+									"description": "Additional CSS classes."
+								},
+								{
+									"name": "children",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Card body content."
+								},
+								{
+									"name": "onClick",
+									"type": "React.MouseEventHandler<HTMLButtonElement>",
+									"required": false
 								}
 							]
 						},
@@ -19288,18 +19188,6 @@
 									"description": "Avatar element slot."
 								},
 								{
-									"name": "action",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Trailing action slot (e.g. settings or logout button). Hidden on the collapsed rail."
-								},
-								{
-									"name": "menu",
-									"type": "React.ReactNode",
-									"required": false,
-									"description": "Account menu items (`DropdownMenuItem`, `DropdownMenuSeparator`, etc.).\nWhen provided, the entire user row (and the collapsed rail avatar) opens a `DropdownMenu`."
-								},
-								{
 									"name": "tooltip",
 									"type": "React.ReactNode",
 									"required": false,
@@ -19307,23 +19195,41 @@
 									"description": "Tooltip shown beside the avatar on the collapsed rail."
 								},
 								{
+									"name": "className",
+									"type": "string",
+									"required": false,
+									"description": "Additional CSS class name."
+								},
+								{
+									"name": "menu",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Account menu items (`DropdownMenuItem`, `DropdownMenuSeparator`, etc.).\nMakes the entire user row (and the collapsed rail avatar) a `DropdownMenu` trigger."
+								},
+								{
+									"name": "action",
+									"type": "React.ReactNode",
+									"required": false,
+									"description": "Trailing action slot (e.g. settings button). Hidden on the collapsed rail."
+								},
+								{
 									"name": "onSignOut",
 									"type": "() => void",
 									"required": false,
-									"description": "Renders the standard sign-out icon button (LogOut glyph, top tooltip) after `action` in the\nexpanded row. Hidden on the collapsed rail."
+									"description": "Renders the standard sign-out icon button (LogOut glyph, top tooltip) after `action` in the expanded row. Hidden on the collapsed rail."
 								},
 								{
 									"name": "signOutHref",
 									"type": "string",
 									"required": false,
-									"description": "Renders the standard sign-out control as a link to this URL (for example a Cloudflare Access\nlogout endpoint). Takes precedence over `onSignOut`."
+									"description": "Renders the standard sign-out control as a link to this URL (for example a Cloudflare Access logout endpoint). Takes precedence over `onSignOut`."
 								},
 								{
 									"name": "signOutDisabled",
 									"type": "boolean",
 									"required": false,
 									"default": "false",
-									"description": "Disable the sign-out button (for example during an active request or local免登录 session)."
+									"description": "Disable the sign-out control (for example during an active request or local session without login)."
 								},
 								{
 									"name": "signOutLabel",
@@ -19331,12 +19237,6 @@
 									"required": false,
 									"default": "\"Sign out\"",
 									"description": "Accessible name and tooltip of the sign-out control."
-								},
-								{
-									"name": "className",
-									"type": "string",
-									"required": false,
-									"description": "Additional CSS class name."
 								}
 							]
 						},
@@ -19459,7 +19359,7 @@
 							"name": "storageKey",
 							"type": "string",
 							"required": false,
-							"description": "Optional `localStorage` key to persist the uncontrolled collapsed state safely across reloads and tabs.\nSSR-safe: hydrates to `defaultCollapsed` on the server before reading storage on the client."
+							"description": "Optional `localStorage` key to persist the uncontrolled collapsed state safely across reloads and tabs.\nSSR-safe: renders `defaultCollapsed` on the server before reading storage on the client."
 						},
 						{
 							"name": "side",
@@ -19673,7 +19573,7 @@
 							"type": "boolean",
 							"required": false,
 							"default": "false",
-							"description": "Register a global keyboard listener matching `shortcut` (for example `⌘K` or `/`) that clicks this button.\nEditable fields (`input`, `textarea`, `select`, `contentEditable`) are ignored."
+							"description": "Register a document keyboard listener matching `shortcut` (supports `⌘K`, `⌘+K`, `Cmd+K`, `Ctrl+K`, `Mod+K`, optional `Shift+`, or `/`) that clicks this button.\nMount on only one active instance per document; editable fields, IME composition, repeats, hidden/inert buttons, and buttons outside an open modal dialog are ignored."
 						}
 					]
 				},
@@ -19682,7 +19582,7 @@
 					"props": [
 						{
 							"name": "variant",
-							"type": "SidebarActionVariant",
+							"type": "\"dashed\" | \"outline\" | \"primary\" | \"secondary\"",
 							"required": false,
 							"default": "\"primary\"",
 							"description": "Visual emphasis of the sidebar action row."
@@ -19706,16 +19606,27 @@
 							"description": "Tooltip content shown beside the collapsed icon button. Defaults to `children`."
 						},
 						{
-							"name": "href",
-							"type": "string",
-							"required": false,
-							"description": "Optional route interpreted by `LinkProvider`; renders as a link instead of a button."
-						},
-						{
 							"name": "children",
 							"type": "React.ReactNode",
 							"required": true,
 							"description": "Visible action label (rendered `sr-only` when collapsed)."
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false,
+							"description": "Additional CSS classes."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "href",
+							"type": "string",
+							"required": false,
+							"description": "Route interpreted by `LinkProvider`; renders as a link instead of a button."
 						}
 					]
 				},
@@ -19744,13 +19655,7 @@
 							"name": "tooltip",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Tooltip shown on the collapsed rail. Defaults to `label`."
-						},
-						{
-							"name": "asChild",
-							"type": "boolean",
-							"required": false,
-							"description": "Render onto a single child element (for example a `DropdownMenuTrigger` or `PopoverTrigger`)."
+							"description": "Tooltip shown on the collapsed rail. Defaults to `label` plus scalar `subtitle`."
 						}
 					]
 				},
@@ -19765,13 +19670,13 @@
 							"name": "count",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional tabular item count shown at the trailing edge."
+							"description": "Optional tabular item count badge shown beside the partition label."
 						},
 						{
 							"name": "action",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional compact trailing action rendered beside the partition label."
+							"description": "Optional compact trailing action rendered on the far side of the partition header."
 						}
 					]
 				},
@@ -19786,11 +19691,10 @@
 							"description": "Mark the item as the current page."
 						},
 						{
-							"name": "variant",
-							"type": "\"default\" | \"primary\"",
+							"name": "className",
+							"type": "string",
 							"required": false,
-							"default": "\"default\"",
-							"description": "Visual emphasis of the row."
+							"description": "Additional CSS classes."
 						},
 						{
 							"name": "icon",
@@ -19814,7 +19718,7 @@
 							"name": "count",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip."
+							"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip unless `loading`."
 						},
 						{
 							"name": "countTone",
@@ -19827,27 +19731,13 @@
 							"name": "badge",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional compact trailing badge rendered via `Badge`. Hidden when collapsed."
-						},
-						{
-							"name": "badgeTone",
-							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\"",
-							"required": false,
-							"default": "\"neutral\"",
-							"description": "Semantic tone of `badge`."
-						},
-						{
-							"name": "badgeVariant",
-							"type": "\"outline\" | \"soft\" | \"solid\"",
-							"required": false,
-							"default": "\"soft\"",
-							"description": "Surface style of `badge`."
+							"description": "Optional compact trailing badge slot (pass a `<Badge>` element). Hidden when collapsed."
 						},
 						{
 							"name": "shortcut",
 							"type": "string",
 							"required": false,
-							"description": "Optional trailing keyboard shortcut label. Hidden when collapsed."
+							"description": "Optional trailing keyboard shortcut label (visual only). Hidden when collapsed."
 						},
 						{
 							"name": "dot",
@@ -19859,43 +19749,42 @@
 							"name": "loading",
 							"type": "boolean",
 							"required": false,
-							"description": "Show a spinning loader in the trailing slot (replacing `count`)."
+							"description": "Show a spinning loader in the trailing slot (replacing `count`) and mark the row `aria-busy`."
 						},
 						{
 							"name": "external",
 							"type": "boolean",
 							"required": false,
-							"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`)."
+							"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`). Does not set `target` or `rel`."
 						},
 						{
 							"name": "actions",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus."
+							"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus; always visible on coarse-pointer/touch devices.\nSeparate row actions rendered as a sibling outside the navigation link/button."
 						},
 						{
 							"name": "tooltip",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count`)."
+							"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count` when not loading)."
 						},
 						{
 							"name": "children",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Item content (used when `icon`/`label` are omitted, or appended alongside them)."
-						},
-						{
-							"name": "className",
-							"type": "string",
-							"required": false,
-							"description": "Additional CSS classes."
+							"description": "Freeform row content.\nChild element to slot onto."
 						},
 						{
 							"name": "asChild",
 							"type": "boolean",
 							"required": false,
 							"description": "Render the item onto its single enabled child element."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
 						},
 						{
 							"name": "href",
@@ -19916,122 +19805,38 @@
 							"description": "Mark the item as the current page."
 						},
 						{
-							"name": "variant",
-							"type": "\"default\" | \"primary\"",
-							"required": false,
-							"default": "\"default\"",
-							"description": "Visual emphasis of the row."
-						},
-						{
-							"name": "icon",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Leading icon placed in the centered rail slot. Enables automatic collapsed icon-rail rendering."
-						},
-						{
-							"name": "label",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Primary row label. Enables automatic collapsed icon-rail rendering with a tooltip."
-						},
-						{
-							"name": "subtitle",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional secondary muted line rendered under `label` when expanded."
-						},
-						{
-							"name": "count",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip."
-						},
-						{
-							"name": "countTone",
-							"type": "\"attention\" | \"neutral\"",
-							"required": false,
-							"default": "\"neutral\"",
-							"description": "Emphasis style for `count`."
-						},
-						{
-							"name": "badge",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional compact trailing badge rendered via `Badge`. Hidden when collapsed."
-						},
-						{
-							"name": "badgeTone",
-							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\"",
-							"required": false,
-							"default": "\"neutral\"",
-							"description": "Semantic tone of `badge`."
-						},
-						{
-							"name": "badgeVariant",
-							"type": "\"outline\" | \"soft\" | \"solid\"",
-							"required": false,
-							"default": "\"soft\"",
-							"description": "Surface style of `badge`."
-						},
-						{
-							"name": "shortcut",
-							"type": "string",
-							"required": false,
-							"description": "Optional trailing keyboard shortcut label. Hidden when collapsed."
-						},
-						{
-							"name": "dot",
-							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
-							"required": false,
-							"description": "Status or unread indicator dot. Repositions to the icon corner when collapsed."
-						},
-						{
-							"name": "loading",
-							"type": "boolean",
-							"required": false,
-							"description": "Show a spinning loader in the trailing slot (replacing `count`)."
-						},
-						{
-							"name": "external",
-							"type": "boolean",
-							"required": false,
-							"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`)."
-						},
-						{
-							"name": "actions",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus."
-						},
-						{
-							"name": "tooltip",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count`)."
-						},
-						{
-							"name": "children",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Item content (used when `icon`/`label` are omitted, or appended alongside them)."
-						},
-						{
 							"name": "className",
 							"type": "string",
 							"required": false,
 							"description": "Additional CSS classes."
 						},
 						{
+							"name": "dot",
+							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
+							"required": false,
+							"description": "Optional corner status or unread indicator dot."
+						},
+						{
 							"name": "asChild",
 							"type": "boolean",
 							"required": false,
-							"description": "Render the item onto its single enabled child element."
+							"description": "Render onto a single child element."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
 						},
 						{
 							"name": "href",
 							"type": "string",
 							"required": false,
 							"description": "Application route interpreted by LinkProvider."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false
 						}
 					]
 				},
@@ -20045,10 +19850,35 @@
 							"description": "Section label displayed on the group header."
 						},
 						{
+							"name": "count",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional tabular count badge displayed beside the group label."
+						},
+						{
+							"name": "action",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional sibling action rendered beside the group trigger."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "Navigation items rendered inside the group."
+						},
+						{
+							"name": "collapsible",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "Allow collapsing/expanding the group in the expanded layout. On the collapsed rail, items remain rendered regardless of `open`.\nRender a static non-collapsible section header."
+						},
+						{
 							"name": "open",
 							"type": "boolean",
 							"required": false,
-							"description": "Controlled open state for the collapsible group."
+							"description": "Controlled open state for the expanded layout disclosure."
 						},
 						{
 							"name": "onOpenChange",
@@ -20064,36 +19894,11 @@
 							"description": "Uncontrolled initial open state for the collapsible group."
 						},
 						{
-							"name": "collapsible",
-							"type": "boolean",
-							"required": false,
-							"default": "true",
-							"description": "Allow collapsing/expanding the group. When `false`, renders a static compact section header."
-						},
-						{
-							"name": "count",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional tabular count rendered beside the group label."
-						},
-						{
 							"name": "chevronVisibility",
 							"type": "\"always\" | \"hover\"",
 							"required": false,
 							"default": "\"always\"",
-							"description": "Controls whether the disclosure chevron stays visible or reveals on hover/focus/collapsed state."
-						},
-						{
-							"name": "action",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional sibling action rendered beside the group trigger."
-						},
-						{
-							"name": "children",
-							"type": "React.ReactNode",
-							"required": true,
-							"description": "Navigation items rendered inside the group."
+							"description": "Controls whether the disclosure chevron stays visible or reveals on hover/focus/closed state (always visible on coarse-pointer/touch devices)."
 						}
 					]
 				},
@@ -20116,7 +19921,7 @@
 						},
 						{
 							"name": "dot",
-							"type": "SidebarDot",
+							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
 							"required": false,
 							"description": "Optional status dot displayed on the collapsed icon beacon."
 						},
@@ -20127,10 +19932,21 @@
 							"description": "Tooltip shown on the collapsed icon beacon."
 						},
 						{
-							"name": "onClick",
-							"type": "() => void",
+							"name": "className",
+							"type": "string",
 							"required": false,
-							"description": "Makes the card clickable (renders a `<button>` instead of a `<div>`)."
+							"description": "Additional CSS classes."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Card body content."
+						},
+						{
+							"name": "onClick",
+							"type": "React.MouseEventHandler<HTMLButtonElement>",
+							"required": false
 						}
 					]
 				},
@@ -20166,18 +19982,6 @@
 							"description": "Avatar element slot."
 						},
 						{
-							"name": "action",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Trailing action slot (e.g. settings or logout button). Hidden on the collapsed rail."
-						},
-						{
-							"name": "menu",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Account menu items (`DropdownMenuItem`, `DropdownMenuSeparator`, etc.).\nWhen provided, the entire user row (and the collapsed rail avatar) opens a `DropdownMenu`."
-						},
-						{
 							"name": "tooltip",
 							"type": "React.ReactNode",
 							"required": false,
@@ -20185,23 +19989,41 @@
 							"description": "Tooltip shown beside the avatar on the collapsed rail."
 						},
 						{
+							"name": "className",
+							"type": "string",
+							"required": false,
+							"description": "Additional CSS class name."
+						},
+						{
+							"name": "menu",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Account menu items (`DropdownMenuItem`, `DropdownMenuSeparator`, etc.).\nMakes the entire user row (and the collapsed rail avatar) a `DropdownMenu` trigger."
+						},
+						{
+							"name": "action",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Trailing action slot (e.g. settings button). Hidden on the collapsed rail."
+						},
+						{
 							"name": "onSignOut",
 							"type": "() => void",
 							"required": false,
-							"description": "Renders the standard sign-out icon button (LogOut glyph, top tooltip) after `action` in the\nexpanded row. Hidden on the collapsed rail."
+							"description": "Renders the standard sign-out icon button (LogOut glyph, top tooltip) after `action` in the expanded row. Hidden on the collapsed rail."
 						},
 						{
 							"name": "signOutHref",
 							"type": "string",
 							"required": false,
-							"description": "Renders the standard sign-out control as a link to this URL (for example a Cloudflare Access\nlogout endpoint). Takes precedence over `onSignOut`."
+							"description": "Renders the standard sign-out control as a link to this URL (for example a Cloudflare Access logout endpoint). Takes precedence over `onSignOut`."
 						},
 						{
 							"name": "signOutDisabled",
 							"type": "boolean",
 							"required": false,
 							"default": "false",
-							"description": "Disable the sign-out button (for example during an active request or local免登录 session)."
+							"description": "Disable the sign-out control (for example during an active request or local session without login)."
 						},
 						{
 							"name": "signOutLabel",
@@ -20209,12 +20031,6 @@
 							"required": false,
 							"default": "\"Sign out\"",
 							"description": "Accessible name and tooltip of the sign-out control."
-						},
-						{
-							"name": "className",
-							"type": "string",
-							"required": false,
-							"description": "Additional CSS class name."
 						}
 					]
 				},
@@ -33371,7 +33187,7 @@
 			"exportName": "Sidebar",
 			"importPath": "@nocoo/basalt/components/sidebar",
 			"sourceFile": "packages/basalt/src/components/sidebar.tsx",
-			"sourceHash": "68388d71564a2132",
+			"sourceHash": "fd7d302e476a8845",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#sidebar",
@@ -33408,7 +33224,7 @@
 							"name": "storageKey",
 							"type": "string",
 							"required": false,
-							"description": "Optional `localStorage` key to persist the uncontrolled collapsed state safely across reloads and tabs.\nSSR-safe: hydrates to `defaultCollapsed` on the server before reading storage on the client."
+							"description": "Optional `localStorage` key to persist the uncontrolled collapsed state safely across reloads and tabs.\nSSR-safe: renders `defaultCollapsed` on the server before reading storage on the client."
 						},
 						{
 							"name": "side",
@@ -33622,7 +33438,7 @@
 							"type": "boolean",
 							"required": false,
 							"default": "false",
-							"description": "Register a global keyboard listener matching `shortcut` (for example `⌘K` or `/`) that clicks this button.\nEditable fields (`input`, `textarea`, `select`, `contentEditable`) are ignored."
+							"description": "Register a document keyboard listener matching `shortcut` (supports `⌘K`, `⌘+K`, `Cmd+K`, `Ctrl+K`, `Mod+K`, optional `Shift+`, or `/`) that clicks this button.\nMount on only one active instance per document; editable fields, IME composition, repeats, hidden/inert buttons, and buttons outside an open modal dialog are ignored."
 						}
 					]
 				},
@@ -33631,7 +33447,7 @@
 					"props": [
 						{
 							"name": "variant",
-							"type": "SidebarActionVariant",
+							"type": "\"dashed\" | \"outline\" | \"primary\" | \"secondary\"",
 							"required": false,
 							"default": "\"primary\"",
 							"description": "Visual emphasis of the sidebar action row."
@@ -33655,16 +33471,27 @@
 							"description": "Tooltip content shown beside the collapsed icon button. Defaults to `children`."
 						},
 						{
-							"name": "href",
-							"type": "string",
-							"required": false,
-							"description": "Optional route interpreted by `LinkProvider`; renders as a link instead of a button."
-						},
-						{
 							"name": "children",
 							"type": "React.ReactNode",
 							"required": true,
 							"description": "Visible action label (rendered `sr-only` when collapsed)."
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false,
+							"description": "Additional CSS classes."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "href",
+							"type": "string",
+							"required": false,
+							"description": "Route interpreted by `LinkProvider`; renders as a link instead of a button."
 						}
 					]
 				},
@@ -33693,13 +33520,7 @@
 							"name": "tooltip",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Tooltip shown on the collapsed rail. Defaults to `label`."
-						},
-						{
-							"name": "asChild",
-							"type": "boolean",
-							"required": false,
-							"description": "Render onto a single child element (for example a `DropdownMenuTrigger` or `PopoverTrigger`)."
+							"description": "Tooltip shown on the collapsed rail. Defaults to `label` plus scalar `subtitle`."
 						}
 					]
 				},
@@ -33714,13 +33535,13 @@
 							"name": "count",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional tabular item count shown at the trailing edge."
+							"description": "Optional tabular item count badge shown beside the partition label."
 						},
 						{
 							"name": "action",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional compact trailing action rendered beside the partition label."
+							"description": "Optional compact trailing action rendered on the far side of the partition header."
 						}
 					]
 				},
@@ -33735,11 +33556,10 @@
 							"description": "Mark the item as the current page."
 						},
 						{
-							"name": "variant",
-							"type": "\"default\" | \"primary\"",
+							"name": "className",
+							"type": "string",
 							"required": false,
-							"default": "\"default\"",
-							"description": "Visual emphasis of the row."
+							"description": "Additional CSS classes."
 						},
 						{
 							"name": "icon",
@@ -33763,7 +33583,7 @@
 							"name": "count",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip."
+							"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip unless `loading`."
 						},
 						{
 							"name": "countTone",
@@ -33776,27 +33596,13 @@
 							"name": "badge",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Optional compact trailing badge rendered via `Badge`. Hidden when collapsed."
-						},
-						{
-							"name": "badgeTone",
-							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\"",
-							"required": false,
-							"default": "\"neutral\"",
-							"description": "Semantic tone of `badge`."
-						},
-						{
-							"name": "badgeVariant",
-							"type": "\"outline\" | \"soft\" | \"solid\"",
-							"required": false,
-							"default": "\"soft\"",
-							"description": "Surface style of `badge`."
+							"description": "Optional compact trailing badge slot (pass a `<Badge>` element). Hidden when collapsed."
 						},
 						{
 							"name": "shortcut",
 							"type": "string",
 							"required": false,
-							"description": "Optional trailing keyboard shortcut label. Hidden when collapsed."
+							"description": "Optional trailing keyboard shortcut label (visual only). Hidden when collapsed."
 						},
 						{
 							"name": "dot",
@@ -33808,43 +33614,42 @@
 							"name": "loading",
 							"type": "boolean",
 							"required": false,
-							"description": "Show a spinning loader in the trailing slot (replacing `count`)."
+							"description": "Show a spinning loader in the trailing slot (replacing `count`) and mark the row `aria-busy`."
 						},
 						{
 							"name": "external",
 							"type": "boolean",
 							"required": false,
-							"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`)."
+							"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`). Does not set `target` or `rel`."
 						},
 						{
 							"name": "actions",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus."
+							"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus; always visible on coarse-pointer/touch devices.\nSeparate row actions rendered as a sibling outside the navigation link/button."
 						},
 						{
 							"name": "tooltip",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count`)."
+							"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count` when not loading)."
 						},
 						{
 							"name": "children",
 							"type": "React.ReactNode",
 							"required": false,
-							"description": "Item content (used when `icon`/`label` are omitted, or appended alongside them)."
-						},
-						{
-							"name": "className",
-							"type": "string",
-							"required": false,
-							"description": "Additional CSS classes."
+							"description": "Freeform row content.\nChild element to slot onto."
 						},
 						{
 							"name": "asChild",
 							"type": "boolean",
 							"required": false,
 							"description": "Render the item onto its single enabled child element."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
 						},
 						{
 							"name": "href",
@@ -33865,122 +33670,38 @@
 							"description": "Mark the item as the current page."
 						},
 						{
-							"name": "variant",
-							"type": "\"default\" | \"primary\"",
-							"required": false,
-							"default": "\"default\"",
-							"description": "Visual emphasis of the row."
-						},
-						{
-							"name": "icon",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Leading icon placed in the centered rail slot. Enables automatic collapsed icon-rail rendering."
-						},
-						{
-							"name": "label",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Primary row label. Enables automatic collapsed icon-rail rendering with a tooltip."
-						},
-						{
-							"name": "subtitle",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional secondary muted line rendered under `label` when expanded."
-						},
-						{
-							"name": "count",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Right-aligned tabular count or metric. Hidden on the collapsed rail and appended to the default tooltip."
-						},
-						{
-							"name": "countTone",
-							"type": "\"attention\" | \"neutral\"",
-							"required": false,
-							"default": "\"neutral\"",
-							"description": "Emphasis style for `count`."
-						},
-						{
-							"name": "badge",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional compact trailing badge rendered via `Badge`. Hidden when collapsed."
-						},
-						{
-							"name": "badgeTone",
-							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\"",
-							"required": false,
-							"default": "\"neutral\"",
-							"description": "Semantic tone of `badge`."
-						},
-						{
-							"name": "badgeVariant",
-							"type": "\"outline\" | \"soft\" | \"solid\"",
-							"required": false,
-							"default": "\"soft\"",
-							"description": "Surface style of `badge`."
-						},
-						{
-							"name": "shortcut",
-							"type": "string",
-							"required": false,
-							"description": "Optional trailing keyboard shortcut label. Hidden when collapsed."
-						},
-						{
-							"name": "dot",
-							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
-							"required": false,
-							"description": "Status or unread indicator dot. Repositions to the icon corner when collapsed."
-						},
-						{
-							"name": "loading",
-							"type": "boolean",
-							"required": false,
-							"description": "Show a spinning loader in the trailing slot (replacing `count`)."
-						},
-						{
-							"name": "external",
-							"type": "boolean",
-							"required": false,
-							"description": "Show a subtle trailing external-link indicator (`ArrowUpRight`)."
-						},
-						{
-							"name": "actions",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Separate row actions rendered as a sibling outside the navigation link/button. Swaps with trailing metadata on hover or focus."
-						},
-						{
-							"name": "tooltip",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Tooltip shown on the collapsed icon rail. Defaults to `label` (plus scalar `count`)."
-						},
-						{
-							"name": "children",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Item content (used when `icon`/`label` are omitted, or appended alongside them)."
-						},
-						{
 							"name": "className",
 							"type": "string",
 							"required": false,
 							"description": "Additional CSS classes."
 						},
 						{
+							"name": "dot",
+							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
+							"required": false,
+							"description": "Optional corner status or unread indicator dot."
+						},
+						{
 							"name": "asChild",
 							"type": "boolean",
 							"required": false,
-							"description": "Render the item onto its single enabled child element."
+							"description": "Render onto a single child element."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
 						},
 						{
 							"name": "href",
 							"type": "string",
 							"required": false,
 							"description": "Application route interpreted by LinkProvider."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false
 						}
 					]
 				},
@@ -33994,10 +33715,35 @@
 							"description": "Section label displayed on the group header."
 						},
 						{
+							"name": "count",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional tabular count badge displayed beside the group label."
+						},
+						{
+							"name": "action",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Optional sibling action rendered beside the group trigger."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "Navigation items rendered inside the group."
+						},
+						{
+							"name": "collapsible",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "Allow collapsing/expanding the group in the expanded layout. On the collapsed rail, items remain rendered regardless of `open`.\nRender a static non-collapsible section header."
+						},
+						{
 							"name": "open",
 							"type": "boolean",
 							"required": false,
-							"description": "Controlled open state for the collapsible group."
+							"description": "Controlled open state for the expanded layout disclosure."
 						},
 						{
 							"name": "onOpenChange",
@@ -34013,36 +33759,11 @@
 							"description": "Uncontrolled initial open state for the collapsible group."
 						},
 						{
-							"name": "collapsible",
-							"type": "boolean",
-							"required": false,
-							"default": "true",
-							"description": "Allow collapsing/expanding the group. When `false`, renders a static compact section header."
-						},
-						{
-							"name": "count",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional tabular count rendered beside the group label."
-						},
-						{
 							"name": "chevronVisibility",
 							"type": "\"always\" | \"hover\"",
 							"required": false,
 							"default": "\"always\"",
-							"description": "Controls whether the disclosure chevron stays visible or reveals on hover/focus/collapsed state."
-						},
-						{
-							"name": "action",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Optional sibling action rendered beside the group trigger."
-						},
-						{
-							"name": "children",
-							"type": "React.ReactNode",
-							"required": true,
-							"description": "Navigation items rendered inside the group."
+							"description": "Controls whether the disclosure chevron stays visible or reveals on hover/focus/closed state (always visible on coarse-pointer/touch devices)."
 						}
 					]
 				},
@@ -34065,7 +33786,7 @@
 						},
 						{
 							"name": "dot",
-							"type": "SidebarDot",
+							"type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | false | true",
 							"required": false,
 							"description": "Optional status dot displayed on the collapsed icon beacon."
 						},
@@ -34076,10 +33797,21 @@
 							"description": "Tooltip shown on the collapsed icon beacon."
 						},
 						{
-							"name": "onClick",
-							"type": "() => void",
+							"name": "className",
+							"type": "string",
 							"required": false,
-							"description": "Makes the card clickable (renders a `<button>` instead of a `<div>`)."
+							"description": "Additional CSS classes."
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Card body content."
+						},
+						{
+							"name": "onClick",
+							"type": "React.MouseEventHandler<HTMLButtonElement>",
+							"required": false
 						}
 					]
 				},
@@ -34115,18 +33847,6 @@
 							"description": "Avatar element slot."
 						},
 						{
-							"name": "action",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Trailing action slot (e.g. settings or logout button). Hidden on the collapsed rail."
-						},
-						{
-							"name": "menu",
-							"type": "React.ReactNode",
-							"required": false,
-							"description": "Account menu items (`DropdownMenuItem`, `DropdownMenuSeparator`, etc.).\nWhen provided, the entire user row (and the collapsed rail avatar) opens a `DropdownMenu`."
-						},
-						{
 							"name": "tooltip",
 							"type": "React.ReactNode",
 							"required": false,
@@ -34134,23 +33854,41 @@
 							"description": "Tooltip shown beside the avatar on the collapsed rail."
 						},
 						{
+							"name": "className",
+							"type": "string",
+							"required": false,
+							"description": "Additional CSS class name."
+						},
+						{
+							"name": "menu",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Account menu items (`DropdownMenuItem`, `DropdownMenuSeparator`, etc.).\nMakes the entire user row (and the collapsed rail avatar) a `DropdownMenu` trigger."
+						},
+						{
+							"name": "action",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "Trailing action slot (e.g. settings button). Hidden on the collapsed rail."
+						},
+						{
 							"name": "onSignOut",
 							"type": "() => void",
 							"required": false,
-							"description": "Renders the standard sign-out icon button (LogOut glyph, top tooltip) after `action` in the\nexpanded row. Hidden on the collapsed rail."
+							"description": "Renders the standard sign-out icon button (LogOut glyph, top tooltip) after `action` in the expanded row. Hidden on the collapsed rail."
 						},
 						{
 							"name": "signOutHref",
 							"type": "string",
 							"required": false,
-							"description": "Renders the standard sign-out control as a link to this URL (for example a Cloudflare Access\nlogout endpoint). Takes precedence over `onSignOut`."
+							"description": "Renders the standard sign-out control as a link to this URL (for example a Cloudflare Access logout endpoint). Takes precedence over `onSignOut`."
 						},
 						{
 							"name": "signOutDisabled",
 							"type": "boolean",
 							"required": false,
 							"default": "false",
-							"description": "Disable the sign-out button (for example during an active request or local免登录 session)."
+							"description": "Disable the sign-out control (for example during an active request or local session without login)."
 						},
 						{
 							"name": "signOutLabel",
@@ -34158,12 +33896,6 @@
 							"required": false,
 							"default": "\"Sign out\"",
 							"description": "Accessible name and tooltip of the sign-out control."
-						},
-						{
-							"name": "className",
-							"type": "string",
-							"required": false,
-							"description": "Additional CSS class name."
 						}
 					]
 				},

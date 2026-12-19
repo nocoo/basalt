@@ -3,9 +3,9 @@
 export const PUBLIC_SURFACE_MANIFEST = {
 	"packageVersion": "3.6.7",
 	"totalModules": 109,
-	"totalSymbols": 745,
+	"totalSymbols": 743,
 	"totalValues": 404,
-	"totalTypes": 341,
+	"totalTypes": 339,
 	"totalCssExports": 4,
 	"modules": [
 		{
@@ -5347,23 +5347,7 @@ export const PUBLIC_SURFACE_MANIFEST = {
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
-					"name": "SidebarDotTone",
-					"isValue": false,
-					"isType": true,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"ownerKind": "catalog-component",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
 					"name": "SidebarDot",
-					"isValue": false,
-					"isType": true,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"ownerKind": "catalog-component",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
-					"name": "SidebarItemVariant",
 					"isValue": false,
 					"isType": true,
 					"ownerDoc": "src/pages/ui/sidebar",
