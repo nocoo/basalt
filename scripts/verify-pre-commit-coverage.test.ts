@@ -2,119 +2,102 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { coveragePercent, verifyCoverageReports } from "./verify-pre-commit-coverage";
+import { verifyCoverageReports } from "./verify-pre-commit-coverage";
 
-type Metric = "statements" | "branches" | "functions" | "lines";
-
-const METRICS: Metric[] = ["statements", "branches", "functions", "lines"];
-
-function report(covered: number, total: number) {
-	return { pct: coveragePercent(covered, total), total, covered };
+interface RecordEntry {
+	file: string;
+	lf?: number;
+	lh?: number;
+	fnf?: number;
+	fnh?: number;
 }
 
-function summary(
-	values: Partial<Record<Metric, { covered: number; total: number }>>,
-	overrides: Partial<Record<Metric, unknown>> = {},
-) {
-	return {
-		total: Object.fromEntries(
-			METRICS.map((metric) => {
-				if (metric in overrides) return [metric, overrides[metric]];
-				const value = values[metric] ?? { covered: 100, total: 100 };
-				return [metric, report(value.covered, value.total)];
-			}),
-		),
-	};
+function lcov(entries: RecordEntry[]): string {
+	return entries
+		.map((entry) => {
+			const lines = ["TN:", `SF:${entry.file}`];
+			if (entry.fnf !== undefined) lines.push(`FNF:${entry.fnf}`);
+			if (entry.fnh !== undefined) lines.push(`FNH:${entry.fnh}`);
+			if (entry.lf !== undefined) lines.push(`LF:${entry.lf}`);
+			if (entry.lh !== undefined) lines.push(`LH:${entry.lh}`);
+			lines.push("end_of_record");
+			return lines.join("\n");
+		})
+		.join("\n");
 }
 
-function write(root: string, value: unknown): void {
-	writeFileSync(join(root, "coverage/coverage-summary.json"), JSON.stringify(value), "utf8");
+function writeLcov(root: string, content: string): void {
+	mkdirSync(join(root, "coverage"), { recursive: true });
+	writeFileSync(join(root, "coverage/lcov.info"), content, "utf8");
 }
 
 describe("verifyCoverageReports", () => {
-	it("requires reports and enforces four coverage floors", () => {
+	it("requires lcov.info and enforces 90% lines and functions floors", () => {
 		const root = mkdtempSync(join(tmpdir(), "basalt-cov-verify-"));
 		try {
 			expect(() => verifyCoverageReports(root)).toThrow(/required/);
 
-			mkdirSync(join(root, "coverage"), { recursive: true });
-			writeFileSync(join(root, "coverage/lcov.info"), "TN:\n", "utf8");
+			writeLcov(root, lcov([{ file: "src/lib/a.ts", lf: 100, lh: 89, fnf: 100, fnh: 100 }]));
+			expect(() => verifyCoverageReports(root)).toThrow(/coverage lines 89% is below 90%/);
 
-			write(root, summary({ statements: { covered: 89, total: 100 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/statements/);
+			writeLcov(root, lcov([{ file: "src/lib/a.ts", lf: 100, lh: 100, fnf: 100, fnh: 89 }]));
+			expect(() => verifyCoverageReports(root)).toThrow(/coverage functions 89% is below 90%/);
 
-			write(root, summary({ branches: { covered: 84, total: 100 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/branches/);
-
-			for (const metric of ["functions", "lines"] as const) {
-				write(root, summary({ [metric]: { covered: 89, total: 100 } }));
-				expect(() => verifyCoverageReports(root)).toThrow(new RegExp(metric));
-			}
-
-			write(
-				root,
-				summary({
-					statements: { covered: 90, total: 100 },
-					branches: { covered: 85, total: 100 },
-					functions: { covered: 90, total: 100 },
-					lines: { covered: 90, total: 100 },
-				}),
-			);
+			writeLcov(root, lcov([{ file: "src/lib/a.ts", lf: 100, lh: 90, fnf: 100, fnh: 90 }]));
 			expect(() => verifyCoverageReports(root)).not.toThrow();
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
 	});
 
-	it("rejects a zero or missing denominator", () => {
+	it("scopes totals to quality-slots source and exclude globs", () => {
 		const root = mkdtempSync(join(tmpdir(), "basalt-cov-verify-"));
 		try {
-			mkdirSync(join(root, "coverage"), { recursive: true });
-			writeFileSync(join(root, "coverage/lcov.info"), "TN:\n", "utf8");
+			writeLcov(
+				root,
+				lcov([
+					{ file: `${root}/src/models/item.ts`, lf: 50, lh: 50, fnf: 10, fnh: 10 },
+					{ file: "./src/viewmodels/item.ts", lf: 50, lh: 45, fnf: 10, fnh: 9 },
+					{ file: "packages/basalt/src/components/button.tsx", lf: 10, lh: 10, fnf: 2, fnh: 2 },
+					{ file: "src/pages/ignored.tsx", lf: 1000, lh: 0, fnf: 100, fnh: 0 },
+					{ file: "src/models/types.ts", lf: 100, lh: 0, fnf: 10, fnh: 0 },
+					{ file: "packages/basalt/src/index.ts", lf: 100, lh: 0, fnf: 10, fnh: 0 },
+					{ file: "src/lib/foo.test.ts", lf: 100, lh: 0, fnf: 10, fnh: 0 },
+					{ file: "src/lib/bar.d.ts", lf: 100, lh: 0, fnf: 10, fnh: 0 },
+				]),
+			);
+			expect(() => verifyCoverageReports(root)).not.toThrow();
 
-			write(root, summary({}, { statements: { pct: 100, total: 0, covered: 0 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/statements total 0/);
-
-			write(root, summary({}, { statements: { pct: 100 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/statements total missing/);
-
-			write(root, summary({}, { branches: { pct: 100, total: 10, covered: 0 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/branches/);
+			writeLcov(root, lcov([{ file: "src/pages/ignored.tsx", lf: 10, lh: 10, fnf: 1, fnh: 1 }]));
+			expect(() => verifyCoverageReports(root)).toThrow(/no in-scope files/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
 	});
 
-	it("derives the percentage from the counts", () => {
+	it("rejects malformed, duplicate, or out-of-range in-scope records", () => {
 		const root = mkdtempSync(join(tmpdir(), "basalt-cov-verify-"));
 		try {
-			mkdirSync(join(root, "coverage"), { recursive: true });
-			writeFileSync(join(root, "coverage/lcov.info"), "TN:\n", "utf8");
+			writeLcov(root, lcov([{ file: "src/lib/a.ts", lf: 10, lh: 10 }]));
+			expect(() => verifyCoverageReports(root)).toThrow(/incomplete LCOV counts/);
 
-			write(root, summary({}, { statements: { pct: 100, total: 100, covered: 0 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/statements/);
-
-			write(root, summary({}, { statements: { pct: 100, total: 100, covered: 96 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/statements reports 100%/);
-		} finally {
-			rmSync(root, { recursive: true, force: true });
-		}
-	});
-
-	it("rejects counts that are out of range", () => {
-		const root = mkdtempSync(join(tmpdir(), "basalt-cov-verify-"));
-		try {
-			mkdirSync(join(root, "coverage"), { recursive: true });
-			writeFileSync(join(root, "coverage/lcov.info"), "TN:\n", "utf8");
-
-			write(root, summary({}, { statements: { pct: 100, total: 10, covered: 20 } }));
+			writeLcov(root, lcov([{ file: "src/lib/a.ts", lf: 10, lh: 11, fnf: 1, fnh: 1 }]));
 			expect(() => verifyCoverageReports(root)).toThrow(/exceeds total/);
 
-			write(root, summary({}, { statements: { pct: 100, total: 10, covered: -1 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/not a count/);
+			writeLcov(root, lcov([{ file: "src/lib/a.ts", lf: 10, lh: -1, fnf: 1, fnh: 1 }]));
+			expect(() => verifyCoverageReports(root)).toThrow(/negative LCOV count/);
 
-			write(root, summary({}, { statements: { pct: Number.NaN, total: 10, covered: 10 } }));
-			expect(() => verifyCoverageReports(root)).toThrow(/not a number/);
+			writeLcov(
+				root,
+				lcov([
+					{ file: "src/lib/a.ts", lf: 10, lh: 10, fnf: 1, fnh: 1 },
+					{ file: "./src/lib/a.ts", lf: 10, lh: 10, fnf: 1, fnh: 1 },
+				]),
+			);
+			expect(() => verifyCoverageReports(root)).toThrow(/duplicate LCOV record/);
+
+			writeLcov(root, lcov([{ file: "src/lib/a.ts", lf: 0, lh: 0, fnf: 0, fnh: 0 }]));
+			expect(() => verifyCoverageReports(root)).toThrow(/total 0 is not a positive count/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
@@ -123,17 +106,17 @@ describe("verifyCoverageReports", () => {
 	it("accepts the real project totals", () => {
 		const root = mkdtempSync(join(tmpdir(), "basalt-cov-verify-"));
 		try {
-			mkdirSync(join(root, "coverage"), { recursive: true });
-			writeFileSync(join(root, "coverage/lcov.info"), "TN:\n", "utf8");
-
-			write(
+			writeLcov(
 				root,
-				summary({
-					statements: { covered: 4603, total: 4692 },
-					branches: { covered: 4498, total: 4655 },
-					functions: { covered: 1211, total: 1222 },
-					lines: { covered: 4309, total: 4382 },
-				}),
+				lcov([
+					{
+						file: "src/lib/runtime.ts",
+						lf: 14705,
+						lh: 14591,
+						fnf: 1053,
+						fnh: 1041,
+					},
+				]),
 			);
 			expect(() => verifyCoverageReports(root)).not.toThrow();
 		} finally {
