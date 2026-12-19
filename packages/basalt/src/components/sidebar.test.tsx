@@ -1270,9 +1270,15 @@ describe("Sidebar extracted controls and fixes", () => {
 		if (!aside) throw new Error("expected sidebar aside");
 		fireEvent.mouseEnter(aside);
 		expect(screen.getByText("Workspace")).toBeVisible();
-		expect(screen.getByText("3")).toBeVisible();
-		expect(screen.getByRole("button", { name: /Projects/ })).toBeVisible();
-		expect(screen.getByText("2")).toBeVisible();
+		expect(screen.getByText("3")).toHaveAttribute("data-slot", "sidebar-section-count");
+		const projectsTrigger = screen.getByRole("button", { name: /Projects/ });
+		expect(projectsTrigger).toBeVisible();
+		const countBadge = screen.getByText("2");
+		expect(countBadge).toHaveAttribute("data-slot", "sidebar-section-count");
+		expect(countBadge.parentElement).toContainElement(screen.getByText("Projects"));
+		expect(
+			countBadge.parentElement?.querySelector('[data-slot="sidebar-group-chevron"]'),
+		).toBeNull();
 		fireEvent.mouseLeave(aside);
 		expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
 	});

@@ -1141,6 +1141,18 @@ export interface SidebarPartitionProps extends HTMLAttributes<HTMLElement> {
 	action?: ReactNode;
 }
 
+function SidebarSectionCount({ count }: { count: ReactNode }) {
+	if (count == null) return null;
+	return (
+		<span
+			data-slot="sidebar-section-count"
+			className="inline-flex h-basalt-4 min-w-basalt-4 shrink-0 items-center justify-center rounded-basalt-full bg-basalt-foreground/6 px-basalt-space-sm text-basalt-xs font-medium normal-case tracking-normal tabular-nums leading-basalt-tight text-basalt-muted-foreground"
+		>
+			{count}
+		</span>
+	);
+}
+
 export function SidebarPartition({
 	count,
 	action,
@@ -1167,15 +1179,12 @@ export function SidebarPartition({
 			className={cn(baseClass, "flex items-center justify-between gap-basalt-row-gap", className)}
 			{...props}
 		>
-			<span className="min-w-0 truncate">{children}</span>
-			<div className="flex shrink-0 items-center gap-basalt-space-sm">
-				{count != null ? (
-					<span className="text-basalt-xs font-normal tabular-nums text-basalt-muted-foreground">
-						{count}
-					</span>
-				) : null}
-				{action}
-			</div>
+			<span className="flex min-w-0 items-center gap-basalt-space-md">
+				<span className="min-w-0 truncate">{children}</span> <SidebarSectionCount count={count} />
+			</span>
+			{action ? (
+				<div className="flex shrink-0 items-center gap-basalt-space-sm">{action}</div>
+			) : null}
 		</div>
 	);
 }
@@ -1663,14 +1672,9 @@ export function SidebarGroup({
 				<div className="flex items-center gap-basalt-space-xs">
 					<div
 						data-slot="sidebar-group-label"
-						className="flex min-w-0 flex-1 items-center justify-between gap-basalt-row-gap px-basalt-row-x py-basalt-row-y text-basalt-xs font-semibold leading-basalt-row tracking-wider text-basalt-muted-foreground uppercase"
+						className="flex min-w-0 flex-1 items-center gap-basalt-space-md px-basalt-row-x py-basalt-row-y text-basalt-xs font-semibold leading-basalt-row tracking-wider text-basalt-muted-foreground uppercase"
 					>
-						<span className="min-w-0 truncate">{label}</span>
-						{count != null ? (
-							<span className="shrink-0 font-normal tabular-nums text-basalt-muted-foreground">
-								{count}
-							</span>
-						) : null}
+						<span className="min-w-0 truncate">{label}</span> <SidebarSectionCount count={count} />
 					</div>
 					{action ? (
 						<div data-slot="sidebar-group-action" className="shrink-0">
@@ -1700,22 +1704,18 @@ export function SidebarGroup({
 							FOCUS_INSET,
 						)}
 					>
-						<span className="min-w-0 truncate">{label}</span>{" "}
-						<span className="flex shrink-0 items-center gap-basalt-space-sm">
-							{count != null ? (
-								<span className="font-normal tabular-nums text-basalt-muted-foreground">
-									{count}
-								</span>
-							) : null}
-							<ChevronUp
-								data-slot="sidebar-group-chevron"
-								className={cn(
-									"size-basalt-icon me-[calc((var(--basalt-size-icon-lg)-var(--basalt-size-icon))/2)] text-basalt-muted-foreground transition-transform basalt-motion duration-basalt-normal",
-									OVERLAY_MOTION,
-									!open && "rotate-180",
-								)}
-							/>
+						<span className="flex min-w-0 items-center gap-basalt-space-md">
+							<span className="min-w-0 truncate">{label}</span>{" "}
+							<SidebarSectionCount count={count} />
 						</span>
+						<ChevronUp
+							data-slot="sidebar-group-chevron"
+							className={cn(
+								"size-basalt-icon shrink-0 me-[calc((var(--basalt-size-icon-lg)-var(--basalt-size-icon))/2)] text-basalt-muted-foreground transition-transform basalt-motion duration-basalt-normal",
+								OVERLAY_MOTION,
+								!open && "rotate-180",
+							)}
+						/>
 					</button>
 				</CollapsibleTrigger>
 				{action ? (
