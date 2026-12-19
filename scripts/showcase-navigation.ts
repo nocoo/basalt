@@ -437,7 +437,7 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 			'[data-slot="sidebar-footer"] [data-slot="sidebar-user"]',
 		);
 		if (!search || !footerControl) throw new Error("Missing sidebar control geometry");
-		const footer = footerControl.parentElement;
+		const footer = node.querySelector<HTMLElement>('[data-slot="sidebar-footer"]');
 		if (!footer) throw new Error("Missing sidebar footer geometry");
 		const footerProbeCenters = node.hasAttribute("data-collapsed")
 			? (
@@ -541,6 +541,20 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 				geometry.footerProbeCenters.every((center) => Math.abs(center - 34) <= 0.5),
 			JSON.stringify(geometry),
 		);
+		assert.equal(geometry.directDestinationTops.length, 3, JSON.stringify(geometry));
+		assert.equal(
+			geometry.directDestinationTops[0] - geometry.search.top - geometry.search.height,
+			4,
+			JSON.stringify(geometry),
+		);
+		geometry.directDestinationTops.forEach((top, index) => {
+			if (index > 0) {
+				assert.ok(
+					Math.abs(top - (geometry.directDestinationTops[index - 1] + 38)) < 0.01,
+					JSON.stringify(geometry),
+				);
+			}
+		});
 		assert.ok(
 			geometry.destinations.every((row) => row.left === 17 && row.padding === "6px 0px"),
 			JSON.stringify(geometry),
@@ -558,6 +572,11 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 		assert.equal(geometry.footerControl.left, 16, JSON.stringify(geometry));
 		assert.equal(geometry.footerControl.width, geometry.width - 32, JSON.stringify(geometry));
 		assert.equal(geometry.directDestinationTops.length, 3, JSON.stringify(geometry));
+		assert.equal(
+			geometry.directDestinationTops[0] - geometry.search.top - geometry.search.height,
+			4,
+			JSON.stringify(geometry),
+		);
 		geometry.directDestinationTops.forEach((top, index) => {
 			if (index > 0) {
 				assert.ok(

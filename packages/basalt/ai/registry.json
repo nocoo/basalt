@@ -18143,7 +18143,7 @@
 			"importPath": "@nocoo/basalt/components/sidebar",
 			"subpath": "./components/sidebar",
 			"sourceFile": "packages/basalt/src/components/sidebar.tsx",
-			"sourceHash": "fd7d302e476a8845",
+			"sourceHash": "d86c4128cfbb40a8",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -18210,22 +18210,6 @@
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
-					"name": "SidebarAction",
-					"isValue": true,
-					"isType": false,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"packageDoc": "ai/registry.json#sidebar",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
-					"name": "SidebarSwitcher",
-					"isValue": true,
-					"isType": false,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"packageDoc": "ai/registry.json#sidebar",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
 					"name": "SidebarNav",
 					"isValue": true,
 					"isType": false,
@@ -18235,14 +18219,6 @@
 				},
 				{
 					"name": "SidebarPartition",
-					"isValue": true,
-					"isType": false,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"packageDoc": "ai/registry.json#sidebar",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
-					"name": "SidebarItem",
 					"isValue": true,
 					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
@@ -18275,14 +18251,6 @@
 				},
 				{
 					"name": "SidebarSubList",
-					"isValue": true,
-					"isType": false,
-					"ownerDoc": "src/pages/ui/sidebar",
-					"packageDoc": "ai/registry.json#sidebar",
-					"originModule": "@nocoo/basalt/components/sidebar"
-				},
-				{
-					"name": "SidebarCard",
 					"isValue": true,
 					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
@@ -18426,9 +18394,25 @@
 					"originModule": "@nocoo/basalt/components/sidebar"
 				},
 				{
+					"name": "SidebarAction",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"packageDoc": "ai/registry.json#sidebar",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
 					"name": "SidebarSwitcherProps",
 					"isValue": false,
 					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"packageDoc": "ai/registry.json#sidebar",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarSwitcher",
+					"isValue": true,
+					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
 					"packageDoc": "ai/registry.json#sidebar",
 					"originModule": "@nocoo/basalt/components/sidebar"
@@ -18453,6 +18437,14 @@
 					"name": "SidebarItemProps",
 					"isValue": false,
 					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"packageDoc": "ai/registry.json#sidebar",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarItem",
+					"isValue": true,
+					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
 					"packageDoc": "ai/registry.json#sidebar",
 					"originModule": "@nocoo/basalt/components/sidebar"
@@ -18493,6 +18485,14 @@
 					"name": "SidebarCardProps",
 					"isValue": false,
 					"isType": true,
+					"ownerDoc": "src/pages/ui/sidebar",
+					"packageDoc": "ai/registry.json#sidebar",
+					"originModule": "@nocoo/basalt/components/sidebar"
+				},
+				{
+					"name": "SidebarCard",
+					"isValue": true,
+					"isType": false,
 					"ownerDoc": "src/pages/ui/sidebar",
 					"packageDoc": "ai/registry.json#sidebar",
 					"originModule": "@nocoo/basalt/components/sidebar"
@@ -19148,6 +19148,21 @@
 									"type": "React.ReactNode",
 									"required": false,
 									"description": "Card body content."
+								},
+								{
+									"name": "disabled",
+									"type": "boolean",
+									"required": false
+								},
+								{
+									"name": "type",
+									"type": "\"button\" | \"reset\" | \"submit\"",
+									"required": false
+								},
+								{
+									"name": "form",
+									"type": "string",
+									"required": false
 								},
 								{
 									"name": "onClick",
@@ -19942,6 +19957,21 @@
 							"type": "React.ReactNode",
 							"required": false,
 							"description": "Card body content."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "type",
+							"type": "\"button\" | \"reset\" | \"submit\"",
+							"required": false
+						},
+						{
+							"name": "form",
+							"type": "string",
+							"required": false
 						},
 						{
 							"name": "onClick",
@@ -33187,7 +33217,7 @@
 			"exportName": "Sidebar",
 			"importPath": "@nocoo/basalt/components/sidebar",
 			"sourceFile": "packages/basalt/src/components/sidebar.tsx",
-			"sourceHash": "fd7d302e476a8845",
+			"sourceHash": "d86c4128cfbb40a8",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#sidebar",
@@ -33807,6 +33837,21 @@
 							"type": "React.ReactNode",
 							"required": false,
 							"description": "Card body content."
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "type",
+							"type": "\"button\" | \"reset\" | \"submit\"",
+							"required": false
+						},
+						{
+							"name": "form",
+							"type": "string",
+							"required": false
 						},
 						{
 							"name": "onClick",

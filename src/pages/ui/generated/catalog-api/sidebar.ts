@@ -613,6 +613,21 @@ export const API = [
 				description: "Card body content.",
 			},
 			{
+				name: "disabled",
+				type: "boolean",
+				required: false,
+			},
+			{
+				name: "type",
+				type: "\"button\" | \"reset\" | \"submit\"",
+				required: false,
+			},
+			{
+				name: "form",
+				type: "string",
+				required: false,
+			},
+			{
 				name: "onClick",
 				type: "React.MouseEventHandler<HTMLButtonElement>",
 				required: false,

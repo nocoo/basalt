@@ -9,6 +9,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "./dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./sheet";
 import {
 	ContentIsland,
@@ -659,7 +660,7 @@ describe("Sidebar", () => {
 			disabled: true,
 			children: <a href="/account">Account</a>,
 		} as unknown as SidebarItemProps;
-		expect(() => SidebarItem(invalid)).toThrow(/native button row/);
+		expect(() => render(<SidebarItem {...invalid} />)).toThrow(/native button row/);
 		expect(() => SidebarIconItem(invalid as unknown as SidebarIconItemProps)).toThrow(
 			/native button row/,
 		);
@@ -1879,5 +1880,235 @@ describe("Sidebar extracted controls and fixes", () => {
 			"data-tone",
 			"danger",
 		);
+	});
+
+	it("forwards and merges refs on SidebarSwitcher, SidebarAction, and SidebarItem", async () => {
+		const switcherRef = { current: null as HTMLButtonElement | null };
+		const actionRef = { current: null as HTMLButtonElement | null };
+		const itemRef = { current: null as HTMLElement | null };
+		render(
+			<SidebarProvider>
+				<Sidebar>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<SidebarSwitcher ref={switcherRef} label="Workspace" />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent>
+							<DropdownMenuItem>Switch</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
+					<SidebarAction ref={actionRef}>Create</SidebarAction>
+					<SidebarNav>
+						<SidebarItem ref={itemRef} label="Inbox" />
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const switcher = screen.getByRole("button", { name: "Workspace" });
+		expect(switcherRef.current).toBe(switcher);
+		expect(actionRef.current).toBe(screen.getByRole("button", { name: "Create" }));
+		expect(itemRef.current).toBe(screen.getByRole("button", { name: "Inbox" }));
+		fireEvent.pointerDown(switcher, { button: 0 });
+		fireEvent.click(switcher);
+		expect(await screen.findByRole("menuitem", { name: "Switch" })).toBeVisible();
+		fireEvent.keyDown(document, { key: "Escape" });
+		await waitFor(() => expect(switcher).toHaveFocus());
+	});
+
+	it("keeps Ctrl+K active when a non-modal Popover is open", () => {
+		const onSearch = vi.fn();
+		render(
+			<SidebarProvider>
+				<Sidebar>
+					<SidebarSearch registerShortcut shortcut="Ctrl+K" onClick={onSearch} />
+				</Sidebar>
+				<Popover defaultOpen modal={false}>
+					<PopoverTrigger asChild>
+						<button type="button">Filter</button>
+					</PopoverTrigger>
+					<PopoverContent>Non-modal filter</PopoverContent>
+				</Popover>
+			</SidebarProvider>,
+		);
+		expect(screen.getByRole("dialog")).toHaveTextContent("Non-modal filter");
+		fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+		expect(onSearch).toHaveBeenCalledTimes(1);
+	});
+
+	it("derives monogram for non-string labels and preserves icon-only names and aria-busy", () => {
+		render(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem label={<b>Reports</b>} />
+						<SidebarItem icon={<span aria-label="Settings icon" />} />
+						<SidebarItem label="Sync" aria-busy="true" />
+					</SidebarNav>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const reports = screen.getByRole("button", { name: "Reports" });
+		expect(reports).toHaveTextContent("R");
+		const iconOnly = screen.getByLabelText("Settings icon");
+		expect(iconOnly.closest('[aria-hidden="true"]')).toBeNull();
+		expect(screen.getByRole("button", { name: "Sync" })).toHaveAttribute("aria-busy", "true");
+	});
+
+	it("preserves focus across standalone Sidebar, SidebarItem with actions, and clickable SidebarCard collapse", () => {
+		const { rerender } = render(
+			<Sidebar collapsed={false}>
+				<SidebarNav>
+					<SidebarItem label="Standalone" />
+				</SidebarNav>
+			</Sidebar>,
+		);
+		const standalone = screen.getByRole("button", { name: "Standalone" });
+		standalone.focus();
+		rerender(
+			<Sidebar collapsed>
+				<SidebarNav>
+					<SidebarItem label="Standalone" />
+				</SidebarNav>
+			</Sidebar>,
+		);
+		expect(standalone).toHaveFocus();
+
+		const cardClick = vi.fn();
+		const { rerender: rerenderProvider } = render(
+			<SidebarProvider collapsed={false}>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem label="Projects" actions={<button type="button" aria-label="More" />} />
+					</SidebarNav>
+					<SidebarFooter>
+						<SidebarCard
+							collapsedIcon={<span>S</span>}
+							tooltip={<span>Sync ready</span>}
+							onClick={cardClick}
+						>
+							Status
+						</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const projects = screen.getByRole("button", { name: "Projects" });
+		projects.focus();
+		rerenderProvider(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem label="Projects" actions={<button type="button" aria-label="More" />} />
+					</SidebarNav>
+					<SidebarFooter>
+						<SidebarCard
+							collapsedIcon={<span>S</span>}
+							tooltip={<span>Sync ready</span>}
+							onClick={cardClick}
+						>
+							Status
+						</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(projects).toHaveFocus();
+		const card = screen.getByRole("button", { name: "Sync ready" });
+		rerenderProvider(
+			<SidebarProvider collapsed={false}>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem label="Projects" actions={<button type="button" aria-label="More" />} />
+					</SidebarNav>
+					<SidebarFooter>
+						<SidebarCard
+							collapsedIcon={<span>S</span>}
+							tooltip={<span>Sync ready</span>}
+							onClick={cardClick}
+						>
+							Status
+						</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		card.focus();
+		rerenderProvider(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarNav>
+						<SidebarItem label="Projects" actions={<button type="button" aria-label="More" />} />
+					</SidebarNav>
+					<SidebarFooter>
+						<SidebarCard
+							collapsedIcon={<span>S</span>}
+							tooltip={<span>Sync ready</span>}
+							onClick={cardClick}
+						>
+							Status
+						</SidebarCard>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(card).toHaveFocus();
+	});
+
+	it("rejects empty structured SidebarItem and disabled static SidebarCard at compile time", () => {
+		// @ts-expect-error structured row requires icon or label
+		const _emptyCount: SidebarItemProps = { count: 1 };
+		void _emptyCount;
+		render(
+			<SidebarCard>
+				{/* @ts-expect-error static SidebarCard does not accept disabled */}
+				<SidebarCard disabled>Static</SidebarCard>
+			</SidebarCard>,
+		);
+	});
+
+	it("treats menu={false} and menu={null} as identity mode and isolates SidebarUser tooltip/menu states", async () => {
+		const { rerender } = render(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser name="Ada" avatar={<span>AV</span>} menu={false} />
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.queryByRole("button", { name: "Ada" })).not.toBeInTheDocument();
+
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser name="Ada" avatar={<span>AV</span>} menu={null} />
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		expect(screen.queryByRole("button", { name: "Ada" })).not.toBeInTheDocument();
+
+		rerender(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarFooter>
+						<SidebarUser
+							name="Ada"
+							avatar={<span>AV</span>}
+							menu={<DropdownMenuItem>Profile</DropdownMenuItem>}
+						/>
+					</SidebarFooter>
+				</Sidebar>
+			</SidebarProvider>,
+		);
+		const userBtn = screen.getByRole("button", { name: "Ada" });
+		fireEvent.pointerDown(userBtn, { button: 0 });
+		fireEvent.click(userBtn);
+		expect(await screen.findByRole("menuitem", { name: "Profile" })).toBeVisible();
+		expect(userBtn).toHaveAttribute("data-state", "open");
+		fireEvent.keyDown(document, { key: "Escape" });
+		await waitFor(() => expect(userBtn).toHaveFocus());
+		expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 	});
 });
