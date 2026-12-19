@@ -902,9 +902,8 @@ function isEditableTarget(target: EventTarget | null): boolean {
 	return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
-function isShortcutTargetActive(button: HTMLButtonElement): boolean {
-	if (button.disabled) return false;
-	for (let node: HTMLElement | null = button; node; node = node.parentElement) {
+function isNodeVisible(target: HTMLElement): boolean {
+	for (let node: HTMLElement | null = target; node; node = node.parentElement) {
 		if (node.hidden || node.hasAttribute("inert") || node.getAttribute("aria-hidden") === "true") {
 			return false;
 		}
@@ -915,11 +914,16 @@ function isShortcutTargetActive(button: HTMLButtonElement): boolean {
 			}
 		}
 	}
+	return true;
+}
+
+function isShortcutTargetActive(button: HTMLButtonElement): boolean {
+	if (button.disabled || !isNodeVisible(button)) return false;
 	const modalDialogs = document.querySelectorAll<HTMLElement>(
 		'[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"], dialog[open]',
 	);
 	for (const dialog of modalDialogs) {
-		if (dialog.dataset.state === "closed" || dialog.getAttribute("aria-hidden") === "true") {
+		if (dialog.dataset.state === "closed" || !isNodeVisible(dialog)) {
 			continue;
 		}
 		if (dialog.tagName === "DIALOG") {
@@ -1233,10 +1237,11 @@ export const SidebarAction = forwardRef<HTMLButtonElement | HTMLAnchorElement, S
 			</TooltipProvider>
 		);
 	},
-) as {
-	(props: SidebarActionLinkProps & { ref?: Ref<HTMLAnchorElement> }): ReactElement | null;
-	(props: SidebarActionButtonProps & { ref?: Ref<HTMLButtonElement> }): ReactElement | null;
-};
+) as (
+	props:
+		| (SidebarActionLinkProps & { ref?: Ref<HTMLAnchorElement> })
+		| (SidebarActionButtonProps & { ref?: Ref<HTMLButtonElement> }),
+) => ReactElement | null;
 
 export interface SidebarSwitcherProps extends Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
@@ -1850,7 +1855,14 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
 			</TooltipProvider>
 		);
 	},
-) as (props: SidebarItemProps & { ref?: Ref<HTMLElement> }) => ReactElement | null;
+) as (
+	props:
+		| (SidebarStructuredLinkProps & { ref?: Ref<HTMLAnchorElement> })
+		| (SidebarStructuredButtonProps & { ref?: Ref<HTMLButtonElement> })
+		| (SidebarFreeLinkProps & { ref?: Ref<HTMLAnchorElement> })
+		| (SidebarFreeButtonProps & { ref?: Ref<HTMLButtonElement> })
+		| (SidebarSlotRowProps & { ref?: Ref<HTMLElement> }),
+) => ReactElement | null;
 
 type SidebarIconButtonProps = SidebarButtonAttrs &
 	SidebarCommonRowProps & {
@@ -2227,6 +2239,9 @@ export const SidebarCard = forwardRef<HTMLButtonElement | HTMLDivElement, Sideba
 		const inner = collapsed ? (
 			<>
 				{collapsedIcon}
+				{!ariaLabel && !rest["aria-labelledby"] && tooltip ? (
+					<span className="sr-only">{tooltip}</span>
+				) : null}
 				<SidebarStatusDot dot={dot} corner />
 			</>
 		) : (
@@ -2288,10 +2303,11 @@ export const SidebarCard = forwardRef<HTMLButtonElement | HTMLDivElement, Sideba
 			</TooltipProvider>
 		);
 	},
-) as {
-	(props: SidebarCardButtonProps & { ref?: Ref<HTMLButtonElement> }): ReactElement | null;
-	(props: SidebarCardStaticProps & { ref?: Ref<HTMLDivElement> }): ReactElement | null;
-};
+) as (
+	props:
+		| (SidebarCardButtonProps & { ref?: Ref<HTMLButtonElement> })
+		| (SidebarCardStaticProps & { ref?: Ref<HTMLDivElement> }),
+) => ReactElement | null;
 
 export interface SidebarFooterProps extends HTMLAttributes<HTMLDivElement> {}
 

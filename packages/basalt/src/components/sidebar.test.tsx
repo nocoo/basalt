@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { type ReactNode, type RefObject, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, type RefObject, useRef, useState } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { LinkProvider } from "../providers/link";
 import { Badge } from "./badge";
@@ -1885,7 +1885,7 @@ describe("Sidebar extracted controls and fixes", () => {
 	it("forwards and merges refs on SidebarSwitcher, SidebarAction, and SidebarItem", async () => {
 		const switcherRef = { current: null as HTMLButtonElement | null };
 		const actionRef = { current: null as HTMLButtonElement | null };
-		const itemRef = { current: null as HTMLElement | null };
+		const itemRef = { current: null as HTMLButtonElement | null };
 		render(
 			<SidebarProvider>
 				<Sidebar>
@@ -2110,5 +2110,63 @@ describe("Sidebar extracted controls and fixes", () => {
 		fireEvent.keyDown(document, { key: "Escape" });
 		await waitFor(() => expect(userBtn).toHaveFocus());
 		expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+	});
+
+	it("preserves discriminated union passthrough, branch refs, dynamic card tooltip name, and hidden modal ignoring", () => {
+		function ActionWrap(props: ComponentProps<typeof SidebarAction>) {
+			return <SidebarAction {...props} />;
+		}
+		function CardWrap(props: ComponentProps<typeof SidebarCard>) {
+			return <SidebarCard {...props} />;
+		}
+		function ItemWrap(props: ComponentProps<typeof SidebarItem>) {
+			return <SidebarItem {...props} />;
+		}
+		function StatusLabel() {
+			return <span>Cluster healthy</span>;
+		}
+		const buttonRef = { current: null as HTMLButtonElement | null };
+		const onSearch = vi.fn();
+		const _badLinkRef = (
+			// @ts-expect-error link branch must not accept HTMLButtonElement ref
+			<SidebarItem href="/home" label="Home" ref={buttonRef} />
+		);
+		void _badLinkRef;
+
+		render(
+			<SidebarProvider collapsed>
+				<Sidebar>
+					<SidebarSearch registerShortcut shortcut="Ctrl+K" onClick={onSearch} />
+					<ActionWrap href="/new">New</ActionWrap>
+					<SidebarNav>
+						<ItemWrap label="Home" />
+					</SidebarNav>
+					<SidebarFooter>
+						<CardWrap
+							collapsedIcon={<span aria-hidden="true">S</span>}
+							tooltip={<StatusLabel />}
+							onClick={() => {}}
+						>
+							Status
+						</CardWrap>
+					</SidebarFooter>
+				</Sidebar>
+				<div role="dialog" aria-modal="true" hidden>
+					Hidden modal
+				</div>
+				<div role="dialog" aria-modal="true" style={{ display: "none" }}>
+					Display none modal
+				</div>
+				<div style={{ visibility: "hidden" }}>
+					<div role="dialog" aria-modal="true">
+						Visibility hidden ancestor modal
+					</div>
+				</div>
+			</SidebarProvider>,
+		);
+
+		expect(screen.getByRole("button", { name: "Cluster healthy" })).toBeInTheDocument();
+		fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+		expect(onSearch).toHaveBeenCalledTimes(1);
 	});
 });
