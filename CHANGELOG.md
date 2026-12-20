@@ -11,6 +11,13 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.7.1] - 2026-12-21
+
+### Changed
+
+- Switch Vite React plugin from `@vitejs/plugin-react-swc` to `@vitejs/plugin-react` `6.3.1` (Oxc) across root, `packages/basalt`, and Vite consumer fixtures.
+- Routine dependency updates (`vite` 8.4.4, `@cloudflare/vite-plugin` 2.2.0, `cf` 1.2.0, `typescript` 7.1.2, `playwright` 1.66.1, `jsdom` 31.3.0, `lucide-react` 1.94.0, `react-router` 8.5.5, `@types/react` 19.3.4, `i18next-browser-languagedetector` 8.3.2, `@radix-ui/*` packages, and Next.js fixture 16.5.3).
+
 ## [3.7.0] - 2026-12-20
 
 ### Added
