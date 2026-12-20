@@ -11,6 +11,8 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-20
+
 ### Added
 
 - Extract standard sidebar controls: `SidebarAction`, `SidebarSwitcher`, `SidebarGroupAction`, `SidebarSubList`, and `SidebarCard`.
