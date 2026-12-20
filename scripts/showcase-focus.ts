@@ -81,9 +81,8 @@ async function assertTableFocusPixels(region: Locator) {
 	const image = (await region.screenshot()).toString("base64");
 	const edges = await region.page().evaluate(
 		async ({ image, color }) => {
-			const bitmap = await createImageBitmap(
-				await (await fetch(`data:image/png;base64,${image}`)).blob(),
-			);
+			const bytes = Uint8Array.from(atob(image), (char) => char.charCodeAt(0));
+			const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
 			const canvas = document.createElement("canvas");
 			canvas.width = bitmap.width;
 			canvas.height = bitmap.height;
