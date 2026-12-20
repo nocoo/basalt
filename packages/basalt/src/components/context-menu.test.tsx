@@ -60,7 +60,7 @@ describe("ContextMenu", () => {
 		);
 
 		fireEvent.contextMenu(screen.getByText("Surface"));
-		const panel = screen.getAllByRole("menu")[0];
+		const panel = screen.getByRole("menuitem", { name: "Remove" }).closest('[role="menu"]');
 		expect(panel).toHaveAttribute("data-slot", "context-menu-content");
 		expect(panel).toHaveClass("basalt-hover-list", "min-w-basalt-56");
 		const subPanel = screen.getByRole("menuitem", { name: "CSV" }).closest('[role="menu"]');
