@@ -11,6 +11,22 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+### Added
+
+- Extract standard sidebar controls: `SidebarAction`, `SidebarSwitcher`, `SidebarGroupAction`, `SidebarSubList`, and `SidebarCard`.
+- Add `SidebarProvider` `storageKey` and `railCollapsed`, `SidebarDrawer` `showCloseButton` (default `false`), `SidebarSearch` `registerShortcut`, `SidebarPartition` `count`/`action`, `SidebarGroup` controlled open/static/count/chevron options, structured `SidebarItem` (`actions`, `dot`, `loading`, `external`, `shortcut`, auto-collapse), `SidebarIconItem` `dot`, and `SidebarUser` `subtitle`/`signOutDisabled`/`menu`.
+
+### Changed
+
+- **Migration note (`<3.7`):** `SidebarDrawer` now defaults to `showCloseButton={false}`; add `<SidebarToggle mode="dismiss" />` (e.g. `larky`, `roso`) or opt in with `showCloseButton`.
+- Remove `SidebarSwitcher.asChild` (compose via outer `<DropdownMenuTrigger asChild>`) and `SidebarItem` `variant="primary"` (use `SidebarAction`).
+- Move `SidebarGroup`/`SidebarPartition` count badge beside the label text.
+- Refresh `packages/basalt/ai/COMPATIBILITY.md` baseline counts (99 entrypoints / 553 symbols; 109 modules / 743 symbols / 82 catalog entries).
+
+### Fixed
+
+- Harden sidebar public API unions, branch-specific `ref` forwarding/merging, `SidebarAction` zero-cast narrowing, `SidebarCard` overload contextual typing, `SidebarSearch` shortcut visibility/modal isolation, `SidebarItem` accessible names/`aria-busy`/focus stability, `SidebarUser` empty-menu fallback and Tooltip/DropdownMenu state isolation, standalone `Sidebar` collapse focus stability, `useNavOverflow` observer lifecycle, RTL/reduced-motion/SubList guide line/avatar axis geometry, and showcase navigation smoke checks.
+
 ## [3.6.7] - 2026-12-19
 
 ### Changed

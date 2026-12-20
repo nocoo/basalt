@@ -23,9 +23,17 @@ This document defines the stability contracts, export architecture, and semantic
 
 ---
 
+## 3.7 migration
+
+- `SidebarDrawer` now defaults to `showCloseButton={false}` to prevent double close controls when paired with `SidebarToggle mode="dismiss"`. Pass `showCloseButton` to opt back in; consumers without a dismiss toggle (notably `larky` and `roso`) must add `<SidebarToggle mode="dismiss" />` when upgrading from `<3.7`.
+- `SidebarSwitcher` removed `asChild`; compose it with an outer Radix trigger (`<DropdownMenuTrigger asChild><SidebarSwitcher ... /></DropdownMenuTrigger>`).
+- `SidebarItem` removed `variant="primary"` (use `SidebarAction` for primary sidebar CTAs) and split props into mutually exclusive structured, freeform, and `asChild` unions with branch-specific `ref` types.
+
+---
+
 ## 1. Compatibility Baseline
 
-The historical **`2.0.3`** release (commit `e61efc1`) exposed 110 entrypoints and 572 symbols. The live public contract is captured separately in `packages/basalt/public-api-baseline.json` and currently verifies **98 entrypoints / 545 symbols** (`ai/registry.json` catalogs 108 modules, 717 symbols, 4 CSS exports, and 81 ready catalog entries). The current release manifest is `3.6.0`.
+The historical **`2.0.3`** release (commit `e61efc1`) exposed 110 entrypoints and 572 symbols. The live public contract is captured separately in `packages/basalt/public-api-baseline.json` and currently verifies **99 entrypoints / 553 symbols** (`ai/registry.json` catalogs 109 modules, 743 symbols, 4 CSS exports, and 82 ready catalog entries). The current release manifest is `3.7.0`.
 
 - **CSS Export Contracts:** 4 CSS export paths:
   - `@nocoo/basalt/styles` (Tailwind contract alias)
@@ -35,7 +43,7 @@ The historical **`2.0.3`** release (commit `e61efc1`) exposed 110 entrypoints an
 
 ### Machine Verification
 
-All 98 verified entrypoints, their export targets, CSS paths, and all 545 verified symbols (with value/type fidelity) are cataloged in `packages/basalt/public-api-baseline.json` and verified via `packages/basalt/scripts/verify-public-api.ts`. The file protects the current overhaul contract, not the historical 2.0.3 inventory.
+All 99 verified entrypoints, their export targets, CSS paths, and all 553 verified symbols (with value/type fidelity) are cataloged in `packages/basalt/public-api-baseline.json` and verified via `packages/basalt/scripts/verify-public-api.ts`. The file protects the current overhaul contract, not the historical 2.0.3 inventory.
 
 ---
 
