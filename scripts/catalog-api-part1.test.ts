@@ -12,7 +12,7 @@ describe("catalog API generator contract 1/4", () => {
 	beforeAll(() => {
 		generateProductionProps();
 	}, 60_000);
-	it("imports compiler API from typescript-api and keeps official typescript at 7.0.2", () => {
+	it("imports compiler API from typescript-api and keeps official typescript at 7.1.2", () => {
 		const source = readFileSync("scripts/catalog-api.ts", "utf8");
 		const cli = readFileSync("scripts/catalog-api-cli.ts", "utf8");
 		const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
@@ -22,7 +22,7 @@ describe("catalog API generator contract 1/4", () => {
 		expect(source).toContain('from "typescript-api"');
 		expect(source).not.toMatch(/from ["']typescript["']/);
 		expect(cli).not.toMatch(/from ["']typescript["']/);
-		expect(pkg.devDependencies.typescript).toBe("7.0.2");
+		expect(pkg.devDependencies.typescript).toBe("7.1.2");
 		expect(pkg.devDependencies["typescript-api"]).toBe("npm:typescript@5.9.3");
 		expect(pkg.scripts["catalog-api:generate"]).toBe("bun scripts/catalog-api-cli.ts generate");
 		expect(pkg.scripts["catalog-api:check"]).toBe("bun scripts/catalog-api-cli.ts check");
