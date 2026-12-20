@@ -413,7 +413,7 @@ describe("next consumer gate helpers", () => {
 	it("keeps the committed next fixture inside the gate contract", () => {
 		const manifest = readFileSync("fixtures/next19/package.json", "utf8");
 		assertTemplateManifest(manifest);
-		expect(manifest).toContain('"next": "16.4.6"');
+		expect(manifest).toContain('"next": "16.5.3"');
 		expect(manifest).toContain('"react": "19.3.1"');
 		expect(manifest).toContain('"react-dom": "19.3.1"');
 		expect(manifest).not.toContain("@nocoo/basalt");
