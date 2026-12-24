@@ -47,9 +47,13 @@
   --basalt-leading-action-sm: calc(18 / 13);
   --basalt-leading-action-lg: calc(22 / 14);
   --basalt-leading-banner: calc(22 / 14);
-  --basalt-radius-sm: 0.25rem;
+  --basalt-corner-shape: round;
+  --basalt-corner-scale: 1;
+  --basalt-radius-xs: 0.25rem;
+  --basalt-radius-sm: 0.375rem;
   --basalt-radius-md: 0.5rem;
   --basalt-radius-lg: 0.75rem;
+  --basalt-radius-xl: 1rem;
   --basalt-radius-full: 999rem;
   --basalt-border-width: 0.0625rem;
   --basalt-on-solid: 0 0% 100%;
@@ -114,7 +118,7 @@
   --basalt-space-control-x-lg: 1rem;
   --basalt-space-control-y: var(--basalt-space-sm);
   --basalt-space-control-gap: var(--basalt-space-lg);
-  --basalt-space-menu-inset: var(--basalt-space-lg);
+  --basalt-space-menu-inset: var(--basalt-space-md);
   --basalt-space-menu-x: var(--basalt-space-lg);
   --basalt-space-menu-y: var(--basalt-space-md);
   --basalt-space-card-sm: 0.75rem;
@@ -151,6 +155,12 @@
   --basalt-size-sidebar-width: 15rem;
   --basalt-size-sidebar-row: var(--basalt-size-control);
   --basalt-space-sidebar-footer-inline: calc((var(--basalt-size-rail) - var(--basalt-space-9)) / 2);
+}
+@supports (corner-shape: superellipse(1.6)) {
+  :root {
+    --basalt-corner-shape: superellipse(1.6);
+    --basalt-corner-scale: 1.35;
+  }
 }
 :root, .light, [data-mode="light"] {
   color-scheme: light;
@@ -220,7 +230,7 @@
 	);
   }
   --basalt-radius: var(--basalt-radius-lg);
-  --basalt-radius-island: var(--basalt-radius-lg);
+  --basalt-radius-island: var(--basalt-radius-xl);
   --basalt-radius-card: var(--basalt-radius-lg);
   --basalt-radius-widget: var(--basalt-radius-md);
   --basalt-radius-badge: calc(var(--basalt-space-64) * 3.18 / 53.98);
@@ -541,7 +551,8 @@
   width: var(--basalt-space-64);
   max-width: 100%;
   min-height: calc(var(--basalt-space-64) * 85.6 / 53.98);
-  border-radius: var(--basalt-radius-badge);
+  border-radius: calc(var(--basalt-radius-badge) * var(--basalt-corner-scale));
+  corner-shape: var(--basalt-corner-shape);
   box-shadow: var(--basalt-shadow-badge);
 }
 .basalt-login-badge-slot {
@@ -1149,6 +1160,7 @@
     margin-inline: auto;
     inline-size: 2px;
     border-radius: var(--basalt-radius-full);
+    corner-shape: round;
     background-color: transparent;
     transition: background-color var(--basalt-motion-normal) var(--basalt-motion-ease);
   }
@@ -1298,7 +1310,8 @@
     width: var(--basalt-hover-width, 0px);
     height: var(--basalt-hover-height, 0px);
     transform: translate(var(--basalt-hover-x, 0px), var(--basalt-hover-y, 0px));
-    border-radius: var(--basalt-hover-radius, var(--basalt-radius-md));
+    border-radius: calc(	var(--basalt-hover-radius, var(--basalt-radius-md)) * var(--basalt-corner-scale)	);
+    corner-shape: var(--basalt-corner-shape);
     background: var(--basalt-hover);
     opacity: 0;
     transition: none;
@@ -1345,7 +1358,8 @@
     transform: translate3d(var(--basalt-command-left, 0px), var(--basalt-command-top, 0px), 0);
     width: var(--basalt-command-width, 0px);
     height: var(--basalt-command-height, 0px);
-    border-radius: var(--basalt-radius-sm);
+    border-radius: calc(var(--basalt-radius-sm) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
     background: var(--basalt-hover);
   }
   .basalt-command-list[data-basalt-command-animated="true"]::before {
@@ -1896,6 +1910,7 @@
     inset: 0;
     z-index: 1;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
   }
   @media (forced-colors: active) {
@@ -2971,38 +2986,55 @@
   .overscroll-y-contain {
     overscroll-behavior-y: contain;
   }
-  .rounded-\[inherit\] {
-    border-radius: inherit;
-  }
   .rounded-basalt-card {
-    border-radius: var(--basalt-radius-card);
+    border-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .rounded-basalt-full {
     border-radius: var(--basalt-radius-full);
+    corner-shape: round;
+  }
+  .rounded-basalt-inherit {
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+  .rounded-basalt-island {
+    border-radius: calc(var(--basalt-radius-island) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .rounded-basalt-lg {
-    border-radius: var(--basalt-radius-lg);
+    border-radius: calc(var(--basalt-radius-lg) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .rounded-basalt-md {
-    border-radius: var(--basalt-radius-md);
+    border-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .rounded-basalt-sm {
-    border-radius: var(--basalt-radius-sm);
+    border-radius: calc(var(--basalt-radius-sm) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
+  }
+  .rounded-basalt-xs {
+    border-radius: calc(var(--basalt-radius-xs) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .rounded-none {
     border-radius: 0;
   }
   .rounded-t-basalt-card {
-    border-top-left-radius: var(--basalt-radius-card);
-    border-top-right-radius: var(--basalt-radius-card);
+    border-top-left-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+    border-top-right-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .rounded-l-basalt-md {
-    border-top-left-radius: var(--basalt-radius-md);
-    border-bottom-left-radius: var(--basalt-radius-md);
+    border-top-left-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    border-bottom-left-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .rounded-r-basalt-md {
-    border-top-right-radius: var(--basalt-radius-md);
-    border-bottom-right-radius: var(--basalt-radius-md);
+    border-top-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    border-bottom-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .border {
     border-style: var(--tw-border-style);
@@ -4037,7 +4069,8 @@
   }
   .before\:rounded-basalt-md::before {
     content: var(--tw-content);
-    border-radius: var(--basalt-radius-md);
+    border-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .before\:transition-colors::before {
     content: var(--tw-content);
@@ -4050,16 +4083,19 @@
     content: var(--tw-content);
   }
   .first\:rounded-l-basalt-md:first-child {
-    border-top-left-radius: var(--basalt-radius-md);
-    border-bottom-left-radius: var(--basalt-radius-md);
+    border-top-left-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    border-bottom-left-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .last\:rounded-r-basalt-md:last-child {
-    border-top-right-radius: var(--basalt-radius-md);
-    border-bottom-right-radius: var(--basalt-radius-md);
+    border-top-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    border-bottom-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .last\:rounded-b-basalt-card:last-child {
-    border-bottom-right-radius: var(--basalt-radius-card);
-    border-bottom-left-radius: var(--basalt-radius-card);
+    border-bottom-left-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+    border-bottom-right-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .last\:border-b-0:last-child {
     border-bottom-style: var(--tw-border-style);
@@ -4161,7 +4197,8 @@
     z-index: 100;
   }
   .focus\:rounded-basalt-md:focus {
-    border-radius: var(--basalt-radius-md);
+    border-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .focus\:bg-basalt-hover:focus {
     background-color: var(--basalt-hover);
@@ -4369,8 +4406,9 @@
 		var(--basalt-motion-ease-exit) forwards;
   }
   .data-\[state\=closed\]\:rounded-b-basalt-card[data-state="closed"] {
-    border-bottom-right-radius: var(--basalt-radius-card);
-    border-bottom-left-radius: var(--basalt-radius-card);
+    border-bottom-left-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+    border-bottom-right-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .data-\[state\=indeterminate\]\:border-basalt-primary[data-state="indeterminate"] {
     border-color: hsl(var(--basalt-primary));
@@ -4520,7 +4558,8 @@
       overscroll-behavior-y: contain;
     }
     .md\:rounded-basalt-island {
-      border-radius: var(--basalt-radius-island);
+      border-radius: calc(var(--basalt-radius-island) * var(--basalt-corner-scale));
+      corner-shape: var(--basalt-corner-shape);
     }
     .md\:border-r {
       border-right-style: var(--tw-border-style);
@@ -4658,12 +4697,14 @@
     border-color: hsl(var(--basalt-border));
   }
   .\[\&\>\:first-child\]\:rounded-l-basalt-md > :first-child {
-    border-top-left-radius: var(--basalt-radius-md);
-    border-bottom-left-radius: var(--basalt-radius-md);
+    border-top-left-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    border-bottom-left-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .\[\&\>\:last-child\]\:rounded-r-basalt-md > :last-child {
-    border-top-right-radius: var(--basalt-radius-md);
-    border-bottom-right-radius: var(--basalt-radius-md);
+    border-top-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    border-bottom-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
   }
   .\[\&\>\[data-slot\=card-body\]\+\[data-slot\=card-well\]\]\:border-t > [data-slot=card-body] + [data-slot=card-well] {
     border-top-style: var(--tw-border-style);

@@ -26,6 +26,9 @@
 .landing {
 	--basalt-font-display: "DM Sans", var(--basalt-font-sans);
 	--landing-gutter: clamp(1.25rem, 4.5vw, 4rem);
+	--landing-radius-xs: 0.375rem;
+	--landing-radius-sm: 0.625rem;
+	--landing-radius-md: 0.875rem;
 	--landing-radius: 1.25rem;
 	--landing-radius-lg: 1.75rem;
 	--landing-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
@@ -92,6 +95,7 @@
 	z-index: 100;
 	transform: translateY(-160%);
 	border-radius: 999px;
+	corner-shape: round;
 	padding: 0.75rem 1.125rem;
 	background: var(--basalt-scene-light);
 	color: var(--basalt-scene-light-ink);
@@ -107,6 +111,7 @@
 	width: 0.4375rem;
 	height: 0.4375rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-positive);
 	box-shadow: 0 0 0 0.1875rem var(--basalt-scene-positive-soft);
 }
@@ -119,6 +124,7 @@
 	padding: 0.3125rem 0.75rem;
 	border: 1px solid var(--basalt-scene-line-strong);
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-glass);
 	color: var(--basalt-scene-ink-soft);
 	font-size: var(--basalt-text-xs);
@@ -143,6 +149,7 @@
 	padding: 0.625rem 1.25rem;
 	border: 1px solid transparent;
 	border-radius: 999px;
+	corner-shape: round;
 	font-size: var(--basalt-text-sm);
 	font-weight: 600;
 	white-space: nowrap;
@@ -254,6 +261,7 @@
 	width: 2.5rem;
 	height: 2.5rem;
 	border-radius: 999px;
+	corner-shape: round;
 	color: var(--basalt-scene-ink-soft);
 	transition:
 		background-color var(--basalt-motion-normal) var(--basalt-motion-ease),
@@ -390,7 +398,8 @@
 	margin-inline: auto;
 	padding: 0.75rem;
 	border: 1px solid var(--basalt-scene-line-strong);
-	border-radius: var(--landing-radius-lg);
+	border-radius: calc(var(--landing-radius-lg) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: linear-gradient(180deg, var(--basalt-scene-frost), var(--basalt-scene-night-raised));
 	box-shadow:
 		0 2rem 5rem var(--basalt-scene-shadow),
@@ -409,7 +418,8 @@
 	gap: 1rem;
 	padding: 0.625rem 0.75rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: 0.875rem;
+	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-glass);
 }
 .landing-console-search {
@@ -426,7 +436,8 @@
 	margin-left: auto;
 	padding: 0.0625rem 0.375rem;
 	border: 1px solid var(--basalt-scene-line-strong);
-	border-radius: 0.375rem;
+	border-radius: calc(var(--landing-radius-xs) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	font-family: var(--landing-mono);
 	font-size: 0.6875rem;
 }
@@ -437,6 +448,7 @@
 .landing-console-tabs :where(span) {
 	padding: 0.25rem 0.625rem;
 	border-radius: 999px;
+	corner-shape: round;
 	color: var(--basalt-scene-ink-muted);
 }
 .landing-console-tabs :where(span[data-active]) {
@@ -457,7 +469,8 @@
 .landing-console-tile,
 .landing-console-panel {
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: 0.875rem;
+	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-glass);
 }
 .landing-console-tile {
@@ -510,7 +523,9 @@
 }
 .landing-console-chart :where(span) {
 	flex: 1;
-	border-radius: 0.3125rem 0.3125rem 0.125rem 0.125rem;
+	border-radius: calc(0.3125rem * var(--basalt-corner-scale))
+		calc(0.3125rem * var(--basalt-corner-scale)) 0.125rem 0.125rem;
+	corner-shape: var(--basalt-corner-shape);
 	background: linear-gradient(180deg, var(--basalt-scene-accent), var(--basalt-scene-accent-soft));
 	opacity: 0.85;
 }
@@ -541,7 +556,8 @@
 	place-items: center;
 	width: 1.5rem;
 	height: 1.5rem;
-	border-radius: 0.4375rem;
+	border-radius: calc(var(--landing-radius-xs) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-glass-strong);
 	font-size: 0.6875rem;
 	font-weight: 600;
@@ -549,6 +565,7 @@
 .landing-console-badge {
 	padding: 0.0625rem 0.5rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-accent-soft);
 	color: var(--basalt-scene-accent);
 	font-size: 0.6875rem;
@@ -561,6 +578,7 @@
 .landing-console-meter {
 	height: 0.25rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-glass-strong);
 	overflow: hidden;
 }
@@ -568,6 +586,7 @@
 	display: block;
 	height: 100%;
 	border-radius: inherit;
+	corner-shape: inherit;
 	background: var(--basalt-scene-positive);
 }
 
@@ -702,7 +721,8 @@
 	place-items: center;
 	aspect-ratio: 6 / 5;
 	padding: clamp(1.25rem, 4vw, 3.5rem);
-	border-radius: var(--landing-radius-lg);
+	border-radius: calc(var(--landing-radius-lg) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	overflow: hidden;
 }
 .landing-showcase-frame::before {
@@ -716,7 +736,8 @@
 	display: block;
 	width: 100%;
 	border: 1px solid var(--basalt-scene-line-strong);
-	border-radius: var(--landing-radius);
+	border-radius: calc(var(--landing-radius) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	overflow: hidden;
 	background: var(--basalt-scene-night-raised);
 	box-shadow: 0 1.75rem 4rem var(--basalt-scene-shadow);
@@ -747,7 +768,8 @@
 }
 .landing-showcase-list :where(details[open]) {
 	border-color: var(--basalt-scene-line-strong);
-	border-radius: var(--landing-radius);
+	border-radius: calc(var(--landing-radius) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-raised);
 	padding-bottom: 1.375rem;
 }
@@ -831,7 +853,8 @@
 	gap: 0.75rem;
 	padding: 0.75rem 0.75rem 1.75rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: var(--landing-radius-lg);
+	border-radius: calc(var(--landing-radius-lg) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-raised);
 }
 .landing-feature :where(h3, p, .landing-text-link) {
@@ -857,7 +880,8 @@
 	gap: 1rem;
 	height: 14rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: var(--landing-radius);
+	border-radius: calc(var(--landing-radius) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background:
 		radial-gradient(ellipse 70% 80% at 50% 30%, var(--basalt-scene-glow), transparent 70%),
 		var(--basalt-scene-night);
@@ -878,7 +902,8 @@
 	align-items: center;
 	gap: 0.375rem;
 	padding: 0.5rem 0.875rem;
-	border-radius: 0.625rem;
+	border-radius: calc(var(--landing-radius-sm) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	font-weight: 500;
 }
 .landing-sample-primary {
@@ -891,6 +916,7 @@
 .landing-sample-status {
 	padding: 0.25rem 0.625rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-positive-soft);
 	color: var(--basalt-scene-positive);
 }
@@ -902,12 +928,14 @@
 	height: 1.25rem;
 	padding: 0.125rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-accent);
 }
 .landing-sample-switch :where(span) {
 	width: 1rem;
 	height: 1rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-light);
 }
 .landing-sample-checkbox {
@@ -915,7 +943,8 @@
 	place-items: center;
 	width: 1.25rem;
 	height: 1.25rem;
-	border-radius: 0.375rem;
+	border-radius: calc(var(--landing-radius-xs) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-accent);
 	color: var(--basalt-scene-light-ink);
 }
@@ -945,7 +974,9 @@
 }
 .landing-sample-bars :where(span) {
 	flex: 1;
-	border-radius: 0.25rem 0.25rem 0.125rem 0.125rem;
+	border-radius: calc(0.25rem * var(--basalt-corner-scale))
+		calc(0.25rem * var(--basalt-corner-scale)) 0.125rem 0.125rem;
+	corner-shape: var(--basalt-corner-shape);
 	background: linear-gradient(180deg, var(--basalt-scene-accent), var(--basalt-scene-accent-soft));
 }
 .landing-sample-flow {
@@ -970,7 +1001,8 @@
 	width: 22%;
 	padding: 0.5rem 0.75rem;
 	border: 1px solid var(--basalt-scene-line-strong);
-	border-radius: 0.625rem;
+	border-radius: calc(var(--landing-radius-sm) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-panel);
 	color: var(--basalt-scene-ink);
 	font-weight: 500;
@@ -995,7 +1027,8 @@
 	width: min(20rem, 80vw);
 	padding: 0.75rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: 1rem;
+	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-raised);
 	box-shadow: 0 1rem 2.5rem var(--basalt-scene-shadow);
 }
@@ -1006,12 +1039,14 @@
 	min-height: 7rem;
 	padding: 0.875rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: 0.625rem;
+	border-radius: calc(var(--landing-radius-sm) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-panel);
 }
 .landing-surface-card :where(span) {
 	height: 0.4375rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-glass-strong);
 }
 .landing-surface-card :where(span:first-child) {
@@ -1057,7 +1092,8 @@
 	margin-top: 0.5rem;
 	padding: 0.75rem 0.875rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: 0.75rem;
+	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-raised);
 	color: var(--basalt-scene-ink-soft);
 	font-family: var(--landing-mono);
@@ -1074,7 +1110,8 @@
 	min-height: clamp(28rem, 42vw, 36rem);
 	margin-top: clamp(2.5rem, 5vw, 4rem);
 	padding: clamp(1.25rem, 4vw, 3.5rem);
-	border-radius: var(--landing-radius-lg);
+	border-radius: calc(var(--landing-radius-lg) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	overflow: hidden;
 }
 .landing-install::before {
@@ -1096,7 +1133,8 @@
 	width: min(30rem, 100%);
 	padding: 1.5rem;
 	border: 1px solid var(--basalt-scene-line-strong);
-	border-radius: var(--landing-radius);
+	border-radius: calc(var(--landing-radius) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-frost);
 	box-shadow: 0 1.5rem 3.5rem var(--basalt-scene-shadow);
 	-webkit-backdrop-filter: blur(1.25rem) saturate(1.2);
@@ -1120,7 +1158,8 @@
 	gap: 0.75rem;
 	padding: 0.375rem 0.375rem 0.375rem 1rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: 0.875rem;
+	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-shade-45);
 	font-family: var(--landing-mono);
 	font-size: var(--basalt-text-sm);
@@ -1176,7 +1215,8 @@
 	margin-top: clamp(6rem, 11vw, 9rem);
 	padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem) 4.5rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: var(--landing-radius-lg);
+	border-radius: calc(var(--landing-radius-lg) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	background:
 		radial-gradient(ellipse 45% 60% at 50% 45%, var(--basalt-scene-glow), transparent 75%),
 		var(--basalt-scene-night-raised);
@@ -1217,6 +1257,7 @@
 	width: 0.75rem;
 	height: 0.75rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-brand-blue);
 }
 .landing-brand-colors :where(span:nth-child(2)) {
@@ -1283,6 +1324,7 @@
 	padding: 0.375rem 0.875rem;
 	border: 1px solid var(--basalt-scene-line-strong);
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--basalt-scene-glass);
 	color: var(--basalt-scene-ink-soft);
 	font-size: var(--basalt-text-xs);
@@ -1371,7 +1413,8 @@
 	margin-top: clamp(6rem, 11vw, 9rem);
 	padding: 3rem var(--landing-gutter);
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: var(--landing-radius-lg);
+	border-radius: calc(var(--landing-radius-lg) * var(--basalt-corner-scale));
+	corner-shape: var(--basalt-corner-shape);
 	overflow: hidden;
 	text-align: center;
 }

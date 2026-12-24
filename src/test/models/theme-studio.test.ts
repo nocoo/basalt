@@ -173,7 +173,7 @@ describe("theme studio model", () => {
 		expect(host.matches(darkSelector as string)).toBe(true);
 		expect(css.match(/--basalt-chart-1: var\(--basalt-primary\);/g)).toHaveLength(2);
 		expect(css).toContain('--basalt-font-display: "JetBrains Mono"');
-		expect(css).toContain("--basalt-radius-island: 1rem;");
+		expect(css).toContain("--basalt-radius-island: 1.25rem;");
 		const changed = ACCENT_SWATCHES.map((swatch) =>
 			swatch.id === "primary" ? { ...swatch, light: "345 88% 72%", dark: "345 88% 77%" } : swatch,
 		);

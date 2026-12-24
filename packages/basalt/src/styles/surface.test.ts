@@ -116,11 +116,19 @@ describe("nested surface CSS", () => {
 		for (const selector of [".basalt-hover-list::before", ".basalt-command-list::before"]) {
 			expect(tokenValues(selector).get("background")).toBe("var(--basalt-hover)");
 		}
-		expect(tokenValues(".basalt-hover-list::before").get("border-radius")).toBe(
-			"var(--basalt-hover-radius, var(--basalt-radius-md))",
+		expect(
+			tokenValues(".basalt-hover-list::before").get("border-radius")?.replace(/\s+/g, " "),
+		).toBe(
+			"calc( var(--basalt-hover-radius, var(--basalt-radius-md)) * var(--basalt-corner-scale) )",
+		);
+		expect(tokenValues(".basalt-hover-list::before").get("corner-shape")).toBe(
+			"var(--basalt-corner-shape)",
 		);
 		expect(tokenValues(".basalt-command-list::before").get("border-radius")).toBe(
-			"var(--basalt-radius-sm)",
+			"calc(var(--basalt-radius-sm) * var(--basalt-corner-scale))",
+		);
+		expect(tokenValues(".basalt-command-list::before").get("corner-shape")).toBe(
+			"var(--basalt-corner-shape)",
 		);
 		expect(tokens).not.toContain("will-change: transform");
 		expect(tokens).not.toContain("--basalt-hover-end");
@@ -398,6 +406,17 @@ describe("nested surface CSS", () => {
 				).toBeGreaterThanOrEqual(3);
 			}
 		}
+		expect(tokens).toContain("@supports (corner-shape: superellipse(1.6))");
+		expect(tokens).toContain("--basalt-corner-shape: superellipse(1.6);");
+		expect(tokens).toContain("--basalt-corner-scale: 1.35;");
+		expect(tokenValues(".basalt-login-badge").get("corner-shape")).toBe(
+			"var(--basalt-corner-shape)",
+		);
+		expect(tailwind).toContain("corner-shape: var(--basalt-corner-shape);");
+		expect(tailwind).toContain("@utility rounded-basalt-full");
+		expect(tailwind).toContain("corner-shape: round;");
+		expect(standalone).toContain("--basalt-corner-shape: superellipse(1.6)");
+		expect(standalone).toContain("--basalt-corner-scale: 1.35");
 		for (const sheet of [base, standalone]) {
 			expect(sheet).toContain("font-variant-ligatures: none");
 			expect(sheet).toContain("scrollbar-color: hsl(var(--basalt-scrollbar-thumb)) transparent");

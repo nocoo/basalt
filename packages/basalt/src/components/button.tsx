@@ -8,7 +8,7 @@ import { FOCUS_RING } from "../utils/overlay";
 
 // Keep rounded corners inside the button's rectangular pointer target.
 const buttonVariants = cva(
-	`${BASALT_UI_CLASS} relative inline-flex cursor-pointer items-center justify-center gap-basalt-control-gap rounded-basalt-md font-medium wrap-anywhere transition-colors basalt-motion before:absolute before:-inset-basalt-border-width ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
+	`${BASALT_UI_CLASS} relative inline-flex cursor-pointer items-center justify-center gap-basalt-control-gap font-medium wrap-anywhere transition-colors basalt-motion before:absolute before:-inset-basalt-border-width ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
 	{
 		variants: {
 			variant: {
@@ -24,12 +24,13 @@ const buttonVariants = cva(
 				link: "text-basalt-link underline-offset-4 hover:underline",
 			},
 			size: {
-				md: "basalt-action [&_svg]:size-basalt-icon",
-				sm: "basalt-action basalt-action-sm [&_svg]:size-basalt-icon",
-				lg: "basalt-action basalt-action-lg [&_svg]:size-basalt-icon-lg",
-				tile: "basalt-action-tile flex-col gap-basalt-space-lg shadow-basalt-card [&_svg]:size-basalt-icon-lg",
-				icon: "basalt-action basalt-action-icon shrink-0 [&_svg]:size-basalt-icon",
-				"icon-sm": "basalt-action basalt-action-icon-sm shrink-0 [&_svg]:size-basalt-icon",
+				md: "basalt-action rounded-basalt-md [&_svg]:size-basalt-icon",
+				sm: "basalt-action basalt-action-sm rounded-basalt-sm [&_svg]:size-basalt-icon",
+				lg: "basalt-action basalt-action-lg rounded-basalt-md [&_svg]:size-basalt-icon-lg",
+				tile: "basalt-action-tile rounded-basalt-lg flex-col gap-basalt-space-lg shadow-basalt-card [&_svg]:size-basalt-icon-lg",
+				icon: "basalt-action basalt-action-icon rounded-basalt-md shrink-0 [&_svg]:size-basalt-icon",
+				"icon-sm":
+					"basalt-action basalt-action-icon-sm rounded-basalt-sm shrink-0 [&_svg]:size-basalt-icon",
 			},
 		},
 		defaultVariants: {

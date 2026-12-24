@@ -6,7 +6,7 @@ import { BASALT_UI_CLASS } from "../utils/control-surface";
 import { FOCUS_RING } from "../utils/overlay";
 
 const toggleVariants = cva(
-	`${BASALT_UI_CLASS} basalt-choice relative inline-flex cursor-pointer items-center justify-center rounded-basalt-md font-medium transition-colors basalt-motion before:absolute before:-inset-basalt-border-width hover:bg-basalt-hover ${FOCUS_RING}`,
+	`${BASALT_UI_CLASS} basalt-choice relative inline-flex cursor-pointer items-center justify-center font-medium transition-colors basalt-motion before:absolute before:-inset-basalt-border-width hover:bg-basalt-hover ${FOCUS_RING}`,
 	{
 		variants: {
 			variant: {
@@ -14,9 +14,9 @@ const toggleVariants = cva(
 				outline: "border border-basalt-border bg-basalt-control",
 			},
 			size: {
-				md: "basalt-action",
-				sm: "basalt-action basalt-action-sm",
-				lg: "basalt-action basalt-action-lg",
+				md: "basalt-action rounded-basalt-md",
+				sm: "basalt-action basalt-action-sm rounded-basalt-sm",
+				lg: "basalt-action basalt-action-lg rounded-basalt-md",
 			},
 		},
 		defaultVariants: { variant: "default", size: "md" },

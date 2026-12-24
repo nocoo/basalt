@@ -134,8 +134,8 @@ const SURFACES = {
 	},
 } as const;
 const RADIUS = {
-	sharp: ["0.125rem", "0.25rem", "0.375rem"],
-	soft: ["0.375rem", "0.625rem", "1rem"],
+	sharp: ["0.125rem", "0.125rem", "0.25rem", "0.375rem", "0.5rem"],
+	soft: ["0.375rem", "0.5rem", "0.625rem", "1rem", "1.25rem"],
 } as const;
 const FONT = {
 	sans: '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
@@ -193,12 +193,14 @@ export function computeStudioScopedVars(
 		});
 	}
 	if (options.radius !== "default") {
-		const [small, medium, large] = RADIUS[options.radius];
+		const [xsmall, small, medium, large, xlarge] = RADIUS[options.radius];
 		Object.assign(vars, {
+			"--basalt-radius-xs": xsmall,
 			"--basalt-radius-sm": small,
 			"--basalt-radius-md": medium,
 			"--basalt-radius-lg": large,
-			"--basalt-radius-island": large,
+			"--basalt-radius-xl": xlarge,
+			"--basalt-radius-island": xlarge,
 			"--basalt-radius-card": large,
 			"--basalt-radius-widget": medium,
 		});

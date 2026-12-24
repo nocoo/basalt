@@ -23,7 +23,7 @@ describe("Checkbox", () => {
 	it("keeps a square control", () => {
 		render(<Checkbox aria-label="Accept" />);
 		const box = screen.getByRole("checkbox", { name: "Accept" });
-		expect(box.className).toContain("rounded-basalt-sm");
+		expect(box.className).toContain("rounded-basalt-xs");
 		expect(box.className).not.toContain("rounded-basalt-full");
 		expect(box.className).not.toContain("rounded-basalt-lg");
 	});
@@ -108,7 +108,7 @@ describe("Checkbox", () => {
 		expect(box).toHaveAttribute("value", "yes");
 		expect(box).toBeRequired();
 		expect(box.className).toContain("extra");
-		expect(box.className).toContain("rounded-basalt-sm");
+		expect(box.className).toContain("rounded-basalt-xs");
 	});
 
 	it("toggles uncontrolled checked state", () => {

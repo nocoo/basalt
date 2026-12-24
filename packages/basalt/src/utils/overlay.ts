@@ -17,7 +17,7 @@ export function floatingSurfaceClass(className?: string) {
 	return cn(
 		BASALT_UI_CLASS,
 		OVERLAY_LAYER,
-		"basalt-floating rounded-basalt-md border border-basalt-border bg-basalt-popover text-basalt-popover-foreground shadow-basalt-floating",
+		"basalt-floating rounded-basalt-lg border border-basalt-border bg-basalt-popover text-basalt-popover-foreground shadow-basalt-floating",
 		OVERLAY_MOTION,
 		className,
 	);

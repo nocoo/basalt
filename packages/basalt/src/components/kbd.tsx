@@ -29,7 +29,7 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(function Kbd(
 			data-size={size}
 			className={cn(
 				BASALT_UI_CLASS,
-				"inline-flex shrink-0 select-none items-center justify-center rounded-basalt-sm border border-basalt-border bg-basalt-card font-basalt-mono font-medium text-basalt-muted-foreground shadow-basalt-control",
+				"inline-flex shrink-0 select-none items-center justify-center rounded-basalt-xs border border-basalt-border bg-basalt-card font-basalt-mono font-medium text-basalt-muted-foreground shadow-basalt-control",
 				SIZE_CLASSES[size],
 				className,
 			)}

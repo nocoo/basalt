@@ -98,7 +98,7 @@ export const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
 					tabIndex={tabIndex}
 					onScroll={onScroll}
 					className={cn(
-						"basalt-focus basalt-focus-inset size-full rounded-[inherit]",
+						"basalt-focus basalt-focus-inset size-full rounded-basalt-inherit",
 						orientation === "vertical" && "overflow-x-hidden!",
 						orientation === "horizontal" && "overflow-y-hidden!",
 						viewportClassName,

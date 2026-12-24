@@ -142,7 +142,7 @@ export function Meter({
 								data-slot="meter-cell"
 								data-filled={filled}
 								className={cn(
-									"basalt-meter-cell h-full min-w-0 flex-1 rounded-basalt-sm",
+									"basalt-meter-cell h-full min-w-0 flex-1 rounded-basalt-xs",
 									filled && fillClass,
 								)}
 							/>

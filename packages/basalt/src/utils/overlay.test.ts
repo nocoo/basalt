@@ -48,6 +48,7 @@ describe("overlay", () => {
 	});
 
 	it("insets the highlight from the panel edge", () => {
+		expect(floatingSurfaceClass()).toContain("rounded-basalt-lg");
 		expect(floatingSurfaceClass()).toContain("shadow-basalt-floating");
 		expect(floatingSurfaceClass()).not.toContain("shadow-md");
 		expect(overlayPanelClass()).toContain("shadow-basalt-floating");
@@ -113,6 +114,7 @@ describe("overlay", () => {
 			inset: "0",
 			"z-index": "1",
 			"border-radius": "inherit",
+			"corner-shape": "inherit",
 			"pointer-events": "none",
 		});
 		expect(focusDeclarations(".basalt-focus-frame > .basalt-focus:focus-visible")).toEqual({

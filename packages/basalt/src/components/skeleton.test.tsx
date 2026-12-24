@@ -10,7 +10,7 @@ describe("Skeleton", () => {
 		expect(el).toHaveAttribute("data-slot", "skeleton");
 		expect(el).toHaveAttribute("data-variant", "line");
 		expect(el).toHaveAttribute("aria-hidden", "true");
-		expect(el).toHaveClass("h-basalt-2", "rounded-basalt-sm", "bg-basalt-well", "overflow-hidden");
+		expect(el).toHaveClass("h-basalt-2", "rounded-basalt-xs", "bg-basalt-well", "overflow-hidden");
 		expect(el).toHaveStyle({ width: "100%" });
 		expect(el.querySelector("span")).toHaveClass(
 			"animate-basalt-shimmer",

@@ -6,7 +6,7 @@ import { FOCUS_RING } from "../utils/overlay";
 export type InputSize = "sm" | "md" | "lg";
 
 const INPUT_SIZE_CLASS: Record<InputSize, string> = {
-	sm: "basalt-action basalt-action-sm",
+	sm: "basalt-action basalt-action-sm rounded-basalt-sm",
 	md: "basalt-action",
 	lg: "basalt-action basalt-action-lg",
 };

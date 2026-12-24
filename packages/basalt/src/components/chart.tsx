@@ -329,11 +329,10 @@ export function ChartTooltip({ className, style, ...rest }: ChartTooltipProps) {
 	return (
 		<div
 			data-slot="chart-tooltip"
-			className={cn("shadow-basalt-floating", className)}
+			className={cn("rounded-basalt-lg shadow-basalt-floating", className)}
 			style={{
 				background: "hsl(var(--basalt-popover))",
 				border: "1px solid hsl(var(--basalt-border))",
-				borderRadius: "var(--basalt-radius-md)",
 				boxShadow: "var(--basalt-shadow-floating)",
 				color: "hsl(var(--basalt-popover-foreground))",
 				maxWidth: "13.75rem",

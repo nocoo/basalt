@@ -14,7 +14,7 @@ export function controlSurfaceClass(className?: string) {
 export type SelectTriggerSize = "sm" | "md" | "lg";
 
 const SELECT_TRIGGER_SIZE_CLASS: Record<SelectTriggerSize, string> = {
-	sm: "basalt-action basalt-action-sm",
+	sm: "basalt-action basalt-action-sm rounded-basalt-sm",
 	md: "basalt-action",
 	lg: "basalt-action basalt-action-lg",
 };

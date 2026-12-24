@@ -46,7 +46,10 @@ export const SensitiveInput = React.forwardRef<HTMLInputElement, SensitiveInputP
 		return (
 			<div
 				className={controlSurfaceClass(
-					"basalt-focus-group flex has-[input[aria-invalid=true]]:border-basalt-danger-solid",
+					cn(
+						"basalt-focus-group flex has-[input[aria-invalid=true]]:border-basalt-danger-solid",
+						size === "sm" && "rounded-basalt-sm",
+					),
 				)}
 			>
 				<Input

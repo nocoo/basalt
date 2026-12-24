@@ -307,7 +307,7 @@ function ValuesHeatmap({
 								}}
 								onKeyDown={(e) => handleKeyDown(e, index)}
 								aria-label={`Position ${index + 1}: ${value}`}
-								className="basalt-focus basalt-focus-inset basalt-focus-swatch box-border m-0 h-basalt-3 w-basalt-3 cursor-pointer rounded-basalt-sm border-0 p-0 transition-colors basalt-motion"
+								className="basalt-focus basalt-focus-inset basalt-focus-swatch box-border m-0 h-basalt-3 w-basalt-3 cursor-pointer rounded-basalt-xs border-0 p-0 transition-colors basalt-motion"
 								style={{
 									backgroundColor: `hsl(var(--basalt-chart-5) / ${0.2 + Math.min(4, Math.max(0, value)) * 0.15})`,
 								}}
@@ -598,7 +598,7 @@ function YearHeatmap({
 															setOpenTooltipDate((curr) => (curr === dateStr ? null : curr));
 														}}
 														onKeyDown={(e) => handleCellKeyDown(e, dateStr)}
-														className="basalt-focus basalt-focus-inset basalt-focus-swatch box-border m-0 cursor-pointer rounded-basalt-sm border-0 p-0 transition-colors basalt-motion hover:ring-1 hover:ring-basalt-foreground"
+														className="basalt-focus basalt-focus-inset basalt-focus-swatch box-border m-0 cursor-pointer rounded-basalt-xs border-0 p-0 transition-colors basalt-motion hover:ring-1 hover:ring-basalt-foreground"
 														style={{
 															width: cellSize,
 															height: cellSize,
@@ -629,7 +629,7 @@ function YearHeatmap({
 						{colorScale.map((color) => (
 							<div
 								key={color}
-								className="rounded-basalt-sm"
+								className="rounded-basalt-xs"
 								style={{
 									width: cellSize,
 									height: cellSize,

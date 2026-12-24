@@ -1167,7 +1167,7 @@ describe("ContentIsland", () => {
 		expect(island.className).toContain("shadow-basalt-card");
 		expect(island.className).toContain("ring-1");
 		expect(island.className).toContain("ring-basalt-border/40");
-		expect(island.className).toContain("rounded-basalt-lg");
+		expect(island.className).toContain("rounded-basalt-island");
 		expect(island.className).toContain("md:rounded-basalt-island");
 		expect(island).toHaveAttribute("data-basalt-island", "inset");
 		expect(island).toHaveClass(
@@ -1182,7 +1182,7 @@ describe("ContentIsland", () => {
 		expect(island).toHaveAttribute("data-basalt-surface-root");
 		expect(island).toHaveAttribute("data-basalt-island", "edge-to-edge");
 		expect(island).not.toHaveAttribute("mobileSurface");
-		expect(island).not.toHaveClass("p-basalt-layout", "rounded-basalt-lg", "ring-1");
+		expect(island).not.toHaveClass("p-basalt-layout", "rounded-basalt-island", "ring-1");
 		expect(island).toHaveClass(
 			"md:p-basalt-layout-lg",
 			"lg:px-basalt-layout-xl",

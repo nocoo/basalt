@@ -14,7 +14,7 @@ export function Code({ className, ...props }: CodeProps & HTMLAttributes<HTMLEle
 	return (
 		<code
 			className={cn(
-				"rounded-basalt-sm bg-basalt-secondary px-basalt-space-md py-basalt-space-xs font-basalt-mono text-basalt-sm text-basalt-foreground",
+				"rounded-basalt-xs bg-basalt-secondary px-basalt-space-md py-basalt-space-xs font-basalt-mono text-basalt-sm text-basalt-foreground",
 				className,
 			)}
 			{...props}

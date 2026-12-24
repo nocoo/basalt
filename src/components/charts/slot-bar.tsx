@@ -135,7 +135,7 @@ function SlotItemBars({
 		return (
 			<div
 				className={cn(
-					"w-full rounded-basalt-sm",
+					"w-full rounded-basalt-xs",
 					isEmpty ? emptyClass : isTailwindColor ? item.color : undefined,
 				)}
 				style={{

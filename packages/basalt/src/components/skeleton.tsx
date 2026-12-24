@@ -4,7 +4,7 @@ import { cn } from "../utils/cn";
 export type SkeletonVariant = "line" | "block" | "circle";
 
 const VARIANT_CLASSES: Record<SkeletonVariant, string> = {
-	line: "h-basalt-2 rounded-basalt-sm",
+	line: "h-basalt-2 rounded-basalt-xs",
 	block: "h-basalt-16 rounded-basalt-md",
 	circle: "size-basalt-8 shrink-0 rounded-basalt-full",
 };

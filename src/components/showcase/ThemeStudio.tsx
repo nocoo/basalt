@@ -184,7 +184,7 @@ export function ThemeStudio() {
 								<span
 									key={index}
 									aria-hidden="true"
-									className="h-basalt-4 w-basalt-4 rounded-basalt-sm"
+									className="h-basalt-4 w-basalt-4 rounded-basalt-xs"
 									style={{ backgroundColor: `hsl(var(--basalt-chart-${index}))` }}
 								/>
 							))}

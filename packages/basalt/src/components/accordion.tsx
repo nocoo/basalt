@@ -161,7 +161,7 @@ export const AccordionTrigger = React.forwardRef<
 				ref={ref}
 				className={cn(
 					BASALT_UI_CLASS,
-					"group/accordion flex flex-1 cursor-pointer items-center justify-between gap-basalt-space-lg rounded-basalt-sm py-basalt-card-sm text-left text-basalt-base font-medium text-basalt-foreground transition-colors basalt-motion hover:[&_[data-slot=accordion-chevron]]:text-basalt-foreground disabled:pointer-events-none disabled:opacity-50",
+					"group/accordion flex flex-1 cursor-pointer items-center justify-between gap-basalt-space-lg rounded-basalt-xs py-basalt-card-sm text-left text-basalt-base font-medium text-basalt-foreground transition-colors basalt-motion hover:[&_[data-slot=accordion-chevron]]:text-basalt-foreground disabled:pointer-events-none disabled:opacity-50",
 					FOCUS_RING,
 					className,
 				)}

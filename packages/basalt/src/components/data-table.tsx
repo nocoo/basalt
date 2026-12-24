@@ -535,7 +535,7 @@ export function DataTable<T>({
 					aria-label={`${ariaLabel} scroll area`}
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: Named overflow regions need keyboard scrolling.
 					tabIndex={0}
-					className="basalt-focus basalt-focus-inset relative isolate min-w-0 overflow-auto rounded-[inherit]"
+					className="basalt-focus basalt-focus-inset relative isolate min-w-0 overflow-auto rounded-basalt-inherit"
 					style={{ maxHeight }}
 				>
 					<Table

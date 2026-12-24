@@ -169,7 +169,7 @@ export function auditDesignSource(
 			if (
 				application &&
 				/^(?:div|section|nav|aside|fieldset)$/.test(tag) &&
-				/\b(?:rounded-basalt-(?:sm|md|lg)|bg-(?:basalt-)?(?:card|secondary|bright))\b/.test(
+				/\b(?:rounded-basalt-(?:xs|sm|md|lg|xl|card|island)|bg-(?:basalt-)?(?:card|secondary|bright))\b/.test(
 					classes,
 				) &&
 				/\bp[xytrblse]?-basalt-space-/.test(classes)

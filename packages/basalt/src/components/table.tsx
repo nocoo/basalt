@@ -212,7 +212,7 @@ export const TableSortableHeader = React.forwardRef<HTMLButtonElement, TableSort
 				ref={ref}
 				data-slot="table-sortable-header"
 				className={cn(
-					"basalt-focus group flex w-full cursor-pointer items-center gap-basalt-space-sm rounded-basalt-sm border-0 bg-transparent p-0 font-inherit text-inherit font-medium",
+					"basalt-focus group flex w-full cursor-pointer items-center gap-basalt-space-sm rounded-basalt-xs border-0 bg-transparent p-0 font-inherit text-inherit font-medium",
 					textAlign === "end" ? "justify-end text-end" : "text-start",
 					className,
 				)}

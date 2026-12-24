@@ -6,7 +6,7 @@ import { FOCUS_RING } from "../utils/overlay";
 export type TextareaSize = "sm" | "md" | "lg";
 
 const TEXTAREA_SIZE_CLASS: Record<TextareaSize, string> = {
-	sm: "min-h-basalt-textarea-sm px-basalt-space-lg py-basalt-space-md text-basalt-md",
+	sm: "min-h-basalt-textarea-sm rounded-basalt-sm px-basalt-space-lg py-basalt-space-md text-basalt-md",
 	md: "min-h-basalt-textarea px-basalt-control-x py-basalt-space-lg text-basalt-base",
 	lg: "min-h-basalt-textarea-lg px-basalt-control-x-lg py-basalt-space-lg text-basalt-base",
 };

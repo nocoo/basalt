@@ -56,7 +56,7 @@ export function Loader({
 					<span
 						key={`pixel-${cell}`}
 						data-step={step}
-						className="rounded-basalt-sm bg-current"
+						className="rounded-basalt-xs bg-current"
 						style={
 							{
 								"--basalt-pixel-delay": `${step * 100 - 800}ms`,

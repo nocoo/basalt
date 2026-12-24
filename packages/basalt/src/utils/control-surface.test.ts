@@ -38,9 +38,17 @@ describe("control surface", () => {
 		expect(controlSurfaceClass("h-9").split(/\s+/)).toEqual(
 			expect.arrayContaining([...CONTROL_SURFACE_CLASS.split(/\s+/), "h-9"]),
 		);
-		expect(selectTriggerClass({ size: "sm", className: "extra" }).split(/\s+/)).toEqual(
+		expect(selectTriggerClass().split(/\s+/)).toEqual(
 			expect.arrayContaining([
 				...CONTROL_SURFACE_CLASS.split(/\s+/),
+				"basalt-action",
+				"basalt-focus",
+			]),
+		);
+		expect(selectTriggerClass({ size: "sm", className: "extra" }).split(/\s+/)).toEqual(
+			expect.arrayContaining([
+				...CONTROL_SURFACE_CLASS.split(/\s+/).filter((token) => token !== "rounded-basalt-md"),
+				"rounded-basalt-sm",
 				"basalt-action",
 				"basalt-action-sm",
 				"basalt-focus",

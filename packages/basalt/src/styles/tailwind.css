@@ -238,13 +238,14 @@
 	--color-basalt-heatmap-orange-2: hsl(var(--basalt-heatmap-orange-2));
 	--color-basalt-heatmap-orange-3: hsl(var(--basalt-heatmap-orange-3));
 	--color-basalt-heatmap-orange-4: hsl(var(--basalt-heatmap-orange-4));
-	--radius-basalt-lg: var(--basalt-radius-lg);
-	--radius-basalt-full: var(--basalt-radius-full);
-	--radius-basalt-md: var(--basalt-radius-md);
-	--radius-basalt-sm: var(--basalt-radius-sm);
-	--radius-basalt-island: var(--basalt-radius-island);
-	--radius-basalt-card: var(--basalt-radius-card);
-	--radius-basalt-widget: var(--basalt-radius-widget);
+	--basalt-r-xs: calc(var(--basalt-radius-xs) * var(--basalt-corner-scale));
+	--basalt-r-sm: calc(var(--basalt-radius-sm) * var(--basalt-corner-scale));
+	--basalt-r-md: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+	--basalt-r-lg: calc(var(--basalt-radius-lg) * var(--basalt-corner-scale));
+	--basalt-r-xl: calc(var(--basalt-radius-xl) * var(--basalt-corner-scale));
+	--basalt-r-island: calc(var(--basalt-radius-island) * var(--basalt-corner-scale));
+	--basalt-r-card: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
+	--basalt-r-widget: calc(var(--basalt-radius-widget) * var(--basalt-corner-scale));
 	--shadow-basalt-control: var(--basalt-shadow-control);
 	--shadow-basalt-solid: var(--basalt-shadow-solid);
 	--shadow-basalt-card: var(--basalt-shadow-card);
@@ -301,4 +302,131 @@
 
 @utility duration-basalt-normal {
 	transition-duration: var(--basalt-motion-normal);
+}
+
+@utility rounded-basalt-* {
+	border-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-basalt-full {
+	border-radius: var(--basalt-radius-full);
+	corner-shape: round;
+}
+
+@utility rounded-basalt-inherit {
+	border-radius: inherit;
+	corner-shape: inherit;
+}
+
+@utility rounded-t-basalt-* {
+	border-top-left-radius: --value(--basalt-r-*);
+	border-top-right-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-t-basalt-full {
+	border-top-left-radius: var(--basalt-radius-full);
+	border-top-right-radius: var(--basalt-radius-full);
+	corner-shape: round;
+}
+
+@utility rounded-b-basalt-* {
+	border-bottom-left-radius: --value(--basalt-r-*);
+	border-bottom-right-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-b-basalt-full {
+	border-bottom-left-radius: var(--basalt-radius-full);
+	border-bottom-right-radius: var(--basalt-radius-full);
+	corner-shape: round;
+}
+
+@utility rounded-l-basalt-* {
+	border-top-left-radius: --value(--basalt-r-*);
+	border-bottom-left-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-l-basalt-full {
+	border-top-left-radius: var(--basalt-radius-full);
+	border-bottom-left-radius: var(--basalt-radius-full);
+	corner-shape: round;
+}
+
+@utility rounded-r-basalt-* {
+	border-top-right-radius: --value(--basalt-r-*);
+	border-bottom-right-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-r-basalt-full {
+	border-top-right-radius: var(--basalt-radius-full);
+	border-bottom-right-radius: var(--basalt-radius-full);
+	corner-shape: round;
+}
+
+@utility rounded-s-basalt-* {
+	border-start-start-radius: --value(--basalt-r-*);
+	border-end-start-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-s-basalt-full {
+	border-start-start-radius: var(--basalt-radius-full);
+	border-end-start-radius: var(--basalt-radius-full);
+	corner-shape: round;
+}
+
+@utility rounded-e-basalt-* {
+	border-start-end-radius: --value(--basalt-r-*);
+	border-end-end-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-e-basalt-full {
+	border-start-end-radius: var(--basalt-radius-full);
+	border-end-end-radius: var(--basalt-radius-full);
+	corner-shape: round;
+}
+
+@utility rounded-tl-basalt-* {
+	border-top-left-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-tr-basalt-* {
+	border-top-right-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-bl-basalt-* {
+	border-bottom-left-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-br-basalt-* {
+	border-bottom-right-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-ss-basalt-* {
+	border-start-start-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-se-basalt-* {
+	border-start-end-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-es-basalt-* {
+	border-end-start-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
+}
+
+@utility rounded-ee-basalt-* {
+	border-end-end-radius: --value(--basalt-r-*);
+	corner-shape: var(--basalt-corner-shape);
 }
