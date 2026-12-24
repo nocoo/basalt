@@ -34,3 +34,9 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 - `L2 Runtime`: `N/A` (Worker mocks `ASSETS` in L1); `L3 Integration`: `N/A` (static catalog/Worker, no storage boundary).
 - `L1 Unit`: >=90% aggregate lines & functions via `base-ci` `bun-test` (`lcov_gate.ts`; Bun LCOV lacks `BRF/BRH` branch records; `source-globs` cover `src/{models,viewmodels,lib}` + `packages/basalt/src`, showcase Views excluded).
 - `P1` blocks on Next.js SSR; cross-browser layouts and full showcase sweep run non-blocking in `.github/workflows/nightly.yml`.
+
+## Skills
+
+- `basalt-geometry-craft` ([SKILL.md](.agents/skills/basalt-geometry-craft/SKILL.md)): corners, nesting, capsules, hairlines, `Kbd`.
+- `basalt-ink-typography` ([SKILL.md](.agents/skills/basalt-ink-typography/SKILL.md)): icon optical strokes, `tabular-nums`, text wrap.
+- `basalt-tactile-motion` ([SKILL.md](.agents/skills/basalt-tactile-motion/SKILL.md)): press physics, overlays, scroll fades, touch targets.
