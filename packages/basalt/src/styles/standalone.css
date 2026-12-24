@@ -55,6 +55,7 @@
   --basalt-radius-lg: 0.75rem;
   --basalt-radius-xl: 1rem;
   --basalt-radius-full: 999rem;
+  --basalt-nested-radius: var(--basalt-radius-md);
   --basalt-border-width: 0.0625rem;
   --basalt-on-solid: 0 0% 100%;
   --basalt-backdrop: 0 0% 0%;
@@ -562,6 +563,18 @@
 }
 [data-basalt-surface] > [data-slot="card-well"]:last-child:not([data-outlined]) {
   box-shadow: var(--basalt-shadow-card-foot);
+}
+[data-basalt-surface-root], [data-basalt-surface] {
+  --basalt-nested-radius: var(--basalt-radius-md);
+}
+[data-basalt-surface][data-card-padding="sm"] {
+  --basalt-nested-radius: var(--basalt-radius-sm);
+}
+[data-basalt-surface][data-card-padding="xl"] {
+  --basalt-nested-radius: var(--basalt-radius-lg);
+}
+[data-basalt-surface]:is([data-card-padding="sm"], [data-card-padding="xl"])	.basalt-action.rounded-basalt-md {
+  border-radius: calc(var(--basalt-nested-radius) * var(--basalt-corner-scale));
 }
 .basalt-login-badge {
   width: var(--basalt-space-64);
@@ -4793,9 +4806,19 @@
     border-bottom-left-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
     corner-shape: var(--basalt-corner-shape);
   }
+  .\[\&\>\:first-child\]\:rounded-l-basalt-sm > :first-child {
+    border-top-left-radius: calc(var(--basalt-radius-sm) * var(--basalt-corner-scale));
+    border-bottom-left-radius: calc(var(--basalt-radius-sm) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
+  }
   .\[\&\>\:last-child\]\:rounded-r-basalt-md > :last-child {
     border-top-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
     border-bottom-right-radius: calc(var(--basalt-radius-md) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
+  }
+  .\[\&\>\:last-child\]\:rounded-r-basalt-sm > :last-child {
+    border-top-right-radius: calc(var(--basalt-radius-sm) * var(--basalt-corner-scale));
+    border-bottom-right-radius: calc(var(--basalt-radius-sm) * var(--basalt-corner-scale));
     corner-shape: var(--basalt-corner-shape);
   }
   .\[\&\>\[data-slot\=card-body\]\+\[data-slot\=card-well\]\]\:border-t > [data-slot=card-body] + [data-slot=card-well] {

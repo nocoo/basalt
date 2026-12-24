@@ -154,6 +154,7 @@ describe("LayerCard", () => {
 		const { rerender } = render(<LayerCard data-testid="card">Body</LayerCard>);
 		const card = screen.getByTestId("card");
 		expect(card).toHaveClass("p-basalt-card");
+		expect(card).toHaveAttribute("data-card-padding", "md");
 
 		rerender(
 			<LayerCard data-testid="card" padding="none">
@@ -161,6 +162,7 @@ describe("LayerCard", () => {
 			</LayerCard>,
 		);
 		expect(card).not.toHaveClass("p-basalt-card-sm", "p-basalt-card", "p-basalt-card-lg");
+		expect(card).toHaveAttribute("data-card-padding", "none");
 
 		for (const [padding, className] of [
 			["sm", "p-basalt-card-sm"],
@@ -174,6 +176,7 @@ describe("LayerCard", () => {
 				</LayerCard>,
 			);
 			expect(card).toHaveClass(className);
+			expect(card).toHaveAttribute("data-card-padding", padding);
 		}
 	});
 
@@ -186,6 +189,7 @@ describe("LayerCard", () => {
 			</LayerCard>,
 		);
 		expect(screen.getByLabelText("Deployment")).not.toHaveClass("p-basalt-card-lg");
+		expect(screen.getByLabelText("Deployment")).not.toHaveAttribute("data-card-padding");
 		expect(screen.getByLabelText("Deployment").className).toContain(
 			"[data-slot=card-body]]:pt-basalt-card-sm",
 		);

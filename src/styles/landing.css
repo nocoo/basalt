@@ -29,6 +29,7 @@
 	--landing-radius-xs: 0.375rem;
 	--landing-radius-sm: 0.625rem;
 	--landing-radius-md: 0.875rem;
+	--landing-radius-nested: 0.9375rem;
 	--landing-radius: 1.25rem;
 	--landing-radius-lg: 1.75rem;
 	--landing-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
@@ -431,7 +432,7 @@
 	gap: 1rem;
 	padding: 0.625rem 0.75rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
+	border-radius: calc(var(--landing-radius-nested) * var(--basalt-corner-scale));
 	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-glass);
 }
@@ -482,7 +483,7 @@
 .landing-console-tile,
 .landing-console-panel {
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
+	border-radius: calc(var(--landing-radius-nested) * var(--basalt-corner-scale));
 	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-glass);
 }
@@ -893,7 +894,7 @@
 	gap: 1rem;
 	height: 14rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: calc(var(--landing-radius) * var(--basalt-corner-scale));
+	border-radius: calc(var(--landing-radius-nested) * var(--basalt-corner-scale));
 	corner-shape: var(--basalt-corner-shape);
 	background:
 		radial-gradient(ellipse 70% 80% at 50% 30%, var(--basalt-scene-glow), transparent 70%),
@@ -1052,7 +1053,7 @@
 	min-height: 7rem;
 	padding: 0.875rem;
 	border: 1px solid var(--basalt-scene-line);
-	border-radius: calc(var(--landing-radius-sm) * var(--basalt-corner-scale));
+	border-radius: calc(var(--landing-radius-xs) * var(--basalt-corner-scale));
 	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-panel);
 }

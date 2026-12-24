@@ -130,7 +130,7 @@ export default function PalettePage() {
 								>
 									<span
 										data-accent-swatch={color.id}
-										className="block h-16 rounded-basalt-md sm:h-20"
+										className="block h-16 rounded-basalt-sm sm:h-20"
 										style={{ background: `hsl(var(${color.token}))` }}
 									/>
 									<span className="mt-basalt-card-sm flex items-center justify-between gap-basalt-space-sm px-basalt-space-xs text-basalt-sm font-medium text-basalt-foreground">

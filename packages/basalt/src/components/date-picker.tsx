@@ -960,7 +960,7 @@ export function DatePicker({
 								key={preset.label}
 								type="button"
 								variant="ghost"
-								className="min-h-basalt-control-inset px-basalt-space-lg text-basalt-sm"
+								className="min-h-basalt-control-inset rounded-basalt-sm px-basalt-space-lg text-basalt-sm"
 								disabled={disabled || readOnly}
 								onClick={() => applyPreset(preset)}
 							>
@@ -976,7 +976,7 @@ export function DatePicker({
 						size="icon"
 						icon={<ChevronLeft />}
 						aria-label={prevMonthLabel}
-						className="size-basalt-8"
+						className="size-basalt-8 rounded-basalt-sm"
 						disabled={disabled || !previousMonth || previousMonth.y < 1}
 						onClick={() => {
 							if (!previousMonth || previousMonth.y < 1) {
@@ -1001,7 +1001,7 @@ export function DatePicker({
 						size="icon"
 						icon={<ChevronRight />}
 						aria-label={nextMonthLabel}
-						className="size-basalt-8"
+						className="size-basalt-8 rounded-basalt-sm"
 						disabled={disabled || !followingMonth}
 						onClick={() => {
 							if (!followingMonth) {
@@ -1195,7 +1195,7 @@ export function DatePicker({
 												disabled={disabled || readOnly || !inRange}
 												className={cn(
 													CALENDAR_BUTTON,
-													"mx-auto flex min-h-basalt-control w-basalt-control items-center justify-center rounded-basalt-md text-basalt-base",
+													"mx-auto flex min-h-basalt-control w-basalt-control items-center justify-center rounded-basalt-sm text-basalt-base",
 													inMonth ? "text-basalt-foreground" : "text-basalt-muted-foreground",
 													inRange && "hover:bg-basalt-hover",
 													inSelectedRange && !isRangeEdge && "bg-basalt-selected",

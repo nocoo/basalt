@@ -80,7 +80,7 @@ export function TagColorPicker({
 					<span
 						aria-hidden="true"
 						className={cn(
-							"size-basalt-7 shrink-0 rounded-basalt-md border",
+							"size-basalt-7 shrink-0 rounded-basalt-xs border",
 							TAG_COLORS[color].className,
 						)}
 					/>

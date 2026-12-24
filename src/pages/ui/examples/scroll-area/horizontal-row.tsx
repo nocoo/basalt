@@ -13,7 +13,7 @@ export default function HorizontalRowExample() {
 				{stages.map((stage) => (
 					<div
 						key={stage}
-						className="flex h-24 w-36 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary text-basalt-base font-medium"
+						className="flex h-24 w-36 shrink-0 items-center justify-center rounded-basalt-xs bg-basalt-secondary text-basalt-base font-medium"
 					>
 						{stage}
 					</div>

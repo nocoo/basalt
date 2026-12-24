@@ -421,6 +421,18 @@ describe("nested surface CSS", () => {
 		expect(tokens).toContain('.basalt-capsule:has(> [data-slot="capsule-action"]:last-child)');
 		expect(tokens).toContain(".basalt-capsule-segment");
 		expect(tokens).toContain(".basalt-capsule-count");
+		expect(tokenValues(":root").get("--basalt-nested-radius")).toBe("var(--basalt-radius-md)");
+		expect(
+			tokenValues('[data-basalt-surface][data-card-padding="sm"]').get("--basalt-nested-radius"),
+		).toBe("var(--basalt-radius-sm)");
+		expect(
+			tokenValues('[data-basalt-surface][data-card-padding="xl"]').get("--basalt-nested-radius"),
+		).toBe("var(--basalt-radius-lg)");
+		expect(tokens).toContain(
+			'[data-basalt-surface]:is([data-card-padding="sm"], [data-card-padding="xl"])',
+		);
+		expect(standalone).toContain("--basalt-nested-radius: var(--basalt-radius-sm)");
+		expect(standalone).toContain("--basalt-nested-radius: var(--basalt-radius-lg)");
 		expect(standalone).toContain(".basalt-capsule");
 		expect(standalone).toContain(".basalt-capsule-segment");
 		expect(standalone).toContain(".basalt-capsule-count");

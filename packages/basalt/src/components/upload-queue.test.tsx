@@ -48,6 +48,11 @@ describe("UploadQueue and UploadItem", () => {
 		);
 		expect(screen.getByText("2 KB · Ready")).toBeInTheDocument();
 		expect(screen.getByText("PDF preview")).toBeInTheDocument();
+		expect(screen.getByText("PDF preview").parentElement).toHaveClass("rounded-basalt-sm");
+		expect(screen.getByText("PDF preview").closest("[data-basalt-surface]")).toHaveAttribute(
+			"data-card-padding",
+			"sm",
+		);
 		expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 		fireEvent.click(screen.getByRole("button", { name: "Dismiss notes.pdf" }));
 	});

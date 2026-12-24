@@ -268,6 +268,7 @@ export function MultiSelect({
 							!loading && activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined
 						}
 						placeholder={searchPlaceholder}
+						className="rounded-basalt-sm"
 						value={search}
 						onChange={(event) => {
 							if (query === undefined) setLocalQuery(event.target.value);
@@ -307,7 +308,7 @@ export function MultiSelect({
 						aria-label={label}
 						aria-multiselectable="true"
 						aria-busy={loading}
-						className="basalt-hover-list mt-basalt-space-lg max-h-basalt-60 overflow-y-auto"
+						className="basalt-hover-list mt-basalt-space-lg max-h-basalt-60 overflow-y-auto [--basalt-hover-radius:var(--basalt-radius-sm)]"
 					>
 						{!loading &&
 							visible.map((option, index) => (
@@ -325,7 +326,7 @@ export function MultiSelect({
 									aria-disabled={option.disabled || undefined}
 									disabled={option.disabled}
 									className={cn(
-										"flex w-full items-center gap-basalt-space-lg rounded-basalt-md px-basalt-space-lg py-basalt-space-lg text-left text-basalt-base disabled:opacity-40",
+										"flex w-full items-center gap-basalt-space-lg rounded-basalt-sm px-basalt-space-lg py-basalt-space-lg text-left text-basalt-base disabled:opacity-40",
 									)}
 									onPointerMove={(event) => {
 										const previous = pointer.current;

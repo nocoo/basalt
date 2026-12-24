@@ -32,6 +32,7 @@
 	--basalt-radius-lg: 0.75rem;
 	--basalt-radius-xl: 1rem;
 	--basalt-radius-full: 999rem;
+	--basalt-nested-radius: var(--basalt-radius-md);
 	--basalt-border-width: 0.0625rem;
 	--basalt-on-solid: 0 0% 100%;
 	--basalt-backdrop: 0 0% 0%;
@@ -580,6 +581,28 @@
 
 [data-basalt-surface] > [data-slot="card-well"]:last-child:not([data-outlined]) {
 	box-shadow: var(--basalt-shadow-card-foot);
+}
+
+/* Piecewise nested corner contract (R = 12px card frame):
+   g <= 6px -> R - g; 6 < g <= 15px (sm: 12px) -> 6px;
+   15 < g <= 24px (md/lg: 16-24px) -> 8px; g > 24px (xl: 32px) -> 12px.
+   Reset on every surface boundary so outer padding never leaks into nested cards. */
+[data-basalt-surface-root],
+[data-basalt-surface] {
+	--basalt-nested-radius: var(--basalt-radius-md);
+}
+
+[data-basalt-surface][data-card-padding="sm"] {
+	--basalt-nested-radius: var(--basalt-radius-sm);
+}
+
+[data-basalt-surface][data-card-padding="xl"] {
+	--basalt-nested-radius: var(--basalt-radius-lg);
+}
+
+[data-basalt-surface]:is([data-card-padding="sm"], [data-card-padding="xl"])
+	.basalt-action.rounded-basalt-md {
+	border-radius: calc(var(--basalt-nested-radius) * var(--basalt-corner-scale));
 }
 
 /* ISO/IEC 7810 ID-1 bank card portrait ratio (53.98mm x 85.60mm, corner radius 3.18mm):

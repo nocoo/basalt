@@ -107,7 +107,7 @@ export function IconPicker({
 				className="flex w-basalt-80 max-w-[calc(100vw-2rem)] flex-col gap-basalt-space-lg p-basalt-card-sm"
 				aria-label={label}
 			>
-				<InputGroup>
+				<InputGroup className="rounded-basalt-sm [&>:first-child]:rounded-l-basalt-sm [&>:last-child]:rounded-r-basalt-sm">
 					<InputGroup.Addon>
 						<Search aria-hidden="true" />
 					</InputGroup.Addon>
@@ -142,7 +142,7 @@ export function IconPicker({
 								className={cn(
 									// Accent choice grid: selection is the documented primary fill and its
 									// contrast-corrected foreground, never a control fill plus a frame.
-									"group flex min-h-basalt-control min-w-0 cursor-pointer items-center gap-basalt-space-lg rounded-basalt-md px-basalt-space-lg py-basalt-space-md text-left text-basalt-foreground transition-colors basalt-motion data-[state=off]:enabled:hover:bg-basalt-hover data-[state=on]:bg-basalt-primary data-[state=on]:text-basalt-primary-foreground disabled:cursor-not-allowed disabled:opacity-40",
+									"group flex min-h-basalt-control min-w-0 cursor-pointer items-center gap-basalt-space-lg rounded-basalt-sm px-basalt-space-lg py-basalt-space-md text-left text-basalt-foreground transition-colors basalt-motion data-[state=off]:enabled:hover:bg-basalt-hover data-[state=on]:bg-basalt-primary data-[state=on]:text-basalt-primary-foreground disabled:cursor-not-allowed disabled:opacity-40",
 									FOCUS_RING,
 								)}
 							>

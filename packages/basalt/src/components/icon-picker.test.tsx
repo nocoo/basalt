@@ -115,7 +115,12 @@ describe("IconPicker", () => {
 		expect(triggerIconSlot).toHaveClass("size-basalt-icon-lg", "[&>svg]:size-full");
 		fireEvent.click(trigger);
 		const folder = await screen.findByRole("radio", { name: "Folder" });
-		expect(folder).toHaveClass("items-center", "min-h-basalt-control", "px-basalt-space-lg");
+		expect(folder).toHaveClass(
+			"items-center",
+			"min-h-basalt-control",
+			"rounded-basalt-sm",
+			"px-basalt-space-lg",
+		);
 		const tileIconSlot = folder.querySelector('span[aria-hidden="true"]');
 		expect(tileIconSlot).toHaveClass("size-basalt-icon-lg", "[&>svg]:size-full");
 		const tileLabel = folder.querySelector(":scope > span:not([aria-hidden])");

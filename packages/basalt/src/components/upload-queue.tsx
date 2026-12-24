@@ -73,13 +73,14 @@ export function UploadItem({
 	return (
 		<div
 			data-basalt-surface=""
+			data-card-padding="sm"
 			className={cn(
 				BASALT_UI_CLASS,
 				"flex min-w-0 items-start gap-basalt-space-lg rounded-basalt-lg border border-basalt-border p-basalt-card-sm shadow-basalt-card",
 				className,
 			)}
 		>
-			<span className="flex size-basalt-10 shrink-0 items-center justify-center overflow-hidden rounded-basalt-md bg-basalt-accent">
+			<span className="flex size-basalt-10 shrink-0 items-center justify-center overflow-hidden rounded-basalt-sm bg-basalt-accent">
 				{file.preview ?? (
 					<FileText className="size-basalt-5 text-basalt-muted-foreground" aria-hidden="true" />
 				)}

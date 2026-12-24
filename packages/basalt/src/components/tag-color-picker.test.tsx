@@ -29,6 +29,7 @@ describe("TagColorPicker", () => {
 		expect(slate).not.toHaveClass("basalt-focus-inset");
 		expect(slate.className).not.toMatch(/border-basalt-primary\/40|border-transparent/);
 		expect(slate).not.toHaveClass("bg-basalt-control");
+		expect(slate.querySelector('span[aria-hidden="true"]')).toHaveClass("rounded-basalt-xs");
 	});
 
 	it("carries Field validation onto the radio group", () => {

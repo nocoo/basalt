@@ -126,6 +126,7 @@ const LayerCardRoot = forwardRef<HTMLDivElement, LayerCardProps>(
 				ref={ref}
 				data-basalt-surface=""
 				data-card-structured={structured || undefined}
+				data-card-padding={structured ? undefined : padding}
 				data-outlined={outlined || undefined}
 				className={cn(
 					ROOT_CLASSES,
