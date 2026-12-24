@@ -417,6 +417,13 @@ describe("nested surface CSS", () => {
 		expect(tailwind).toContain("corner-shape: round;");
 		expect(standalone).toContain("--basalt-corner-shape: superellipse(1.6)");
 		expect(standalone).toContain("--basalt-corner-scale: 1.35");
+		expect(tokens).toContain('.basalt-capsule:has(> [data-slot="capsule-dot"]:first-child)');
+		expect(tokens).toContain('.basalt-capsule:has(> [data-slot="capsule-action"]:last-child)');
+		expect(tokens).toContain(".basalt-capsule-segment");
+		expect(tokens).toContain(".basalt-capsule-count");
+		expect(standalone).toContain(".basalt-capsule");
+		expect(standalone).toContain(".basalt-capsule-segment");
+		expect(standalone).toContain(".basalt-capsule-count");
 		for (const sheet of [base, standalone]) {
 			expect(sheet).toContain("font-variant-ligatures: none");
 			expect(sheet).toContain("scrollbar-color: hsl(var(--basalt-scrollbar-thumb)) transparent");

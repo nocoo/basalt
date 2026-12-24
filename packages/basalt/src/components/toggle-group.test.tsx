@@ -60,6 +60,7 @@ describe("ToggleGroup", () => {
 		expect(group.className).toContain("bg-basalt-muted");
 		expect(screen.getByText("Live")).toHaveClass(
 			"basalt-action-sm",
+			"basalt-capsule-segment",
 			"font-medium",
 			"leading-[var(--basalt-line-body)]",
 		);

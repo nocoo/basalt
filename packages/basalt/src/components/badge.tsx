@@ -88,20 +88,24 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 			data-slot="badge"
 			className={cn(
 				BASALT_UI_CLASS,
-				"inline-flex items-center gap-basalt-space-md rounded-basalt-full border basalt-inline font-medium",
-				onDismiss && "gap-basalt-space-sm ps-basalt-control-x-sm pe-basalt-space-xs",
+				"inline-flex items-center rounded-basalt-full border basalt-inline basalt-capsule font-medium",
 				TONE_CLASSES[tone][variant],
 				className,
 			)}
 			{...props}
 		>
 			{dot ? (
-				<span className="size-basalt-1_5 rounded-basalt-full bg-current" aria-hidden="true" />
+				<span
+					data-slot="capsule-dot"
+					className="size-basalt-1_5 shrink-0 rounded-basalt-full bg-current"
+					aria-hidden="true"
+				/>
 			) : null}
 			{children}
 			{onDismiss ? (
 				<button
 					type="button"
+					data-slot="capsule-action"
 					aria-label={dismissLabel}
 					onClick={onDismiss}
 					className={cn(

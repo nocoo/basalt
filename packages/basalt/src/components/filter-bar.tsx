@@ -79,7 +79,7 @@ export function FilterChip({
 		<span
 			className={cn(
 				BASALT_UI_CLASS,
-				"inline-flex max-w-full items-center gap-basalt-space-sm rounded-basalt-full border border-basalt-border bg-basalt-selected basalt-inline ps-basalt-control-x-sm pe-basalt-space-xs",
+				"inline-flex max-w-full items-center rounded-basalt-full border border-basalt-border bg-basalt-selected basalt-inline basalt-capsule",
 				className,
 			)}
 		>
@@ -89,6 +89,7 @@ export function FilterChip({
 			</span>
 			<button
 				type="button"
+				data-slot="capsule-action"
 				disabled={disabled}
 				aria-label={removeLabel ?? `Remove ${label}`}
 				onClick={onRemove}

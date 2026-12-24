@@ -96,6 +96,22 @@
 	--basalt-space-control-x-lg: 1rem;
 	--basalt-space-control-y: var(--basalt-space-sm);
 	--basalt-space-control-gap: var(--basalt-space-lg);
+	--basalt-capsule-inline-x: var(--basalt-space-control-x-sm);
+	--basalt-capsule-inline-dot: 0.4375rem;
+	--basalt-capsule-inline-icon: 0.3125rem;
+	--basalt-capsule-inline-action: var(--basalt-space-xs);
+	--basalt-capsule-inline-gap: 0.3125rem;
+	--basalt-capsule-segment-x: var(--basalt-space-control-x);
+	--basalt-capsule-segment-icon: var(--basalt-space-lg);
+	--basalt-capsule-segment-gap: var(--basalt-space-md);
+	--basalt-capsule-action-sm-x: var(--basalt-space-control-x);
+	--basalt-capsule-action-sm-icon: var(--basalt-space-lg);
+	--basalt-capsule-action-x: 0.875rem;
+	--basalt-capsule-action-icon: var(--basalt-space-control-x-sm);
+	--basalt-capsule-action-lg-x: 1.125rem;
+	--basalt-capsule-action-lg-icon: 0.875rem;
+	--basalt-capsule-count-size: 1.125rem;
+	--basalt-capsule-count-x: 0.34375rem;
 	--basalt-space-menu-inset: var(--basalt-space-md);
 	--basalt-space-menu-x: var(--basalt-space-lg);
 	--basalt-space-menu-y: var(--basalt-space-md);
@@ -1147,6 +1163,105 @@
 		padding: var(--basalt-space-xs) var(--basalt-space-default);
 		font-size: var(--basalt-text-sm);
 		line-height: var(--basalt-leading-inline);
+	}
+	.basalt-capsule {
+		--basalt-capsule-x: var(--basalt-capsule-inline-x);
+		--basalt-capsule-dot: var(--basalt-capsule-inline-dot);
+		--basalt-capsule-icon: var(--basalt-capsule-inline-icon);
+		--basalt-capsule-action: var(--basalt-capsule-inline-action);
+		gap: var(--basalt-capsule-inline-gap);
+		padding-inline-start: var(--basalt-capsule-x);
+		padding-inline-end: var(--basalt-capsule-x);
+	}
+	.basalt-capsule > svg {
+		inline-size: var(--basalt-size-icon-sm);
+		block-size: var(--basalt-size-icon-sm);
+		flex-shrink: 0;
+	}
+	.basalt-capsule:has(> [data-slot="capsule-dot"]:first-child) {
+		padding-inline-start: var(--basalt-capsule-dot);
+	}
+	.basalt-capsule:has(> :is(svg, [data-slot="capsule-icon"]):first-child) {
+		padding-inline-start: var(--basalt-capsule-icon);
+	}
+	.basalt-capsule:has(> :is(svg, [data-slot="capsule-icon"]):last-child) {
+		padding-inline-end: var(--basalt-capsule-icon);
+	}
+	.basalt-capsule:has(> [data-slot="capsule-action"]:last-child) {
+		padding-inline-end: var(--basalt-capsule-action);
+	}
+	.basalt-capsule:has(> :is(svg, [data-slot="capsule-icon"]):only-child) {
+		padding-inline: var(--basalt-capsule-icon);
+	}
+	.basalt-capsule-segment {
+		gap: var(--basalt-capsule-segment-gap);
+		padding-inline-start: var(--basalt-capsule-segment-x);
+		padding-inline-end: var(--basalt-capsule-segment-x);
+	}
+	.basalt-capsule-segment > svg {
+		inline-size: var(--basalt-size-icon);
+		block-size: var(--basalt-size-icon);
+		flex-shrink: 0;
+	}
+	.basalt-capsule-segment:has(> :is(svg, [data-slot="capsule-icon"]):first-child) {
+		padding-inline-start: var(--basalt-capsule-segment-icon);
+	}
+	.basalt-capsule-segment:has(> :is(svg, [data-slot="capsule-icon"]):last-child) {
+		padding-inline-end: var(--basalt-capsule-segment-icon);
+	}
+	.basalt-capsule-segment:has(> :is(svg, [data-slot="capsule-icon"]):only-child) {
+		padding-inline: var(--basalt-capsule-segment-icon);
+	}
+	.basalt-action.rounded-basalt-full:not(
+			.basalt-action-icon,
+			.basalt-action-icon-sm,
+			.basalt-capsule-segment
+		) {
+		--basalt-pill-x: var(--basalt-capsule-action-x);
+		--basalt-pill-icon: var(--basalt-capsule-action-icon);
+		gap: var(--basalt-capsule-segment-gap);
+		padding-inline-start: var(--basalt-pill-x);
+		padding-inline-end: var(--basalt-pill-x);
+	}
+	.basalt-action.basalt-action-sm.rounded-basalt-full:not(
+			.basalt-action-icon,
+			.basalt-action-icon-sm,
+			.basalt-capsule-segment
+		) {
+		--basalt-pill-x: var(--basalt-capsule-action-sm-x);
+		--basalt-pill-icon: var(--basalt-capsule-action-sm-icon);
+	}
+	.basalt-action.basalt-action-lg.rounded-basalt-full:not(
+			.basalt-action-icon,
+			.basalt-action-icon-sm,
+			.basalt-capsule-segment
+		) {
+		--basalt-pill-x: var(--basalt-capsule-action-lg-x);
+		--basalt-pill-icon: var(--basalt-capsule-action-lg-icon);
+		gap: var(--basalt-space-control-gap);
+	}
+	.basalt-action.rounded-basalt-full:not(
+			.basalt-action-icon,
+			.basalt-action-icon-sm,
+			.basalt-capsule-segment
+		):has(> :is(svg, [data-slot="capsule-icon"]):first-child) {
+		padding-inline-start: var(--basalt-pill-icon);
+	}
+	.basalt-action.rounded-basalt-full:not(
+			.basalt-action-icon,
+			.basalt-action-icon-sm,
+			.basalt-capsule-segment
+		):has(> :is(svg, [data-slot="capsule-icon"]):last-child) {
+		padding-inline-end: var(--basalt-pill-icon);
+	}
+	.basalt-capsule-count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-inline-size: var(--basalt-capsule-count-size);
+		block-size: var(--basalt-capsule-count-size);
+		padding-inline: var(--basalt-capsule-count-x);
+		line-height: 1;
 	}
 	.basalt-banner {
 		padding: var(--basalt-space-panel-y) var(--basalt-space-panel-x);

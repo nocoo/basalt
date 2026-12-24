@@ -152,7 +152,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"toggle-group": {
 		"file": "packages/basalt/src/components/toggle-group.tsx",
-		"hash": "01ce030f7c41d81f",
+		"hash": "1ac3e219e9b0abce",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/toggle-group.js.map (sourcesContent[0])"
 	},
@@ -164,7 +164,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"badge": {
 		"file": "packages/basalt/src/components/badge.tsx",
-		"hash": "5529f30d5f46f3b0",
+		"hash": "b9c53a8d537bf6d4",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/badge.js.map (sourcesContent[0])"
 	},
@@ -344,7 +344,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"sidebar": {
 		"file": "packages/basalt/src/components/sidebar.tsx",
-		"hash": "7e549a67b72fcf15",
+		"hash": "beaf7690a3220e91",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/sidebar.js.map (sourcesContent[0])"
 	},
@@ -386,7 +386,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"filter-bar": {
 		"file": "packages/basalt/src/components/filter-bar.tsx",
-		"hash": "8ddbc8fa229112ef",
+		"hash": "c5de68bc1140fa86",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/filter-bar.js.map (sourcesContent[0])"
 	},
@@ -422,7 +422,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"tag-badge": {
 		"file": "packages/basalt/src/components/tag-badge.tsx",
-		"hash": "cb9d5954747ad048",
+		"hash": "8975c6f4926540a4",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/tag-badge.js.map (sourcesContent[0])"
 	},

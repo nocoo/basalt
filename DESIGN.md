@@ -106,7 +106,17 @@ their zero baseline. Metric cards have no internal divider or decorative border.
 Action horizontal insets use `--basalt-space-control-x-sm` (10px),
 `--basalt-space-control-x` (12px) and `--basalt-space-control-x-lg` (16px).
 Vertical padding and icon gaps stay compact; Select uses the shared control gap.
-TagBadge uses 6px horizontal padding at `sm` and 8px at `md`.
+Capsule controls (`Badge`, `TagBadge`, `FilterChip`, `ToggleGroupItem` / `SegmentControl`,
+pill `Button` using `rounded-basalt-full`, compact `Sidebar` counts, and landing pills/CTAs)
+apply Dynamic Island optical alignment via shared `.basalt-capsule`, `.basalt-capsule-segment`,
+`.basalt-capsule-count`, and CSS `:has()` asymmetric edge compensation: text edges reserve
+extra breathing room to clear semicircular end-caps (22px inline capsules: 10px text,
+`TagBadge size="sm"` 8px / `md` 10px; 30px segments: 12px text; 28/34/40px pill actions:
+12/14/18px text), while leading dots (`[data-slot="capsule-dot"]`, 7px), icons (`svg` /
+`[data-slot="capsule-icon"]`, 5px inline / 8px segment / 8–14px pill action) and trailing
+circular actions (`[data-slot="capsule-action"]`, 2px concentric) tuck independently toward
+the end-cap center (`(H_inner - d) / 2`). Compact count pills enforce `min-inline-size = block-size`
+(18px) so single digits stay circular.
 All nonzero padding, margin and gaps use the appropriate category scale or aliases.
 Zero, auto margins and hairline seams are structural exceptions, not new density
 levels. Negative margins may cancel an owned boundary, not invent a new gap.

@@ -1391,7 +1391,7 @@ function SidebarSectionCount({ id, count }: { id?: string; count: ReactNode }) {
 		<span
 			id={id}
 			data-slot="sidebar-section-count"
-			className="inline-flex h-basalt-4 min-w-basalt-4 shrink-0 items-center justify-center rounded-basalt-full bg-basalt-foreground/6 px-basalt-space-sm text-basalt-xs font-medium normal-case tracking-normal tabular-nums leading-basalt-tight text-basalt-muted-foreground"
+			className="basalt-capsule-count shrink-0 rounded-basalt-full bg-basalt-foreground/6 text-basalt-xs font-medium normal-case tracking-normal tabular-nums text-basalt-muted-foreground"
 		>
 			{count}
 		</span>
@@ -1598,7 +1598,7 @@ function renderItemTrailing(props: Partial<SidebarStructuredFields>) {
 					className={cn(
 						"text-basalt-xs tabular-nums leading-basalt-tight",
 						countTone === "attention"
-							? "rounded-basalt-full bg-basalt-foreground px-basalt-space-md py-basalt-space-xs font-medium text-basalt-background"
+							? "basalt-capsule-count rounded-basalt-full bg-basalt-foreground font-medium text-basalt-background"
 							: "text-basalt-muted-foreground",
 					)}
 				>

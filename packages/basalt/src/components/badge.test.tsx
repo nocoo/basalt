@@ -59,7 +59,9 @@ describe("Badge", () => {
 
 	it("renders a status dot", () => {
 		render(<Badge dot>Live</Badge>);
-		expect(screen.getByText("Live").querySelector("span")).toBeTruthy();
+		const dot = screen.getByText("Live").querySelector('[data-slot="capsule-dot"]');
+		expect(dot).toBeTruthy();
+		expect(screen.getByText("Live")).toHaveClass("basalt-inline", "basalt-capsule");
 	});
 
 	it("forwards ref and stamps data-slot", () => {
@@ -78,8 +80,9 @@ describe("Badge", () => {
 			</Badge>,
 		);
 		const badge = screen.getByText("tokens.diff");
-		expect(badge).toHaveClass("basalt-inline", "ps-basalt-control-x-sm", "pe-basalt-space-xs");
+		expect(badge).toHaveClass("basalt-inline", "basalt-capsule");
 		const button = screen.getByRole("button", { name: "Dismiss" });
+		expect(button).toHaveAttribute("data-slot", "capsule-action");
 		expect(button).toHaveClass("size-basalt-4", "rounded-basalt-full", "hover:bg-basalt-hover");
 		fireEvent.click(button);
 		expect(dismiss).toHaveBeenCalledOnce();
