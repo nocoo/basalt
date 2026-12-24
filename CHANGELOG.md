@@ -11,6 +11,22 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-24
+
+### Added
+
+- Refine basalt micro-craft across all tiers
+- Unify nested concentric corner radii
+- Align capsule optical padding and spacing
+- Unify continuous corners across basalt
+
+### Changed
+
+- Add orthogonal basalt craft skills
+- Update bun.lock for es-toolkit 1.53.1
+- Bump vulnerable dependencies for G2 gate
+- Bump base-ci to v2026.29
+
 ## [3.7.1] - 2026-12-21
 
 ### Changed
