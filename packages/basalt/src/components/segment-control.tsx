@@ -90,7 +90,7 @@ export const SegmentControl = React.forwardRef<HTMLFieldSetElement, SegmentContr
 				) : null}
 				<div
 					data-slot="segment-control-viewport"
-					className="-m-basalt-space-sm max-w-[calc(100%+2*var(--basalt-space-sm))] scroll-p-basalt-space-sm overflow-x-auto p-basalt-space-sm"
+					className="basalt-scroll-fade-x -m-basalt-space-sm max-w-[calc(100%+2*var(--basalt-space-sm))] scroll-p-basalt-space-sm overflow-x-auto p-basalt-space-sm"
 				>
 					<ToggleGroup
 						type="single"

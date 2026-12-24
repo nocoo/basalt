@@ -18,8 +18,34 @@
 	.basalt-ui {
 		font-family: var(--basalt-font-sans);
 		font-feature-settings: var(--basalt-font-features);
+		font-optical-sizing: auto;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	:where(
+		.basalt-ui:is(
+			button,
+			a,
+			[role="button"],
+			[role="switch"],
+			[role="checkbox"],
+			[role="radio"],
+			[role="tab"]
+		),
+		.basalt-ui
+			:is(
+				button,
+				a,
+				[role="button"],
+				[role="switch"],
+				[role="checkbox"],
+				[role="radio"],
+				[role="tab"]
+			)
+	) {
+		touch-action: manipulation;
 	}
 
 	.basalt-ui:is(code, kbd, samp, pre),
@@ -31,6 +57,23 @@
 
 	:where(.basalt-ui) svg.lucide[stroke-width="2"] {
 		stroke-width: var(--basalt-icon-stroke, 1.5);
+	}
+	:where(.basalt-ui) svg.lucide[stroke-width="2"].size-basalt-icon-sm,
+	:where(.basalt-ui) .basalt-capsule > svg.lucide[stroke-width="2"] {
+		stroke-width: var(--basalt-icon-stroke-sm, 1.85);
+	}
+	:where(.basalt-ui) svg.lucide[stroke-width="2"].size-basalt-icon,
+	:where(.basalt-ui) .basalt-action > svg.lucide[stroke-width="2"],
+	:where(.basalt-ui) .basalt-capsule-segment > svg.lucide[stroke-width="2"] {
+		stroke-width: var(--basalt-icon-stroke-md, 1.65);
+	}
+	:where(.basalt-ui) svg.lucide[stroke-width="2"].size-basalt-icon-lg,
+	:where(.basalt-ui) .basalt-action-lg > svg.lucide[stroke-width="2"],
+	:where(.basalt-ui) .basalt-action-tile > svg.lucide[stroke-width="2"] {
+		stroke-width: var(--basalt-icon-stroke-lg, 1.5);
+	}
+	:where(.basalt-ui) svg.lucide[stroke-width="2"].size-basalt-icon-display {
+		stroke-width: var(--basalt-icon-stroke-display, 1.25);
 	}
 
 	.basalt-ui::selection,

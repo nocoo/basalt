@@ -247,6 +247,7 @@
 	--basalt-r-card: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
 	--basalt-r-widget: calc(var(--basalt-radius-widget) * var(--basalt-corner-scale));
 	--shadow-basalt-control: var(--basalt-shadow-control);
+	--shadow-basalt-kbd: var(--basalt-shadow-kbd);
 	--shadow-basalt-solid: var(--basalt-shadow-solid);
 	--shadow-basalt-card: var(--basalt-shadow-card);
 	--shadow-basalt-floating: var(--basalt-shadow-floating);

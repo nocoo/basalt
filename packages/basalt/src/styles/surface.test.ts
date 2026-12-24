@@ -436,7 +436,24 @@ describe("nested surface CSS", () => {
 		expect(standalone).toContain(".basalt-capsule");
 		expect(standalone).toContain(".basalt-capsule-segment");
 		expect(standalone).toContain(".basalt-capsule-count");
+		expect(tokens).toContain("--basalt-icon-stroke-sm: 1.85;");
+		expect(tokens).toContain("--basalt-icon-stroke-display: 1.25;");
+		expect(tokens).toContain(".basalt-media-frame::after");
+		expect(tokens).toContain(".basalt-touch-target::before");
+		expect(tokens).toContain(".basalt-switch-thumb");
+		expect(tokens).toContain('.basalt-floating[data-side="bottom"]');
+		expect(tokens).toContain(".basalt-scroll-fade-x");
+		expect(tokens).toContain("--basalt-shadow-kbd:");
+		expect(tailwind).toContain("--shadow-basalt-kbd: var(--basalt-shadow-kbd);");
+		expect(standalone).toContain(".basalt-media-frame::after");
+		expect(standalone).toContain(".basalt-touch-target::before");
+		expect(standalone).toContain(".basalt-switch-thumb");
+		expect(standalone).toContain(".basalt-scroll-fade-x");
 		for (const sheet of [base, standalone]) {
+			expect(sheet).toContain("font-optical-sizing: auto");
+			expect(sheet).toContain("-webkit-tap-highlight-color: transparent");
+			expect(sheet).toContain("touch-action: manipulation");
+			expect(sheet).toContain("var(--basalt-icon-stroke-sm, 1.85)");
 			expect(sheet).toContain("font-variant-ligatures: none");
 			expect(sheet).toContain("scrollbar-color: hsl(var(--basalt-scrollbar-thumb)) transparent");
 			expect(sheet).toContain("prefers-contrast: more");

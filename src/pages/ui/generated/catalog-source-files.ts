@@ -8,13 +8,13 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 }> = {
 	"button": {
 		"file": "packages/basalt/src/components/button.tsx",
-		"hash": "78c846185975677f",
+		"hash": "3101777d72852118",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/button.js.map (sourcesContent[0])"
 	},
 	"link-button": {
 		"file": "packages/basalt/src/components/button.tsx",
-		"hash": "78c846185975677f",
+		"hash": "3101777d72852118",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/button.js.map (sourcesContent[0])"
 	},
@@ -38,7 +38,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"scroll-area": {
 		"file": "packages/basalt/src/components/scroll-area.tsx",
-		"hash": "7e2afb1014c3bd3a",
+		"hash": "f725053c5a3cd070",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/scroll-area.js.map (sourcesContent[0])"
 	},
@@ -62,7 +62,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"layer-card": {
 		"file": "packages/basalt/src/components/layer-card.tsx",
-		"hash": "964b7360b564ab15",
+		"hash": "5f2d3fb136bc7cd1",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/layer-card.js.map (sourcesContent[0])"
 	},
@@ -104,19 +104,19 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"checkbox": {
 		"file": "packages/basalt/src/components/checkbox.tsx",
-		"hash": "66dfab9b4a1d305d",
+		"hash": "917e8dc95a4adcd2",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/checkbox.js.map (sourcesContent[0])"
 	},
 	"radio": {
 		"file": "packages/basalt/src/components/radio.tsx",
-		"hash": "58e2b06e6ddecb58",
+		"hash": "45ff56245376ace9",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/radio.js.map (sourcesContent[0])"
 	},
 	"switch": {
 		"file": "packages/basalt/src/components/switch.tsx",
-		"hash": "40c609678c081f18",
+		"hash": "84bada9530b83f0c",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/switch.js.map (sourcesContent[0])"
 	},
@@ -134,13 +134,13 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"date-picker": {
 		"file": "packages/basalt/src/components/date-picker.tsx",
-		"hash": "00d396ba29e2262f",
+		"hash": "6c15c550b39c7d1f",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/date-picker.js.map (sourcesContent[0])"
 	},
 	"slider": {
 		"file": "packages/basalt/src/components/slider.tsx",
-		"hash": "d97cc6e392ce9203",
+		"hash": "760d7b1c02f519a8",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/slider.js.map (sourcesContent[0])"
 	},
@@ -158,7 +158,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"segment-control": {
 		"file": "packages/basalt/src/components/segment-control.tsx",
-		"hash": "992159fd505aad50",
+		"hash": "f28308a2a3278718",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/segment-control.js.map (sourcesContent[0])"
 	},
@@ -176,7 +176,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"empty": {
 		"file": "packages/basalt/src/components/empty.tsx",
-		"hash": "e62fdec18c3f9006",
+		"hash": "e1645ce5455065c7",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/empty.js.map (sourcesContent[0])"
 	},
@@ -224,7 +224,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"avatar": {
 		"file": "packages/basalt/src/components/avatar.tsx",
-		"hash": "ff4ad708ae506085",
+		"hash": "4eb4315850975e9e",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/avatar.js.map (sourcesContent[0])"
 	},
@@ -290,7 +290,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"tabs": {
 		"file": "packages/basalt/src/components/tabs.tsx",
-		"hash": "60d3604b32214b28",
+		"hash": "e4abce8a6b6bd85c",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/tabs.js.map (sourcesContent[0])"
 	},
@@ -386,7 +386,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"filter-bar": {
 		"file": "packages/basalt/src/components/filter-bar.tsx",
-		"hash": "c5de68bc1140fa86",
+		"hash": "f5c4374545947614",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/filter-bar.js.map (sourcesContent[0])"
 	},
@@ -398,7 +398,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"upload-queue": {
 		"file": "packages/basalt/src/components/upload-queue.tsx",
-		"hash": "628437326b2fd876",
+		"hash": "1edc9546ea91f45b",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/upload-queue.js.map (sourcesContent[0])"
 	},
@@ -452,7 +452,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"page-header": {
 		"file": "packages/basalt/src/components/page-header.tsx",
-		"hash": "bfb4bcc28df71c1d",
+		"hash": "65c670b10a1ec693",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/page-header.js.map (sourcesContent[0])"
 	},
@@ -470,7 +470,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"kbd": {
 		"file": "packages/basalt/src/components/kbd.tsx",
-		"hash": "0b871aa87d12ddea",
+		"hash": "aec430c976c5bc78",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/kbd.js.map (sourcesContent[0])"
 	},

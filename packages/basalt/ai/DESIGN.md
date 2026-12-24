@@ -234,9 +234,14 @@ interaction contracts; do not change their containment as a global workaround.
   Landing route, and packages optionally self-host Inter + JetBrains Mono via
   `@nocoo/basalt/fonts.css`. Every canonical scale tier resolves to an integer line box
   (`16px` xs/sm, `20px` md/base/lg, `24px` xl, `30px` 3xl via `--basalt-leading-tight: 1.25`),
-  and uppercase auxiliary labels share `tracking-wider`. `.basalt-ui` defaults Lucide icons to
-  `--basalt-icon-stroke` (`1.5`) without per-call `strokeWidth={1.5}` props, sized with
-  `size-basalt-icon-*`.
+  and uppercase auxiliary labels share `tracking-wider`. `.basalt-ui` enables
+  `font-optical-sizing: auto`, suppresses mobile WebKit tap flash (`-webkit-tap-highlight-color: transparent`),
+  and sets `touch-action: manipulation` on interactive controls; display/section/dialog/card/empty
+  titles apply `text-balance` while descriptions apply `text-pretty`, and numeric grids including
+  `DatePicker` calendar days enforce `tabular-nums`. Lucide icons with default `stroke-width="2"`
+  scale optically across icon tiers (`--basalt-icon-stroke-sm: 1.85` at 12px, `--basalt-icon-stroke-md: 1.65`
+  at 14px, `--basalt-icon-stroke-lg: 1.5` at 16px, `--basalt-icon-stroke-display: 1.25` at 24px)
+  so physical stroke weight stays visually uniform (~1px) across sizes.
 - Surfaces preserve the L0/L1/L2/L3 island hierarchy (`95%` / `98%` / `100%`
   light matte island ladder with `#fff` control fills and `98%` recessed `LayerCard.Well`;
   `7.5%` / `10%` / `12.5%` / `15.5%` dark depth ladder with `10%` recessed `LayerCard.Well`
@@ -275,10 +280,28 @@ interaction contracts; do not change their containment as a global workaround.
   (`--basalt-primary` in light mode; lifted `204 90% 70%` in dark mode), while solid
   primary actions/badges stay on `--basalt-primary` (`204 90% 40%` in dark mode with
   white text).
-- Elevation uses shared shadow tokens only (`--basalt-shadow-control`, `--basalt-shadow-solid`,
-  `--basalt-shadow-card`, `--basalt-shadow-card-foot`, `--basalt-shadow-floating`,
+- Elevation uses shared shadow tokens only (`--basalt-shadow-control`, `--basalt-shadow-kbd`,
+  `--basalt-shadow-solid`, `--basalt-shadow-card`, `--basalt-shadow-card-foot`, `--basalt-shadow-floating`,
   `--basalt-shadow-modal`, `--basalt-shadow-well`, `--basalt-shadow-knob`); do not use raw Tailwind
-  `shadow-sm`/`shadow-md`/`shadow-lg`/`shadow-xl` utilities or `backdrop-filter`.
+  `shadow-sm`/`shadow-md`/`shadow-lg`/`shadow-xl` utilities or `backdrop-filter`. Both light and
+  dark surfaces carry subtle top specular rims (`--basalt-shadow-control`, `--basalt-shadow-card`),
+  `Kbd` keycaps add a bottom physical bevel (`--basalt-shadow-kbd`) with square single-key minimums
+  (`min-w-basalt-5`/`6`), and media/avatar/swatch frames apply `.basalt-media-frame` (`::after`
+  translucent `--basalt-hairline` inner ring inheriting `border-radius` and `corner-shape`) to
+  prevent light-on-light or dark-on-dark edge bleed.
+- **Tactile physics, directional overlays, scroll fades, and touch ergonomics.** Interactive
+  surface buttons (`default`, `secondary`, `destructive`, `outline`, `ghost`) share a subtle inward
+  press detent (`active:scale-[0.975]`), `Switch` thumbs spring (`--basalt-motion-spring`) and
+  elongate directionally on press (`.basalt-switch:active`), and `Slider` thumbs rely solely on
+  `shadow-basalt-knob` without a duplicate outer border. Anchored `.basalt-floating` panels emerge
+  4px (`--basalt-floating-offset`) from their `data-side` trigger edge with asymmetric timing
+  (`180ms` enter / `130ms` exit), `Tabs` sliding indicators use pill caps (`rounded-basalt-full`),
+  horizontal scroll viewports (`SegmentControl`, horizontal `ScrollArea`) progressively enhance
+  soft edge fades via `.basalt-scroll-fade-x` (`animation-timeline: scroll(x self)`), and compact
+  controls (`Checkbox`, `Radio`, `Switch`, `Slider` thumb, `FilterChip` dismiss, modal close)
+  apply `.basalt-touch-target` to expand centered hit areas to 44px (`--basalt-size-touch`) solely
+  under `@media (pointer: coarse)` with zero desktop layout shift. All motion honors
+  `prefers-reduced-motion: reduce`.
   `Popover` sets `arrow={false}` by default; opt in with `arrow` only when directional
   anchor attribution is needed.
 - Recessed control tracks and placeholders use `--basalt-well` (`hsl(var(--basalt-foreground) / 0.065)`

@@ -80,7 +80,7 @@ export function UploadItem({
 				className,
 			)}
 		>
-			<span className="flex size-basalt-10 shrink-0 items-center justify-center overflow-hidden rounded-basalt-sm bg-basalt-accent">
+			<span className="basalt-media-frame flex size-basalt-10 shrink-0 items-center justify-center overflow-hidden rounded-basalt-sm bg-basalt-accent">
 				{file.preview ?? (
 					<FileText className="size-basalt-5 text-basalt-muted-foreground" aria-hidden="true" />
 				)}

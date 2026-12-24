@@ -97,6 +97,8 @@ describe("Slider", () => {
 		const thumb = container.querySelector('[role="slider"]') as HTMLElement;
 		expect(root.className).toContain("data-[disabled]:opacity-50");
 		expect(thumb.className).toContain("shadow-basalt-knob");
+		expect(thumb.className).toContain("basalt-touch-target");
+		expect(thumb.className).not.toContain("border-basalt-border");
 		expect(thumb.className).toContain("data-[disabled]:cursor-not-allowed");
 	});
 });

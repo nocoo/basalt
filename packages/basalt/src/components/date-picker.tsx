@@ -1195,7 +1195,7 @@ export function DatePicker({
 												disabled={disabled || readOnly || !inRange}
 												className={cn(
 													CALENDAR_BUTTON,
-													"mx-auto flex min-h-basalt-control w-basalt-control items-center justify-center rounded-basalt-sm text-basalt-base",
+													"mx-auto flex min-h-basalt-control w-basalt-control items-center justify-center rounded-basalt-sm text-basalt-base tabular-nums",
 													inMonth ? "text-basalt-foreground" : "text-basalt-muted-foreground",
 													inRange && "hover:bg-basalt-hover",
 													inSelectedRange && !isRangeEdge && "bg-basalt-selected",

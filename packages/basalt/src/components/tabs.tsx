@@ -82,7 +82,7 @@ export const TabsList = React.forwardRef<
 					aria-hidden="true"
 					data-slot="selection-indicator"
 					className={cn(
-						"pointer-events-none absolute h-basalt-0_5 bg-basalt-primary",
+						"pointer-events-none absolute -mt-px h-basalt-0_5 rounded-basalt-full bg-basalt-primary",
 						motionClassName,
 					)}
 					style={{

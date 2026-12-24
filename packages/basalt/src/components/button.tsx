@@ -8,19 +8,20 @@ import { FOCUS_RING } from "../utils/overlay";
 
 // Keep rounded corners inside the button's rectangular pointer target.
 const buttonVariants = cva(
-	`${BASALT_UI_CLASS} relative inline-flex cursor-pointer items-center justify-center gap-basalt-control-gap font-medium wrap-anywhere transition-colors basalt-motion before:absolute before:-inset-basalt-border-width ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
+	`${BASALT_UI_CLASS} relative inline-flex cursor-pointer items-center justify-center gap-basalt-control-gap font-medium wrap-anywhere transition-[color,background-color,border-color,transform] basalt-motion before:absolute before:-inset-basalt-border-width ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
 	{
 		variants: {
 			variant: {
 				default:
-					"bg-basalt-primary text-basalt-primary-foreground shadow-basalt-solid hover:bg-basalt-primary-hover active:translate-y-px",
+					"bg-basalt-primary text-basalt-primary-foreground shadow-basalt-solid hover:bg-basalt-primary-hover active:scale-[0.975] motion-reduce:active:scale-100",
 				secondary:
-					"basalt-choice border border-basalt-border bg-basalt-control text-basalt-foreground shadow-basalt-control hover:bg-basalt-hover",
+					"basalt-choice border border-basalt-border bg-basalt-control text-basalt-foreground shadow-basalt-control hover:bg-basalt-hover active:scale-[0.975] motion-reduce:active:scale-100",
 				destructive:
-					"bg-basalt-danger-solid text-basalt-danger-solid-foreground shadow-basalt-solid hover:bg-basalt-danger-solid-hover active:translate-y-px",
+					"bg-basalt-danger-solid text-basalt-danger-solid-foreground shadow-basalt-solid hover:bg-basalt-danger-solid-hover active:scale-[0.975] motion-reduce:active:scale-100",
 				outline:
-					"basalt-choice border border-basalt-border bg-transparent hover:bg-basalt-hover hover:text-basalt-accent-foreground",
-				ghost: "basalt-choice hover:bg-basalt-hover hover:text-basalt-accent-foreground",
+					"basalt-choice border border-basalt-border bg-transparent hover:bg-basalt-hover hover:text-basalt-accent-foreground active:scale-[0.975] motion-reduce:active:scale-100",
+				ghost:
+					"basalt-choice hover:bg-basalt-hover hover:text-basalt-accent-foreground active:scale-[0.975] motion-reduce:active:scale-100",
 				link: "text-basalt-link underline-offset-4 hover:underline",
 			},
 			size: {

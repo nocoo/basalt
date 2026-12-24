@@ -107,7 +107,7 @@ const CheckboxRoot = React.forwardRef<
 		ref={ref}
 		className={cn(
 			BASALT_UI_CLASS,
-			"group peer shrink-0 cursor-pointer rounded-basalt-xs border border-basalt-border bg-basalt-control shadow-basalt-well transition-colors basalt-motion hover:border-basalt-foreground/30 data-[state=checked]:border-basalt-primary data-[state=checked]:bg-basalt-primary data-[state=checked]:text-basalt-primary-foreground data-[state=checked]:shadow-basalt-solid data-[state=indeterminate]:border-basalt-primary data-[state=indeterminate]:bg-basalt-primary data-[state=indeterminate]:text-basalt-primary-foreground data-[state=indeterminate]:shadow-basalt-solid disabled:cursor-not-allowed disabled:opacity-50",
+			"basalt-touch-target group peer shrink-0 cursor-pointer rounded-basalt-xs border border-basalt-border bg-basalt-control shadow-basalt-well transition-colors basalt-motion hover:border-basalt-foreground/30 data-[state=checked]:border-basalt-primary data-[state=checked]:bg-basalt-primary data-[state=checked]:text-basalt-primary-foreground data-[state=checked]:shadow-basalt-solid data-[state=indeterminate]:border-basalt-primary data-[state=indeterminate]:bg-basalt-primary data-[state=indeterminate]:text-basalt-primary-foreground data-[state=indeterminate]:shadow-basalt-solid disabled:cursor-not-allowed disabled:opacity-50",
 			CHECKBOX_SIZE_CLASS[size],
 			FOCUS_RING,
 			className,

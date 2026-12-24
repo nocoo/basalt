@@ -71,7 +71,7 @@ export const Empty = forwardRef<HTMLDivElement, EmptyProps>(function Empty(
 			) : null}
 			<p
 				className={cn(
-					"text-basalt-foreground",
+					"text-balance text-basalt-foreground",
 					isSm ? "text-basalt-base font-medium" : "text-basalt-lg font-semibold",
 				)}
 			>
@@ -80,7 +80,7 @@ export const Empty = forwardRef<HTMLDivElement, EmptyProps>(function Empty(
 			{description ? (
 				<p
 					className={cn(
-						"max-w-[42ch] text-basalt-muted-foreground",
+						"max-w-[42ch] text-pretty text-basalt-muted-foreground",
 						isSm ? "text-basalt-sm" : "text-basalt-base",
 					)}
 				>

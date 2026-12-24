@@ -16,6 +16,9 @@ describe("Kbd", () => {
 			"border-basalt-border",
 			"font-basalt-mono",
 			"min-h-basalt-5",
+			"min-w-basalt-5",
+			"shadow-basalt-kbd",
+			"tabular-nums",
 			"text-basalt-xs",
 		);
 	});
@@ -30,6 +33,11 @@ describe("Kbd", () => {
 		expect(ref.current).toBe(screen.getByText("Enter"));
 		expect(ref.current).toHaveAttribute("data-size", "md");
 		expect(ref.current).toHaveAttribute("title", "Open command palette");
-		expect(ref.current).toHaveClass("min-h-basalt-6", "text-basalt-sm", "tracking-wide");
+		expect(ref.current).toHaveClass(
+			"min-h-basalt-6",
+			"min-w-basalt-6",
+			"text-basalt-sm",
+			"tracking-wide",
+		);
 	});
 });

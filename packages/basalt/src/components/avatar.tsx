@@ -20,7 +20,7 @@ export const Avatar = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.R
 		<AvatarPrimitive.Root
 			ref={ref}
 			className={cn(
-				"relative flex h-basalt-9 w-basalt-9 shrink-0 overflow-hidden rounded-basalt-full",
+				"basalt-media-frame relative flex h-basalt-9 w-basalt-9 shrink-0 overflow-hidden rounded-basalt-full",
 				className,
 			)}
 			{...props}

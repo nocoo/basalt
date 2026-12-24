@@ -84,9 +84,10 @@ export type SwitchItemProps = Omit<
 const SwitchRoot = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, SwitchProps>(
 	({ className, size = "md", ...props }, ref) => (
 		<SwitchPrimitives.Root
+			data-size={size}
 			className={cn(
 				BASALT_UI_CLASS,
-				"peer inline-flex shrink-0 cursor-pointer items-center rounded-basalt-full border-2 border-transparent transition-colors basalt-motion data-[state=unchecked]:bg-basalt-well data-[state=unchecked]:shadow-basalt-well data-[state=unchecked]:hover:bg-basalt-input data-[state=checked]:bg-basalt-primary data-[state=checked]:shadow-basalt-solid data-[state=checked]:hover:bg-basalt-primary-hover disabled:cursor-not-allowed disabled:opacity-50",
+				"basalt-switch basalt-touch-target peer inline-flex shrink-0 cursor-pointer items-center rounded-basalt-full border-2 border-transparent transition-colors basalt-motion data-[state=unchecked]:bg-basalt-well data-[state=unchecked]:shadow-basalt-well data-[state=unchecked]:hover:bg-basalt-input data-[state=checked]:bg-basalt-primary data-[state=checked]:shadow-basalt-solid data-[state=checked]:hover:bg-basalt-primary-hover disabled:cursor-not-allowed disabled:opacity-50",
 				FOCUS_RING,
 				size === "sm" ? "h-basalt-4 w-basalt-7" : "h-basalt-4_5 w-basalt-8",
 				className,
@@ -96,7 +97,7 @@ const SwitchRoot = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Roo
 		>
 			<SwitchPrimitives.Thumb
 				className={cn(
-					"pointer-events-none block rounded-basalt-full bg-basalt-on-solid shadow-basalt-knob transition-transform basalt-motion data-[state=unchecked]:translate-x-0 active:scale-95",
+					"basalt-switch-thumb pointer-events-none block rounded-basalt-full bg-basalt-on-solid shadow-basalt-knob data-[state=unchecked]:translate-x-0",
 					size === "sm"
 						? "h-basalt-3 w-basalt-3 data-[state=checked]:translate-x-basalt-3"
 						: "h-basalt-3_5 w-basalt-3_5 data-[state=checked]:translate-x-basalt-3_5",

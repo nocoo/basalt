@@ -277,13 +277,18 @@ describe("Switch", () => {
 		const root = screen.getByRole("switch", { name: "Alerts" });
 		expect(root.className).toContain("h-basalt-4_5");
 		expect(root.className).toContain("w-basalt-8");
+		expect(root.className).toContain("basalt-switch");
+		expect(root.className).toContain("basalt-touch-target");
+		expect(root).toHaveAttribute("data-size", "md");
 		expect(root.className).toContain("data-[state=unchecked]:bg-basalt-well");
 		expect(root.className).toContain("data-[state=unchecked]:shadow-basalt-well");
+		expect(root.querySelector("span")?.className).toContain("basalt-switch-thumb");
 		expect(root.querySelector("span")?.className).toContain("h-basalt-3_5");
 		expect(root.querySelector("span")?.className).toContain("w-basalt-3_5");
 		expect(root.querySelector("span")?.className).toContain("shadow-basalt-knob");
 		rerender(<Switch aria-label="Alerts" size="sm" />);
 		const compact = screen.getByRole("switch", { name: "Alerts" });
+		expect(compact).toHaveAttribute("data-size", "sm");
 		expect(compact.className).toContain("h-basalt-4");
 		expect(compact.className).toContain("w-basalt-7");
 		expect(compact.querySelector("span")?.className).toContain("h-basalt-3");

@@ -79,7 +79,7 @@ export function FilterChip({
 		<span
 			className={cn(
 				BASALT_UI_CLASS,
-				"inline-flex max-w-full items-center rounded-basalt-full border border-basalt-border bg-basalt-selected basalt-inline basalt-capsule",
+				"inline-flex max-w-full items-center rounded-basalt-full border border-basalt-border basalt-hairline-border bg-basalt-selected basalt-inline basalt-capsule",
 				className,
 			)}
 		>
@@ -93,7 +93,7 @@ export function FilterChip({
 				disabled={disabled}
 				aria-label={removeLabel ?? `Remove ${label}`}
 				onClick={onRemove}
-				className="basalt-focus basalt-focus-inset inline-flex size-basalt-4 shrink-0 items-center justify-center rounded-basalt-full text-current opacity-70 transition-colors basalt-motion hover:bg-basalt-hover hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
+				className="basalt-touch-target basalt-focus basalt-focus-inset inline-flex size-basalt-4 shrink-0 items-center justify-center rounded-basalt-full text-current opacity-70 transition-colors basalt-motion hover:bg-basalt-hover hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
 			>
 				<X className="size-basalt-icon-sm" aria-hidden="true" />
 			</button>

@@ -36,11 +36,23 @@
 	--basalt-border-width: 0.0625rem;
 	--basalt-on-solid: 0 0% 100%;
 	--basalt-backdrop: 0 0% 0%;
+	--basalt-motion-press: 90ms;
 	--basalt-motion-fast: 120ms;
 	--basalt-motion-loader: 800ms;
 	--basalt-motion-normal: 180ms;
 	--basalt-motion-slow: 280ms;
 	--basalt-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--basalt-motion-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+	--basalt-floating-offset: 0.25rem;
+	--basalt-scroll-fade: 1.5rem;
+	--basalt-switch-stretch-sm: 0.9375rem;
+	--basalt-switch-shift-sm: 0.5625rem;
+	--basalt-switch-stretch-md: 1.125rem;
+	--basalt-switch-shift-md: 0.625rem;
+	--basalt-icon-stroke-sm: 1.85;
+	--basalt-icon-stroke-md: 1.65;
+	--basalt-icon-stroke-lg: 1.5;
+	--basalt-icon-stroke-display: 1.25;
 
 	--basalt-line-compact: 1rem;
 	--basalt-line-body: 1.25rem;
@@ -196,6 +208,8 @@
 	--basalt-danger-solid: 0 72% 49%;
 	--basalt-danger-solid-foreground: 0 0% 100%;
 	--basalt-border: 0 0% 89%;
+	--basalt-hairline: hsl(var(--basalt-foreground) / 0.08);
+	--basalt-hairline-strong: hsl(var(--basalt-foreground) / 0.14);
 	--basalt-scrollbar-thumb: 0 0% 52%;
 	--basalt-input: 0 0% 86%;
 	--basalt-ring: var(--basalt-primary);
@@ -212,7 +226,7 @@
 	--basalt-hover-weight: 4%;
 	--basalt-hover: hsl(var(--basalt-foreground) / var(--basalt-hover-weight));
 	--basalt-selected: 0 0% 10% / 0.055;
-	--basalt-selected-edge: inset 0 0 0 1px hsl(0 0% 10% / 0.06);
+	--basalt-selected-edge: inset 0 0 0 var(--basalt-border-width) var(--basalt-hairline);
 	--basalt-selected-foreground: var(--basalt-foreground);
 	--basalt-primary-hover: color-mix(
 		in srgb,
@@ -234,8 +248,8 @@
 	--basalt-sheet-duration-enter: 350ms;
 	--basalt-sheet-duration-exit: 250ms;
 	--basalt-scrim: 0 0% 0% / 0.28;
-	--basalt-floating-duration-enter: 200ms;
-	--basalt-floating-duration-exit: 150ms;
+	--basalt-floating-duration-enter: 180ms;
+	--basalt-floating-duration-exit: 130ms;
 	--basalt-font-sans:
 		"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
 		"Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -244,13 +258,16 @@
 		"JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
 	--basalt-font-features: "cv02", "cv03", "cv04", "cv11";
 	--basalt-icon-stroke: 1.5;
-	--basalt-shadow-control: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+	--basalt-shadow-control: inset 0 1px 0 0 rgb(255 255 255 / 0.8), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+	--basalt-shadow-kbd:
+		inset 0 1px 0 0 rgb(255 255 255 / 0.85), inset 0 -1.5px 0 0 var(--basalt-hairline-strong),
+		0 1px 1.5px 0 rgb(0 0 0 / 0.06);
 	--basalt-shadow-solid:
 		inset 0 1px 0 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 0 rgb(0 0 0 / 0.12),
 		0 1px 2px 0 rgb(0 0 0 / 0.12);
 	--basalt-shadow-card:
-		inset 0 -1px 0 0 rgb(0 0 0 / 0.03), 0 1px 2px 0 rgb(0 0 0 / 0.04),
-		0 4px 12px -6px rgb(0 0 0 / 0.06);
+		inset 0 1px 0 0 rgb(255 255 255 / 0.75), inset 0 -1px 0 0 rgb(0 0 0 / 0.03),
+		0 1px 2px 0 rgb(0 0 0 / 0.04), 0 4px 12px -6px rgb(0 0 0 / 0.06);
 	--basalt-shadow-card-foot: inset 0 -1px 0 0 rgb(0 0 0 / 0.03);
 	--basalt-shadow-floating: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 12px 28px -8px rgb(0 0 0 / 0.12);
 	--basalt-shadow-modal: 0 8px 24px -6px rgb(0 0 0 / 0.1), 0 24px 60px -18px rgb(0 0 0 / 0.26);
@@ -372,10 +389,15 @@
 	--basalt-danger-solid: 0 72% 51%;
 	--basalt-danger-solid-foreground: 0 0% 100%;
 	--basalt-border: 0 0% 19%;
+	--basalt-hairline: hsl(var(--basalt-foreground) / 0.12);
+	--basalt-hairline-strong: hsl(var(--basalt-foreground) / 0.18);
 	--basalt-scrollbar-thumb: 0 0% 46%;
 	--basalt-input: 0 0% 22%;
 	--basalt-ring: var(--basalt-link);
 	--basalt-shadow-control: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.32);
+	--basalt-shadow-kbd:
+		inset 0 1px 0 0 rgb(255 255 255 / 0.1), inset 0 -1.5px 0 0 rgb(0 0 0 / 0.45),
+		0 1px 2px 0 rgb(0 0 0 / 0.35);
 	--basalt-shadow-solid: inset 0 1px 0 0 rgb(255 255 255 / 0.18), 0 1px 2px 0 rgb(0 0 0 / 0.4);
 	--basalt-shadow-card:
 		inset 0 1px 0 0 rgb(255 255 255 / 0.06), inset 0 -1px 0 0 rgb(0 0 0 / 0.28),
@@ -419,7 +441,9 @@
 	--basalt-hover-weight: 6%;
 	--basalt-hover: hsl(var(--basalt-foreground) / var(--basalt-hover-weight));
 	--basalt-selected: 0 0% 22%;
-	--basalt-selected-edge: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+	--basalt-selected-edge:
+		inset 0 1px 0 0 rgb(255 255 255 / 0.06),
+		inset 0 0 0 var(--basalt-border-width) var(--basalt-hairline);
 	--basalt-selected-foreground: var(--basalt-foreground);
 	--basalt-primary-hover: color-mix(
 		in srgb,
@@ -1623,7 +1647,100 @@
 	}
 
 	.basalt-floating {
+		--basalt-floating-x: 0px;
+		--basalt-floating-y: 0px;
 		transform-origin: var(--radix-popper-transform-origin, center);
+	}
+	.basalt-floating[data-side="bottom"] {
+		--basalt-floating-y: calc(-1 * var(--basalt-floating-offset));
+	}
+	.basalt-floating[data-side="top"] {
+		--basalt-floating-y: var(--basalt-floating-offset);
+	}
+	.basalt-floating[data-side="right"] {
+		--basalt-floating-x: calc(-1 * var(--basalt-floating-offset));
+	}
+	.basalt-floating[data-side="left"] {
+		--basalt-floating-x: var(--basalt-floating-offset);
+	}
+
+	:where(.basalt-media-frame) {
+		position: relative;
+	}
+	.basalt-media-frame::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		corner-shape: inherit;
+		box-shadow: inset 0 0 0 var(--basalt-border-width) var(--basalt-hairline);
+		pointer-events: none;
+	}
+	.basalt-hairline-border {
+		border-color: var(--basalt-hairline-strong);
+	}
+
+	:where(.basalt-touch-target) {
+		position: relative;
+	}
+	@media (pointer: coarse) {
+		.basalt-touch-target::before {
+			content: "";
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			min-inline-size: var(--basalt-size-touch);
+			min-block-size: var(--basalt-size-touch);
+			inline-size: 100%;
+			block-size: 100%;
+		}
+	}
+
+	.basalt-switch-thumb {
+		transition:
+			transform var(--basalt-motion-normal) var(--basalt-motion-spring),
+			width var(--basalt-motion-press) var(--basalt-motion-ease);
+	}
+	.basalt-switch:active:not(:disabled) .basalt-switch-thumb {
+		width: var(--basalt-switch-stretch-md);
+	}
+	.basalt-switch[data-size="sm"]:active:not(:disabled) .basalt-switch-thumb {
+		width: var(--basalt-switch-stretch-sm);
+	}
+	.basalt-switch:active:not(:disabled)[data-state="checked"] .basalt-switch-thumb {
+		transform: translateX(var(--basalt-switch-shift-md));
+	}
+	.basalt-switch[data-size="sm"]:active:not(:disabled)[data-state="checked"] .basalt-switch-thumb {
+		transform: translateX(var(--basalt-switch-shift-sm));
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.basalt-switch-thumb {
+			transition: none;
+		}
+		.basalt-switch:active:not(:disabled) .basalt-switch-thumb,
+		.basalt-switch[data-size="sm"]:active:not(:disabled) .basalt-switch-thumb {
+			width: revert;
+		}
+		.basalt-switch:active:not(:disabled)[data-state="checked"] .basalt-switch-thumb,
+		.basalt-switch[data-size="sm"]:active:not(:disabled)[data-state="checked"]
+			.basalt-switch-thumb {
+			transform: revert;
+		}
+	}
+
+	@supports (animation-timeline: scroll()) {
+		.basalt-scroll-fade-x {
+			mask-image: linear-gradient(
+				to right,
+				transparent,
+				#000 var(--basalt-fade-start),
+				#000 calc(100% - var(--basalt-fade-end)),
+				transparent
+			);
+			animation: basalt-scroll-fade-x linear both;
+			animation-timeline: scroll(x self);
+		}
 	}
 
 	.basalt-floating:is(
@@ -1730,14 +1847,44 @@
 	}
 }
 
+@property --basalt-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --basalt-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@keyframes basalt-scroll-fade-x {
+	0% {
+		--basalt-fade-start: 0px;
+		--basalt-fade-end: var(--basalt-scroll-fade);
+	}
+	6%,
+	94% {
+		--basalt-fade-start: var(--basalt-scroll-fade);
+		--basalt-fade-end: var(--basalt-scroll-fade);
+	}
+	100% {
+		--basalt-fade-start: var(--basalt-scroll-fade);
+		--basalt-fade-end: 0px;
+	}
+}
+
 @keyframes basalt-floating-in {
 	from {
 		opacity: 0;
-		scale: 0.95;
+		scale: 0.96;
+		translate: var(--basalt-floating-x, 0px) var(--basalt-floating-y, 0px);
 	}
 	to {
 		opacity: 1;
 		scale: 1;
+		translate: 0 0;
 	}
 }
 
@@ -1745,10 +1892,12 @@
 	from {
 		opacity: 1;
 		scale: 1;
+		translate: 0 0;
 	}
 	to {
 		opacity: 0;
-		scale: 0.95;
+		scale: 0.96;
+		translate: var(--basalt-floating-x, 0px) var(--basalt-floating-y, 0px);
 	}
 }
 

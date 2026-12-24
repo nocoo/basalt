@@ -74,12 +74,12 @@ describe("Button", () => {
 		const { rerender } = render(<Button>Save</Button>);
 		expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
 			"shadow-basalt-solid",
-			"active:translate-y-px",
+			"active:scale-[0.975]",
 		);
 		rerender(<Button variant="destructive">Delete</Button>);
 		expect(screen.getByRole("button", { name: "Delete" })).toHaveClass(
 			"shadow-basalt-solid",
-			"active:translate-y-px",
+			"active:scale-[0.975]",
 		);
 		rerender(<Button variant="secondary">Cancel</Button>);
 		expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass(
@@ -87,10 +87,16 @@ describe("Button", () => {
 			"border-basalt-border",
 			"bg-basalt-control",
 			"shadow-basalt-control",
+			"active:scale-[0.975]",
 		);
 		rerender(<Button variant="outline">Cancel</Button>);
 		const outline = screen.getByRole("button", { name: "Cancel" });
-		expect(outline).toHaveClass("border", "border-basalt-border", "bg-transparent");
+		expect(outline).toHaveClass(
+			"border",
+			"border-basalt-border",
+			"bg-transparent",
+			"active:scale-[0.975]",
+		);
 		expect(outline).not.toHaveClass("bg-basalt-control", "shadow-basalt-control");
 	});
 

@@ -60,6 +60,9 @@
 	font-family: var(--basalt-font-display);
 	color: var(--basalt-scene-ink);
 }
+.landing :where(h1, h2) {
+	text-wrap: balance;
+}
 .landing :where(h2) {
 	font-size: clamp(2rem, 1rem + 2.5vw, 3.25rem);
 	font-weight: 500;
@@ -368,6 +371,7 @@
 	color: var(--basalt-scene-ink-soft);
 	font-size: clamp(1rem, 0.875rem + 0.3vw, 1.125rem);
 	line-height: 1.65;
+	text-wrap: pretty;
 	text-shadow: 0 0.0625rem 1rem var(--basalt-scene-shade-45);
 }
 .landing-hero-actions {
@@ -624,6 +628,7 @@
 	font-weight: 500;
 	line-height: 1.42;
 	letter-spacing: -0.02em;
+	text-wrap: pretty;
 }
 .landing-fade {
 	color: var(--basalt-scene-ink-faint);
@@ -719,6 +724,7 @@
 	color: var(--basalt-scene-ink-muted);
 	font-size: var(--basalt-text-sm);
 	line-height: 1.7;
+	text-wrap: pretty;
 }
 
 /* Templates showcase */

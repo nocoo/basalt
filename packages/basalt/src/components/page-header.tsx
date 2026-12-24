@@ -55,14 +55,14 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
 						<h1
 							id={titleId}
 							className={cn(
-								"font-basalt-display font-semibold leading-basalt-tight text-basalt-foreground [overflow-wrap:anywhere]",
+								"font-basalt-display font-semibold leading-basalt-tight text-balance text-basalt-foreground [overflow-wrap:anywhere]",
 								size === "md" ? "text-basalt-xl" : "text-basalt-3xl",
 							)}
 						>
 							{title}
 						</h1>
 						{description ? (
-							<p className="max-w-[65ch] text-basalt-base leading-basalt-relaxed text-basalt-muted-foreground [overflow-wrap:anywhere]">
+							<p className="max-w-[65ch] text-basalt-base leading-basalt-relaxed text-pretty text-basalt-muted-foreground [overflow-wrap:anywhere]">
 								{description}
 							</p>
 						) : null}

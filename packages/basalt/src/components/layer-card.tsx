@@ -188,7 +188,10 @@ const LayerCardTitle = forwardRef<HTMLHeadingElement, LayerCardTitleProps>(
 			<Component
 				ref={ref}
 				data-slot="card-title"
-				className={cn("min-w-0 text-basalt-lg font-semibold text-basalt-foreground", className)}
+				className={cn(
+					"min-w-0 text-basalt-lg font-semibold text-balance text-basalt-foreground",
+					className,
+				)}
 				{...props}
 			/>
 		);
@@ -201,7 +204,7 @@ const LayerCardDescription = forwardRef<HTMLParagraphElement, LayerCardDescripti
 		<p
 			ref={ref}
 			data-slot="card-description"
-			className={cn("min-w-0 text-basalt-sm text-basalt-muted-foreground", className)}
+			className={cn("min-w-0 text-basalt-sm text-pretty text-basalt-muted-foreground", className)}
 			{...props}
 		/>
 	),

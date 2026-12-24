@@ -130,7 +130,7 @@ export default function PalettePage() {
 								>
 									<span
 										data-accent-swatch={color.id}
-										className="block h-16 rounded-basalt-sm sm:h-20"
+										className="basalt-media-frame block h-16 rounded-basalt-sm sm:h-20"
 										style={{ background: `hsl(var(${color.token}))` }}
 									/>
 									<span className="mt-basalt-card-sm flex items-center justify-between gap-basalt-space-sm px-basalt-space-xs text-basalt-sm font-medium text-basalt-foreground">
@@ -189,7 +189,7 @@ export default function PalettePage() {
 						{CHART_COLORS.map((color, index) => (
 							<div key={color} className="min-w-0 space-y-basalt-card-sm">
 								<div
-									className="h-12 rounded-basalt-md"
+									className="basalt-media-frame h-12 rounded-basalt-md"
 									style={{ background: color }}
 									data-chart-swatch={index}
 								/>
