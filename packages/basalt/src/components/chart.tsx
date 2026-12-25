@@ -63,6 +63,34 @@ export function ChartFrame({
 					accessibilityLayer,
 				})
 			: children;
+	if (!hasSummary && !hasAlternative) {
+		if (hasLegend) {
+			return (
+				<figure
+					role="group"
+					aria-label={ariaLabel}
+					data-testid="chart-shell"
+					className={cn("m-0 flex min-h-0 min-w-0 flex-col p-0", resolvedSize, className)}
+				>
+					<div className="w-full min-h-0 min-w-0 flex-1 overflow-hidden basalt-chart">
+						{plotChildren}
+					</div>
+					{legend}
+				</figure>
+			);
+		}
+		return (
+			<figure
+				role="group"
+				aria-label={ariaLabel}
+				className={cn("m-0 flex min-h-0 min-w-0 flex-col p-0", resolvedSize, className)}
+			>
+				<div className="w-full min-h-0 min-w-0 flex-1 overflow-hidden basalt-chart">
+					{plotChildren}
+				</div>
+			</figure>
+		);
+	}
 	const plot = (
 		<div
 			className={cn(
@@ -85,19 +113,12 @@ export function ChartFrame({
 	) : (
 		plot
 	);
-	if (!hasSummary && !hasAlternative) {
-		return (
-			<figure role="group" aria-label={ariaLabel} className="m-0 flex min-h-0 min-w-0 flex-col p-0">
-				{framed}
-			</figure>
-		);
-	}
 	return (
 		<figure
 			role="group"
 			aria-label={ariaLabel}
 			aria-describedby={hasSummary ? summaryId : undefined}
-			className="relative m-0 flex min-h-0 min-w-0 flex-col gap-basalt-space-lg p-0"
+			className="relative m-0 flex w-full min-h-0 min-w-0 flex-col gap-basalt-space-lg p-0"
 		>
 			{hasSummary ? (
 				<div id={summaryId} className="text-basalt-sm text-basalt-muted-foreground">

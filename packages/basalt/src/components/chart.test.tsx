@@ -119,18 +119,31 @@ describe("ChartFrame", () => {
 
 	it("supports plain plot and data alternative without summary", () => {
 		const { rerender } = render(
-			<ChartFrame ariaLabel="Plain" className="custom" size="h-24 w-48">
+			<ChartFrame ariaLabel="Plain" className="custom flex-1" size="h-24 w-48">
 				<div>Plot</div>
 			</ChartFrame>,
 		);
 		const plain = screen.getByRole("group", { name: "Plain" });
-		expect(plain).toHaveClass("m-0", "flex", "min-h-0", "min-w-0", "flex-col", "p-0");
-		expect(plain).not.toHaveClass("contents");
-		expect(screen.getByText("Plot").parentElement).toHaveClass(
+		expect(plain).toHaveClass(
+			"m-0",
+			"flex",
+			"min-h-0",
+			"min-w-0",
+			"flex-col",
+			"p-0",
 			"custom",
+			"flex-1",
 			"h-24",
 			"w-48",
+		);
+		expect(plain).not.toHaveClass("contents");
+		expect(screen.getByText("Plot").parentElement).toHaveClass(
+			"w-full",
+			"min-h-0",
+			"min-w-0",
+			"flex-1",
 			"overflow-hidden",
+			"basalt-chart",
 		);
 		rerender(
 			<ChartFrame ariaLabel="Alternative" dataAlternative="Table follows">
@@ -148,7 +161,10 @@ describe("ChartFrame", () => {
 				<div>Plot</div>
 			</ChartFrame>,
 		);
-		expect(screen.getByText("Plot").parentElement).toHaveClass("h-basalt-56", "w-full");
+		expect(screen.getByRole("group", { name: "Default size" })).toHaveClass(
+			"h-basalt-56",
+			"w-full",
+		);
 
 		for (const key of ["sm", "md", "lg"] as const) {
 			rerender(
@@ -156,7 +172,7 @@ describe("ChartFrame", () => {
 					<div>Plot</div>
 				</ChartFrame>,
 			);
-			expect(screen.getByText("Plot").parentElement).toHaveClass(
+			expect(screen.getByRole("group", { name: `Size ${key}` })).toHaveClass(
 				...CHART_FRAME_SIZES[key].split(" "),
 			);
 		}
