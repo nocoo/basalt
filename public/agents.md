@@ -15,8 +15,8 @@ Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basa
 - **Matte layered surfaces (L0–L3)**: Step surface luminance via `--basalt-background` (L0), `ContentIsland` (L1), `LayerCard` (L2), and `LayerCard.Well` / recessed wells (L1/L3). Never use glassmorphism or `backdrop-blur`.
 - **Role-based spacing**: Control internals use `2/4/6/8px` (`--basalt-space-xs`..`lg`); cards and layout boundaries use `12/16/24/32px` (`--basalt-space-card-*` / `--basalt-space-layout-*`). Never enlarge control tokens.
 - **CSS contracts**: Use Tailwind v4 (`@import "@nocoo/basalt/styles"; @import "tailwindcss";`) or standalone CSS (`import "@nocoo/basalt/styles/standalone";`). Optional self-hosted fonts: `@nocoo/basalt/fonts.css`.
-- **Next.js App Router**: Keep interactive Basalt components in `"use client"` modules and adapt framework routing with `LinkProvider`.
-- **Notifications**: Mount one global `<Toaster />` at the application root (without an `id`) and trigger notifications via `toast()`.
+- **Next.js App Router & client routers**: Keep interactive Basalt components in `"use client"` modules and wrap the root with `LinkProvider` when using a client router.
+- **Notifications**: Mount one global `<Toaster />` at the application root (without an `id`) and trigger notifications via `toast(message)` or `toast.success(...)`.
 
 ## Components (82)
 

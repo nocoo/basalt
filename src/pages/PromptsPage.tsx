@@ -12,9 +12,10 @@ import {
 	TableHeader,
 	TableRow,
 } from "@nocoo/basalt/components/table";
+import { Textarea } from "@nocoo/basalt/components/textarea";
 import { toast } from "@nocoo/basalt/components/toast";
 import { Check, Copy, ExternalLink, Terminal, X } from "lucide-react";
-import { useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { ShowcasePage } from "@/components/ShowcasePage";
 import { useClipboardFeedback } from "@/hooks/useClipboardFeedback";
 import { renderAgentsMd } from "@/lib/site";
@@ -22,6 +23,7 @@ import {
 	AGENT_PROMPTS,
 	AGENT_TRIAGE_RULES,
 	BARE_CONTROL_REPLACEMENTS,
+	type ComponentImportTarget,
 	CSS_PRUNING_CHECKS,
 	DESIGN_CONTRACT_ZONES,
 	type DesignContractZone,
@@ -30,28 +32,35 @@ import {
 	UNIVERSAL_ROUTER_PROMPT,
 } from "@/models/agent-prompts";
 
+interface ManualCopyPayload {
+	title: string;
+	text: string;
+}
+
 interface CopyActionButtonProps {
 	text: string;
 	label: string;
 	copiedLabel?: string;
+	context?: string;
 	toastMessage: string;
 	variant?: "default" | "outline" | "secondary" | "ghost";
 	size?: "sm" | "md" | "lg";
-	ariaLabel?: string;
+	onCopyError?: (payload: ManualCopyPayload) => void;
 }
 
 function CopyActionButton({
 	text,
 	label,
 	copiedLabel = "Copied",
+	context,
 	toastMessage,
 	variant = "outline",
 	size = "sm",
-	ariaLabel,
+	onCopyError,
 }: CopyActionButtonProps) {
 	const { copied, announcement, copy } = useClipboardFeedback({
 		copiedAnnouncement: toastMessage,
-		errorAnnouncement: "Failed to copy prompt to clipboard",
+		errorAnnouncement: "Failed to copy prompt to clipboard. Select and copy manually below.",
 	});
 
 	async function handleCopy() {
@@ -59,9 +68,13 @@ function CopyActionButton({
 		if (ok) {
 			toast.success(toastMessage);
 		} else {
-			toast.danger("Could not access clipboard. Select and copy the prompt manually.");
+			onCopyError?.({ title: context ? `${label} — ${context}` : label, text });
+			toast.danger("Could not access clipboard. Select and copy the text manually.");
 		}
 	}
+
+	const activeLabel = copied ? copiedLabel : label;
+	const ariaLabel = context ? `${activeLabel} — ${context}` : undefined;
 
 	return (
 		<>
@@ -73,13 +86,79 @@ function CopyActionButton({
 				onClick={handleCopy}
 			>
 				{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-				<span>{copied ? copiedLabel : label}</span>
+				<span>{activeLabel}</span>
 			</Button>
 			<span role="status" aria-live="polite" className="sr-only">
 				{announcement}
 			</span>
 		</>
 	);
+}
+
+function ManualCopyFallback({
+	payload,
+	onDismiss,
+}: {
+	payload: ManualCopyPayload;
+	onDismiss: () => void;
+}) {
+	return (
+		<LayerCard.Well
+			role="region"
+			aria-label={`Manual copy fallback — ${payload.title}`}
+			className="space-y-basalt-space-lg border-t border-basalt-border"
+		>
+			<div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
+				<span className="text-basalt-xs font-medium text-basalt-foreground">
+					Clipboard blocked — select all and copy manually ({payload.title})
+				</span>
+				<Button
+					type="button"
+					variant="ghost"
+					size="sm"
+					aria-label={`Dismiss — ${payload.title} manual copy`}
+					onClick={onDismiss}
+				>
+					<X aria-hidden="true" />
+					<span>Dismiss</span>
+				</Button>
+			</div>
+			<Textarea
+				readOnly
+				rows={6}
+				value={payload.text}
+				aria-label={`Selectable text — ${payload.title}`}
+				className="w-full font-basalt-mono text-basalt-xs"
+				onFocus={(event) => event.currentTarget.select()}
+			/>
+		</LayerCard.Well>
+	);
+}
+
+function InlineCodeText({ text }: { text: string }) {
+	const parts = text.split(/(`[^`]+`)/g);
+	return (
+		<>
+			{parts.map((part, index) => {
+				if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+					return <Code key={`${index}-${part}`}>{part.slice(1, -1)}</Code>;
+				}
+				return <Fragment key={`${index}-${part}`}>{part}</Fragment>;
+			})}
+		</>
+	);
+}
+
+function groupImportTargets(
+	targets: readonly ComponentImportTarget[],
+): readonly { importPath: string; symbols: readonly string[] }[] {
+	const grouped = new Map<string, string[]>();
+	for (const target of targets) {
+		const list = grouped.get(target.importPath) ?? [];
+		list.push(target.symbol);
+		grouped.set(target.importPath, list);
+	}
+	return [...grouped.entries()].map(([importPath, symbols]) => ({ importPath, symbols }));
 }
 
 function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "good" | "bad" }) {
@@ -99,10 +178,10 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 			);
 		}
 		return (
-			<div className="rounded-basalt-xl border border-dashed border-basalt-danger bg-basalt-background p-basalt-card-sm">
+			<div className="space-y-basalt-space-sm rounded-basalt-xl border border-dashed border-basalt-danger bg-basalt-background p-basalt-card-sm">
 				<div className="flex items-center justify-between gap-basalt-space-lg">
 					<span className="text-basalt-xs text-basalt-danger">
-						Raw rounded-2xl + inner rounded-xl (pinched)
+						Schematic · Outer 16px + inset 12px + inner 16px (pinched; concentric is 4px)
 					</span>
 					<span className="rounded-basalt-xl border border-basalt-danger bg-basalt-danger-tint px-basalt-space-lg py-basalt-space-sm text-basalt-xs font-medium text-basalt-danger">
 						Mismatched
@@ -134,10 +213,10 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 			<div className="rounded-basalt-md border border-dashed border-basalt-danger bg-basalt-background p-basalt-card">
 				<div className="space-y-basalt-layout rounded-basalt-sm border border-dashed border-basalt-danger/70 bg-basalt-danger-tint p-basalt-card">
 					<div className="text-basalt-xs font-medium text-basalt-danger">
-						Double padding (16 + 16 = 32px) + stacked mt-4
+						Schematic · Double padding (16 + 16 = 32px)
 					</div>
-					<div className="text-basalt-xs text-basalt-danger">
-						Within-group == between-group (flat 16px == 16px)
+					<div className="mt-basalt-layout text-basalt-xs text-basalt-danger">
+						Flat 16px cadence + stacked margin (+16px)
 					</div>
 				</div>
 			</div>
@@ -159,9 +238,9 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 		}
 		return (
 			<div className="overflow-hidden border-s-2 border-basalt-danger bg-basalt-background p-0">
-				<div className="rounded-basalt-card border-y border-e border-dashed border-basalt-danger bg-basalt-well p-basalt-card-sm">
+				<div className="-ms-basalt-space-sm rounded-basalt-card border-y border-e border-dashed border-basalt-danger bg-basalt-well p-basalt-card-sm shadow-basalt-card">
 					<p className="text-basalt-xs font-medium text-basalt-danger">
-						Left border &amp; shadow sliced by overflow-hidden p-0
+						Schematic · Left border &amp; shadow clipped by overflow-hidden p-0
 					</p>
 					<p className="mt-basalt-space-sm text-basalt-xs text-basalt-muted-foreground">
 						+ redundant border / shadow-md / bg-white overrides
@@ -189,11 +268,23 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 		}
 		return (
 			<div className="space-y-basalt-space-sm rounded-basalt-md border border-dashed border-basalt-danger bg-basalt-background p-basalt-card-sm">
-				<div className="text-basalt-sm font-medium text-basalt-danger">
-					text-basalt-danger-solid as ink → 3.40:1 dark AA fail
+				<div className="flex flex-wrap items-center gap-basalt-space-lg">
+					<span
+						className="dark inline-flex items-center gap-basalt-space-sm rounded-basalt-sm border border-basalt-border bg-basalt-card px-basalt-space-lg py-basalt-space-sm text-basalt-xs text-basalt-muted-foreground"
+						aria-label="Dark L2 card swatch with solid fill chip"
+					>
+						<span
+							className="size-basalt-2_5 rounded-basalt-xs bg-basalt-danger-solid"
+							aria-hidden="true"
+						/>
+						<span>Dark L2 + solid ink = 3.40:1</span>
+					</span>
+					<span className="text-basalt-xs font-medium text-basalt-danger">
+						Schematic · AA fail (use text-basalt-danger)
+					</span>
 				</div>
 				<div className="text-basalt-xs text-basalt-danger">
-					Raw bg-slate-100 / text-red-500 / backdrop-blur glassmorphism
+					Also avoid raw bg-slate-100, bg-white, text-lime-500, and backdrop-blur glass
 				</div>
 			</div>
 		);
@@ -208,7 +299,11 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 					value="Clean Basalt Input"
 					className="min-w-0 flex-1"
 				/>
-				<Button type="button" size="sm">
+				<Button
+					type="button"
+					size="sm"
+					onClick={() => toast.info("Example preview — official Basalt Button")}
+				>
 					Save
 				</Button>
 			</LayerCard>
@@ -217,7 +312,7 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 	return (
 		<div className="flex flex-wrap items-center gap-basalt-space-lg rounded-basalt-md border border-dashed border-basalt-danger bg-basalt-background p-basalt-card-sm">
 			<span className="flex-1 rounded-basalt-sm border border-dashed border-basalt-danger bg-basalt-danger-tint px-basalt-space-lg py-basalt-space-sm font-basalt-mono text-basalt-xs text-basalt-danger">
-				{"<select className='h-10 border-gray-300 ...'>"}
+				{"Schematic · <select className='h-10 border-gray-300 ...'>"}
 			</span>
 			<span className="rounded-basalt-sm border border-basalt-danger bg-basalt-danger-tint px-basalt-space-lg py-basalt-space-sm font-basalt-mono text-basalt-xs text-basalt-danger">
 				{"<button>"}
@@ -227,6 +322,8 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 }
 
 function DesignZoneCard({ zone }: { zone: DesignContractZone }) {
+	const [manualCopy, setManualCopy] = useState<ManualCopyPayload | null>(null);
+
 	return (
 		<LayerCard id={`zone-${zone.id}`} className="scroll-mt-basalt-layout-lg">
 			<LayerCard.Header divided className="flex-wrap gap-basalt-space-lg">
@@ -235,24 +332,31 @@ function DesignZoneCard({ zone }: { zone: DesignContractZone }) {
 						<LayerCard.Title>{zone.title}</LayerCard.Title>
 						<Badge variant="outline">{zone.badge}</Badge>
 					</div>
-					<LayerCard.Description>{zone.ruleSummary}</LayerCard.Description>
+					<LayerCard.Description>
+						<InlineCodeText text={zone.ruleSummary} />
+					</LayerCard.Description>
 				</div>
 				<div className="flex shrink-0 flex-wrap items-center gap-basalt-space-lg">
 					<CopyActionButton
-						text={zone.auditCommand}
+						text={zone.auditScript}
 						label="Copy rg scan"
+						context={zone.title}
 						toastMessage={`Copied ${zone.title} rg scan`}
 						variant="ghost"
-						ariaLabel={`Copy rg scan for ${zone.title}`}
+						onCopyError={setManualCopy}
 					/>
 					<CopyActionButton
 						text={zone.fixPrompt}
 						label="Copy fix prompt"
+						context={zone.title}
 						toastMessage={`Copied ${zone.title} fix prompt`}
-						ariaLabel={`Copy fix prompt for ${zone.title}`}
+						onCopyError={setManualCopy}
 					/>
 				</div>
 			</LayerCard.Header>
+			{manualCopy && (
+				<ManualCopyFallback payload={manualCopy} onDismiss={() => setManualCopy(null)} />
+			)}
 			<LayerCard.Body className="grid grid-cols-1 gap-basalt-layout @[52rem]/island:grid-cols-2">
 				<div className="flex flex-col gap-basalt-card-sm rounded-basalt-md border border-basalt-tag-success-border bg-basalt-success-tint p-basalt-card">
 					<div className="flex items-center gap-basalt-space-lg">
@@ -272,7 +376,9 @@ function DesignZoneCard({ zone }: { zone: DesignContractZone }) {
 									className="mt-basalt-space-sm size-basalt-icon-sm shrink-0 text-basalt-success"
 									aria-hidden="true"
 								/>
-								<span>{point}</span>
+								<span>
+									<InlineCodeText text={point} />
+								</span>
 							</li>
 						))}
 					</ul>
@@ -299,7 +405,9 @@ function DesignZoneCard({ zone }: { zone: DesignContractZone }) {
 									className="mt-basalt-space-sm size-basalt-icon-sm shrink-0 text-basalt-danger"
 									aria-hidden="true"
 								/>
-								<span>{point}</span>
+								<span>
+									<InlineCodeText text={point} />
+								</span>
 							</li>
 						))}
 					</ul>
@@ -335,6 +443,7 @@ function PromptBlockCard({
 	content,
 	primaryAction = false,
 }: PromptBlockCardProps) {
+	const [manualCopy, setManualCopy] = useState<ManualCopyPayload | null>(null);
 	const lineCount = content.split("\n").length;
 
 	return (
@@ -365,12 +474,16 @@ function PromptBlockCard({
 						<CopyActionButton
 							text={content}
 							label="Copy prompt"
+							context={title}
 							toastMessage={`Copied ${title} prompt`}
 							variant={primaryAction ? "default" : "outline"}
-							ariaLabel={`Copy ${title} prompt`}
+							onCopyError={setManualCopy}
 						/>
 					</div>
 				</LayerCard.Header>
+				{manualCopy && (
+					<ManualCopyFallback payload={manualCopy} onDismiss={() => setManualCopy(null)} />
+				)}
 				<LayerCard.Body className="space-y-basalt-card-sm">
 					<ul className="grid grid-cols-1 gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground sm:grid-cols-2">
 						{highlights.map((item) => (
@@ -398,6 +511,7 @@ function PromptBlockCard({
 }
 
 export default function PromptsPage() {
+	const [pageManualCopy, setPageManualCopy] = useState<ManualCopyPayload | null>(null);
 	const agentsMd = useMemo(() => renderAgentsMd(), []);
 	const allPromptsMd = useMemo(() => renderPromptsMd(), []);
 
@@ -433,7 +547,7 @@ export default function PromptsPage() {
 				title: "AGENTS.md Rules Snippet",
 				badge: "Always-on rules",
 				summary:
-					"Drop-in <!-- basalt:start --> block with retrieval-over-memory rules, design invariants, and the live component & template index.",
+					"Drop-in `<!-- basalt:start -->` block synced with `/agents.md` containing retrieval-over-memory rules, design invariants, and the live component & template index.",
 				content: agentsMd,
 			},
 		],
@@ -443,21 +557,23 @@ export default function PromptsPage() {
 	return (
 		<ShowcasePage
 			title="Agent Prompts"
-			description="Copy one short prompt at the top and let your coding agent self-triage—or inspect the Do / Don't design zones and individual prompts below. Byte-identical to /prompts.md, /agents.md, and node_modules/@nocoo/basalt/ai/PROMPTS.md."
+			description="Copy one short prompt at the top and let your coding agent self-triage—or inspect the Do / Don't design zones and individual prompts below. Auto-triage and all three tracks are byte-identical to /prompts.md and node_modules/@nocoo/basalt/ai/PROMPTS.md; the AGENTS.md snippet mirrors /agents.md."
 			actions={
 				<>
 					<CopyActionButton
 						text={UNIVERSAL_ROUTER_PROMPT}
 						label="Copy agent prompt"
+						context="header"
 						toastMessage="Copied universal agent prompt"
 						variant="default"
-						ariaLabel="Copy universal agent prompt from header"
+						onCopyError={setPageManualCopy}
 					/>
 					<CopyActionButton
 						text={allPromptsMd}
 						label="Copy prompts.md"
 						toastMessage="Copied all prompts (prompts.md)"
 						variant="outline"
+						onCopyError={setPageManualCopy}
 					/>
 					<LinkButton
 						href="/prompts.md"
@@ -480,19 +596,24 @@ export default function PromptsPage() {
 							<Badge variant="outline">Auto-triage</Badge>
 						</div>
 						<LayerCard.Description>
-							Skip reading the page—paste this prompt into your coding agent. It fetches /prompts.md
-							(or ai/PROMPTS.md), detects your repository state, and runs only the matching track.
+							Skip reading the page—paste this prompt into your coding agent. It reads local
+							ai/PROMPTS.md (or fetches /prompts.md), detects your repository state, and runs only
+							the matching track.
 						</LayerCard.Description>
 					</div>
 					<CopyActionButton
 						text={UNIVERSAL_ROUTER_PROMPT}
 						label="Copy agent prompt"
+						context="universal auto-triage"
 						toastMessage="Copied universal agent prompt"
 						variant="default"
 						size="md"
-						ariaLabel="Copy universal agent prompt"
+						onCopyError={setPageManualCopy}
 					/>
 				</LayerCard.Header>
+				{pageManualCopy && (
+					<ManualCopyFallback payload={pageManualCopy} onDismiss={() => setPageManualCopy(null)} />
+				)}
 				<LayerCard.Body className="space-y-basalt-card-sm">
 					<div className="grid grid-cols-1 gap-basalt-space-lg @[48rem]/island:grid-cols-3">
 						{AGENT_TRIAGE_RULES.map((rule) => (
@@ -510,7 +631,7 @@ export default function PromptsPage() {
 									</span>
 								</div>
 								<span className="text-basalt-xs text-basalt-muted-foreground">
-									{rule.condition.replace(/`/g, "")}
+									<InlineCodeText text={rule.condition} />
 								</span>
 							</a>
 						))}
@@ -527,7 +648,7 @@ export default function PromptsPage() {
 
 			<SectionRule
 				title="Quick copy by track"
-				hint="Prefer to pick a specific track yourself? Every prompt below is mirrored verbatim into ai/PROMPTS.md and /prompts.md."
+				hint="Prefer to pick a specific track yourself? The three task tracks mirror /prompts.md and ai/PROMPTS.md; the AGENTS.md snippet mirrors /agents.md."
 			>
 				<div className="grid grid-cols-1 gap-basalt-layout @[48rem]/island:grid-cols-2">
 					{quickCards.map((card) => (
@@ -540,7 +661,7 @@ export default function PromptsPage() {
 									<Badge variant="outline">{card.badge}</Badge>
 								</div>
 								<p className="text-basalt-sm text-pretty text-basalt-muted-foreground">
-									{card.summary}
+									<InlineCodeText text={card.summary} />
 								</p>
 							</div>
 							<div className="flex flex-wrap items-center justify-between gap-basalt-space-lg border-t border-basalt-border pt-basalt-card-sm">
@@ -553,8 +674,9 @@ export default function PromptsPage() {
 								<CopyActionButton
 									text={card.content}
 									label="Copy"
+									context={card.title}
 									toastMessage={`Copied ${card.title}`}
-									ariaLabel={`Quick copy ${card.title}`}
+									onCopyError={setPageManualCopy}
 								/>
 							</div>
 						</LayerCard>
@@ -609,7 +731,7 @@ export default function PromptsPage() {
 
 			<SectionRule
 				title="Upgrade & self-audit"
-				hint="Upgrades @nocoo/basalt, catches hand-rolled controls like bare <select>, and strips redundant CSS overrides and classes."
+				hint="Upgrades @nocoo/basalt when below target, catches hand-rolled controls like bare <select>, and strips redundant CSS overrides and classes."
 			>
 				<div className="space-y-basalt-layout">
 					<PromptBlockCard
@@ -629,8 +751,9 @@ export default function PromptsPage() {
 							<div className="space-y-basalt-space-sm">
 								<LayerCard.Title>Self-audit commands (embedded in Upgrade prompt)</LayerCard.Title>
 								<LayerCard.Description>
-									Run these read-only ripgrep checks in a consumer repository to locate bare HTML
-									controls, raw Tailwind palettes, redundant class overrides, and private CSS hacks.
+									Run these read-only ripgrep scripts from the consuming app directory to locate
+									bare HTML controls, raw Tailwind palettes, redundant class overrides, and private
+									CSS hacks across all source roots.
 								</LayerCard.Description>
 							</div>
 						</LayerCard.Header>
@@ -653,8 +776,9 @@ export default function PromptsPage() {
 										<CopyActionButton
 											text={check.command}
 											label="Copy command"
+											context={check.title}
 											toastMessage={`Copied ${check.title} scan command`}
-											ariaLabel={`Copy command for ${check.title}`}
+											onCopyError={setPageManualCopy}
 										/>
 									</div>
 									<pre className="overflow-x-auto rounded-basalt-sm border border-basalt-border/60 bg-basalt-background px-basalt-card-sm py-basalt-space-lg font-basalt-mono text-basalt-sm text-basalt-foreground">
@@ -673,8 +797,8 @@ export default function PromptsPage() {
 									Bare HTML &amp; hand-rolled control replacement map
 								</LayerCard.Title>
 								<LayerCard.Description>
-									Synced with Phase 3 of the Upgrade &amp; Self-Audit prompt. Replace custom or
-									native primitives with the canonical @nocoo/basalt component.
+									Synced with Phase 3 of the Upgrade &amp; Self-Audit prompt. Every symbol and
+									subpath is validated against ai/registry.json.
 								</LayerCard.Description>
 							</div>
 						</LayerCard.Header>
@@ -682,8 +806,7 @@ export default function PromptsPage() {
 							<TableHeader>
 								<TableRow>
 									<TableHead className="ps-basalt-table-edge">Bare / custom pattern</TableHead>
-									<TableHead>Basalt replacement</TableHead>
-									<TableHead>Canonical subpath</TableHead>
+									<TableHead>Basalt replacement &amp; exact subpath</TableHead>
 									<TableHead className="pe-basalt-table-edge">Guidance</TableHead>
 								</TableRow>
 							</TableHeader>
@@ -691,14 +814,25 @@ export default function PromptsPage() {
 								{BARE_CONTROL_REPLACEMENTS.map((row) => (
 									<TableRow key={row.rawPattern}>
 										<TableCell className="ps-basalt-table-edge font-medium text-basalt-foreground">
-											{row.rawPattern}
+											<InlineCodeText text={row.rawPattern} />
 										</TableCell>
-										<TableCell>{row.basaltComponent}</TableCell>
 										<TableCell>
-											<Code>{row.importPath}</Code>
+											<ul className="space-y-basalt-space-sm">
+												{groupImportTargets(row.targets).map((group) => (
+													<li
+														key={group.importPath}
+														className="flex flex-wrap items-center gap-basalt-space-sm text-basalt-xs"
+													>
+														<span className="font-medium text-basalt-foreground">
+															{group.symbols.join(", ")}
+														</span>
+														<Code>{group.importPath}</Code>
+													</li>
+												))}
+											</ul>
 										</TableCell>
 										<TableCell className="pe-basalt-table-edge text-basalt-muted-foreground">
-											{row.notes}
+											<InlineCodeText text={row.notes} />
 										</TableCell>
 									</TableRow>
 								))}
@@ -720,7 +854,7 @@ export default function PromptsPage() {
 					sourceHref="/agents.md"
 					whenToUse="Paste inside your downstream repository's AGENTS.md or CLAUDE.md so every coding session retrieves exact Basalt props and templates."
 					highlights={[
-						"Delimited with <!-- basalt:start --> / <!-- basalt:end --> for clean updates",
+						"Delimited with <!-- basalt:start --> / <!-- basalt:end --> for idempotent updates",
 						"Lists every published component slug, import subpath, and .md URL",
 						"Lists all 7 full-page application templates",
 						"Byte-identical to https://basaltui.com/agents.md",

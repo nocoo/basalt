@@ -200,7 +200,7 @@ export async function prerenderMarkdown(options: PrerenderMarkdownOptions): Prom
 			kind: "agent-doc",
 			title: "Basalt Agent Prompts",
 			description:
-				"Onboarding and upgrade self-audit prompts for eliminating bare controls and redundant CSS overrides in @nocoo/basalt consumers.",
+				"Auto-triage router plus onboarding, upgrade self-audit, and override-cleanup prompts for @nocoo/basalt consumers.",
 		},
 	);
 

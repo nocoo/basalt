@@ -4,16 +4,21 @@ export type AgentPromptId = "onboard" | "upgrade" | "clean-usage";
 
 export type DesignContractZoneId = "corners" | "spacing" | "cards" | "surfaces" | "primitives";
 
+export interface ComponentImportTarget {
+	symbol: string;
+	importPath: string;
+}
+
 export interface BareControlReplacement {
 	rawPattern: string;
-	basaltComponent: string;
-	importPath: string;
+	targets: readonly ComponentImportTarget[];
 	notes: string;
 }
 
 export interface CssPruningCheck {
 	id: string;
 	title: string;
+	rgArgs: string;
 	command: string;
 	action: string;
 }
@@ -33,7 +38,8 @@ export interface DesignContractZone {
 		points: readonly string[];
 		codeExample: string;
 	};
-	auditCommand: string;
+	auditCommands: readonly { label: string; rgArgs: string }[];
+	auditScript: string;
 	fixPrompt: string;
 }
 
@@ -41,8 +47,8 @@ export interface AgentTriageRule {
 	caseId: "A" | "B" | "C";
 	promptId: AgentPromptId;
 	condition: string;
-	check: string;
 	targetSection: string;
+	actionSummary: string;
 }
 
 export interface AgentPromptEntry {
@@ -58,147 +64,319 @@ export interface AgentPromptEntry {
 
 const DEFAULT_ORIGIN = "https://basaltui.com";
 
-export function getAgentTriageRules(version = APP_VERSION): readonly AgentTriageRule[] {
-	return [
-		{
-			caseId: "A",
-			promptId: "onboard",
-			condition: "`@nocoo/basalt` is NOT listed in `package.json`",
-			check: "rg '\"@nocoo/basalt\"' package.json",
-			targetSection: "Onboard a Project",
-		},
-		{
-			caseId: "B",
-			promptId: "upgrade",
-			condition: `\`@nocoo/basalt\` is installed below \`v${version}\` OR repo still has bare HTML controls / legacy migration work`,
-			check:
-				"node -p \"require('./node_modules/@nocoo/basalt/package.json').version\" && rg -c '<(select|option|dialog)\\b' src/",
-			targetSection: "Upgrade & Self-Audit",
-		},
-		{
-			caseId: "C",
-			promptId: "clean-usage",
-			condition: `Already on \`@nocoo/basalt\` \`v${version}\` — auditing newly written screens for redundant overrides, corners, spacing, or clipping`,
-			check: "node -p \"require('./node_modules/@nocoo/basalt/package.json').version\"",
-			targetSection: "Audit & Strip Overrides",
-		},
-	];
-}
+const SCAN_HELPER_PREAMBLE = [
+	"# Run from the consuming app directory (e.g. repo root or apps/web in a monorepo).",
+	'ROOTS=(); for d in src app pages components styles; do [ -d "$d" ] && ROOTS+=("$d"); done',
+	'[ "${#ROOTS[@]}" -gt 0 ] || { echo "No source roots found; set ROOTS=(...) explicitly." >&2; exit 2; }',
+	"SCAN_ERRORS=0",
+	"scan() {",
+	'  local label="$1"; shift',
+	'  echo "=== $label ==="',
+	'  rg "$@" "${ROOTS[@]}"',
+	"  local rc=$?",
+	'  if [ "$rc" -gt 1 ]; then SCAN_ERRORS=1; echo "SCAN_ERROR ($rc): $label" >&2; fi',
+	"}",
+];
 
-export const AGENT_TRIAGE_RULES: readonly AgentTriageRule[] = getAgentTriageRules();
-
-export function getUniversalRouterPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): string {
+function buildScanScript(checks: readonly { label: string; rgArgs: string }[]): string {
 	return [
-		`Fetch ${origin}/prompts.md (or read node_modules/@nocoo/basalt/ai/PROMPTS.md if @nocoo/basalt v${version} is already installed).`,
-		"First run the 'Agent Situation Triage' check at the top of that document to classify this repository:",
-		`- Case A (@nocoo/basalt not in package.json) -> follow ONLY '## Onboard a Project' (<!-- prompt:onboard:start -->).`,
-		`- Case B (@nocoo/basalt < v${version}, or bare HTML controls / migration needed) -> follow ONLY '## Upgrade & Self-Audit' (<!-- prompt:upgrade:start -->).`,
-		`- Case C (already on @nocoo/basalt v${version}, cleaning up UI overrides) -> follow ONLY '## Audit & Strip Overrides' (<!-- prompt:clean-usage:start -->).`,
-		`State which case matched and why, execute that section end-to-end (plus sync AGENTS.md from ${origin}/agents.md), verify typecheck + build, and summarize changes.`,
+		...SCAN_HELPER_PREAMBLE,
+		...checks.map((c) => `scan ${JSON.stringify(c.label)} ${c.rgArgs}`),
+		'[ "$SCAN_ERRORS" -eq 0 ] || { echo "Incomplete audit: one or more scans failed (exit >= 2)." >&2; exit 2; }',
 	].join("\n");
 }
 
-export const UNIVERSAL_ROUTER_PROMPT: string = getUniversalRouterPrompt();
+export const BARE_CONTROL_SCAN_ARGS = `-n '<(select|option|input|textarea|button|dialog|table|progress|meter)\\b|role=(\\{)?["\\x27]?(listbox|combobox|dialog|alertdialog|menu|tablist|switch)\\b|fixed inset-0'`;
+
+export const PALETTE_SHADOW_GLASS_SCAN_ARGS = `-n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur)([^[:alnum:]_-]|$)'`;
+
+export const COMPONENT_OVERRIDE_SCAN_ARGS = `-n -U '<(LayerCard(\\.(Body|Header|Footer|Well))?|Button|LinkButton|Input|Select|SelectTrigger|Textarea|DialogContent|AlertDialogContent|SheetContent|Badge|StatCard|Field|TabsContent|Empty|Banner|DataTable|SectionRule)\\b(?:<[A-Za-z0-9_.,\\s|&]+>)?(?:=>|[^>]){0,240}?className='`;
+
+export const ARBITRARY_SPACING_SCAN_ARGS = `-n '(p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|space-y|space-x|rounded|text|h|w)-\\[[0-9]|(^|[^[:alnum:]_-])(p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|gap|space-y|space-x)-(0\\.5|1\\.5|2\\.5|3\\.5)([^[:alnum:]_-]|$)|basalt-space-(xs|md)'`;
+
+export const PRIVATE_CSS_SCAN_ARGS = `-n '(\\.basalt-|\\[data-basalt-|\\[data-slot=|!important)' --glob '*.css'`;
+
+export const SOLID_INK_SCAN_ARGS = `-n '(^|[^[:alnum:]_-])text-basalt-(danger|warning|success|info)-solid([^[:alnum:]_-]|$)'`;
+
+export const RAW_RADIUS_SCAN_ARGS = `-n '(^|[^[:alnum:]_-])rounded-(none|xs|sm|md|lg|xl|2xl|3xl|\\[[^\\]]+\\])([^[:alnum:]_-]|$)'`;
+
+export const PRIMITIVE_RADIUS_SCAN_ARGS = `-n -U '<(LayerCard|Button|LinkButton|Input|SelectTrigger|Textarea|DialogContent|SheetContent|Badge)\\b(?:=>|[^>]){0,240}?rounded-'`;
+
+export const CARD_OVERRIDE_SCAN_ARGS = `-n -U '<LayerCard\\b(?:=>|[^>]){0,240}?className=(?:=>|[^>]){0,160}?\\b(border|ring-|shadow-|bg-)'`;
+
+export const OVERFLOW_WRAPPER_SCAN_ARGS = `-n 'overflow-(hidden|auto|x-auto|y-auto)'`;
 
 export const BARE_CONTROL_REPLACEMENTS: readonly BareControlReplacement[] = [
 	{
-		rawPattern: "<select>, <option>, custom dropdown",
-		basaltComponent: "Select / Combobox / MultiSelect",
-		importPath: "@nocoo/basalt/components/select",
-		notes: "Use Select for single pick, Combobox for searchable pick, MultiSelect for tags.",
-	},
-	{
-		rawPattern: "<input>, password, search, date",
-		basaltComponent: "Input / SensitiveInput / InputGroup / DatePicker",
-		importPath: "@nocoo/basalt/components/input",
-		notes: "Pair with Field and Label (htmlFor) so errors wire aria-invalid and aria-describedby.",
-	},
-	{
-		rawPattern: "checkbox / radio / toggle / range",
-		basaltComponent: "Checkbox / RadioGroup / Switch / Slider",
-		importPath: "@nocoo/basalt/components/checkbox",
-		notes: "Never build custom clickable divs with role='switch' or bare <input type='checkbox'>.",
-	},
-	{
-		rawPattern: "<textarea>",
-		basaltComponent: "Textarea",
-		importPath: "@nocoo/basalt/components/textarea",
-		notes: "Supports natural growth, autoResize, and shared error/focus states.",
-	},
-	{
-		rawPattern: "<button>, action <a>, segmented tabs",
-		basaltComponent: "Button / LinkButton / SegmentControl / ToggleGroup",
-		importPath: "@nocoo/basalt/components/button",
-		notes: "Mount LinkProvider at app root so LinkButton routes internally without full reloads.",
-	},
-	{
-		rawPattern: "<dialog>, fixed inset-0 modal/drawer",
-		basaltComponent: "Dialog / AlertDialog / ConfirmDialog / Sheet",
-		importPath: "@nocoo/basalt/components/dialog",
-		notes: "DialogContent & SheetContent own flex-col gap-basalt-layout (16px) and focus trapping.",
-	},
-	{
-		rawPattern: "<table>, custom data grid",
-		basaltComponent: "Table / DataTable / TablePager",
-		importPath: "@nocoo/basalt/components/data-table",
+		rawPattern: "`<select>`, `<option>`, custom value dropdown",
+		targets: [
+			{ symbol: "Select", importPath: "@nocoo/basalt/components/select" },
+			{ symbol: "Combobox", importPath: "@nocoo/basalt/components/combobox" },
+			{ symbol: "MultiSelect", importPath: "@nocoo/basalt/components/multi-select" },
+		],
 		notes:
-			"Built-in sorting, filtering, selection, pagination, and single-layer empty/error states.",
+			"Value selection only (`Select` single pick, `Combobox` searchable, `MultiSelect` multi-tag). Keep action menus on `DropdownMenu`.",
 	},
 	{
-		rawPattern: "<progress>, <meter>, custom bar",
-		basaltComponent: "Progress / Meter",
-		importPath: "@nocoo/basalt/components/progress",
-		notes: "Meets WCAG SC 1.4.11 contrast in both light and dark modes.",
+		rawPattern: '`role="menu"`, action dropdowns, anchored overlays, hints',
+		targets: [
+			{ symbol: "DropdownMenu", importPath: "@nocoo/basalt/components/dropdown-menu" },
+			{ symbol: "Popover", importPath: "@nocoo/basalt/components/popover" },
+			{ symbol: "Tooltip", importPath: "@nocoo/basalt/components/tooltip" },
+		],
+		notes:
+			"Preserve command/action menu semantics (`DropdownMenu`) instead of converting action menus into value pickers.",
 	},
 	{
-		rawPattern: "Hand-rolled empty / loading / alert box",
-		basaltComponent: "Empty (LayerCard.Empty) / Skeleton / Banner / toast()",
-		importPath: "@nocoo/basalt/components/empty",
-		notes: "Mount one global <Toaster /> at app root without an id.",
+		rawPattern: "`<input>` (text, password, search, date)",
+		targets: [
+			{ symbol: "Input", importPath: "@nocoo/basalt/components/input" },
+			{ symbol: "SensitiveInput", importPath: "@nocoo/basalt/components/sensitive-input" },
+			{ symbol: "InputGroup", importPath: "@nocoo/basalt/components/input-group" },
+			{ symbol: "DatePicker", importPath: "@nocoo/basalt/components/date-picker" },
+			{ symbol: "Field", importPath: "@nocoo/basalt/components/field" },
+			{ symbol: "Label", importPath: "@nocoo/basalt/components/label" },
+		],
+		notes:
+			'Wrap inputs in `Field` + `Label` (`htmlFor`) so validation wires `aria-invalid` and `aria-describedby`. Keep `<input type="hidden">` native.',
+	},
+	{
+		rawPattern: "checkbox, radio, switch, range slider",
+		targets: [
+			{ symbol: "Checkbox", importPath: "@nocoo/basalt/components/checkbox" },
+			{ symbol: "RadioGroup", importPath: "@nocoo/basalt/components/radio" },
+			{ symbol: "Radio", importPath: "@nocoo/basalt/components/radio" },
+			{ symbol: "Switch", importPath: "@nocoo/basalt/components/switch" },
+			{ symbol: "Slider", importPath: "@nocoo/basalt/components/slider" },
+		],
+		notes:
+			'Replace custom `role="switch"` / `role="checkbox"` divs and bare native `<input type="checkbox|radio|range">`.',
+	},
+	{
+		rawPattern: "`<textarea>`",
+		targets: [{ symbol: "Textarea", importPath: "@nocoo/basalt/components/textarea" }],
+		notes: "Supports natural growth, `autoResize`, and shared error/focus styling.",
+	},
+	{
+		rawPattern: "`<button>`, action `<a>`, segmented toggles",
+		targets: [
+			{ symbol: "Button", importPath: "@nocoo/basalt/components/button" },
+			{ symbol: "LinkButton", importPath: "@nocoo/basalt/components/button" },
+			{ symbol: "SegmentControl", importPath: "@nocoo/basalt/components/segment-control" },
+			{ symbol: "ToggleGroup", importPath: "@nocoo/basalt/components/toggle-group" },
+		],
+		notes:
+			'Basalt `Button` defaults to `type="button"`—always pass explicit `type="submit"` or `type="reset"` inside `<form>`. Wire `LinkProvider` when using a client router.',
+	},
+	{
+		rawPattern: '`role="tablist"`, tab panels, disclosures',
+		targets: [
+			{ symbol: "Tabs", importPath: "@nocoo/basalt/components/tabs" },
+			{ symbol: "Accordion", importPath: "@nocoo/basalt/components/accordion" },
+			{ symbol: "Collapsible", importPath: "@nocoo/basalt/components/collapsible" },
+		],
+		notes:
+			"Keep tab-panel keyboard semantics (`Tabs`) distinct from segmented value toggles (`SegmentControl`).",
+	},
+	{
+		rawPattern: "`<dialog>`, `fixed inset-0` modals & drawers",
+		targets: [
+			{ symbol: "Dialog", importPath: "@nocoo/basalt/components/dialog" },
+			{ symbol: "AlertDialog", importPath: "@nocoo/basalt/components/alert-dialog" },
+			{ symbol: "ConfirmDialog", importPath: "@nocoo/basalt/components/confirm-dialog" },
+			{ symbol: "Sheet", importPath: "@nocoo/basalt/components/sheet" },
+		],
+		notes:
+			"`DialogContent`, `AlertDialogContent`, and `SheetContent` own `flex-col gap-basalt-layout` (16px) and focus trapping.",
+	},
+	{
+		rawPattern: "`<table>`, custom data grids",
+		targets: [
+			{ symbol: "Table", importPath: "@nocoo/basalt/components/table" },
+			{ symbol: "DataTable", importPath: "@nocoo/basalt/components/data-table" },
+			{ symbol: "TablePager", importPath: "@nocoo/basalt/components/table-pager" },
+		],
+		notes:
+			"Use `Table` for static tabular data; `DataTable` provides built-in sorting, filtering, selection, pagination, and single-layer empty/error cells.",
+	},
+	{
+		rawPattern: "`<progress>`, `<meter>`, custom bars",
+		targets: [
+			{ symbol: "Progress", importPath: "@nocoo/basalt/components/progress" },
+			{ symbol: "Meter", importPath: "@nocoo/basalt/components/meter" },
+		],
+		notes: "Meets WCAG SC 1.4.11 non-text contrast in light and dark modes.",
+	},
+	{
+		rawPattern: "Hand-rolled empty, loading, upload, alert & toast",
+		targets: [
+			{ symbol: "Empty", importPath: "@nocoo/basalt/components/empty" },
+			{ symbol: "LayerCard", importPath: "@nocoo/basalt/components/layer-card" },
+			{ symbol: "Skeleton", importPath: "@nocoo/basalt/components/skeleton" },
+			{ symbol: "Banner", importPath: "@nocoo/basalt/components/banner" },
+			{ symbol: "FileDropzone", importPath: "@nocoo/basalt/components/file-dropzone" },
+			{ symbol: "UploadQueue", importPath: "@nocoo/basalt/components/upload-queue" },
+			{ symbol: "Toaster", importPath: "@nocoo/basalt/components/toast" },
+			{ symbol: "toast", importPath: "@nocoo/basalt/components/toast" },
+		],
+		notes:
+			"Use `LayerCard.Empty` (via `LayerCard`) inside cards; mount one global `<Toaster />` without an `id`; call `toast(message)` with a required message argument.",
 	},
 ];
 
 export const CSS_PRUNING_CHECKS: readonly CssPruningCheck[] = [
 	{
 		id: "bare-html-controls",
-		title: "Bare HTML & hand-rolled controls",
-		command:
-			"rg -n '<(select|option|input|textarea|button|dialog|table|progress|meter)\\b|role=\"(listbox|combobox|dialog|alertdialog|menu|tablist|switch)\"|fixed inset-0' src/",
+		title: "Bare HTML & hand-rolled controls (candidates)",
+		rgArgs: BARE_CONTROL_SCAN_ARGS,
+		command: buildScanScript([
+			{ label: "Bare HTML & hand-rolled controls", rgArgs: BARE_CONTROL_SCAN_ARGS },
+		]),
 		action:
-			"Replace every bare form/overlay/table element with the matching @nocoo/basalt primitive.",
+			"Inspect each hit in owned app UI; replace bare UI primitives with the matching @nocoo/basalt component while preserving form submit/reset semantics and legitimate native/third-party controls.",
 	},
 	{
 		id: "palette-shadow-glass",
 		title: "Raw Tailwind palettes, shadows & glassmorphism",
-		command:
-			"rg -n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur' src/",
+		rgArgs: PALETTE_SHADOW_GLASS_SCAN_ARGS,
+		command: buildScanScript([
+			{ label: "Raw palettes, shadows & glass", rgArgs: PALETTE_SHADOW_GLASS_SCAN_ARGS },
+		]),
 		action:
-			"Replace with bg-basalt-*/text-basalt-*/border-basalt-*/shadow-basalt-* tokens and remove backdrop-blur.",
+			"Replace with bg-basalt-*/text-basalt-*/border-basalt-*/shadow-basalt-* tokens and remove backdrop-blur outside exempt marketing routes.",
 	},
 	{
 		id: "component-class-overrides",
-		title: "Redundant className overrides on Basalt primitives",
-		command:
-			"rg -n '<(LayerCard|Button|Input|Select|SelectTrigger|Textarea|DialogContent|SheetContent|Badge|StatCard|Field|TabsContent|Empty|Banner|DataTable)\\b[^>]*className=' src/",
+		title: "Redundant className & slot-padding overrides on Basalt primitives",
+		rgArgs: COMPONENT_OVERRIDE_SCAN_ARGS,
+		command: buildScanScript([
+			{ label: "Component & slot className overrides", rgArgs: COMPONENT_OVERRIDE_SCAN_ARGS },
+		]),
 		action:
-			"Delete redundant bg/border/ring/rounded/shadow/padding classes already owned by the component; keep only layout positioning (e.g. w-full, flex-1, min-w-0).",
+			"Delete redundant bg/border/ring/rounded/shadow/padding classes already owned by Basalt components and slots (also manually review aliased components, spreads, and class helpers); keep only structural layout classes (w-full, flex-1, min-w-0, grid spans).",
 	},
 	{
-		id: "arbitrary-and-private-css",
-		title: "Arbitrary px/rem hacks & private CSS targeting Basalt internals",
-		command:
-			"rg -n '(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|gap|space-y|space-x|rounded|text|h|w)-\\[[0-9]' src/ && rg -n '(\\.basalt-|\\[data-basalt-|\\[data-slot=|!important)' src/ --glob '*.css'",
+		id: "arbitrary-spacing-and-css",
+		title: "Arbitrary px/rem hacks, off-4px drift & private Basalt CSS",
+		rgArgs: ARBITRARY_SPACING_SCAN_ARGS,
+		command: buildScanScript([
+			{ label: "Arbitrary & off-4px spacing", rgArgs: ARBITRARY_SPACING_SCAN_ARGS },
+			{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
+		]),
 		action:
-			"Remove private CSS overrides and !important hacks; snap spacing to 4px Basalt tokens (4/8/12/16/24/32px).",
+			"Remove private CSS selectors targeting .basalt-*/[data-basalt-*]/[data-slot=*] and owned !important hacks; snap layout spacing to 4px Basalt tokens (4/8/12/16/24/32px), preserving intentional 2px/6px control-internal exceptions.",
 	},
 	{
 		id: "solid-ink-drift",
-		title: "Solid button fill tokens misused as text ink",
-		command: "rg -n 'text-basalt-[a-z-]+-solid\\b' src/",
+		title: "Solid button fill tokens misused as text ink (excludes *-foreground)",
+		rgArgs: SOLID_INK_SCAN_ARGS,
+		command: buildScanScript([
+			{ label: "Solid fill tokens used as text ink", rgArgs: SOLID_INK_SCAN_ARGS },
+		]),
 		action:
-			"Must be 0 matches: replace text-basalt-danger-solid (3.4:1 dark fail) with text-basalt-danger (>= 5.18:1).",
+			"Confirm zero genuine misuse in UI (never alter valid *-solid-foreground white text on solid fills or documentation strings); replace text-basalt-danger-solid on text/icons with text-basalt-danger.",
 	},
 ];
+
+const SHARED_SCOPE_GUARDRAILS = [
+	'- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS.',
+	'- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas native `<button>` inside `<form>` defaults to `type="submit"`. Explicitly set `type="submit"` or `type="reset"` when replacing form buttons, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing. Record any justified exceptions.',
+	"- **Intentional control exceptions**: Basalt's own control-internal `2px`/`6px` micro-geometry (focus offset, 34px `row-y`, concentric `menu-inset`, capsule optical insets) is documented in `ai/DESIGN.md`—do not break internal component tokens.",
+];
+
+const SHARED_OFFLINE_AND_AGENTS_RULE = (origin: string) =>
+	[
+		`- **Idempotent \`AGENTS.md\` / \`CLAUDE.md\` sync**: Fetch \`${origin}/agents.md\` and replace the existing \`<!-- basalt:start -->\` ... \`<!-- basalt:end -->\` block in place (append only if absent; preserve all surrounding rules; flag malformed/duplicate markers). If offline and the fetch fails, use the installed package's \`ai/\` docs, report deferred \`AGENTS.md\` sync, and do not fail the session.`,
+	].join("\n");
+
+export function getAgentTriageRules(version = APP_VERSION): readonly AgentTriageRule[] {
+	return [
+		{
+			caseId: "A",
+			promptId: "onboard",
+			condition:
+				"`@nocoo/basalt` is NOT declared in the consuming app's `package.json` dependencies",
+			targetSection: "Onboard a Project",
+			actionSummary:
+				"Install `@nocoo/basalt`, read local `ai/` docs, wire styles/providers, and sync `AGENTS.md`.",
+		},
+		{
+			caseId: "B",
+			promptId: "upgrade",
+			condition: `\`@nocoo/basalt\` is declared below \`v${version}\` (semver) OR confirmed legacy/bare HTML migration work exists`,
+			targetSection: "Upgrade & Self-Audit",
+			actionSummary:
+				"Upgrade if below target (reconcile local `ai/` docs if newer), migrate bare controls safely, and strip overrides.",
+		},
+		{
+			caseId: "C",
+			promptId: "clean-usage",
+			condition: `\`@nocoo/basalt\` is already \`>= v${version}\` with no legacy widget migration needed`,
+			targetSection: "Audit & Strip Overrides",
+			actionSummary:
+				"Run the 5-zone override, corner, spacing, anti-clipping, and ink audit (or report a clean pass).",
+		},
+	];
+}
+
+export const AGENT_TRIAGE_RULES: readonly AgentTriageRule[] = getAgentTriageRules();
+
+export function getTriageScript(version = APP_VERSION): string {
+	return [
+		"# 1. Run from the consuming app directory (e.g. repo root or apps/web in a monorepo).",
+		"#    Check dependency declaration cleanly (ignores package name and overrides):",
+		`node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); const spec = p.dependencies?.["@nocoo/basalt"] ?? p.devDependencies?.["@nocoo/basalt"] ?? p.peerDependencies?.["@nocoo/basalt"]; console.log("declared:", spec ?? "NONE"); console.log("react:", p.dependencies?.react ?? p.peerDependencies?.react ?? "NONE");'`,
+		"",
+		"# 2. If declared, resolve the installed ESM package directory (works with ESM-only exports, hoisting, workspaces & pnpm):",
+		`node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; let entryDir = ""; try { entryDir = path.dirname(fileURLToPath(import.meta.resolve("@nocoo/basalt"))); } catch {} for (const start of entryDir ? [entryDir, process.cwd()] : [process.cwd()]) { let cur = start; while (true) { for (const f of start === entryDir ? [path.join(cur, "package.json")] : [path.join(cur, "node_modules/@nocoo/basalt/package.json")]) { if (fs.existsSync(f)) { const pkg = JSON.parse(fs.readFileSync(f, "utf8")); if (pkg.name === "@nocoo/basalt") { console.log("installed:", pkg.version, "dir:", path.dirname(f)); process.exit(0); } } } const parent = path.dirname(cur); if (parent === cur) break; cur = parent; } } console.log("installed: NOT_INSTALLED");'`,
+		"",
+		`# 3. Compare installed semver against target v${version} independently of any code scans:`,
+		"#    - declared: NONE -> Case A (Onboard a Project), even if native HTML controls exist.",
+		"#    - declared present but installed: NOT_INSTALLED -> install dependencies first, then re-run step 2 to compare semver.",
+		`#    - installed < v${version}, OR owned app UI has confirmed bare controls / legacy widgets -> Case B (Upgrade & Self-Audit; skip version bump if already >= v${version}; if > v${version}, reconcile with the installed package's ai/ docs before editing).`,
+		`#    - installed >= v${version} with no legacy widget migration -> Case C (Audit & Strip Overrides).`,
+	].join("\n");
+}
+
+export function getUniversalRouterPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): string {
+	const rules = getAgentTriageRules(version);
+	return [
+		`Retrieve Basalt prompts: prefer the consuming app's installed \`<basaltDir>/ai/PROMPTS.md\` if already on \`@nocoo/basalt\` v${version}, otherwise fetch \`${origin}/prompts.md\` (if offline and unavailable locally, ask the user to paste \`Copy prompts.md\`).`,
+		"First run '## Agent Situation Triage (Read This First)' from the consuming app directory (supporting monorepos) and select exactly one track in order:",
+		...rules.map(
+			(r) => `- Case ${r.caseId}: ${r.condition} -> follow ONLY '## ${r.targetSection}'.`,
+		),
+		"Report which workspace, installed version, and case matched, execute that track end-to-end (preserving form submit/reset, refs, and third-party controls), verify typecheck + build, and summarize changes.",
+	].join("\n");
+}
+
+export const UNIVERSAL_ROUTER_PROMPT: string = getUniversalRouterPrompt();
+
+const CORNERS_AUDIT_CHECKS = [
+	{ label: "Raw Tailwind & arbitrary radii", rgArgs: RAW_RADIUS_SCAN_ARGS },
+	{ label: "Radius overrides on Basalt primitives", rgArgs: PRIMITIVE_RADIUS_SCAN_ARGS },
+] as const;
+
+const SPACING_AUDIT_CHECKS = [
+	{ label: "Arbitrary & off-4px spacing", rgArgs: ARBITRARY_SPACING_SCAN_ARGS },
+	{ label: "Component & slot-padding overrides", rgArgs: COMPONENT_OVERRIDE_SCAN_ARGS },
+] as const;
+
+const CARDS_AUDIT_CHECKS = [
+	{ label: "Border/ring/shadow/bg overrides on LayerCard", rgArgs: CARD_OVERRIDE_SCAN_ARGS },
+	{ label: "Overflow wrappers to check for >= 4px clearance", rgArgs: OVERFLOW_WRAPPER_SCAN_ARGS },
+] as const;
+
+const SURFACES_AUDIT_CHECKS = [
+	{ label: "Solid fill tokens used as text ink", rgArgs: SOLID_INK_SCAN_ARGS },
+	{ label: "Raw palettes, shadows & glass", rgArgs: PALETTE_SHADOW_GLASS_SCAN_ARGS },
+] as const;
+
+const PRIMITIVES_AUDIT_CHECKS = [
+	{ label: "Bare HTML & hand-rolled controls", rgArgs: BARE_CONTROL_SCAN_ARGS },
+	{ label: "Component & slot className overrides", rgArgs: COMPONENT_OVERRIDE_SCAN_ARGS },
+	{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
+] as const;
 
 export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 	{
@@ -206,32 +384,34 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		title: "Continuous & Concentric Corners",
 		badge: "Corners",
 		ruleSummary:
-			"Let Basalt components own their superellipse(1.6) radius and automatic concentric nesting (--basalt-nested-radius); never pass raw rounded-* overrides onto primitives.",
+			"Let Basalt components own their `superellipse(1.6)` radius and automatic concentric nesting (`--basalt-nested-radius`); never pass raw `rounded-*` overrides onto primitives.",
 		good: {
 			headline: "Use built-in Basalt radius & concentric nesting",
 			points: [
-				"Keep LayerCard (12px), Button/Input (8px), compact chips (6px), and capsules (full) at their native radius without className overrides.",
-				"Inner buttons and inputs automatically adapt to 6px inside padding='sm' cards and 8px inside padding='md|lg' cards via --basalt-nested-radius.",
-				"For custom containers only, use rounded-basalt-xs/sm/md/lg/xl/full so superellipse(1.6) curvature stays uniform.",
+				"Keep `LayerCard` (12px), `Button`/`Input` (8px), compact chips (6px), and capsules (`full`) at their native radius without `className` overrides.",
+				'Inner buttons and inputs automatically adapt to 6px inside `padding="sm"` cards and 8px inside `padding="md|lg"` cards via `--basalt-nested-radius`.',
+				"For custom layout containers only, use `rounded-basalt-xs/sm/md/lg/xl/full` so `superellipse(1.6)` curvature stays uniform.",
 			],
 			codeExample: `<LayerCard padding="sm">\n  <Button>Save changes</Button>\n</LayerCard>`,
 		},
 		bad: {
 			headline: "Overriding primitives with raw Tailwind or mismatched radii",
 			points: [
-				"Passing rounded-xl / rounded-2xl / rounded-[14px] onto LayerCard, Button, or Input breaks superellipse(1.6) curvature.",
+				"Passing `rounded-xl` / `rounded-2xl` / `rounded-[14px]` onto `LayerCard`, `Button`, or `Input` breaks `superellipse(1.6)` curvature.",
 				"Using the same 12px or 16px radius on both outer card and tight inner items creates pinched, uneven corners.",
-				"Adding rounded-full without Basalt pill variants loses Dynamic Island :has() optical padding.",
+				"Adding `rounded-full` without Basalt pill variants loses Dynamic Island `:has()` optical padding.",
 			],
 			codeExample: `<LayerCard className="rounded-2xl">\n  <Button className="rounded-xl">Save</Button>\n</LayerCard>`,
 		},
-		auditCommand:
-			"rg -n 'rounded-(none|xs|sm|md|lg|xl|2xl|3xl|\\[)' src/ && rg -n '<(LayerCard|Button|Input|SelectTrigger|DialogContent|Badge)\\b[^>]*rounded-' src/",
+		auditCommands: CORNERS_AUDIT_CHECKS,
+		auditScript: buildScanScript(CORNERS_AUDIT_CHECKS),
 		fixPrompt: [
-			"Audit every `rounded-*` class in this repository for @nocoo/basalt compliance:",
-			"1. Run: `rg -n 'rounded-(none|xs|sm|md|lg|xl|2xl|3xl|\\[)' src/` and `rg -n '<(LayerCard|Button|Input|SelectTrigger|DialogContent|Badge)\\b[^>]*rounded-' src/`.",
-			"2. Delete all `rounded-*` overrides passed onto Basalt primitives (`LayerCard`, `Button`, `Input`, `SelectTrigger`, `DialogContent`, `Badge`) so native `superellipse(1.6)` and `--basalt-nested-radius` concentric nesting apply automatically.",
-			"3. On custom layout wrappers, replace raw Tailwind `rounded-*` with `rounded-basalt-xs/sm/md/lg/xl/full` following concentric math (`R_in = R - g`, or `sm` 6px inside tight 8–12px frames, `md` 8px inside 16–24px frames).",
+			"Audit every `rounded-*` class in owned application UI for @nocoo/basalt compliance:",
+			"```bash",
+			buildScanScript(CORNERS_AUDIT_CHECKS),
+			"```",
+			"1. Delete all `rounded-*` overrides passed onto Basalt primitives (`LayerCard`, `Button`, `LinkButton`, `Input`, `SelectTrigger`, `Textarea`, `DialogContent`, `SheetContent`, `Badge`) so native `superellipse(1.6)` and `--basalt-nested-radius` apply automatically.",
+			"2. On custom owned layout wrappers, replace raw Tailwind `rounded-*` with `rounded-basalt-xs/sm/md/lg/xl/full` following concentric math (`R_in = R - g`, or `sm` 6px inside tight 8–12px frames, `md` 8px inside 16–24px frames). Leave exempt marketing routes and third-party widgets intact.",
 		].join("\n"),
 	},
 	{
@@ -239,12 +419,12 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		title: "4px Spacing Ladder, Proximity & Visible Edges",
 		badge: "Spacing",
 		ruleSummary:
-			"Step strictly in 4px multiples (4/8/12/16/24/32px), decrease outer-to-inner, keep within-group < between-group (>= 2:1), and audit total visible whitespace so padding and margins never stack.",
+			"Step layout spacing strictly in 4px multiples (4/8/12/16/24/32px), decrease outer-to-inner, keep within-group < between-group (>= 2:1), and audit total visible whitespace so padding and margins never stack.",
 		good: {
 			headline: "Outer >= inner, 2:1 proximity, single owner per boundary",
 			points: [
 				"Page sections 24px (16px on mobile) >= card grids 16×16px >= card body 16px > inner list stacks 12px > label/copy pairs 4–8px.",
-				"Use <LayerCard.Empty /> directly (single boundary) and let DialogContent / SheetContent own their 16px flex-col gap.",
+				"Use `<LayerCard.Empty />` directly (single boundary) and let `DialogContent` / `SheetContent` own their 16px `flex-col` gap.",
 				"Group related heading+content pairs tightly (4–8px) and separate sibling sections cleanly (16–24px).",
 			],
 			codeExample: `<DialogContent>\n  <DialogHeader>...</DialogHeader>\n  <div className="space-y-basalt-layout">...</div>\n  <DialogFooter>...</DialogFooter>\n</DialogContent>`,
@@ -252,19 +432,22 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		bad: {
 			headline: "Double padding, gap+margin stacking, off-4px drift & flat cadence",
 			points: [
-				"Nesting <Empty /> inside <LayerCard.Body> (16+24 = 40px double padding) or adding mt-basalt-layout inside DialogContent (16+16 = 32px stacked).",
-				"Overriding slot padding (p-6 / px-5 / py-3) on LayerCard.Body, LayerCard.Header, or DialogContent.",
-				"Using non-4px layout gaps (space-xs 2px, space-md 6px, p-[14px], gap-[10px]) or equal gaps for within-group and between-group (16px == 16px).",
+				"Nesting `<Empty />` inside `<LayerCard.Body>` (16+24 = 40px double padding) or adding `mt-basalt-layout` inside `DialogContent` (16+16 = 32px stacked).",
+				"Overriding slot padding (`p-6` / `px-5` / `py-3` / `sm:p-6`) on `LayerCard.Body`, `LayerCard.Header`, `LayerCard.Footer`, or `DialogContent`.",
+				"Using non-4px layout gaps (`space-xs` 2px, `space-md` 6px, `p-[14px]`, `gap-[10px]`) or equal gaps for within-group and between-group (16px == 16px).",
 			],
 			codeExample: `<LayerCard.Body className="p-6">\n  <Empty className="mt-4" />\n</LayerCard.Body>`,
 		},
-		auditCommand:
-			"rg -n '(p|px|py|pt|pb|m|mx|my|mt|mb|gap|space-y|space-x)-(\\[[0-9]|0\\.5|1\\.5|2\\.5|3\\.5)|basalt-space-(xs|md)' src/",
+		auditCommands: SPACING_AUDIT_CHECKS,
+		auditScript: buildScanScript(SPACING_AUDIT_CHECKS),
 		fixPrompt: [
-			"Audit layout spacing and visible edges across this repository for @nocoo/basalt compliance:",
-			"1. Run: `rg -n '(p|px|py|pt|pb|m|mx|my|mt|mb|gap|space-y|space-x)-(\\[[0-9]|0\\.5|1\\.5|2\\.5|3\\.5)|basalt-space-(xs|md)' src/` and inspect every `LayerCard.Body`, `DialogContent`, `SheetContent`, and `SectionRule` usage.",
-			"2. Enforce 4px multiples (`4/8/12/16/24/32px`) using Basalt spacing tokens (`space-sm/lg`, `card-sm/card/card-lg`, `layout-sm/layout/layout-lg/layout-xl`); keep outer >= inner and within-group < between-group (>= 2:1).",
-			"3. Eliminate double padding and stacked margins: replace `<LayerCard.Body><Empty .../></LayerCard.Body>` with `<LayerCard.Empty .../>`, delete padding overrides on `LayerCard.Body`/`Header`/`Footer`, and remove redundant `mt-basalt-layout` on first children inside `DialogContent`/`SheetContent` (which already apply `flex-col gap-basalt-layout`).",
+			"Audit layout spacing, slot padding, and visible edges in owned application UI for @nocoo/basalt compliance:",
+			"```bash",
+			buildScanScript(SPACING_AUDIT_CHECKS),
+			"```",
+			"1. Also inspect multiline JSX, compound slots (`LayerCard.Body/Header/Footer/Well`), component aliases, spreads, and class helpers for directional or responsive padding overrides (`p-*`, `px-*`, `py-*`, `ps-*`, `pe-*`, `sm:p-*`).",
+			"2. Enforce 4px multiples (`4/8/12/16/24/32px`) via Basalt spacing tokens (`space-sm/lg`, `card-sm/card/card-lg`, `layout-sm/layout/layout-lg/layout-xl`), keeping outer >= inner and within-group < between-group (>= 2:1). Preserve intentional 2px/6px control-internal exceptions.",
+			"3. Eliminate double padding and stacked margins: replace `<LayerCard.Body><Empty .../></LayerCard.Body>` with `<LayerCard.Empty .../>`, delete padding overrides on `LayerCard.Body`/`Header`/`Footer`/`DialogContent`, and remove redundant `mt-basalt-layout` on first children inside `DialogContent`/`SheetContent`.",
 		].join("\n"),
 	},
 	{
@@ -272,32 +455,34 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		title: "Card Perimeter, Nesting & Anti-Clipping",
 		badge: "Cards",
 		ruleSummary:
-			"LayerCard owns an inward ring-1 ring-inset perimeter and suppresses drop shadows on nested cards automatically; use LayerCard.Well for inner wells and keep >= 4px clearance inside custom overflow wrappers.",
+			"`LayerCard` owns an inward `ring-1 ring-inset` perimeter and suppresses outer drop shadows on nested cards automatically; use `LayerCard.Well` for inner wells and keep >= 4px clearance inside custom overflow wrappers.",
 		good: {
 			headline: "Use LayerCard + LayerCard.Well cleanly without border/shadow hacks",
 			points: [
-				"Render <LayerCard> with default surface styling — never add border, ring-1, bg-white, or shadow-md.",
-				"Use <LayerCard.Well> for recessed panels inside a card instead of stacking bordered boxes.",
-				"When placing a top-level LayerCard inside a custom overflow-hidden / overflow-auto container, include min-w-0 and >= 4px clearance (-m-basalt-space-sm p-basalt-space-sm or p-basalt-space-sm).",
+				"Render `<LayerCard>` with default surface styling — never add `border`, `ring-1`, `bg-white`, or `shadow-md`.",
+				"Use `<LayerCard.Well>` for recessed panels inside a card instead of stacking bordered boxes.",
+				"When placing a top-level `LayerCard` inside a custom `overflow-hidden` / `overflow-auto` container, include `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
 			],
 			codeExample: `<LayerCard>\n  <LayerCard.Header>Summary</LayerCard.Header>\n  <LayerCard.Well>Nested details</LayerCard.Well>\n</LayerCard>`,
 		},
 		bad: {
 			headline: "Wrapping cards flush in overflow-hidden or re-painting borders/shadows",
 			points: [
-				"Wrapping a top-level <LayerCard> inside <div className='overflow-hidden p-0'> slices off outer drop shadows and focus rings along the clipped edge.",
-				"Passing border border-gray-200 shadow-md bg-white onto LayerCard fights its matte elevation tokens and breaks dark mode.",
-				"Omitting min-w-0 on flex/grid parents lets wide children push card edges past scroll boundaries.",
+				'Wrapping a top-level `<LayerCard>` inside `<div className="overflow-hidden p-0">` slices off outer drop shadows and focus rings along the clipped edge.',
+				"Passing `border border-gray-200 shadow-md bg-white` onto `LayerCard` fights its matte elevation tokens and breaks dark mode.",
+				"Omitting `min-w-0` on flex/grid parents lets wide children push card edges past scroll boundaries.",
 			],
 			codeExample: `<div className="overflow-hidden p-0">\n  <LayerCard className="border shadow-md bg-white">...</LayerCard>\n</div>`,
 		},
-		auditCommand:
-			"rg -n '<LayerCard\\b[^>]*className=[^>]*\\b(border|ring-|shadow-|bg-)' src/ && rg -n 'overflow-(hidden|auto|x-auto|y-auto)' src/",
+		auditCommands: CARDS_AUDIT_CHECKS,
+		auditScript: buildScanScript(CARDS_AUDIT_CHECKS),
 		fixPrompt: [
-			"Audit every `LayerCard` and `overflow-*` wrapper in this repository for @nocoo/basalt anti-clipping compliance:",
-			"1. Run: `rg -n '<LayerCard\\b[^>]*className=[^>]*\\b(border|ring-|shadow-|bg-)' src/` and inspect every `overflow-hidden` / `overflow-auto` container wrapping a `LayerCard`.",
-			"2. Delete all caller `border*`, `ring-*`, `shadow-*`, and `bg-*` overrides on `LayerCard` so its built-in inward `ring-1 ring-inset` perimeter and matte L2/L3 ladder work cleanly in light and dark modes.",
-			"3. Convert recessed nested boxes inside cards to `<LayerCard.Well>`, add `min-w-0` on flex/grid card parents, and ensure any custom `overflow-*` wrapper around a top-level `LayerCard` provides `>= 4px` shadow/focus clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
+			"Audit every `LayerCard` and `overflow-*` wrapper in owned application UI for @nocoo/basalt anti-clipping compliance:",
+			"```bash",
+			buildScanScript(CARDS_AUDIT_CHECKS),
+			"```",
+			"1. Delete all caller `border*`, `ring-*`, `shadow-*`, and `bg-*` overrides on `LayerCard` so its built-in inward `ring-1 ring-inset` perimeter and matte L2/L3 ladder work cleanly in light and dark modes.",
+			"2. Convert recessed nested boxes inside cards to `<LayerCard.Well>`, add `min-w-0` on flex/grid card parents, and ensure any custom `overflow-*` wrapper around a top-level `LayerCard` provides `>= 4px` shadow/focus clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`). Leave third-party controlled widgets and chart SVG containers intact.",
 		].join("\n"),
 	},
 	{
@@ -305,32 +490,34 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		title: "Matte Surfaces, Semantic Ink & Zero Glass",
 		badge: "Color & Contrast",
 		ruleSummary:
-			"Separate depth through matte L0–L3 neutral surfaces and WCAG AA semantic ink tokens; never mix solid button fills into text, raw Tailwind palettes, or backdrop-blur.",
+			"Separate depth through matte L0–L3 neutral surfaces and WCAG AA semantic ink tokens; never misuse solid button fill tokens as text ink, leak raw Tailwind palettes, or add `backdrop-blur`.",
 		good: {
 			headline: "Matte L0–L3 surfaces + semantic ink tokens (>= 4.5:1)",
 			points: [
-				"Use text-basalt-danger for validation errors and negative trends (5.18–7.01:1 in both themes).",
-				"Reserve bg-basalt-danger-solid and bg-basalt-primary strictly for solid button/badge backgrounds paired with white foreground text.",
-				"Use bg-basalt-background / bg-basalt-card / bg-basalt-well and text-basalt-foreground / text-basalt-muted-foreground.",
+				"Use `text-basalt-danger` for validation errors and negative trends (5.18–7.01:1 across L0–L2 light and dark).",
+				"Reserve `bg-basalt-danger-solid` + `text-basalt-danger-solid-foreground` strictly for solid buttons and badges.",
+				"Use `bg-basalt-background` / `bg-basalt-card` / `bg-basalt-well` and `text-basalt-foreground` / `text-basalt-muted-foreground`.",
 			],
 			codeExample: `<p role="alert" className="text-basalt-sm text-basalt-danger">\n  Password must be at least 8 characters.\n</p>`,
 		},
 		bad: {
 			headline: "Solid fill tokens as text, raw Tailwind colors, or glassmorphism",
 			points: [
-				"Using text-basalt-danger-solid on text or icons drops dark-mode contrast to 2.99–3.87:1 (WCAG AA fail).",
-				"Hardcoding bg-gray-100, text-slate-500, text-red-500, or shadow-lg breaks theme switching and dark mode.",
-				"Adding backdrop-blur / semi-transparent glass panels contradicts Basalt's matte surface contract.",
+				"Using `text-basalt-danger-solid` on text or icons drops contrast on dark L2 cards to 3.40:1 (2.99–3.87:1 across dark surfaces — WCAG AA fail).",
+				"Hardcoding `bg-gray-100`, `bg-white`, `text-slate-500`, `text-lime-500`, `text-red-500`, or `shadow-lg` breaks theme switching and dark mode.",
+				"Adding `backdrop-blur` / semi-transparent glass panels contradicts Basalt's matte surface contract.",
 			],
 			codeExample: `<p className="text-basalt-danger-solid bg-slate-100 backdrop-blur-md">\n  Invalid password\n</p>`,
 		},
-		auditCommand:
-			"rg -n 'text-basalt-[a-z-]+-solid\\b|(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur' src/",
+		auditCommands: SURFACES_AUDIT_CHECKS,
+		auditScript: buildScanScript(SURFACES_AUDIT_CHECKS),
 		fixPrompt: [
-			"Audit color tokens, contrast, and surface styling in this repository for @nocoo/basalt compliance:",
-			"1. Run: `rg -n 'text-basalt-[a-z-]+-solid\\b' src/` and replace every text/icon match (e.g. `text-basalt-danger-solid`) with its semantic ink token (`text-basalt-danger`).",
-			"2. Run: `rg -n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur' src/`.",
-			"3. Replace every raw palette color with semantic `--basalt-*` tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`), replace raw shadows with `shadow-basalt-*` (or delete when a Basalt component already owns elevation), and remove all `backdrop-blur` glassmorphism.",
+			"Audit color tokens, contrast, and surface styling in owned application UI for @nocoo/basalt compliance:",
+			"```bash",
+			buildScanScript(SURFACES_AUDIT_CHECKS),
+			"```",
+			"1. Inspect every `text-basalt-*-solid` hit (the pattern intentionally excludes valid `*-solid-foreground` white text on solid fills): replace confirmed text/icon misuse (e.g. `text-basalt-danger-solid`) with semantic ink (`text-basalt-danger`). Ignore documentation strings.",
+			"2. Replace raw Tailwind palette colors (`bg-gray-*`, `bg-white`, `text-slate-*`, `text-lime-*`, etc.) with semantic `--basalt-*` tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`), replace raw shadows with `shadow-basalt-*` (or delete when a Basalt component already owns elevation), and remove `backdrop-blur` outside exempt marketing compositions.",
 		].join("\n"),
 	},
 	{
@@ -338,51 +525,70 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		title: "Use Native Basalt Primitives Without Overrides",
 		badge: "Zero Overrides",
 		ruleSummary:
-			"Reach for @nocoo/basalt components first and let them render out of the box—pass only structural layout classes (w-full, flex-1, min-w-0, grid spans), never visual restyling or bare HTML controls.",
+			"Reach for `@nocoo/basalt` components first and let them render out of the box—pass only structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans), never visual restyling or bare HTML controls.",
 		good: {
 			headline: "Compose official primitives cleanly with zero visual overrides",
 			points: [
-				"Use Select, Combobox, MultiSelect, Input, SensitiveInput, Field, Button, LinkButton, Dialog, DataTable, Tabs, and Empty directly.",
-				"Pass only documented variants/props (variant, size, padding, divided, attached) plus layout positioning classes when required.",
-				"Keep zero private CSS overrides targeting .basalt-*, [data-basalt-*], or [data-slot=*].",
+				"Use `Select`, `Combobox`, `MultiSelect`, `DropdownMenu`, `Input`, `SensitiveInput`, `Field`, `Button`, `LinkButton`, `Dialog`, `Tabs`, `DataTable`, and `Empty` directly.",
+				"When pairing `Field` with `Select`, place `Field` inside `Select` wrapping `SelectTrigger` as its direct child so `id`, `aria-invalid`, and `aria-describedby` clone onto the trigger.",
+				"Keep zero private CSS overrides targeting `.basalt-*`, `[data-basalt-*]`, or `[data-slot=*]`.",
 			],
-			codeExample: `<Field label="Role" htmlFor="member-role">\n  <Select value={role} onValueChange={setRole}>...</Select>\n</Field>`,
+			codeExample: `<Select value={role} onValueChange={setRole}>\n  <Field label="Role" htmlFor="member-role">\n    <SelectTrigger id="member-role">\n      <SelectValue placeholder="Choose role" />\n    </SelectTrigger>\n  </Field>\n  <SelectContent>\n    <SelectItem value="admin">Admin</SelectItem>\n  </SelectContent>\n</Select>`,
 		},
 		bad: {
-			headline: "Hand-rolling bare <select>/<button> or piling custom classes on primitives",
+			headline: "Hand-rolling bare `<select>`/`<button>` or piling custom classes on primitives",
 			points: [
-				"Rendering bare <select>, <input>, <button>, <dialog>, or <table> bypasses Basalt focus rings, touch targets, ARIA wiring, and dark mode.",
-				"Piling className='h-10 rounded-lg border-gray-300 bg-white px-4 shadow-sm hover:bg-gray-50' onto Button/Input/SelectTrigger breaks component geometry.",
-				"Adding private CSS selectors (.basalt-action { ... } !important) causes brittle drift on every minor upgrade.",
+				"Rendering bare `<select>`, `<input>`, `<button>`, `<dialog>`, or `<table>` bypasses Basalt focus rings, touch targets, ARIA wiring, and dark mode.",
+				'Piling `className="h-10 rounded-lg border-gray-300 bg-white px-4 shadow-sm"` onto `Button`/`Input`/`SelectTrigger` breaks component geometry.',
+				"Adding private CSS selectors (`.basalt-action { ... } !important`) causes brittle drift on upgrades.",
 			],
 			codeExample: `<select className="h-10 rounded-lg border border-gray-300 px-3">\n  <option>Admin</option>\n</select>`,
 		},
-		auditCommand:
-			"rg -n '<(select|option|input|textarea|button|dialog|table|progress|meter)\\b' src/ && rg -n '(\\.basalt-|\\[data-basalt-|\\[data-slot=|!important)' src/ --glob '*.css'",
+		auditCommands: PRIMITIVES_AUDIT_CHECKS,
+		auditScript: buildScanScript(PRIMITIVES_AUDIT_CHECKS),
 		fixPrompt: [
-			"Audit this repository to enforce clean, zero-override @nocoo/basalt primitive usage:",
-			"1. Scan for bare HTML controls: `rg -n '<(select|option|input|textarea|button|dialog|table|progress|meter)\\b' src/` and replace every native UI control with its canonical `@nocoo/basalt` primitive (`Select`/`Combobox`/`MultiSelect`, `Input`/`SensitiveInput`, `Textarea`, `Button`/`LinkButton`, `Dialog`/`ConfirmDialog`/`Sheet`, `Table`/`DataTable`, `Progress`/`Meter`, `Field`).",
-			"2. Scan for extra `className` overrides on Basalt primitives: `rg -n '<(LayerCard|Button|Input|Select|SelectTrigger|Textarea|DialogContent|SheetContent|Badge|StatCard|Field|TabsContent|Empty|Banner|DataTable)\\b[^>]*className=' src/` and DELETE every visual override (`bg-*`, `text-*` default colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, `h-*`, `px-*`/`py-*`/`p-*`). Keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).",
-			"3. Scan CSS files (`rg -n '(\\.basalt-|\\[data-basalt-|\\[data-slot=|!important)' src/ --glob '*.css'`) and remove all private style overrides targeting Basalt internals.",
+			"Audit owned application UI to enforce clean, zero-override @nocoo/basalt primitive usage:",
+			"```bash",
+			buildScanScript(PRIMITIVES_AUDIT_CHECKS),
+			"```",
+			"1. Review every bare HTML hit as a candidate: replace owned UI controls with canonical `@nocoo/basalt` primitives (`Select`/`Combobox`/`MultiSelect` for value picking, `DropdownMenu` for action menus, `Tabs` for tab panels, `Input`/`SensitiveInput`, `Textarea`, `Button`/`LinkButton`, `Dialog`/`ConfirmDialog`/`Sheet`, `Table`/`DataTable`, `Progress`/`Meter`, `Field`).",
+			"2. Review multiline JSX, compound slots, aliases, and class helpers; delete redundant visual `className` overrides (`bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, `h-*`, slot `p-*`). Keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).",
+			"3. Remove owned private CSS targeting `.basalt-*` / `[data-basalt-*]` / `[data-slot=*]` and owned `!important` hacks.",
+			...SHARED_SCOPE_GUARDRAILS,
 		].join("\n"),
 	},
 ];
 
+function formatTargetImports(targets: readonly ComponentImportTarget[]): string {
+	const grouped = new Map<string, string[]>();
+	for (const target of targets) {
+		const list = grouped.get(target.importPath) ?? [];
+		list.push(target.symbol);
+		grouped.set(target.importPath, list);
+	}
+	return [...grouped.entries()]
+		.map(([importPath, symbols]) => `\`${symbols.join(", ")}\` from \`${importPath}\``)
+		.join("; ");
+}
+
 function buildOnboardPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): string {
 	return [
-		`Onboard this project to @nocoo/basalt (v${version}) and follow the official Basalt design contract end-to-end.`,
+		`Onboard this consuming application to @nocoo/basalt (v${version}) and follow the official Basalt design contract end-to-end.`,
 		"",
-		"## 1. Read Ground Truth Before Writing Code (Retrieval-Over-Memory)",
-		"- Read installed package docs first: `node_modules/@nocoo/basalt/ai/registry.json`, `ai/DESIGN.md`, `ai/INTEGRATION.md`, `ai/RECIPES.md`, `ai/PROMPTS.md`, and `ai/USAGE.md`.",
-		`- If fetching online docs, use raw Markdown endpoints instead of scraping HTML: \`${origin}/llms.txt\`, \`${origin}/setup.md\`, \`${origin}/agents.md\`, \`${origin}/prompts.md\`, \`${origin}/ui/<slug>.md\`, \`${origin}/ui/overview/<category>.md\`, and \`${origin}/templates/<slug>.md\`.`,
-		"- Never guess component props, CSS token names, or subpaths from memory; verify every import against `ai/registry.json`.",
-		"",
-		"## 2. Install & Wire Stylesheets",
-		"- Install `@nocoo/basalt` (requires React 19; `DatePicker` and `DataTable` are built-in; install `recharts` only if rendering charts):",
+		"## 1. Verify Prerequisites & Install First",
+		"- Identify the consuming app directory (repo root or monorepo workspace such as `apps/web`) and its package manager (`bun`, `pnpm`, `npm`, or `yarn`).",
+		"- Confirm `react` and `react-dom` are `^19`, then install `@nocoo/basalt` (`DatePicker` and `DataTable` are built-in; install a charting library such as `recharts` only if the app renders charts):",
 		"```bash",
 		"bun add @nocoo/basalt",
 		"# or: npm install @nocoo/basalt",
 		"```",
+		"",
+		"## 2. Read Installed Ground Truth Before Writing Component Code",
+		"- Resolve the installed `@nocoo/basalt` directory from the consuming app and read its shipped docs: `ai/registry.json`, `ai/DESIGN.md`, `ai/INTEGRATION.md`, `ai/RECIPES.md`, `ai/PROMPTS.md`, and `ai/USAGE.md` (plus `.d.ts` declarations or sourcemap sources for inline prop details omitted from summary tables).",
+		`- When online, raw Markdown endpoints are also available: \`${origin}/llms.txt\`, \`${origin}/setup.md\`, \`${origin}/agents.md\`, \`${origin}/prompts.md\`, \`${origin}/ui/<slug>.md\`, \`${origin}/ui/overview/<category>.md\`, and \`${origin}/templates/<slug>.md\`.`,
+		"- Never guess component props, CSS token names, or subpaths from memory; verify every import against `ai/registry.json`.",
+		"",
+		"## 3. Configure Stylesheet Contract & Root Providers",
 		"- Choose ONE stylesheet contract:",
 		"  - **Tailwind CSS v4** (put Basalt BEFORE Tailwind):",
 		"```css",
@@ -394,107 +600,129 @@ function buildOnboardPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): str
 		'import "@nocoo/basalt/styles/standalone";',
 		"```",
 		'- Optional self-hosted Inter + JetBrains Mono fonts: `import "@nocoo/basalt/fonts.css";`.',
-		"",
-		"## 3. Mount Root Providers & App Shell",
-		"- Wrap the app root with `ThemeProvider`, optional `AccentProvider`, `LinkProvider` (bridging React Router or Next.js `Link` so `Link`, `LinkButton`, `Breadcrumbs`, and `SidebarItem` never hard-reload), and ONE global `<Toaster />` without an `id`.",
+		"- Wrap the app root with `ThemeProvider`, optional `AccentProvider`, `LinkProvider` (when using a client router such as React Router or Next.js `Link` so `Link`, `LinkButton`, `Breadcrumbs`, and `SidebarItem` navigate without full reloads), and ONE global `<Toaster />` without an `id`.",
 		'- In Next.js App Router, isolate providers and interactive Basalt components inside `"use client"` modules.',
-		'- Compose application layouts using Basalt\'s matte L0–L3 island ladder: `AppShell` (`layout="responsive"`) -> `Sidebar` + `AppHeader` (`titleAs="span"` when a `PageHeader` renders the page `<h1>`) + `ContentIsland` (L1) -> `LayerCard` (L2) -> `LayerCard.Well` (nested L1/L3).',
+		'- Compose application screens on Basalt\'s matte L0–L3 ladder: `AppShell` (`layout="responsive"`) -> `Sidebar` + `AppHeader` (`AppHeader` defaults to `<h1>`; pass `titleAs="span"` whenever `PageHeader` or page content renders the page `<h1>`) + `ContentIsland` (L1) -> `LayerCard` (L2) -> `LayerCard.Well` (recessed inner panel).',
 		"",
 		"## 4. Mandatory Basalt Design Invariants (Use Primitives Without Overrides)",
-		"- **Use Basalt primitives everywhere**: never hand-roll `<select>`, `<input>`, `<textarea>`, `<button>`, `<dialog>`, `<table>`, `<progress>`, or custom modals/dropdowns when a Basalt component exists.",
-		"- **No visual overrides on primitives**: let Basalt components own their background, border/ring, radius (`superellipse(1.6)` + concentric `--basalt-nested-radius`), padding, and shadow. Only pass structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).",
-		"- **Zero glassmorphism or raw palettes**: never use `backdrop-blur`, raw `shadow-sm/md/lg`, or raw Tailwind colors (`bg-gray-*`, `text-slate-*`, `text-red-*`). Use only `--basalt-*` tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`, `shadow-basalt-*`).",
-		"- **Semantic ink vs solid fill**: use `text-basalt-danger` for error/negative text and icons; reserve `bg-basalt-danger-solid` strictly for solid button fills with white text.",
-		"- **4px spacing ladder & proximity**: start at `4px` and step by multiples of 4 (`4/8/12/16/24/32px`); outer >= inner (`ContentIsland` >= section >= grid >= card >= inner stack); keep within-group gaps strictly tighter than between-group gaps (>= 2:1); never double-pad (`LayerCard.Empty`, not `LayerCard.Body > Empty`) or stack `gap + margin-top`.",
-		"- **Anti-clipping**: prefer `LayerCard.Well` for recessed sections inside a card; if wrapping a top-level `LayerCard` in a custom `overflow-*` container, include `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
+		"- **Use Basalt primitives everywhere in owned app UI**: avoid bare `<select>`, `<input>`, `<textarea>`, `<button>`, `<dialog>`, `<table>`, `<progress>`, or custom modals/dropdowns when a Basalt component fits.",
+		"- **No visual overrides on primitives**: let Basalt components own their background, inward `ring-1 ring-inset` perimeter, `superellipse(1.6)` radius + concentric `--basalt-nested-radius`, slot padding, and shadow. Pass ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).",
+		"- **Zero glassmorphism or raw palettes**: never use `backdrop-blur`, raw `shadow-sm/md/lg`, or raw Tailwind colors (`bg-gray-*`, `bg-white`, `text-slate-*`, `text-red-*`). Use only `--basalt-*` semantic tokens.",
+		"- **Semantic ink vs solid fill**: use `text-basalt-danger` for error/negative text and icons; reserve `bg-basalt-danger-solid` + `text-basalt-danger-solid-foreground` strictly for solid button/badge fills.",
+		"- **4px spacing ladder & proximity**: step layout spacing in 4px multiples (`4/8/12/16/24/32px`), outer >= inner, within-group < between-group (>= 2:1); use `<LayerCard.Empty />` directly and never stack `mt-*` inside `DialogContent`/`SheetContent`.",
+		"- **Anti-clipping**: prefer `LayerCard.Well` for recessed sections inside a card; when wrapping a top-level `LayerCard` in a custom `overflow-*` container, include `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
+		...SHARED_SCOPE_GUARDRAILS,
 		"",
 		"## 5. Persist Repo Rules & Verify",
-		`- Fetch \`${origin}/agents.md\` and append its \`<!-- basalt:start -->\` ... \`<!-- basalt:end -->\` block into this repository's \`AGENTS.md\` (or \`CLAUDE.md\`).`,
-		"- Run TypeScript typecheck, production build, and verify rendered screens in Light mode, Dark mode, and 390px mobile viewport with zero horizontal overflow.",
+		SHARED_OFFLINE_AND_AGENTS_RULE(origin),
+		"- Run TypeScript typecheck, production build, and verify rendered screens in Light mode, Dark mode, and 390px mobile viewport (zero clipped borders/shadows, zero horizontal overflow, working forms/navigation).",
 	].join("\n");
 }
 
 function buildUpgradeAuditPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): string {
 	const replacementRows = BARE_CONTROL_REPLACEMENTS.map(
-		(row) =>
-			`- ${row.rawPattern} -> \`${row.basaltComponent}\` (\`${row.importPath}\`) — ${row.notes}`,
+		(row) => `- ${row.rawPattern} -> ${formatTargetImports(row.targets)} — ${row.notes}`,
 	);
-	const scanCommands = CSS_PRUNING_CHECKS.flatMap((check) => [`# ${check.title}`, check.command]);
+	const allChecks = [
+		{ label: "Bare HTML & hand-rolled controls", rgArgs: BARE_CONTROL_SCAN_ARGS },
+		{ label: "Raw palettes, shadows & glass", rgArgs: PALETTE_SHADOW_GLASS_SCAN_ARGS },
+		{ label: "Component & slot className overrides", rgArgs: COMPONENT_OVERRIDE_SCAN_ARGS },
+		{ label: "Arbitrary & off-4px spacing", rgArgs: ARBITRARY_SPACING_SCAN_ARGS },
+		{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
+		{ label: "Solid fill tokens used as text ink", rgArgs: SOLID_INK_SCAN_ARGS },
+	];
 
 	return [
-		`Upgrade this project to @nocoo/basalt (v${version}) and run a complete Basalt compliance self-audit to eliminate bare/hand-rolled controls, redundant CSS overrides, and corner/spacing/contrast drift.`,
+		`Upgrade this consuming application to @nocoo/basalt (v${version}) when below target and run a complete Basalt compliance self-audit to eliminate bare/hand-rolled controls, redundant CSS overrides, and corner/spacing/contrast drift.`,
 		"",
 		"## Phase 1 — Upgrade Package & Refresh Ground Truth",
-		`- Upgrade \`@nocoo/basalt\` to the latest release and inspect \`node_modules/@nocoo/basalt/ai/COMPATIBILITY.md\`, \`ai/DESIGN.md\`, \`ai/INTEGRATION.md\`, and \`ai/registry.json\` (or fetch \`${origin}/ui/<slug>.md\`).`,
+		`- Operate from the consuming app directory (handle monorepos). If installed \`@nocoo/basalt\` is below \`v${version}\`, upgrade it first; if already at \`v${version}\`, skip the version bump; if newer than \`v${version}\`, reconcile with the installed package's \`ai/\` docs before editing.`,
+		`- Read installed \`ai/COMPATIBILITY.md\`, \`ai/DESIGN.md\`, \`ai/INTEGRATION.md\`, and \`ai/registry.json\` (or fetch \`${origin}/ui/<slug>.md\` when online).`,
 		"- Verify root setup invariants:",
 		'  - Tailwind v4 imports `@nocoo/basalt/styles` BEFORE `@import "tailwindcss"` (or uses `@nocoo/basalt/styles/standalone` exclusively).',
 		"  - Exactly ONE `<Toaster />` is mounted at the app root (without an `id`).",
-		"  - `LinkProvider` is mounted so `Link`, `LinkButton`, `Breadcrumbs`, and `SidebarItem` use client-side routing.",
-		`  - Refresh the \`<!-- basalt:start -->\` ... \`<!-- basalt:end -->\` block in \`AGENTS.md\` / \`CLAUDE.md\` from \`${origin}/agents.md\`.`,
+		"  - When the app uses a client router, `LinkProvider` is mounted with a `render` adapter so `Link`, `LinkButton`, `Breadcrumbs`, and `SidebarItem` avoid full reloads.",
+		SHARED_OFFLINE_AND_AGENTS_RULE(origin),
 		"",
 		"## Phase 2 — Run Deterministic Self-Audit Scans",
-		"Run every scan below against your application source (`src/` or `app/`) before editing, and fix every genuine violation:",
+		"Run every scan independently from the consuming app directory (never chain `rg` with `&&`, because 0 matches returns exit code 1). Inspect every hit as a candidate and also review multiline JSX, aliased imports, spreads, and class helpers:",
 		"```bash",
-		...scanCommands,
+		buildScanScript(allChecks),
 		"```",
 		"",
-		"## Phase 3 — Eliminate Bare HTML & Hand-Rolled Controls",
-		"Inspect every hit from the bare-control scan and replace custom/native implementations with canonical Basalt primitives:",
+		"## Phase 3 — Eliminate Bare HTML & Hand-Rolled Controls (Owned UI Only)",
+		"Inspect every candidate from the bare-control scan and replace owned custom/native controls using exact module subpaths:",
 		...replacementRows,
-		"- Keep `<form>` semantics intact, wrap form controls in `<Field label=... htmlFor=... error=...>`, and ensure every error message binds `aria-invalid` and `aria-describedby`.",
-		'- Only retain native `<input type="hidden">` or file inputs encapsulated inside `FileDropzone`.',
+		"- For `Select` + `Field`, place `<Field label=... htmlFor=... error=...>` inside `<Select>` wrapping `<SelectTrigger id=...>` as its direct child (with `<SelectContent>` as `Field`'s sibling) so label activation and `aria-invalid`/`aria-describedby` reach the trigger.",
+		...SHARED_SCOPE_GUARDRAILS,
 		"",
 		"## Phase 4 — Strip Unnecessary CSS Overrides & Redundant Classes",
-		"Audit every `className` passed to a Basalt component and every application stylesheet, then DELETE anything redundant or conflicting:",
-		"- **Remove duplicate component styling**: delete caller `bg-*`, `text-*` (default color), `border*`, `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes on `LayerCard`, `Button`, `Input`, `SelectTrigger`, `Textarea`, `DialogContent`, `SheetContent`, `Badge`, `StatCard`, `Banner`, and `DataTable`. Keep only layout-level classes (`w-full`, `flex-1`, `min-w-0`, grid spans).",
+		"Audit every `className` passed to a Basalt component/slot and every owned stylesheet, then DELETE anything redundant or conflicting:",
+		"- **Remove duplicate component styling**: delete caller `bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes on `LayerCard`, `Button`, `LinkButton`, `Input`, `SelectTrigger`, `Textarea`, `DialogContent`, `AlertDialogContent`, `SheetContent`, `Badge`, `StatCard`, `Banner`, and `DataTable`. Keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).",
 		"- **Remove slot-padding overrides & double padding**:",
-		"  - Never pass padding overrides (`p-*`, `px-*`, `py-*`) onto `LayerCard.Body`, `LayerCard.Header`, `LayerCard.Footer`, or `DialogContent`.",
+		"  - Delete padding overrides (`p-*`, `px-*`, `py-*`, `ps-*`, `pe-*`, `sm:p-*`) on `LayerCard.Body`, `LayerCard.Header`, `LayerCard.Footer`, and `DialogContent`.",
 		"  - Replace `<LayerCard.Body><Empty ... /></LayerCard.Body>` with `<LayerCard.Empty ... />`.",
 		"  - Ensure single-cell `colSpan` empty/loading/error `<TableCell>` elements set `p-0` so `<Empty>` does not double-pad.",
-		"  - Remove redundant `mt-basalt-layout` on first-child field/content wrappers inside `DialogContent`, `AlertDialogContent`, and `SheetContent` (they now own `flex-col gap-basalt-layout` = 16px).",
+		"  - Remove redundant `mt-basalt-layout` on first-child field/content wrappers inside `DialogContent`, `AlertDialogContent`, and `SheetContent` (they own `flex-col gap-basalt-layout` = 16px).",
 		"  - Remove redundant `space-y-basalt-card` overrides on `<SectionRule>`.",
-		"- **Delete private CSS & `!important` hacks**: remove custom CSS selectors targeting `.basalt-*`, `[data-basalt-*]`, or `[data-slot=*]`, and delete `!important` overrides.",
-		"- **Remove raw Tailwind palettes, raw shadows, and glassmorphism**: replace `bg-gray-*` / `text-slate-*` / `text-red-*` / `shadow-sm/md/lg` / `backdrop-blur` with Basalt tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`, `shadow-basalt-*`).",
+		"- **Delete owned private CSS & `!important` hacks**: remove custom CSS selectors targeting `.basalt-*`, `[data-basalt-*]`, or `[data-slot=*]` and owned `!important` overrides.",
+		"- **Remove raw Tailwind palettes, raw shadows, and glassmorphism**: replace `bg-gray-*` / `bg-white` / `text-slate-*` / `text-lime-*` / `text-red-*` / `shadow-sm/md/lg` / `backdrop-blur` with Basalt semantic tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`, `shadow-basalt-*`).",
 		"",
-		"## Phase 5 — Verify Corners, Spacing, Contrast & Anti-Clipping",
-		"- **Continuous & concentric corners**: remove all `rounded-*` overrides on Basalt primitives so `superellipse(1.6)` and `--basalt-nested-radius` apply automatically; custom wrappers must use `rounded-basalt-*`.",
-		"- **Semantic ink contrast**: confirm `rg -n 'text-basalt-[a-z-]+-solid\\b' src/` returns **0** matches (use `text-basalt-danger`, never `text-basalt-danger-solid` for text/icons).",
-		"- **4px spacing ladder & proximity**: verify layout spacing uses 4px multiples (`4/8/12/16/24/32px`), outer >= inner (`ContentIsland` >= section >= grid >= card >= inner stack), and within-group gaps are strictly smaller than between-group gaps (>= 2:1). Replace non-optical `space-xs` (2px) and `space-md` (6px) in page layouts with `space-sm` (4px) or `space-lg` (8px).",
-		"- **Anti-clipping**: replace nested `<LayerCard>` inside `<LayerCard>` with `<LayerCard.Well>` where recessed styling fits; for any custom `overflow-hidden` / `overflow-auto` wrapper around a top-level `LayerCard`, add `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
-		"- **Accessibility**: verify exactly one `<h1>` per page (`AppHeader` defaults to `span`), accessible labels match visible text (`Label-in-Name`), and keyboard focus rings remain visible.",
+		"## Phase 5 — Verify Corners, Spacing, Contrast, Anti-Clipping & Accessibility",
+		"- **Continuous & concentric corners**: remove all `rounded-*` overrides on Basalt primitives so `superellipse(1.6)` and `--basalt-nested-radius` apply automatically; custom owned wrappers must use `rounded-basalt-*`.",
+		"- **Semantic ink contrast**: verify zero confirmed UI misuse from the solid-ink scan (replace `text-basalt-danger-solid` on text/icons with `text-basalt-danger`; keep valid `text-basalt-*-solid-foreground` white text on solid fills intact).",
+		"- **4px spacing ladder & proximity**: verify layout spacing uses 4px multiples (`4/8/12/16/24/32px`), outer >= inner (`ContentIsland` >= section >= grid >= card >= inner stack), and within-group < between-group (>= 2:1).",
+		"- **Anti-clipping**: replace recessed nested `<LayerCard>` inside `<LayerCard>` with `<LayerCard.Well>`; for any custom `overflow-hidden` / `overflow-auto` wrapper around a top-level `LayerCard`, add `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
+		'- **Accessibility**: `AppHeader` defaults to `<h1>` (`titleAs="h1"`); pass `titleAs="span"` whenever `PageHeader` or page content renders the page `<h1>` (exactly one `<h1>` per page). Verify `Label-in-Name` and visible keyboard focus.',
 		"",
 		"## Phase 6 — Final Verification & Audit Report",
-		"1. Re-run all 5 `rg` scans from Phase 2 and confirm zero unresolved violations.",
-		"2. Run the project's lint, TypeScript typecheck, unit tests, and production build.",
+		"1. Re-run the Phase 2 scan script and confirm `SCAN_ERRORS=0` with zero unresolved UI violations.",
+		"2. Run the project's lint, TypeScript typecheck, unit tests, and production build; exercise form submission, client navigation, and modal focus return.",
 		"3. Visually verify Light mode, Dark mode, and 390px mobile viewport (zero clipped card borders/shadows, zero horizontal overflow).",
-		"4. Report a concise summary listing: (a) bare/hand-rolled controls replaced, (b) redundant CSS rules and `className` overrides deleted, and (c) corner/spacing/contrast/a11y fixes verified.",
+		"4. Report: (a) source roots scanned, (b) bare/hand-rolled controls replaced (plus justified exceptions), (c) redundant CSS rules and `className` overrides deleted, and (d) contrast/spacing/a11y fixes verified.",
 	].join("\n");
 }
 
 function buildCleanUsagePrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): string {
-	const zoneLines = DESIGN_CONTRACT_ZONES.flatMap((zone, index) => [
+	const allZoneChecks = [
+		...CORNERS_AUDIT_CHECKS,
+		...SPACING_AUDIT_CHECKS,
+		...CARDS_AUDIT_CHECKS,
+		...SURFACES_AUDIT_CHECKS,
+		{ label: "Bare HTML & hand-rolled controls", rgArgs: BARE_CONTROL_SCAN_ARGS },
+		{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
+	];
+
+	const zoneSummaries = DESIGN_CONTRACT_ZONES.flatMap((zone, index) => [
 		`### ${index + 1}. ${zone.title}`,
 		`- **DO**: ${zone.good.headline} — ${zone.good.points[0]}`,
 		`- **DON'T**: ${zone.bad.headline} — ${zone.bad.points[0]}`,
-		`- **Self-audit scan**: \`${zone.auditCommand}\``,
 		"",
 	]);
 
 	return [
-		`Self-audit and clean up this @nocoo/basalt (v${version}) consumer codebase. Core principle: use official @nocoo/basalt primitives out of the box and remove all unnecessary visual overrides, redundant classes, and hand-rolled controls.`,
+		`Self-audit and clean up this @nocoo/basalt (v${version}) consumer codebase. Core principle: use official @nocoo/basalt primitives out of the box and remove all unnecessary visual overrides, slot-padding hacks, redundant classes, and hand-rolled controls.`,
 		"",
-		`Reference contract: \`node_modules/@nocoo/basalt/ai/DESIGN.md\` and \`${origin}/prompts\`.`,
+		`Reference contract: installed \`ai/DESIGN.md\` + \`ai/registry.json\` and \`${origin}/prompts\`.`,
 		"",
 		"## Rules: Keep Layout Classes Only, Strip All Visual Overrides",
 		"- **Allowed on Basalt primitives**: structural layout positioning (`w-full`, `flex-1`, `min-w-0`, `shrink-0`, grid/flex placement) and documented component props (`variant`, `size`, `padding`, `divided`, `attached`).",
-		"- **Forbidden on Basalt primitives**: redundant `bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, `backdrop-blur`, arbitrary `p-[*]`/`h-[*]`, slot padding overrides (`LayerCard.Body`/`Header`/`Footer`, `DialogContent`), and private CSS selectors targeting `.basalt-*` / `[data-basalt-*]` / `[data-slot=*]` or `!important`.",
+		"- **Forbidden on Basalt primitives**: redundant `bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, `backdrop-blur`, arbitrary `p-[*]`/`h-[*]`, directional/responsive slot padding overrides (`LayerCard.Body`/`Header`/`Footer`/`Well`, `DialogContent`), and owned private CSS targeting `.basalt-*` / `[data-basalt-*]` / `[data-slot=*]` or `!important`.",
+		...SHARED_SCOPE_GUARDRAILS,
+		SHARED_OFFLINE_AND_AGENTS_RULE(origin),
 		"",
-		"## Zone-by-Zone Self-Audit & Correction Checklist",
-		...zoneLines,
+		"## Run All 5 Zone Scans Independently",
+		"Run from the consuming app directory (`SCAN_ERRORS=0` ensures complete coverage across `src/`, `app/`, `pages/`, `components/`, `styles/`), and also review multiline JSX, compound slots, aliases, spreads, and class helpers:",
+		"```bash",
+		buildScanScript(allZoneChecks),
+		"```",
+		"",
+		"## Zone-by-Zone Do / Don't Checklist",
+		...zoneSummaries,
 		"## Required Output",
-		"1. Apply minimal, behavior-preserving fixes across all 5 zones (do not rewrite business logic).",
-		"2. Re-run every zone scan above and verify zero remaining violations.",
-		"3. Run typecheck, lint, and build, then report a concise diff summary of removed overrides and replaced bare controls.",
+		"1. Apply minimal, behavior-preserving fixes across all 5 zones (do not rewrite business logic; preserve form submit/reset, refs, and third-party controls).",
+		"2. Re-run the scan script above and verify `SCAN_ERRORS=0` with zero unresolved UI violations.",
+		"3. Run typecheck, lint, and build, then report: source roots scanned, removed overrides/CSS, replaced bare controls (if any), and justified exceptions.",
 	].join("\n");
 }
 
@@ -509,14 +737,14 @@ export function getAgentPrompts(
 			badge: "First-time setup",
 			audience: "New React 19 apps or repositories adopting @nocoo/basalt for the first time",
 			summary:
-				"Installs @nocoo/basalt, wires the stylesheet and root provider contracts, enforces retrieval-over-memory from ai/registry.json, and saves repo rules into AGENTS.md.",
+				"Installs `@nocoo/basalt`, wires the stylesheet and root provider contracts, enforces retrieval-over-memory from installed `ai/` docs, and syncs `AGENTS.md` idempotently.",
 			whenToUse:
 				"Paste at the start of an agent session when introducing Basalt to a greenfield or existing React app.",
 			highlights: [
-				"Tailwind v4 & standalone CSS stylesheet order",
-				"ThemeProvider, AccentProvider, LinkProvider, and single root Toaster",
-				"Retrieval-over-memory via ai/registry.json and .md endpoints",
+				"Checks React 19 first, installs package, then reads installed ai/ docs",
+				"Tailwind v4 & standalone CSS order, ThemeProvider, optional LinkProvider, single Toaster",
 				"Zero-override primitive usage, 4px spacing ladder, and anti-clipping defaults",
+				"Idempotent AGENTS.md block replacement with offline fallback",
 			],
 			prompt: buildOnboardPrompt(origin, version),
 		},
@@ -524,16 +752,16 @@ export function getAgentPrompts(
 			id: "upgrade",
 			title: "Upgrade & Self-Audit",
 			badge: "Migration & hygiene",
-			audience: "Existing Basalt consumers upgrading versions or cleaning up AI-generated UI drift",
+			audience: "Existing Basalt consumers upgrading versions or migrating bare HTML controls",
 			summary:
-				"Upgrades @nocoo/basalt, runs deterministic rg self-audits to eliminate bare HTML controls (like raw <select>), prunes redundant CSS overrides and extra className props, and verifies corners, spacing, contrast, and anti-clipping.",
+				"Upgrades `@nocoo/basalt` when below target, runs root-discovering `rg` scans to replace bare controls (like `<select>` and `<button>`) with exact subpaths, prunes redundant CSS/slot overrides, and preserves form behavior.",
 			whenToUse:
-				"Paste after bumping @nocoo/basalt or whenever a screen drifts away from Basalt tokens, spacing, or native primitives.",
+				"Paste after bumping @nocoo/basalt or when migrating bare HTML controls and legacy UI drift.",
 			highlights: [
-				"Copy-paste rg scans to catch bare <select>/<input>/<button>/<dialog> & hand-rolled widgets",
-				"Deterministic pruning of redundant className overrides, slot padding, double padding, and !important CSS",
-				"Zero text-basalt-*-solid ink check, concentric corners, 4px spacing & anti-clipping rules",
-				"Structured audit report covering replaced controls and removed CSS",
+				"Monorepo & root-discovering scan() helper (never silently skips chained rg checks)",
+				"Exact symbol-to-subpath replacement map validated against ai/registry.json",
+				"Preserves explicit Button type='submit', refs, third-party controls, and valid *-solid-foreground",
+				"Strips redundant className, slot padding, double padding, raw palettes, and private CSS",
 			],
 			prompt: buildUpgradeAuditPrompt(origin, version),
 		},
@@ -544,13 +772,13 @@ export function getAgentPrompts(
 			audience:
 				"Integrators checking that screens use official Basalt controls cleanly without extra CSS/class overrides",
 			summary:
-				"Focused 5-zone self-audit and auto-correction prompt covering corners, 4px spacing/visible edges, card nesting/anti-clipping, matte surfaces/ink contrast, and zero-override primitive usage.",
+				"Focused 5-zone self-audit covering corners, 4px spacing & slot padding, card anti-clipping, matte ink contrast, and zero-override primitive usage across all source roots.",
 			whenToUse:
-				"Paste after an agent generates new UI screens to strip redundant Tailwind classes, fix corner/spacing overrides, and ensure native Basalt primitives are used untouched.",
+				"Paste after an agent generates new UI screens on the current version to strip redundant classes and overrides cleanly.",
 			highlights: [
-				"Enforces 'layout classes only, zero visual overrides' across all Basalt primitives",
-				"Dedicated scans & fixes for Corners, 4px Spacing, Card Anti-Clipping, Matte Ink, and Bare Controls",
-				"Safe refactoring: strips redundant styling without changing application business logic",
+				"Enforces 'layout classes only, zero visual overrides' across Basalt primitives and slots",
+				"Covers slot padding, multiline JSX, exact solid-ink matching, and all app roots",
+				"Safe refactoring: preserves form submission, third-party widgets, and business logic",
 				"Synced 1:1 with the visual Do / Don't breakdown on /prompts",
 			],
 			prompt: buildCleanUsagePrompt(origin, version),
@@ -574,7 +802,7 @@ export function renderPromptsMd(origin = DEFAULT_ORIGIN, version = APP_VERSION):
 	const routerPrompt = getUniversalRouterPrompt(origin, version);
 	const triageRows = triageRules.map(
 		(rule) =>
-			`| Case ${rule.caseId} | ${rule.condition} | \`${rule.check}\` | \`## ${rule.targetSection}\` (\`<!-- prompt:${rule.promptId}:start -->\`) |`,
+			`| Case ${rule.caseId} | ${rule.condition} | \`## ${rule.targetSection}\` | ${rule.actionSummary} |`,
 	);
 	const sections = prompts.map((entry) =>
 		[
@@ -592,18 +820,24 @@ export function renderPromptsMd(origin = DEFAULT_ORIGIN, version = APP_VERSION):
 		"# Basalt Agent Prompts",
 		"",
 		`Canonical copy-and-paste prompts for \`@nocoo/basalt\` (v${version}).`,
-		`Synced verbatim between \`${origin}/prompts\`, \`${origin}/prompts.md\`, and \`node_modules/@nocoo/basalt/ai/PROMPTS.md\`.`,
+		`Byte-identical between \`${origin}/prompts.md\` and \`node_modules/@nocoo/basalt/ai/PROMPTS.md\`, and rendered verbatim on \`${origin}/prompts\`.`,
 		"",
 		"## Agent Situation Triage (Read This First)",
 		"",
-		"Before editing code, inspect this repository and pick **exactly one** track below. Do not run unrelated tracks.",
+		"Before editing code, inspect the consuming app and pick **exactly one** track below in order (A -> B -> C). Do not run unrelated tracks.",
 		"",
-		"| Case | When this applies | Quick check | Follow section |",
-		"| ---- | ----------------- | ----------- | -------------- |",
+		"| Case | When this applies | Follow section | Goal |",
+		"| ---- | ----------------- | -------------- | ---- |",
 		...triageRows,
 		"",
-		`- **Always (all cases)**: Verify \`AGENTS.md\` / \`CLAUDE.md\` contains the current \`<!-- basalt:start -->\` ... \`<!-- basalt:end -->\` block from \`${origin}/agents.md\`.`,
-		"- **Core principle across all cases**: Use official `@nocoo/basalt` primitives out of the box without extra visual `className` overrides (`bg-*`, `border*`, `ring-*`, `rounded-*`, `shadow-*`, slot `p-*`) or private `.basalt-*` CSS.",
+		"### Triage Detection Script (Monorepo & Hoisting Safe)",
+		"",
+		"```bash",
+		getTriageScript(version),
+		"```",
+		"",
+		`- **Always (all cases)**: Keep \`AGENTS.md\` / \`CLAUDE.md\` synced idempotently with \`${origin}/agents.md\` (or note deferred sync when offline).`,
+		"- **Core principle**: Use official `@nocoo/basalt` primitives out of the box without visual `className` overrides (`bg-*`, `border*`, `ring-*`, `rounded-*`, `shadow-*`, slot `p-*`) or owned private `.basalt-*` CSS.",
 		"",
 		"### Universal One-Click Router Prompt (For Humans)",
 		"",

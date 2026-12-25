@@ -328,7 +328,7 @@ export function renderHomeMarkdown(origin = SITE_ORIGIN): string {
 			`- [llms.txt](${baseOrigin}/llms.txt) — Concise site & package index`,
 			`- [agents.md](${baseOrigin}/agents.md) — Agent rules, entrypoints, and workflow guidelines`,
 			`- [setup.md](${baseOrigin}/setup.md) — Installation, CSS tokens, Tailwind v4, and provider setup`,
-			`- [prompts.md](${baseOrigin}/prompts.md) — Onboarding and upgrade self-audit prompts`,
+			`- [prompts.md](${baseOrigin}/prompts.md) — Auto-triage router plus onboarding, upgrade self-audit, and override-cleanup prompts`,
 			`- [ui.md](${baseOrigin}/ui.md) — All ${CATALOG.length} UI components grouped by category`,
 			`- [templates.md](${baseOrigin}/templates.md) — All ${TEMPLATE_MANIFEST.length} full-page application templates`,
 			`- [md-catalog.json](${baseOrigin}/md-catalog.json) — Machine-readable JSON index of all Markdown routes`,

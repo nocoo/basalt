@@ -18,7 +18,7 @@ Fetch raw Markdown directly instead of scraping HTML:
 
 ## Agent Entrypoints
 
-- [Agent prompts](https://basaltui.com/prompts) ([Markdown](https://basaltui.com/prompts.md)): Copy-and-paste prompts for onboarding and upgrade self-audits
+- [Agent prompts](https://basaltui.com/prompts) ([Markdown](https://basaltui.com/prompts.md)): Auto-triage router plus copy-and-paste prompts for onboarding, upgrade self-audits, and stripping visual overrides
 - [Agent rules snippet](https://basaltui.com/agents.md): Drop-in `<!-- basalt:start -->` block for `AGENTS.md` / `CLAUDE.md`
 - [Setup playbook](https://basaltui.com/setup.md): Step-by-step installation, CSS tokens, and provider setup
 - [AI crawler policy](https://basaltui.com/ai.txt): Permissions, attribution, and scope

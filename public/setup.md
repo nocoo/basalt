@@ -9,7 +9,7 @@ bun add @nocoo/basalt
 # or: npm install @nocoo/basalt
 ```
 
-Requires `react` `^19` and `react-dom` `^19`. Built-in `DatePicker` and `DataTable` work standalone; install `recharts` only when rendering charts.
+Requires `react` `^19` and `react-dom` `^19`. Built-in `DatePicker` and `DataTable` work standalone; install a charting library such as `recharts` only when rendering charts.
 
 ## 2. Configure Stylesheet Contract
 
@@ -39,7 +39,7 @@ In Next.js, isolate interactive provider wrappers and Basalt client components i
 
 ## 5. Persist Agent Rules
 
-Fetch https://basaltui.com/agents.md and append its `<!-- basalt:start -->` ... `<!-- basalt:end -->` block to your repository's `AGENTS.md` or `CLAUDE.md`. For ready-to-paste onboarding and upgrade self-audit prompts, read https://basaltui.com/prompts.md or `node_modules/@nocoo/basalt/ai/PROMPTS.md`.
+Fetch https://basaltui.com/agents.md and replace the existing `<!-- basalt:start -->` ... `<!-- basalt:end -->` block in your repository's `AGENTS.md` or `CLAUDE.md` (append if absent). For the auto-triage router plus onboarding, upgrade self-audit, and override-cleanup prompts, read https://basaltui.com/prompts.md or `node_modules/@nocoo/basalt/ai/PROMPTS.md`.
 
 ## 6. Verify Typecheck and Build
 

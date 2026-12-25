@@ -106,6 +106,6 @@ Coding agents can fetch up-to-date Markdown and discovery endpoints directly fro
 - Catalog orientation: https://basaltui.com/llms.txt
 - Agent instructions snippet (`AGENTS.md` / `CLAUDE.md`): https://basaltui.com/agents.md
 - Setup playbook: https://basaltui.com/setup.md
-- Onboarding & upgrade self-audit prompts: https://basaltui.com/prompts (raw Markdown: https://basaltui.com/prompts.md, installed package: `ai/PROMPTS.md`)
+- Agent prompts (auto-triage, onboard, upgrade self-audit & override cleanup): https://basaltui.com/prompts (raw Markdown: https://basaltui.com/prompts.md, installed package: `ai/PROMPTS.md`)
 - Component documentation: `https://basaltui.com/ui/<slug>.md`
 - Application template documentation: `https://basaltui.com/templates/<slug>.md`
