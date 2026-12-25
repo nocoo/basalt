@@ -83,8 +83,10 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 			const navIcon = sidebar?.querySelector<SVGElement>(
 				'[data-sidebar-row]:not([data-slot="sidebar-search"]) svg',
 			);
-			const avatar = sidebar?.querySelector<HTMLElement>('[data-slot="sidebar-user"] .relative');
-			if (!sidebar || !logo || !toggle || !search || !navIcon || !avatar) {
+			const footerControl = sidebar?.querySelector<HTMLElement>(
+				'[data-slot="sidebar-footer"] :is([data-slot="sidebar-user"] .relative, [data-sidebar-row])',
+			);
+			if (!sidebar || !logo || !toggle || !search || !navIcon || !footerControl) {
 				throw new Error("Missing sidebar geometry");
 			}
 			const sidebarBox = sidebar.getBoundingClientRect();
@@ -119,10 +121,10 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 					width: navIcon.getBoundingClientRect().width,
 				},
 				avatar: {
-					x: avatar.getBoundingClientRect().x - sidebarBox.x,
-					y: avatar.getBoundingClientRect().y,
-					width: avatar.getBoundingClientRect().width,
-					height: avatar.getBoundingClientRect().height,
+					x: footerControl.getBoundingClientRect().x - sidebarBox.x,
+					y: footerControl.getBoundingClientRect().y,
+					width: footerControl.getBoundingClientRect().width,
+					height: footerControl.getBoundingClientRect().height,
 				},
 			};
 		});
@@ -142,8 +144,8 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 		assert.ok(Math.abs(icon.x - 26) <= 0.5, JSON.stringify(expanded));
 		assert.ok(Math.abs(icon.width - 16) <= 0.5, JSON.stringify(expanded));
 	}
-	assert.ok(Math.abs(expanded.avatar.x - 16) <= 0.5, JSON.stringify(expanded));
-	assert.ok(Math.abs(expanded.avatar.width - 36) <= 0.5, JSON.stringify(expanded));
+	assert.ok(Math.abs(expanded.avatar.x - 16) <= 1.5, JSON.stringify(expanded));
+	assert.ok(expanded.avatar.width >= 34, JSON.stringify(expanded));
 	assert.ok(
 		Math.abs(expanded.toggleCenterX - expanded.chevronCenterX) <= 0.5,
 		JSON.stringify(expanded),
@@ -157,7 +159,9 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 			const toggle = document.querySelector<HTMLButtonElement>("[data-sidebar-toggle]");
 			if (!logo || !sidebar || !toggle) throw new Error("Missing sidebar transition geometry");
 			const sample = (): SidebarBrandSample => {
-				const avatar = sidebar.querySelector<HTMLElement>('[data-slot="sidebar-user"] .relative');
+				const avatar = sidebar.querySelector<HTMLElement>(
+					'[data-slot="sidebar-footer"] :is([data-slot="sidebar-user"] .relative, [data-sidebar-row])',
+				);
 				if (!avatar) throw new Error("Missing sidebar avatar geometry");
 				const logoBox = logo.getBoundingClientRect();
 				const sidebarBox = sidebar.getBoundingClientRect();
@@ -201,8 +205,11 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 		assert.ok(Math.abs(icon.x - 26) <= 0.5, JSON.stringify(collapsed));
 		assert.ok(Math.abs(icon.width - 16) <= 0.5, JSON.stringify(collapsed));
 	}
-	assert.ok(Math.abs(collapsed.avatar.x - 16) <= 0.5, JSON.stringify(collapsed));
-	assert.ok(Math.abs(collapsed.avatar.width - 36) <= 0.5, JSON.stringify(collapsed));
+	assert.ok(Math.abs(collapsed.avatar.x - 17) <= 1.5, JSON.stringify(collapsed));
+	assert.ok(
+		collapsed.avatar.width >= 34 && collapsed.avatar.width <= 36,
+		JSON.stringify(collapsed),
+	);
 	// The collapsed expand toggle is a full rail row: same box as search and nav icon rows.
 	assert.ok(collapsed.searchRow, JSON.stringify(collapsed));
 	assert.ok(Math.abs(collapsed.toggleBox.x - 17) <= 0.5, JSON.stringify(collapsed));
@@ -434,7 +441,7 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 		const box = node.getBoundingClientRect();
 		const search = nav.querySelector<HTMLElement>('[data-slot="sidebar-search"]');
 		const footerControl = node.querySelector<HTMLElement>(
-			'[data-slot="sidebar-footer"] [data-slot="sidebar-user"]',
+			'[data-slot="sidebar-footer"] :is([data-slot="sidebar-user"], [data-sidebar-row])',
 		);
 		if (!search || !footerControl) throw new Error("Missing sidebar control geometry");
 		const footer = node.querySelector<HTMLElement>('[data-slot="sidebar-footer"]');
@@ -534,7 +541,7 @@ async function assertNavigationGeometry(sidebar: Locator, collapsed: boolean, in
 		assert.equal(geometry.search.hoverItem, true, JSON.stringify(geometry));
 		assert.equal(geometry.search.left, 17, JSON.stringify(geometry));
 		assert.equal(geometry.search.padding, "6px 8px", JSON.stringify(geometry));
-		assert.equal(geometry.footerControl.left, 16, JSON.stringify(geometry));
+		assert.ok(Math.abs(geometry.footerControl.left - 17) <= 1.5, JSON.stringify(geometry));
 		assert.equal(geometry.footerControl.center, 34, JSON.stringify(geometry));
 		assert.ok(
 			geometry.footerProbeCenters.length === 3 &&

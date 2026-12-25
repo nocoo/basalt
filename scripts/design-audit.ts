@@ -59,7 +59,8 @@ export function auditDesignSource(
 		)
 			add("type-token", token);
 		if (/^(?:bg|text|border|ring)-\[#/.test(utility)) add("color-token", token);
-		if (/^text-basalt-[\w-]+-solid(?:\/|$)/.test(utility)) add("solid-ink-token", token);
+		if (/^text-basalt-(?!on-solid(?:\/|$))[\w-]+-solid(?:\/|$)/.test(utility))
+			add("solid-ink-token", token);
 		if (
 			/^(?:bg-(?:basalt-)?(?:accent|muted))$/.test(utility) &&
 			/(?:aria-(?:pressed|selected|current)|data-\[(?:state=(?:active|checked|on)|(?:hover-)?selected=true)\])/.test(

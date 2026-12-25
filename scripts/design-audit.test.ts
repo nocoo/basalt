@@ -123,7 +123,7 @@ describe("design audit rules (without scanning the repository)", () => {
 		expect(
 			auditDesignSource(
 				"error.tsx",
-				'<button className="bg-basalt-danger-solid text-basalt-danger-solid-foreground border-basalt-danger-solid"/><p className="text-basalt-danger text-basalt-success"/>',
+				'<button className="bg-basalt-danger-solid text-basalt-danger-solid-foreground text-basalt-on-solid text-basalt-on-solid/80 border-basalt-danger-solid"/><p className="text-basalt-danger text-basalt-success"/>',
 			),
 		).toEqual([]);
 	});

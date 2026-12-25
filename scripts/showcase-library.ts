@@ -439,7 +439,7 @@ export async function assertLibraryShowcases(
 				})
 				.click();
 			await demo
-				.getByText(devices ? "1 devices resumed" : "Review prepared for 1 folders", {
+				.getByText(devices ? "1 devices resumed" : "Review prepared for 1 care plans", {
 					exact: true,
 				})
 				.waitFor();
