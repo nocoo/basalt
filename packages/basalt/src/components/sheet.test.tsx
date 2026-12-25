@@ -49,12 +49,13 @@ describe("Sheet", () => {
 				</SheetContent>
 			</Sheet>,
 		);
+		expect(screen.getByRole("dialog")).toHaveClass("flex", "flex-col", "gap-basalt-layout");
 		expect(screen.getByText("Panel").parentElement).toHaveClass(
 			"flex-col",
-			"space-y-basalt-space-md",
+			"space-y-basalt-space-sm",
 			"pe-basalt-card-xl",
 		);
-		expect(screen.getByText("Done")).toHaveClass("mt-basalt-layout");
+		expect(screen.getByText("Done")).not.toHaveClass("mt-basalt-layout");
 		expect(screen.getByText("Done").className).toContain("sm:justify-end");
 	});
 

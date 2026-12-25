@@ -134,9 +134,17 @@ describe("Dialog", () => {
 				</DialogContent>
 			</Dialog>,
 		);
-		expect(screen.getByText("Edit").parentElement).toHaveClass("flex-col", "pe-basalt-card-xl");
-		expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
-		expect(screen.getByText("Save").className).toContain("mt-basalt-layout");
+		expect(screen.getByRole("dialog")).toHaveClass("flex", "flex-col", "gap-basalt-layout");
+		expect(screen.getByText("Edit").parentElement).toHaveClass(
+			"flex-col",
+			"space-y-basalt-space-sm",
+			"pe-basalt-card-xl",
+		);
+		expect(screen.getByRole("button", { name: "Close" })).toHaveClass(
+			"sm:top-basalt-card",
+			"sm:end-basalt-card",
+		);
+		expect(screen.getByText("Save").className).not.toContain("mt-basalt-layout");
 		expect(screen.getByText("Save").className).toContain("gap-basalt-space-lg");
 		expect(screen.getByText("Save").className).not.toContain("mt-basalt-space-lg");
 		expect(screen.getByText("Save").className).toContain("sm:justify-end");

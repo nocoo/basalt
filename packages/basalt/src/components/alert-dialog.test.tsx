@@ -52,9 +52,10 @@ describe("AlertDialog", () => {
 			"leading-[var(--basalt-line-relaxed)]",
 		);
 		expect(screen.getByText("This cannot be undone.").parentElement).toHaveClass(
-			"space-y-basalt-space-md",
+			"space-y-basalt-space-sm",
 		);
-		expect(screen.getByRole("button", { name: "Cancel" }).parentElement).toHaveClass(
+		expect(screen.getByRole("alertdialog")).toHaveClass("flex", "flex-col", "gap-basalt-layout");
+		expect(screen.getByRole("button", { name: "Cancel" }).parentElement).not.toHaveClass(
 			"mt-basalt-layout",
 		);
 		expect(screen.getByRole("button", { name: "Cancel" }).className).toContain(

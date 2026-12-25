@@ -39,8 +39,8 @@ import { Textarea } from "@nocoo/basalt/components/textarea";
 import { useState } from "react";
 import { ShowcasePage } from "@/components/ShowcasePage";
 
-const DIALOG_FIELDS_CLASS = "mt-basalt-layout space-y-basalt-layout";
-const DIALOG_SECTION_CLASS = "mt-basalt-layout space-y-basalt-layout-lg";
+const DIALOG_FIELDS_CLASS = "space-y-basalt-layout";
+const DIALOG_SECTION_CLASS = "space-y-basalt-layout-lg";
 
 const DIALOG_SIZES: { size: DialogSize; label: string; width: string }[] = [
 	{ size: "sm", label: "Small", width: "288px" },
@@ -245,7 +245,7 @@ export default function DialogsPage() {
 									title="Review transfer"
 									description="Check the route before the money leaves."
 								/>
-								<div className="mt-basalt-layout">
+								<div>
 									<DescriptionList columns={2}>
 										<DescriptionList.Item term="From">Care reserve</DescriptionList.Item>
 										<DescriptionList.Item term="To">Treatment fund</DescriptionList.Item>
