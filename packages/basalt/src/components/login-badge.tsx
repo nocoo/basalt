@@ -414,7 +414,7 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 								size="sm"
 								role="alert"
 								description={error}
-								className="mt-basalt-card-sm w-full text-left"
+								className="mt-basalt-card-sm w-full text-start"
 							/>
 						) : null}
 					</div>

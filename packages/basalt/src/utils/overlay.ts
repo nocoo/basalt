@@ -34,7 +34,7 @@ export function overlayPanelClass(className?: string) {
 
 export function overlayItemClass(className?: string) {
 	return cn(
-		"mx-basalt-menu-inset flex min-h-basalt-menu-row w-[calc(100%-var(--basalt-space-menu-inset)*2)] cursor-default items-center gap-basalt-row-gap rounded-basalt-sm px-basalt-menu-x py-basalt-menu-y text-left text-basalt-base leading-basalt-row select-none",
+		"mx-basalt-menu-inset flex min-h-basalt-menu-row w-[calc(100%-var(--basalt-space-menu-inset)*2)] cursor-default items-center gap-basalt-row-gap rounded-basalt-sm px-basalt-menu-x py-basalt-menu-y text-start text-basalt-base leading-basalt-row select-none",
 		FOCUS_INSET,
 		className,
 	);

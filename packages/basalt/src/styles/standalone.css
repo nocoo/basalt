@@ -3353,6 +3353,10 @@
     border-style: var(--tw-border-style);
     border-width: 2px;
   }
+  .border-s-2 {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 2px;
+  }
   .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
@@ -3831,6 +3835,9 @@
   .pe-basalt-menu-x {
     padding-inline-end: var(--basalt-space-menu-x);
   }
+  .pe-basalt-space-lg {
+    padding-inline-end: var(--basalt-space-lg);
+  }
   .pe-basalt-space-xs {
     padding-inline-end: var(--basalt-space-xs);
   }
@@ -3860,9 +3867,6 @@
   }
   .pt-basalt-space-lg {
     padding-top: var(--basalt-space-lg);
-  }
-  .pr-basalt-space-lg {
-    padding-right: var(--basalt-space-lg);
   }
   .pb-0 {
     padding-bottom: 0px;
@@ -4985,11 +4989,11 @@
   .\[\&_img\]\:object-contain img {
     object-fit: contain;
   }
-  .has-\[\[data-slot\=input-group-addon-end\]\]\:\[\&_input\]\:pr-basalt-space-lg:has(:is([data-slot=input-group-addon-end])) input {
-    padding-right: var(--basalt-space-lg);
+  .has-\[\[data-slot\=input-group-addon-end\]\]\:\[\&_input\]\:pe-basalt-space-lg:has(:is([data-slot=input-group-addon-end])) input {
+    padding-inline-end: var(--basalt-space-lg);
   }
-  .has-\[\[data-slot\=input-group-addon-start\]\]\:\[\&_input\]\:pl-basalt-space-lg:has(:is([data-slot=input-group-addon-start])) input {
-    padding-left: var(--basalt-space-lg);
+  .has-\[\[data-slot\=input-group-addon-start\]\]\:\[\&_input\]\:ps-basalt-space-lg:has(:is([data-slot=input-group-addon-start])) input {
+    padding-inline-start: var(--basalt-space-lg);
   }
   .has-\[\[data-slot\=input-group-suffix\]\]\:\[\&_input\]\:\[field-sizing\:content\]:has(:is([data-slot=input-group-suffix])) input {
     field-sizing: content;
@@ -4997,8 +5001,8 @@
   .has-\[\[data-slot\=input-group-suffix\]\]\:\[\&_input\]\:flex-none:has(:is([data-slot=input-group-suffix])) input {
     flex: none;
   }
-  .has-\[\[data-slot\=input-group-suffix\]\]\:\[\&_input\]\:pr-0:has(:is([data-slot=input-group-suffix])) input {
-    padding-right: 0px;
+  .has-\[\[data-slot\=input-group-suffix\]\]\:\[\&_input\]\:pe-0:has(:is([data-slot=input-group-suffix])) input {
+    padding-inline-end: 0px;
   }
   .\[\&_svg\]\:pointer-events-none svg {
     pointer-events: none;

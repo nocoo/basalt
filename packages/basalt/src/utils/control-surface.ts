@@ -31,7 +31,7 @@ export function selectTriggerClass({
 } = {}) {
 	return controlSurfaceClass(
 		cn(
-			"group/select flex w-full cursor-pointer items-center justify-between gap-basalt-control-gap text-left text-basalt-foreground hover:bg-basalt-hover disabled:cursor-not-allowed disabled:opacity-50",
+			"group/select flex w-full cursor-pointer items-center justify-between gap-basalt-control-gap text-start text-basalt-foreground hover:bg-basalt-hover disabled:cursor-not-allowed disabled:opacity-50",
 			SELECT_TRIGGER_SIZE_CLASS[size],
 			BASALT_FOCUS_CLASS,
 			"aria-invalid:border-basalt-danger-solid aria-invalid:focus-visible:border-basalt-danger-solid",

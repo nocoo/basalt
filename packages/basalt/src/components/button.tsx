@@ -1,6 +1,7 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
+import { useLinkComponent } from "../providers/link";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
 import { Loader2 } from "../utils/internal-icons";
@@ -229,12 +230,30 @@ export interface LinkButtonProps
 }
 
 export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(
-	({ className, variant, size, icon, children, ...props }, ref) => (
-		<a ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props}>
-			{icon}
-			{children}
-		</a>
-	),
+	({ className, variant, size, icon, children, href, ...props }, ref) => {
+		const classes = cn(buttonVariants({ variant, size }), className);
+		const LinkComp = useLinkComponent();
+		if (href === undefined || LinkComp === "a") {
+			return (
+				<a ref={ref} href={href} className={classes} {...props}>
+					{icon}
+					{children}
+				</a>
+			);
+		}
+		const CustomLink = LinkComp as React.ComponentType<
+			React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+				href: string;
+				ref?: React.Ref<HTMLAnchorElement>;
+			}
+		>;
+		return (
+			<CustomLink ref={ref} href={href} className={classes} {...props}>
+				{icon}
+				{children}
+			</CustomLink>
+		);
+	},
 );
 LinkButton.displayName = "LinkButton";
 

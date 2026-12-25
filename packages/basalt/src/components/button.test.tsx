@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { LinkProvider } from "../providers/link";
 import { Button, LinkButton } from "./button";
 
 describe("Button", () => {
@@ -273,5 +274,39 @@ describe("LinkButton", () => {
 		const link = screen.getByRole("link", { name: "Docs" });
 		expect(link).toHaveAttribute("href", "/docs");
 		expect(link.className).toContain("bg-basalt-primary");
+	});
+
+	it("renders via LinkProvider when href is defined and falls back to native anchor when omitted", () => {
+		function CustomLink({
+			href,
+			className,
+			children,
+		}: {
+			href: string;
+			className?: string;
+			children?: React.ReactNode;
+		}) {
+			return (
+				<a data-custom-link="true" href={href} className={className}>
+					{children}
+				</a>
+			);
+		}
+		render(
+			<LinkProvider render={CustomLink}>
+				<LinkButton href="/settings">Settings</LinkButton>
+				<LinkButton aria-disabled="true">Disabled link</LinkButton>
+			</LinkProvider>,
+		);
+		const custom = screen.getByRole("link", { name: "Settings" });
+		expect(custom).toHaveAttribute("data-custom-link", "true");
+		expect(custom).toHaveAttribute("href", "/settings");
+		expect(custom.className).toContain("bg-basalt-primary");
+
+		const disabled = screen.getByText("Disabled link");
+		expect(disabled.tagName).toBe("A");
+		expect(disabled).not.toHaveAttribute("data-custom-link");
+		expect(disabled).not.toHaveAttribute("href");
+		expect(disabled).toHaveAttribute("aria-disabled", "true");
 	});
 });

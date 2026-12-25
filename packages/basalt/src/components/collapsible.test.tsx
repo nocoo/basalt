@@ -35,7 +35,7 @@ describe("Collapsible", () => {
 		);
 		expect(trigger.className).not.toContain("[&_svg]");
 		const panel = screen.getByText("This project is a React component library.");
-		expect(panel.className).toContain("border-l-2");
+		expect(panel.className).toContain("border-s-2");
 		expect(panel).toHaveClass("px-basalt-card", "py-basalt-card-sm", "my-basalt-layout-sm");
 		expect(panel.className.split(/\s+/)).toContain("text-basalt-base");
 		expect(panel.className.split(/\s+/)).not.toContain("text-basalt-lg");
@@ -53,7 +53,7 @@ describe("Collapsible", () => {
 			</Collapsible>,
 		);
 		const panel = screen.getByText("Plain");
-		expect(panel.className).not.toContain("border-l-2");
+		expect(panel.className).not.toContain("border-s-2");
 		expect(panel.className).not.toContain("text-basalt-base");
 	});
 });

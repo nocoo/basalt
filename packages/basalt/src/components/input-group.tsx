@@ -28,11 +28,11 @@ const InputGroupRoot = React.forwardRef<HTMLDivElement, InputGroupProps>(
 						"flex w-full items-center text-basalt-base",
 						"[&>:first-child]:rounded-l-basalt-md [&>:last-child]:rounded-r-basalt-md",
 						"basalt-focus-group has-[input[aria-invalid=true]]:border-basalt-danger-solid",
-						"has-[[data-slot=input-group-addon-start]]:[&_input]:pl-basalt-space-lg",
-						"has-[[data-slot=input-group-addon-end]]:[&_input]:pr-basalt-space-lg",
+						"has-[[data-slot=input-group-addon-start]]:[&_input]:ps-basalt-space-lg",
+						"has-[[data-slot=input-group-addon-end]]:[&_input]:pe-basalt-space-lg",
 						"has-[[data-slot=input-group-suffix]]:[&_input]:flex-none",
 						"has-[[data-slot=input-group-suffix]]:[&_input]:[field-sizing:content]",
-						"has-[[data-slot=input-group-suffix]]:[&_input]:pr-0",
+						"has-[[data-slot=input-group-suffix]]:[&_input]:pe-0",
 						"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
 						className,
 					),
@@ -100,7 +100,7 @@ function InputGroupAddon({ align = "start", className, children, ...props }: Inp
 			data-slot={align === "end" ? "input-group-addon-end" : "input-group-addon-start"}
 			className={cn(
 				"pointer-events-none flex shrink-0 items-center text-basalt-muted-foreground *:pointer-events-auto [&_svg]:size-basalt-icon-lg",
-				align === "start" ? "-order-1 pl-basalt-space-lg" : "order-1 pr-basalt-space-lg",
+				align === "start" ? "-order-1 ps-basalt-space-lg" : "order-1 pe-basalt-space-lg",
 				className,
 			)}
 			{...props}
@@ -118,7 +118,7 @@ function InputGroupSuffix({ className, children, ...props }: InputGroupSuffixPro
 		<div
 			data-slot="input-group-suffix"
 			className={cn(
-				"pointer-events-none flex min-w-0 flex-1 items-center pr-basalt-space-lg text-basalt-muted-foreground select-none",
+				"pointer-events-none flex min-w-0 flex-1 items-center pe-basalt-space-lg text-basalt-muted-foreground select-none",
 				className,
 			)}
 			{...props}

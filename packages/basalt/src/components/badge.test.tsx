@@ -83,7 +83,12 @@ describe("Badge", () => {
 		expect(badge).toHaveClass("basalt-inline", "basalt-capsule");
 		const button = screen.getByRole("button", { name: "Dismiss" });
 		expect(button).toHaveAttribute("data-slot", "capsule-action");
-		expect(button).toHaveClass("size-basalt-4", "rounded-basalt-full", "hover:bg-basalt-hover");
+		expect(button).toHaveClass(
+			"basalt-touch-target",
+			"size-basalt-4",
+			"rounded-basalt-full",
+			"hover:bg-basalt-hover",
+		);
 		fireEvent.click(button);
 		expect(dismiss).toHaveBeenCalledOnce();
 

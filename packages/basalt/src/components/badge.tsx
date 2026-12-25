@@ -109,7 +109,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 					aria-label={dismissLabel}
 					onClick={onDismiss}
 					className={cn(
-						"basalt-focus basalt-focus-inset inline-flex size-basalt-4 shrink-0 items-center justify-center rounded-basalt-full text-current transition-colors basalt-motion",
+						"basalt-focus basalt-focus-inset basalt-touch-target inline-flex size-basalt-4 shrink-0 items-center justify-center rounded-basalt-full text-current transition-colors basalt-motion",
 						variant === "solid"
 							? "opacity-80 hover:opacity-100"
 							: "opacity-70 hover:bg-basalt-hover hover:opacity-100",
