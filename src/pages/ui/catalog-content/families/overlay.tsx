@@ -643,7 +643,7 @@ export default function Example() {
 	<AlertDialogContent>
 		<div className="mb-basalt-space-lg flex items-center gap-basalt-space-lg">
 			<div className="flex h-10 w-10 items-center justify-center rounded-basalt-full bg-basalt-danger-solid/20">
-				<AlertTriangle className="size-5 text-basalt-danger-solid" />
+				<AlertTriangle className="size-5 text-basalt-danger" aria-hidden="true" />
 			</div>
 			<AlertDialogTitle>Delete Account?</AlertDialogTitle>
 		</div>
@@ -670,7 +670,7 @@ export default function Example() {
 						<AlertDialogContent>
 							<div className="mb-basalt-space-lg flex items-center gap-basalt-space-lg">
 								<div className="flex h-10 w-10 items-center justify-center rounded-basalt-full bg-basalt-danger-solid/20">
-									<AlertTriangle className="size-5 text-basalt-danger-solid" />
+									<AlertTriangle className="size-5 text-basalt-danger" aria-hidden="true" />
 								</div>
 								<AlertDialogTitle>Delete Account?</AlertDialogTitle>
 							</div>
@@ -697,7 +697,7 @@ export default function Example() {
 	<DialogContent disablePointerDismissal>
 		<div className="mb-basalt-space-lg flex items-center gap-basalt-space-lg">
 			<div className="flex h-10 w-10 items-center justify-center rounded-basalt-full bg-basalt-danger-solid/20">
-				<AlertTriangle className="size-5 text-basalt-danger-solid" />
+				<AlertTriangle className="size-5 text-basalt-danger" aria-hidden="true" />
 			</div>
 			<DialogTitle>Delete care plan?</DialogTitle>
 		</div>
@@ -724,7 +724,7 @@ export default function Example() {
 						<DialogContent disablePointerDismissal>
 							<div className="mb-basalt-space-lg flex items-center gap-basalt-space-lg">
 								<div className="flex h-10 w-10 items-center justify-center rounded-basalt-full bg-basalt-danger-solid/20">
-									<AlertTriangle className="size-5 text-basalt-danger-solid" />
+									<AlertTriangle className="size-5 text-basalt-danger" aria-hidden="true" />
 								</div>
 								<DialogTitle>Delete care plan?</DialogTitle>
 							</div>
@@ -1089,7 +1089,7 @@ export default function Example() {
 						<AlertDialogContent>
 							<div className="mb-basalt-space-lg flex items-center gap-basalt-space-lg">
 								<div className="flex h-10 w-10 items-center justify-center rounded-basalt-full bg-basalt-danger-solid/20">
-									<AlertTriangle className="size-5 text-basalt-danger-solid" />
+									<AlertTriangle className="size-5 text-basalt-danger" aria-hidden="true" />
 								</div>
 								<AlertDialogTitle>Delete Account?</AlertDialogTitle>
 							</div>

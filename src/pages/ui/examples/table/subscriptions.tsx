@@ -198,7 +198,7 @@ export default function SubscriptionTable() {
 						Appointments, activity and follow-up across your care team.
 					</p>
 				</div>
-				<div className="text-right">
+				<div className="text-left sm:text-right">
 					<p className="text-basalt-sm text-basalt-muted-foreground">Matching monthly follow-up</p>
 					<p className="mt-basalt-space-sm text-basalt-3xl font-semibold tabular-nums">
 						{money.format(rows.reduce((sum, row) => sum + row.monthly, 0))}
@@ -257,7 +257,7 @@ export default function SubscriptionTable() {
 						size="sm"
 						variant="outline"
 						onClick={() => {
-							setNotice(`Review prepared for ${selected.length} folders`);
+							setNotice(`Review prepared for ${selected.length} care plans`);
 							setSelected([]);
 						}}
 					>
@@ -372,8 +372,10 @@ export default function SubscriptionTable() {
 									<TableCell>
 										<p className="whitespace-nowrap font-medium">{row.name}</p>
 										<div className="mt-basalt-space-lg flex items-center gap-basalt-space-md">
-											<Badge variant="outline">{row.team}</Badge>
-											<Badge>{row.plan}</Badge>
+											<Badge variant="outline" className="whitespace-nowrap">
+												{row.team}
+											</Badge>
+											<Badge className="whitespace-nowrap">{row.plan}</Badge>
 										</div>
 									</TableCell>
 									<TableCell textAlign="end" className="font-medium">
@@ -385,6 +387,7 @@ export default function SubscriptionTable() {
 									<TableCell>
 										<Badge
 											tone={row.change > 15 ? "warning" : row.change < 0 ? "success" : "neutral"}
+											className="whitespace-nowrap"
 										>
 											{changeText(row)}
 										</Badge>
@@ -418,7 +421,7 @@ export default function SubscriptionTable() {
 										<Badge
 											dot
 											tone={row.status === "Active" ? "success" : "warning"}
-											className="mt-basalt-space-md"
+											className="mt-basalt-space-md whitespace-nowrap"
 										>
 											{row.status}
 										</Badge>

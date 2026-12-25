@@ -134,8 +134,8 @@ export default function StatCardStateTransition() {
 							Refreshing ingestion telemetry...
 						</span>
 					) : state === "error" ? (
-						<span className="inline-flex items-center gap-basalt-space-md text-basalt-base font-medium text-basalt-danger-solid">
-							<AlertCircle className="size-basalt-icon-lg" />
+						<span className="inline-flex items-center gap-basalt-space-md text-basalt-base font-medium text-basalt-danger">
+							<AlertCircle className="size-basalt-icon-lg" aria-hidden="true" />
 							Wearable sync offline
 						</span>
 					) : state === "empty" ? (
@@ -203,8 +203,8 @@ export default function StatCardStateTransition() {
 								role="alert"
 								className="flex flex-col items-center justify-center space-y-basalt-space-lg text-center"
 							>
-								<div className="rounded-basalt-full bg-basalt-danger-solid/10 p-basalt-space-lg text-basalt-danger-solid">
-									<AlertCircle className="h-6 w-6" />
+								<div className="rounded-basalt-full bg-basalt-danger-solid/10 p-basalt-space-lg text-basalt-danger">
+									<AlertCircle className="h-6 w-6" aria-hidden="true" />
 								</div>
 								<div>
 									<p className="text-basalt-base font-medium text-basalt-foreground">
