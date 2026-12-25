@@ -108,4 +108,59 @@ describe("PalettePage", () => {
 		expect(writeText.mock.calls[1][0]).toContain("preset=");
 		expect(await screen.findByText("Link copied.")).toBeInTheDocument();
 	});
+
+	it("renders the complete semantic token inventory with tiers, media hairlines, and accessible editor feedback", () => {
+		const { container } = render(
+			<SitePaletteProvider>
+				<PalettePage />
+			</SitePaletteProvider>,
+		);
+
+		const tokensTrigger = screen.getByRole("button", { name: "Surface and utility tokens" });
+		fireEvent.click(tokensTrigger);
+		const tokensCard = tokensTrigger.closest("[data-basalt-surface]") as HTMLElement;
+		expect(tokensCard).not.toBeNull();
+		expect(within(tokensCard).queryByText("Destructive")).not.toBeInTheDocument();
+		for (const token of [
+			"--basalt-background",
+			"--basalt-card",
+			"--basalt-secondary",
+			"--basalt-bright",
+			"--basalt-popover",
+			"--basalt-link",
+			"--basalt-input",
+			"--basalt-success",
+			"--basalt-success-tint",
+			"--basalt-success-solid",
+			"--basalt-info",
+			"--basalt-info-tint",
+			"--basalt-info-solid",
+			"--basalt-warning",
+			"--basalt-warning-tint",
+			"--basalt-warning-solid",
+			"--basalt-danger",
+			"--basalt-danger-tint",
+			"--basalt-danger-solid",
+		]) {
+			expect(within(tokensCard).getByText(token), token).toBeInTheDocument();
+		}
+		for (const tier of ["L0", "L1", "L2", "L3"]) {
+			expect(within(tokensCard).getByText(tier), tier).toBeInTheDocument();
+		}
+		const dangerSwatch =
+			within(tokensCard).getByText("--basalt-danger").parentElement?.firstElementChild;
+		expect(dangerSwatch).toHaveClass("basalt-media-frame");
+
+		fireEvent.click(screen.getByRole("button", { name: "Customize all 12 colors" }));
+		const colorInputs = container.querySelectorAll<HTMLInputElement>('input[type="color"]');
+		expect(colorInputs).toHaveLength(24);
+		for (const input of colorInputs) {
+			expect(input).toHaveClass("basalt-focus");
+		}
+		const lightInput = screen.getByRole("textbox", { name: "Blue · Light" });
+		fireEvent.change(lightInput, { target: { value: "#bad" } });
+		const alert = screen.getByRole("alert");
+		expect(alert).toHaveClass("text-basalt-danger");
+		expect(alert).not.toHaveClass("text-basalt-danger-solid");
+	});
 });

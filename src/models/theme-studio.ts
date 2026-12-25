@@ -235,19 +235,22 @@ export function computeStudioScopedVars(
 	return vars;
 }
 
-export function generateThemeCssDiff(
-	options: StudioPresetState,
-	swatches?: readonly StudioSwatch[],
+export function formatThemeCssDiff(
+	lightVars: Readonly<Record<string, string>>,
+	darkVars: Readonly<Record<string, string>>,
+	baselines: { lightPrimaryForeground: string; darkPrimaryForeground: string },
 ): string {
-	const light = computeStudioScopedVars(options, "light", swatches);
-	const dark = computeStudioScopedVars(options, "dark", swatches);
-	for (const [mode, vars] of [
-		["light", light],
-		["dark", dark],
-	] as const) {
-		const baseline = deriveAccentTokens(DEFAULT_SWATCHES[0], mode === "dark");
-		if (vars["--basalt-primary-foreground"] === baseline.primaryForeground)
-			delete vars["--basalt-primary-foreground"];
+	const light = { ...lightVars };
+	const dark = { ...darkVars };
+	if (light["--basalt-primary-foreground"] === baselines.lightPrimaryForeground) {
+		delete light["--basalt-primary-foreground"];
+	}
+	if (light["--basalt-primary-foreground"]) {
+		// Light emits a non-baseline foreground on :root; dark must explicitly set its own
+		// foreground so dark buttons never inherit light's foreground override.
+		dark["--basalt-primary-foreground"] ??= baselines.darkPrimaryForeground;
+	} else if (dark["--basalt-primary-foreground"] === baselines.darkPrimaryForeground) {
+		delete dark["--basalt-primary-foreground"];
 	}
 	const darkOverrides = Object.fromEntries(
 		Object.entries(dark).filter(
@@ -260,8 +263,25 @@ export function generateThemeCssDiff(
 					.map(([key, value]) => `  ${key}: ${value};`)
 					.join("\n")}\n}\n`
 			: "";
-	const css = [block(":root", light), block('.dark,\n[data-mode="dark"]', darkOverrides)]
+	const css = [
+		block(':root, .light, [data-mode="light"]', light),
+		block('.dark,\n[data-mode="dark"]', darkOverrides),
+	]
 		.filter(Boolean)
 		.join("\n");
 	return css || "/* Default Basalt tokens — no overrides required. */\n";
+}
+
+export function generateThemeCssDiff(
+	options: StudioPresetState,
+	swatches?: readonly StudioSwatch[],
+): string {
+	const light = computeStudioScopedVars(options, "light", swatches);
+	const dark = computeStudioScopedVars(options, "dark", swatches);
+	const lightBaseline = deriveAccentTokens(DEFAULT_SWATCHES[0], false);
+	const darkBaseline = deriveAccentTokens(DEFAULT_SWATCHES[0], true);
+	return formatThemeCssDiff(light, dark, {
+		lightPrimaryForeground: lightBaseline.primaryForeground,
+		darkPrimaryForeground: darkBaseline.primaryForeground,
+	});
 }

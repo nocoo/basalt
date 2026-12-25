@@ -90,7 +90,7 @@ export function PaletteEditor() {
 													<input
 														type="color"
 														aria-label={`${label} color picker`}
-														className="size-9 cursor-pointer rounded-basalt-md border border-basalt-border bg-transparent p-basalt-space-sm"
+														className="basalt-focus size-9 cursor-pointer rounded-basalt-md border border-basalt-border bg-transparent p-basalt-space-sm"
 														value={isHexColor(color) ? color : "#000000"}
 														onChange={(event) => update(event.target.value)}
 													/>
@@ -113,11 +113,7 @@ export function PaletteEditor() {
 								))}
 							</div>
 							{!valid && (
-								<p
-									id={`${id}-error`}
-									role="alert"
-									className="text-basalt-sm text-basalt-danger-solid"
-								>
+								<p id={`${id}-error`} role="alert" className="text-basalt-sm text-basalt-danger">
 									Use a six-digit hex color, such as #73c2fb, for every swatch.
 								</p>
 							)}

@@ -5,6 +5,7 @@ import {
 	DEFAULT_STUDIO_STATE,
 	decodeStudioPreset,
 	encodeStudioPreset,
+	formatThemeCssDiff,
 	generateThemeCssDiff,
 	matchingPresetId,
 	STUDIO_ACCENTS,
@@ -161,8 +162,16 @@ describe("theme studio model", () => {
 			fontPairing: "technical",
 		};
 		const css = generateThemeCssDiff(options);
-		expect(css).toContain(":root {");
+		expect(css).toContain(':root, .light, [data-mode="light"] {');
 		expect(css).toContain('.dark,\n[data-mode="dark"] {');
+		const lightSelector = css.match(/:root,\s*\.light,\s*\[data-mode="light"\]/)?.[0];
+		expect(lightSelector).toBeDefined();
+		const lightHost = document.createElement("div");
+		lightHost.className = "light";
+		expect(lightHost.matches(lightSelector as string)).toBe(true);
+		lightHost.className = "";
+		lightHost.dataset.mode = "light";
+		expect(lightHost.matches(lightSelector as string)).toBe(true);
 		const darkSelector = css.match(/\.dark,\s*\[data-mode="dark"\]/)?.[0];
 		expect(darkSelector).toBeDefined();
 		const host = document.createElement("div");
@@ -194,5 +203,56 @@ describe("theme studio model", () => {
 		expect(
 			computeStudioScopedVars({ ...DEFAULT_STUDIO_STATE, accent: "sky" }, "light", []),
 		).toEqual(computeStudioScopedVars({ ...DEFAULT_STUDIO_STATE, accent: "sky" }, "light"));
+	});
+
+	it("preserves dark --basalt-primary-foreground whenever light emits a non-white override", () => {
+		const baselines = {
+			lightPrimaryForeground: "0 0% 100%",
+			darkPrimaryForeground: "0 0% 100%",
+		};
+		// Light uses dark text while dark keeps white text (matching baseline): dark must emit white text explicitly.
+		const lightDarkText = formatThemeCssDiff(
+			{ "--basalt-primary": "49 100% 69%", "--basalt-primary-foreground": "0 0% 10%" },
+			{ "--basalt-primary": "49 100% 27%", "--basalt-primary-foreground": "0 0% 100%" },
+			baselines,
+		);
+		expect(lightDarkText).toContain(
+			':root, .light, [data-mode="light"] {\n  --basalt-primary: 49 100% 69%;\n  --basalt-primary-foreground: 0 0% 10%;\n}',
+		);
+		expect(lightDarkText).toContain(
+			'.dark,\n[data-mode="dark"] {\n  --basalt-primary: 49 100% 27%;\n  --basalt-primary-foreground: 0 0% 100%;\n}',
+		);
+
+		// Even when dark has no accent override at all, dark must restore its baseline foreground.
+		const lightOnlyOverride = formatThemeCssDiff(
+			{ "--basalt-primary": "49 100% 69%", "--basalt-primary-foreground": "0 0% 10%" },
+			{},
+			baselines,
+		);
+		expect(lightOnlyOverride).toContain(
+			'.dark,\n[data-mode="dark"] {\n  --basalt-primary-foreground: 0 0% 100%;\n}',
+		);
+
+		// When both modes use the same non-white foreground, dark inherits from :root without duplicating.
+		const sharedDarkText = formatThemeCssDiff(
+			{ "--basalt-primary": "49 100% 69%", "--basalt-primary-foreground": "0 0% 10%" },
+			{ "--basalt-primary": "49 100% 73%", "--basalt-primary-foreground": "0 0% 10%" },
+			baselines,
+		);
+		expect(sharedDarkText).toContain("--basalt-primary-foreground: 0 0% 10%;");
+		expect(sharedDarkText.match(/--basalt-primary-foreground/g)).toHaveLength(1);
+
+		// When only dark uses a non-white foreground, light omits it and dark emits it.
+		const darkOnlyDarkText = formatThemeCssDiff(
+			{ "--basalt-primary": "204 88% 36%", "--basalt-primary-foreground": "0 0% 100%" },
+			{ "--basalt-primary": "204 90% 70%", "--basalt-primary-foreground": "0 0% 10%" },
+			baselines,
+		);
+		expect(darkOnlyDarkText).not.toContain(
+			':root, .light, [data-mode="light"] {\n  --basalt-primary: 204 88% 36%;\n  --basalt-primary-foreground:',
+		);
+		expect(darkOnlyDarkText).toContain(
+			'.dark,\n[data-mode="dark"] {\n  --basalt-primary: 204 90% 70%;\n  --basalt-primary-foreground: 0 0% 10%;\n}',
+		);
 	});
 });

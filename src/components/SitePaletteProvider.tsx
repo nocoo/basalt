@@ -1,5 +1,13 @@
 import { AccentProvider } from "@nocoo/basalt/providers/accent";
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import {
+	createContext,
+	type ReactNode,
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import {
 	type CustomPaletteColors,
 	loadPalettePreference,
@@ -33,22 +41,29 @@ export function SitePaletteProvider({ children }: { children: ReactNode }) {
 		window.addEventListener("storage", sync);
 		return () => window.removeEventListener("storage", sync);
 	}, []);
+	useEffect(() => {
+		document.getElementById("basalt-accent-preload")?.remove();
+	}, []);
 	const overrides = useMemo(
 		() => (preference.mode === "custom" ? paletteOverrides(preference.colors) : undefined),
 		[preference],
 	);
-	const update = (next: PalettePreference) => {
+	const apply = useCallback((colors: CustomPaletteColors) => {
+		const next: PalettePreference = { version: 1, mode: "custom", colors };
 		setPreference(next);
 		return savePalettePreference(next);
-	};
+	}, []);
+	const restoreClassic = useCallback(() => {
+		const next: PalettePreference = { ...preference, mode: "classic" };
+		setPreference(next);
+		return savePalettePreference(next);
+	}, [preference]);
+	const value = useMemo(
+		() => ({ preference, apply, restoreClassic }),
+		[preference, apply, restoreClassic],
+	);
 	return (
-		<SitePaletteContext.Provider
-			value={{
-				preference,
-				apply: (colors) => update({ version: 1, mode: "custom", colors }),
-				restoreClassic: () => update({ ...preference, mode: "classic" }),
-			}}
-		>
+		<SitePaletteContext.Provider value={value}>
 			<AccentProvider paletteOverrides={overrides}>{children}</AccentProvider>
 		</SitePaletteContext.Provider>
 	);

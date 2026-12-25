@@ -59,36 +59,62 @@ const areaData = [
 
 // ── Color swatch data ──
 
-const baseColors = [
+interface TokenSwatch {
+	token: string;
+	label: string;
+	tier?: string;
+}
+
+const baseColors: readonly TokenSwatch[] = [
 	{ token: "--basalt-background", label: "Background", tier: "L0" },
 	{ token: "--basalt-card", label: "Card", tier: "L1" },
 	{ token: "--basalt-secondary", label: "Secondary", tier: "L2" },
-	{ token: "--basalt-foreground", label: "Foreground", tier: "" },
-	{ token: "--basalt-primary", label: "Primary", tier: "" },
-	{ token: "--basalt-muted", label: "Muted", tier: "" },
-	{ token: "--basalt-muted-foreground", label: "Muted FG", tier: "" },
-	{ token: "--basalt-accent", label: "Accent", tier: "" },
-	{ token: "--basalt-border", label: "Border", tier: "" },
-	{ token: "--basalt-danger-solid", label: "Destructive", tier: "" },
-	{ token: "--basalt-success", label: "Success", tier: "" },
-	{ token: "--basalt-warning", label: "Warning", tier: "" },
+	{ token: "--basalt-bright", label: "Bright", tier: "L3" },
+	{ token: "--basalt-popover", label: "Popover" },
+	{ token: "--basalt-foreground", label: "Foreground" },
+	{ token: "--basalt-muted", label: "Muted" },
+	{ token: "--basalt-muted-foreground", label: "Muted FG" },
+	{ token: "--basalt-accent", label: "Accent" },
+	{ token: "--basalt-primary", label: "Primary" },
+	{ token: "--basalt-link", label: "Link" },
+	{ token: "--basalt-border", label: "Border" },
+	{ token: "--basalt-input", label: "Input" },
+	{ token: "--basalt-success", label: "Success" },
+	{ token: "--basalt-success-tint", label: "Success Tint" },
+	{ token: "--basalt-success-solid", label: "Success Solid" },
+	{ token: "--basalt-info", label: "Info" },
+	{ token: "--basalt-info-tint", label: "Info Tint" },
+	{ token: "--basalt-info-solid", label: "Info Solid" },
+	{ token: "--basalt-warning", label: "Warning" },
+	{ token: "--basalt-warning-tint", label: "Warning Tint" },
+	{ token: "--basalt-warning-solid", label: "Warning Solid" },
+	{ token: "--basalt-danger", label: "Danger" },
+	{ token: "--basalt-danger-tint", label: "Danger Tint" },
+	{ token: "--basalt-danger-solid", label: "Danger Solid" },
 ];
 
-const utilityColors = [
+const utilityColors: readonly TokenSwatch[] = [
 	{ token: "--basalt-chart-axis", label: "Axis Text" },
 	{ token: "--basalt-chart-muted", label: "Muted Fill" },
 ];
 
 // ── Components ──
 
-function Swatch({ token, label }: { token: string; label: string }) {
+function Swatch({ token, label, tier }: TokenSwatch) {
 	return (
-		<div className="flex w-24 flex-col items-center gap-basalt-card-sm">
+		<div className="flex w-28 flex-col items-center gap-basalt-card-sm">
 			<div
-				className="size-12 rounded-basalt-md border border-basalt-border"
+				className="basalt-media-frame size-12 rounded-basalt-md"
 				style={{ background: `hsl(var(${token}))` }}
 			/>
-			<p className="text-center text-basalt-sm font-medium text-basalt-foreground">{label}</p>
+			<p className="flex items-center justify-center gap-basalt-space-sm text-center text-basalt-sm font-medium text-basalt-foreground">
+				<span>{label}</span>
+				{tier && (
+					<span className="rounded-basalt-xs bg-basalt-well px-basalt-space-sm py-basalt-space-xs font-basalt-mono text-basalt-sm text-basalt-muted-foreground">
+						{tier}
+					</span>
+				)}
+			</p>
 			<code className="break-all text-center text-basalt-sm text-basalt-muted-foreground">
 				{token}
 			</code>
@@ -321,7 +347,12 @@ export default function PalettePage() {
 					<CollapsibleContent unstyled>
 						<LayerCard.Body className="flex flex-wrap gap-basalt-card-sm border-t border-basalt-border">
 							{[...baseColors, ...utilityColors].map((color) => (
-								<Swatch key={color.token} token={color.token} label={color.label} />
+								<Swatch
+									key={color.token}
+									token={color.token}
+									label={color.label}
+									tier={color.tier}
+								/>
 							))}
 						</LayerCard.Body>
 					</CollapsibleContent>
