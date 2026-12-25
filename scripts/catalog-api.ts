@@ -648,7 +648,6 @@ export const CATALOG_API_TARGETS: CatalogApiTarget[] = [
 		sourceFile: "packages/basalt/src/components/sidebar.tsx",
 		propsType: "SidebarHeaderProps",
 		surface: "SidebarHeader",
-		allowEmpty: true,
 	},
 	{
 		slug: "sidebar",

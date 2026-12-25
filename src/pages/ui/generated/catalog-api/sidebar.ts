@@ -94,7 +94,15 @@ export const API = [
 	},
 	{
 		name: "SidebarHeader",
-		props: [],
+		props: [
+			{
+				name: "density",
+				type: "\"compact\" | \"default\"",
+				required: false,
+				default: "\"default\"",
+				description: "Row density aligning with `AppHeader`: `\"compact\"` uses `min-h-basalt-12` (48px), `\"default\"` uses `min-h-basalt-14` (56px).",
+			},
+		],
 	},
 	{
 		name: "SidebarBrand",

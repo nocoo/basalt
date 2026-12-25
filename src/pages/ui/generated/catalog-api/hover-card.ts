@@ -101,7 +101,7 @@ export const API = [
 				name: "collisionPadding",
 				type: "number | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number>>",
 				required: false,
-				default: "0",
+				default: "8",
 				description: "Virtual padding from collision boundaries in pixels.",
 			},
 			{

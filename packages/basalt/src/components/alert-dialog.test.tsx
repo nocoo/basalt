@@ -58,7 +58,7 @@ describe("AlertDialog", () => {
 			"mt-basalt-layout",
 		);
 		expect(screen.getByRole("button", { name: "Cancel" }).className).toContain(
-			"border-basalt-border",
+			"border-basalt-input",
 		);
 		expect(screen.getByRole("button", { name: "Delete Account" }).className).toContain(
 			"bg-basalt-danger-solid",
@@ -91,7 +91,7 @@ describe("AlertDialog", () => {
 				</AlertDialogContent>
 			</AlertDialog>,
 		);
-		expect(screen.getByRole("link", { name: "Keep" }).className).toContain("border-basalt-border");
+		expect(screen.getByRole("link", { name: "Keep" }).className).toContain("border-basalt-input");
 		expect(screen.getByRole("link", { name: "Delete" }).className).toContain(
 			"bg-basalt-danger-solid",
 		);

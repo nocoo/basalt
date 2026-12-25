@@ -50,6 +50,12 @@ export const API = [
 				description: "Replace the default range copy with a custom node.",
 			},
 			{
+				name: "aria-label",
+				type: "string",
+				required: false,
+				description: "Accessible name forwarded to the inner pagination nav landmark.",
+			},
+			{
 				name: "className",
 				type: "string",
 				required: false,

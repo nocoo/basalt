@@ -2279,6 +2279,9 @@
   .start-basalt-menu-x {
     inset-inline-start: var(--basalt-space-menu-x);
   }
+  .end-0 {
+    inset-inline-end: calc(var(--spacing) * 0);
+  }
   .end-basalt-card-sm {
     inset-inline-end: var(--basalt-space-card-sm);
   }
@@ -2453,6 +2456,9 @@
   .my-basalt-space-sm {
     margin-block: var(--basalt-space-sm);
   }
+  .-ms-basalt-space-xs {
+    margin-inline-start: calc(var(--basalt-space-xs) * -1);
+  }
   .ms-auto {
     margin-inline-start: auto;
   }
@@ -2492,17 +2498,11 @@
   .mb-basalt-space-sm {
     margin-bottom: var(--basalt-space-sm);
   }
-  .-ml-basalt-space-xs {
-    margin-left: calc(var(--basalt-space-xs) * -1);
-  }
   .ml-auto {
     margin-left: auto;
   }
   .block {
     display: block;
-  }
-  .contents {
-    display: contents;
   }
   .flex {
     display: flex;
@@ -2602,9 +2602,6 @@
   .h-\[1lh\] {
     height: 1lh;
   }
-  .h-\[3\.25rem\] {
-    height: 3.25rem;
-  }
   .h-\[min\(28rem\,calc\(100dvh-2rem\)\)\] {
     height: min(28rem, calc(100dvh - 2rem));
   }
@@ -2647,9 +2644,6 @@
   .h-basalt-9 {
     height: var(--basalt-space-9);
   }
-  .h-basalt-14 {
-    height: var(--basalt-space-14);
-  }
   .h-basalt-16 {
     height: var(--basalt-space-16);
   }
@@ -2689,14 +2683,14 @@
   .h-px {
     height: 1px;
   }
-  .h-screen {
-    height: 100vh;
-  }
   .max-h-\[18\.75rem\] {
     max-height: 18.75rem;
   }
   .max-h-\[calc\(100dvh-2rem\)\] {
     max-height: calc(100dvh - 2rem);
+  }
+  .max-h-\[min\(15rem\,var\(--radix-popover-content-available-height\)\)\] {
+    max-height: min(15rem, var(--radix-popover-content-available-height));
   }
   .max-h-\[var\(--radix-popover-content-available-height\)\] {
     max-height: var(--radix-popover-content-available-height);
@@ -2718,6 +2712,12 @@
   }
   .min-h-basalt-6 {
     min-height: var(--basalt-space-6);
+  }
+  .min-h-basalt-12 {
+    min-height: var(--basalt-space-12);
+  }
+  .min-h-basalt-14 {
+    min-height: var(--basalt-space-14);
   }
   .min-h-basalt-control {
     min-height: var(--basalt-size-control);
@@ -2927,6 +2927,14 @@
   }
   .-translate-x-1\/2 {
     --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .translate-x-0 {
+    --tw-translate-x: 0px;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .translate-x-full {
+    --tw-translate-x: 100%;
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .-translate-y-1\/2 {
@@ -3258,11 +3266,11 @@
   .overflow-hidden {
     overflow: hidden;
   }
-  .overflow-visible {
-    overflow: visible;
-  }
   .overflow-x-auto {
     overflow-x: auto;
+  }
+  .overflow-x-clip {
+    overflow-x: clip;
   }
   .overflow-x-hidden {
     overflow-x: hidden;
@@ -3353,6 +3361,10 @@
     border-style: var(--tw-border-style);
     border-width: 2px;
   }
+  .border-s {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 1px;
+  }
   .border-s-2 {
     border-inline-start-style: var(--tw-border-style);
     border-inline-start-width: 2px;
@@ -3376,10 +3388,6 @@
   .border-l {
     border-left-style: var(--tw-border-style);
     border-left-width: 1px;
-  }
-  .border-l-2 {
-    border-left-style: var(--tw-border-style);
-    border-left-width: 2px;
   }
   .border-dashed {
     --tw-border-style: dashed;
@@ -3427,6 +3435,9 @@
   }
   .border-basalt-input {
     border-color: hsl(var(--basalt-input));
+  }
+  .border-basalt-link {
+    border-color: hsl(var(--basalt-link));
   }
   .border-basalt-primary {
     border-color: hsl(var(--basalt-primary));
@@ -3482,11 +3493,11 @@
   .border-transparent {
     border-color: transparent;
   }
+  .border-s-transparent {
+    border-inline-start-color: transparent;
+  }
   .border-t-transparent {
     border-top-color: transparent;
-  }
-  .border-l-transparent {
-    border-left-color: transparent;
   }
   .bg-basalt-accent {
     background-color: hsl(var(--basalt-accent));
@@ -3886,9 +3897,6 @@
   .pb-basalt-space-sm {
     padding-bottom: var(--basalt-space-sm);
   }
-  .pl-basalt-space-lg {
-    padding-left: var(--basalt-space-lg);
-  }
   .text-center {
     text-align: center;
   }
@@ -4273,6 +4281,11 @@
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
+  .transition-\[translate\] {
+    transition-property: translate;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
   .transition-\[width\] {
     transition-property: width;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -4616,6 +4629,9 @@
   .has-\[\:disabled\]\:cursor-not-allowed:has(:is(:disabled)) {
     cursor: not-allowed;
   }
+  .has-\[\[data-slot\=table-sortable-header\]\]\:py-0:has(:is([data-slot=table-sortable-header])) {
+    padding-block: 0px;
+  }
   .has-\[input\[aria-invalid\=true\]\]\:border-basalt-danger-solid:has(:is(input[aria-invalid=true])) {
     border-color: hsl(var(--basalt-danger-solid));
   }
@@ -4832,8 +4848,17 @@
     }
   }
   @media (width >= 40rem) {
+    .sm\:flex {
+      display: flex;
+    }
+    .sm\:hidden {
+      display: none;
+    }
     .sm\:inline-flex {
       display: inline-flex;
+    }
+    .sm\:min-h-0 {
+      min-height: 0px;
     }
     .sm\:w-\[32rem\] {
       width: 32rem;
@@ -4888,6 +4913,9 @@
     .md\:justify-between {
       justify-content: space-between;
     }
+    .md\:justify-end {
+      justify-content: flex-end;
+    }
     .md\:overflow-hidden {
       overflow: hidden;
     }
@@ -4935,6 +4963,10 @@
     .lg\:px-basalt-layout-xl {
       padding-inline: var(--basalt-space-layout-xl);
     }
+  }
+  .rtl\:-translate-x-full:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    --tw-translate-x: -100%;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .\[\&_\[cmdk-group-heading\]\]\:px-basalt-space-lg [cmdk-group-heading] {
     padding-inline: var(--basalt-space-lg);

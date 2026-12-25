@@ -27,7 +27,7 @@ describe("ClipboardText", () => {
 			expect.arrayContaining(CONTROL_SURFACE_CLASS.split(/\s+/)),
 		);
 		expect(root?.className.split(/\s+/)).toContain("min-h-basalt-control");
-		expect(root?.className).toContain("border-basalt-border");
+		expect(root?.className).toContain("border-basalt-input");
 		expect(root?.className).not.toContain("overflow-hidden");
 		expect(root?.className).not.toContain("bg-basalt-background");
 		expect(root?.className).not.toContain("rounded-basalt-lg");

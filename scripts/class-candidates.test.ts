@@ -50,7 +50,7 @@ className="border-separate border-spacing-0 caption-bottom"`),
 				"utf8",
 			),
 		);
-		expect(commandPalette).toContain("ml-auto");
+		expect(commandPalette).toContain("ms-auto");
 		expect(commandPalette).toContain("tracking-widest");
 
 		const inputGroup = classCandidates(
@@ -59,7 +59,7 @@ className="border-separate border-spacing-0 caption-bottom"`),
 				"utf8",
 			),
 		);
-		expect(inputGroup).toContain("pr-basalt-space-lg");
+		expect(inputGroup).toContain("pe-basalt-space-lg");
 	});
 
 	it("emits those utilities in standalone css", () => {
@@ -71,6 +71,6 @@ className="border-separate border-spacing-0 caption-bottom"`),
 		expect(css).toContain("border-spacing-0");
 		expect(css).toContain("caption-bottom");
 		expect(css).toContain("space-y-basalt-space-md");
-		expect(css).toContain(".pr-basalt-space-lg");
+		expect(css).toContain(".pe-basalt-space-lg");
 	});
 });

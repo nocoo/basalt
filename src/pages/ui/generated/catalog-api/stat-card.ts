@@ -59,7 +59,7 @@ export const API = [
 				name: "action",
 				type: "React.ReactNode",
 				required: false,
-				description: "Optional header action or interactive element (e.g. tooltip trigger or button).\nRenders alongside the title/icon. Switches card role to group for accessible descendants.",
+				description: "Optional header action or interactive element (e.g. tooltip trigger or button).\nRenders alongside the title/icon.",
 			},
 			{
 				name: "status",

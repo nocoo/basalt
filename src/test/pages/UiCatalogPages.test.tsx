@@ -41,7 +41,9 @@ describe("ui catalog", () => {
 		renderCatalog("/ui");
 		expect(document.querySelector("[data-status='index']")).toBeTruthy();
 		expect(document.querySelector("[data-ready-summary]")).toBeNull();
-		const banner = screen.getByRole("banner", { name: "Component library", hidden: true });
+		const banner = document.querySelector<HTMLElement>('[data-slot="page-header"]');
+		expect(banner).toBeTruthy();
+		if (!banner) throw new Error("missing page-header");
 		expect(banner).toBeVisible();
 		expect(within(banner).getByRole("heading", { name: "Component library" })).toBeInTheDocument();
 		const filtersToggle = within(banner).getByRole("button", { name: "Filters" });
@@ -1086,7 +1088,7 @@ describe("ui catalog", () => {
 			throw new Error("missing SectionRule hint");
 		}
 		expect(
-			within(hinted as HTMLElement).getByRole("button", { name: "More information" }),
+			within(hinted as HTMLElement).getByRole("button", { name: /^More information about / }),
 		).toBeInTheDocument();
 		const stacked = document.querySelector('[data-scenario="section-rule-stacked-regions"]');
 		expect(stacked).toBeTruthy();
@@ -1195,6 +1197,7 @@ describe("ui catalog", () => {
 			"onPageChange",
 			"disabled",
 			"formatRange",
+			"aria-label",
 			"className",
 		]);
 		expect(UI_EXAMPLES["table-pager"]?.map(({ id, title }) => ({ id, title }))).toEqual([
@@ -1205,7 +1208,7 @@ describe("ui catalog", () => {
 		renderCatalog("/ui/table-pager");
 		const api = document.getElementById("api-reference");
 		expect(api?.querySelectorAll("h3").length).toBe(1);
-		expect(api?.querySelectorAll("tbody tr")).toHaveLength(8);
+		expect(api?.querySelectorAll("tbody tr")).toHaveLength(9);
 		const hero = document.querySelector('[data-hero-scenario="table-pager-range-navigation"]');
 		expect(hero).toBeTruthy();
 		if (!hero) {

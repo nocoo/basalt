@@ -91,6 +91,13 @@ export const API = [
 				description: "Avatar diameter.",
 			},
 			{
+				name: "decorative",
+				type: "boolean",
+				required: false,
+				default: "false",
+				description: "Hide from assistive technologies when adjacent text already names the entity.",
+			},
+			{
 				name: "className",
 				type: "string",
 				required: false,

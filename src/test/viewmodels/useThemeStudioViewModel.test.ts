@@ -199,7 +199,7 @@ describe("useThemeStudioViewModel", () => {
 		const { result, unmount } = renderHook(useStudioTest, { wrapper: custom });
 		await waitFor(() =>
 			expect(result.current.studio.scopedVars["--basalt-primary"]).toBe(
-				document.documentElement.style.getPropertyValue("--basalt-primary"),
+				getComputedStyle(document.documentElement).getPropertyValue("--basalt-primary").trim(),
 			),
 		);
 		expect(result.current.studio.cssDiff).toContain("--basalt-primary:");
@@ -207,7 +207,7 @@ describe("useThemeStudioViewModel", () => {
 		await waitFor(() => expect(result.current.studio.mode).toBe("dark"));
 		await waitFor(() =>
 			expect(result.current.studio.scopedVars["--basalt-primary"]).toBe(
-				document.documentElement.style.getPropertyValue("--basalt-primary"),
+				getComputedStyle(document.documentElement).getPropertyValue("--basalt-primary").trim(),
 			),
 		);
 		unmount();

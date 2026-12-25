@@ -627,7 +627,6 @@ describe("catalog API generator contract 1/4", () => {
 				sourceFile: "packages/basalt/src/components/sidebar.tsx",
 				propsType: "SidebarHeaderProps",
 				surface: "SidebarHeader",
-				allowEmpty: true,
 			},
 			{
 				slug: "sidebar",
@@ -1522,7 +1521,6 @@ describe("catalog API generator contract 1/4", () => {
 			"Radio.Legend",
 			"Switch.Legend",
 			"CommandShortcut",
-			"SidebarHeader",
 			"SidebarNav",
 			"SidebarGroupAction",
 			"SidebarSubList",

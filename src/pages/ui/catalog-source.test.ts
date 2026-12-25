@@ -194,6 +194,7 @@ describe("catalog source contract", () => {
 			"onPageChange",
 			"disabled",
 			"formatRange",
+			"aria-label",
 			"className",
 		]);
 		expect(implementationFileFor(entry("link-button"))).toBe(

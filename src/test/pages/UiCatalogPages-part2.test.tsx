@@ -1249,7 +1249,7 @@ describe("ui catalog part 2", () => {
 		const alert = within(error as HTMLElement).getByRole("alert");
 		expect(alert).toHaveTextContent("Required");
 		expect(alert).toHaveAttribute("id", `${errorInput?.id}-error`);
-		expect(alert).toHaveClass("text-basalt-sm", "text-basalt-danger-solid");
+		expect(alert).toHaveClass("text-basalt-sm", "text-basalt-danger");
 		expect(rich).toHaveTextContent("Care team name");
 		expect(rich).toHaveTextContent("(optional)");
 		expect(rich).toHaveTextContent("Shown on care summaries");
