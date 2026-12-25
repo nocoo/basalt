@@ -64,7 +64,7 @@ export const API = [
 				name: "gap",
 				type: "number",
 				required: false,
-				default: "14",
+				default: "12",
 				description: "Pixel gap between stacked toasts.",
 			},
 			{
