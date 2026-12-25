@@ -37,7 +37,7 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 
 ## Skills
 
-- `basalt-geometry-craft` ([SKILL.md](.agents/skills/basalt-geometry-craft/SKILL.md)): corners, nesting, capsules, hairlines, `Kbd`.
+- `basalt-geometry-craft` ([SKILL.md](.agents/skills/basalt-geometry-craft/SKILL.md)): corners, nesting, capsules, hairlines, `Kbd`, 4px spacing/proximity/visible-edge.
 - `basalt-ink-typography` ([SKILL.md](.agents/skills/basalt-ink-typography/SKILL.md)): icon optical strokes, `tabular-nums`, text wrap.
 - `basalt-tactile-motion` ([SKILL.md](.agents/skills/basalt-tactile-motion/SKILL.md)): press physics, overlays, scroll fades, touch targets.
 - `basalt-contrast-theming` ([SKILL.md](.agents/skills/basalt-contrast-theming/SKILL.md)): ink vs solid fills, SC 1.4.11 borders/meters, dark accent, theme-color lock.

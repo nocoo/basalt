@@ -1,6 +1,6 @@
 ---
 name: basalt-geometry-craft
-description: "Maintain Basalt continuous corners, concentric nesting, capsule optical padding, media hairlines, and Kbd form."
+description: "Maintain Basalt continuous corners, concentric nesting, capsule optical padding, media hairlines, Kbd form, and 4px spacing/proximity/visible-edge rules."
 ---
 
 # Basalt Geometry Craft
@@ -44,6 +44,22 @@ Anchored on the 12px (`--basalt-radius-lg`) card/overlay frame:
 - **Anti-bleed inner hairline**: Apply `.basalt-media-frame` to avatars, image thumbnails, and color swatches; its `::after` paints `inset 0 0 0 var(--basalt-border-width) var(--basalt-hairline)` inheriting `border-radius` and `corner-shape` with zero layout shift.
 - **Border token safety**: Keep `--basalt-border` as 3-channel HSL (`H S% L%`) for `ThemeStudio` and `hsl(var(--basalt-border) / alpha)` opacity syntax. Use `--basalt-hairline` / `--basalt-hairline-strong` (luminance-adaptive `hsl(var(--basalt-foreground) / alpha)`) and `.basalt-hairline-border` on tinted/selected surfaces and media rings.
 - **Specular rims & `Kbd` form**: Keep light and dark top specular highlights paired on `--basalt-shadow-control` and `--basalt-shadow-card`. `Kbd` keycaps consume `--shadow-basalt-kbd` (top highlight + `1.5px` bottom physical bevel) and enforce square single-key minimums (`min-w-basalt-5` for `sm`, `min-w-basalt-6` for `md`).
+
+## 5. Standard Spacing Scale, Proximity & Visible-Edge Accounting
+
+Three orthogonal spacing invariants apply across `packages/basalt`, `src/`, `src/templates/`, and `src/styles/landing.css`:
+
+1. **4px-multiple tiering & outer-to-inner decrease**:
+   - Canonical spacing ladder starts at `4px` (`4 · 8 · 12 · 16 · 24 · 32px`). Same-tier peers share one tier, and nesting strictly decreases (`outer >= section >= grid >= card >= inner`, e.g., `ContentIsland` `16/md:24/lg:32` → `ShowcasePage` `16/md:24` → card grid `16×16` → card body `16` → inner stack `12` → item `4–8`).
+   - **Documented optical/micro-geometry exemptions (keep)**: `2px` (`--basalt-focus-offset`, `Meter` ticks, `Loader` pixel grid, `TableOfContentsItem` `-ms-basalt-space-xs` overlap), `6px` (`--basalt-space-row-y` / `menu-y` / `menu-inset` locking `34px` rows and `12 - 6 = 6px` concentric menus), capsule `:has()` optical insets (`5/7/10/14/18px`), and `SidebarHeader` `-2px/-6px` zero-jitter collapse anchors. Outside these exemptions, never use `basalt-space-xs` (`2px`), `basalt-space-md` (`6px`), or off-grid pixel values (`14/18/22px`).
+2. **Proximity grouping (within-group < between-group, target >= 2:1)**:
+   - Group related content before assigning gaps: compact title↔copy/hint `4px`, field/control group `8px`, heading↔content or list rows `12px`, card grids & modal/tab sections `16px`, page sections `24px`, top-level doc article sections `32px`.
+   - Never flatten unrelated tiers to the same gap (e.g., `ResourceList` control bars vs table, `ComponentDocPage` `Installation` `h3+code` pairs, `DocToc` `h2` vs `h3`, `UiIndexPage` filter fields vs controls, `Accordion` open `8:16`, `Tabs` panel `16px`).
+3. **Visible-edge accounting (`outer pad + inner pad + gap + margin + inward border - negative margin`)**:
+   - Audit total visible whitespace, never single utilities. Eliminate:
+     - **Double padding**: single-cell `DataTable` state `TableCell` sets `p-0`; empty cards use `<LayerCard.Empty>` instead of `<LayerCard.Body><Empty />`.
+     - **Stacked `gap + margin`**: `DialogContent` / `AlertDialogContent` / `SheetContent` own `flex-col gap-basalt-layout` (`16px`) with no `mt-basalt-layout` on `MODAL_FOOTER_CLASS` or dialog field wrappers; `Empty` groups title+description (`4px`) without `6+8=14px` stacking; `VisitorLoginTemplate` and `landing.css` sections avoid `gap + margin-top` accumulation.
+     - **Asymmetric edges**: `AppSidebar` partition `<Separator>` + following `<SidebarPartition>` stay symmetric (`12/12px`), `CommandSeparator` uses `-mx-basalt-menu-inset` (`-6px`) flush to panel edges, and `CodeBlock` copy buttons use `px-basalt-space-lg -me-basalt-space-lg` (`8/8/8px` symmetric).
 
 ## Verification
 
