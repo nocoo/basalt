@@ -220,7 +220,7 @@ export async function assertPageLayout(page: Page, baseUrl: string) {
 				assert.equal(geometry.descriptionSize, 0.875 * rootSize);
 				assert.equal(geometry.descriptionLine, rootSize * 0.875 * 1.5);
 				assert.ok(Math.abs(geometry.textGap - rootSize * 0.5) <= 1);
-				assert.equal(geometry.pageGap, rootSize * 1.5);
+				assert.equal(geometry.pageGap, (width < 768 ? 1 : 1.5) * rootSize);
 				const sectionGaps = await page
 					.locator("[data-showcase-page] article > *")
 					.evaluateAll((nodes) =>
@@ -234,8 +234,8 @@ export async function assertPageLayout(page: Page, baseUrl: string) {
 				assert.ok(sectionGaps.length > 1, "documentation needs real sections to measure");
 				assert.deepEqual(
 					sectionGaps.map((gap) => Math.round(gap)),
-					sectionGaps.map(() => rootSize * 1.5),
-					"Document sections inside the article keep the shared page rhythm",
+					sectionGaps.map(() => rootSize * 2),
+					"Document sections inside the article keep the shared 32px section rhythm",
 				);
 				assert.ok(geometry.overflow <= 1, `${width}/${rootSize}: ${JSON.stringify(geometry)}`);
 				assert.equal(geometry.background, "none");
