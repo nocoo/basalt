@@ -236,6 +236,39 @@ describe("agent-prompts model", () => {
 			expect(resOpt.stdout).toContain("declaredIn: optionalDependencies");
 			expect(resOpt.stdout).toContain("installed: NOT_INSTALLED");
 
+			// Empty-string wildcard spec in dependencies must NOT be misclassified as NONE
+			const wildcardDir = path.join(tmp, "wildcard-app");
+			mkdirSync(wildcardDir, { recursive: true });
+			writeFileSync(
+				path.join(wildcardDir, "package.json"),
+				JSON.stringify({
+					name: "wildcard-app",
+					type: "module",
+					dependencies: { react: "^19.0.0", "@nocoo/basalt": "" },
+				}),
+			);
+			const resWildcard = runShell(triageScript, wildcardDir);
+			expect(resWildcard.status).toBe(0);
+			expect(resWildcard.stdout).toContain("declared: *");
+			expect(resWildcard.stdout).toContain("declaredIn: dependencies");
+
+			// optionalDependencies takes precedence over dependencies when both declare @nocoo/basalt
+			const dualDeclDir = path.join(tmp, "dual-decl-app");
+			mkdirSync(dualDeclDir, { recursive: true });
+			writeFileSync(
+				path.join(dualDeclDir, "package.json"),
+				JSON.stringify({
+					name: "dual-decl-app",
+					type: "module",
+					dependencies: { react: "^19.0.0", "@nocoo/basalt": "^3.7.0" },
+					optionalDependencies: { "@nocoo/basalt": "3.8.0" },
+				}),
+			);
+			const resDual = runShell(triageScript, dualDeclDir);
+			expect(resDual.status).toBe(0);
+			expect(resDual.stdout).toContain("declared: 3.8.0");
+			expect(resDual.stdout).toContain("declaredIn: optionalDependencies");
+
 			// Case B/C: monorepo app with hoisted ESM-only @nocoo/basalt (exports omits ./package.json)
 			const monoRoot = path.join(tmp, "mono");
 			const webDir = path.join(monoRoot, "apps/web");
