@@ -26,10 +26,7 @@
 		"docs/02-implementation.md",
 		"docs/03-maturity-program.md",
 		"docs/04-systematic-library-review.md",
-		"docs/05-plan-4-0.md",
-		"public/loading-lab.html",
-		"public/loading-lab-02.html",
-		"public/loading-ripple.html"
+		"docs/05-plan-4-0.md"
 	],
 	"rules": [
 		"Follow DESIGN.md for spacing tokens, typography scales, matte surface hierarchy (L0/L1/L2), and component selection rules.",
