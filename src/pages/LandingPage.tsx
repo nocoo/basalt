@@ -1,3 +1,4 @@
+import "../styles/landing.css";
 import { Button } from "@nocoo/basalt/components/button";
 import { Link } from "@nocoo/basalt/components/link";
 import { Check, Copy } from "lucide-react";

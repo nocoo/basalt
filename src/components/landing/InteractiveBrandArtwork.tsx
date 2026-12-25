@@ -23,6 +23,9 @@ function resetArtwork(node: HTMLDivElement) {
 export function InteractiveBrandArtwork() {
 	const artwork = useRef<HTMLDivElement>(null);
 	const touchPointer = useRef<number | null>(null);
+	const boundsRef = useRef<DOMRect | null>(null);
+	const pointerFrame = useRef<number>(0);
+	const pendingPointer = useRef<{ x: number; y: number } | null>(null);
 	const [visible, setVisible] = useState(false);
 	const [playing, setPlaying] = useState(true);
 	const [motionAllowed, setMotionAllowed] = useState(false);
@@ -66,13 +69,43 @@ export function InteractiveBrandArtwork() {
 
 	useEffect(() => {
 		const node = artwork.current;
-		if (!node) return;
 		if (!active) {
+			if (pointerFrame.current) {
+				window.cancelAnimationFrame(pointerFrame.current);
+				pointerFrame.current = 0;
+			}
+			pendingPointer.current = null;
+			boundsRef.current = null;
 			touchPointer.current = null;
-			resetArtwork(node);
+			if (node) {
+				node.removeAttribute("data-tilting");
+				resetArtwork(node);
+			}
 			return;
 		}
-		if (tilt !== "enabled" || !touchDevice) return;
+		const invalidateBounds = () => {
+			boundsRef.current = null;
+		};
+		window.addEventListener("resize", invalidateBounds, { passive: true });
+		window.addEventListener("scroll", invalidateBounds, { passive: true });
+		return () => {
+			window.removeEventListener("resize", invalidateBounds);
+			window.removeEventListener("scroll", invalidateBounds);
+			if (pointerFrame.current) {
+				window.cancelAnimationFrame(pointerFrame.current);
+				pointerFrame.current = 0;
+			}
+			pendingPointer.current = null;
+			boundsRef.current = null;
+			if (node) {
+				node.removeAttribute("data-tilting");
+			}
+		};
+	}, [active]);
+
+	useEffect(() => {
+		const node = artwork.current;
+		if (!node || !active || tilt !== "enabled" || !touchDevice) return;
 
 		let neutral: { beta: number; gamma: number; angle: number } | null = null;
 		let frame = 0;
@@ -137,13 +170,25 @@ export function InteractiveBrandArtwork() {
 
 	function releasePointer() {
 		touchPointer.current = null;
-		if (artwork.current) resetArtwork(artwork.current);
+		pendingPointer.current = null;
+		boundsRef.current = null;
+		if (pointerFrame.current) {
+			window.cancelAnimationFrame(pointerFrame.current);
+			pointerFrame.current = 0;
+		}
+		if (artwork.current) {
+			artwork.current.removeAttribute("data-tilting");
+			resetArtwork(artwork.current);
+		}
 	}
 
 	return (
 		<BrandArtwork
 			artworkRef={artwork}
 			data-motion={active ? "running" : "paused"}
+			onPointerEnter={(event) => {
+				if (active) boundsRef.current = event.currentTarget.getBoundingClientRect();
+			}}
 			onPointerDown={(event) => {
 				if (
 					!active ||
@@ -154,17 +199,29 @@ export function InteractiveBrandArtwork() {
 					return;
 				}
 				touchPointer.current = event.pointerId;
+				boundsRef.current = event.currentTarget.getBoundingClientRect();
 				event.currentTarget.setPointerCapture(event.pointerId);
 			}}
 			onPointerMove={(event) => {
 				if (!active || (event.pointerType === "touch" && touchPointer.current !== event.pointerId))
 					return;
-				const bounds = event.currentTarget.getBoundingClientRect();
-				moveArtwork(
-					event.currentTarget,
-					(event.clientX - bounds.left) / bounds.width - 0.5,
-					(event.clientY - bounds.top) / bounds.height - 0.5,
-				);
+				const node = event.currentTarget;
+				const bounds = boundsRef.current ?? (boundsRef.current = node.getBoundingClientRect());
+				if (bounds.width <= 0 || bounds.height <= 0) return;
+				pendingPointer.current = {
+					x: (event.clientX - bounds.left) / bounds.width - 0.5,
+					y: (event.clientY - bounds.top) / bounds.height - 0.5,
+				};
+				node.setAttribute("data-tilting", "");
+				if (!pointerFrame.current) {
+					pointerFrame.current = window.requestAnimationFrame(() => {
+						pointerFrame.current = 0;
+						const pending = pendingPointer.current;
+						const target = artwork.current;
+						if (!pending || !target) return;
+						moveArtwork(target, pending.x, pending.y);
+					});
+				}
 			}}
 			onPointerUp={releasePointer}
 			onPointerCancel={releasePointer}

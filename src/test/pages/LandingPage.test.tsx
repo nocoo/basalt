@@ -137,4 +137,55 @@ describe("LandingPage", () => {
 		unmount();
 		expect(document.querySelector('meta[name="theme-color"]')).toBeNull();
 	});
+
+	it("throttles tower pointer tilt with requestAnimationFrame and caches layout bounds", () => {
+		const frames: FrameRequestCallback[] = [];
+		const rafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+			frames.push(cb);
+			return frames.length;
+		});
+		const cancelSpy = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+
+		renderLanding();
+		const artwork = document.querySelector(".landing-brand-artwork") as HTMLDivElement;
+		expect(artwork).toHaveAttribute("data-motion", "running");
+
+		const rectSpy = vi.spyOn(artwork, "getBoundingClientRect").mockReturnValue({
+			left: 100,
+			top: 50,
+			width: 200,
+			height: 200,
+			right: 300,
+			bottom: 250,
+			x: 100,
+			y: 50,
+			toJSON: () => ({}),
+		} as DOMRect);
+
+		fireEvent.pointerEnter(artwork);
+		expect(rectSpy).toHaveBeenCalledTimes(1);
+
+		fireEvent.pointerMove(artwork, { clientX: 250, clientY: 100, pointerType: "mouse" });
+		fireEvent.pointerMove(artwork, { clientX: 300, clientY: 150, pointerType: "mouse" });
+		expect(rectSpy).toHaveBeenCalledTimes(1);
+		expect(rafSpy).toHaveBeenCalledTimes(1);
+		expect(artwork).toHaveAttribute("data-tilting");
+		expect(artwork.style.getPropertyValue("--tower-yaw")).toBe("");
+
+		frames[0](16);
+		expect(artwork.style.getPropertyValue("--tower-yaw")).toBe("8deg");
+		expect(artwork.style.getPropertyValue("--tower-pitch")).toBe("0deg");
+
+		// Resize invalidates cached rect on next pointer move
+		fireEvent(window, new Event("resize"));
+		fireEvent.pointerMove(artwork, { clientX: 200, clientY: 250, pointerType: "mouse" });
+		expect(rectSpy).toHaveBeenCalledTimes(2);
+		expect(rafSpy).toHaveBeenCalledTimes(2);
+
+		// Pointer leave cancels pending frame and clears tilting state
+		fireEvent.pointerLeave(artwork);
+		expect(cancelSpy).toHaveBeenCalledWith(2);
+		expect(artwork).not.toHaveAttribute("data-tilting");
+		expect(artwork.style.getPropertyValue("--tower-yaw")).toBe("");
+	});
 });

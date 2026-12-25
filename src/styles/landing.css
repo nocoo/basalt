@@ -1322,6 +1322,9 @@
 	user-select: none;
 	filter: drop-shadow(0 1.5rem 2.5rem var(--basalt-scene-shadow));
 }
+.landing-brand-artwork[data-tilting] :where(.landing-brand-mark) {
+	transition: none;
+}
 .landing-brand-controls {
 	position: absolute;
 	z-index: 2;
