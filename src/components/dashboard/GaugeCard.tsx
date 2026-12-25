@@ -9,7 +9,7 @@ function getScoreLabel(s: number) {
 	if (s >= 740) return { label: "Excellent", color: "text-basalt-success" };
 	if (s >= 670) return { label: "Good", color: "text-basalt-foreground" };
 	if (s >= 580) return { label: "Fair", color: "text-basalt-warning" };
-	return { label: "Poor", color: "text-basalt-danger-solid" };
+	return { label: "Poor", color: "text-basalt-danger" };
 }
 
 export function GaugeCard() {
@@ -19,7 +19,7 @@ export function GaugeCard() {
 		<LayerCard className="flex flex-col h-full">
 			<LayerCard.Header className="flex-col items-start">
 				<div className="flex items-center gap-basalt-space-lg">
-					<Shield className="size-basalt-icon text-basalt-muted-foreground" />
+					<Shield className="size-basalt-icon text-basalt-muted-foreground" aria-hidden="true" />
 					<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
 						Care funding score
 					</h2>

@@ -576,7 +576,7 @@ export default function TypefacePage() {
 											className="flex items-start gap-basalt-row-gap text-basalt-md leading-basalt-body text-basalt-foreground"
 										>
 											<X
-												className="mt-basalt-space-xs size-basalt-icon shrink-0 text-basalt-danger-solid"
+												className="mt-basalt-space-xs size-basalt-icon shrink-0 text-basalt-danger"
 												strokeWidth={1.75}
 												aria-hidden="true"
 											/>

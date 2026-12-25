@@ -25,7 +25,11 @@ function Stepper({ steps, current }: { steps: string[]; current: number }) {
 										: "border border-basalt-border text-basalt-muted-foreground"
 							}`}
 						>
-							{i < current ? <CheckCircle2 className="size-basalt-icon-lg" /> : i + 1}
+							{i < current ? (
+								<CheckCircle2 className="size-basalt-icon-lg" aria-hidden="true" />
+							) : (
+								i + 1
+							)}
 						</div>
 						<div className="hidden sm:block">
 							<p
@@ -78,6 +82,7 @@ export default function NavigationPage() {
 					<LayerCard className="space-y-basalt-space-sm">
 						<p className="text-basalt-sm text-basalt-muted-foreground font-mono">simple</p>
 						<Breadcrumbs
+							aria-label="Simple breadcrumb"
 							className="flex-wrap gap-y-basalt-space-lg"
 							items={[
 								{ label: "Home" },
@@ -90,23 +95,24 @@ export default function NavigationPage() {
 					<LayerCard className="space-y-basalt-space-sm">
 						<p className="text-basalt-sm text-basalt-muted-foreground font-mono">with icons</p>
 						<Breadcrumbs
+							aria-label="Breadcrumb with icons"
 							className="flex-wrap gap-y-basalt-space-lg"
 							items={[
 								{
 									label: "Home",
-									icon: <Home className="size-basalt-icon" />,
+									icon: <Home className="size-basalt-icon" aria-hidden="true" />,
 								},
 								{
 									label: "Documents",
-									icon: <FolderOpen className="size-basalt-icon" />,
+									icon: <FolderOpen className="size-basalt-icon" aria-hidden="true" />,
 								},
 								{
 									label: "Reports",
-									icon: <FolderOpen className="size-basalt-icon" />,
+									icon: <FolderOpen className="size-basalt-icon" aria-hidden="true" />,
 								},
 								{
 									label: "Q4 Summary.pdf",
-									icon: <FileText className="size-basalt-icon" />,
+									icon: <FileText className="size-basalt-icon" aria-hidden="true" />,
 								},
 							]}
 						/>
@@ -115,6 +121,7 @@ export default function NavigationPage() {
 						<p className="text-basalt-sm text-basalt-muted-foreground font-mono">inside a card</p>
 						<div>
 							<Breadcrumbs
+								aria-label="Card breadcrumb"
 								className="flex-wrap gap-y-basalt-space-lg"
 								items={[{ label: "Dashboard" }, { label: "Settings" }, { label: "Notifications" }]}
 							/>
@@ -134,11 +141,23 @@ export default function NavigationPage() {
 				<div className="space-y-basalt-card">
 					<LayerCard className="space-y-basalt-space-sm">
 						<p className="text-basalt-sm text-basalt-muted-foreground font-mono">short (5 pages)</p>
-						<TablePager page={page1} pageSize={10} totalCount={50} onPageChange={setPage1} />
+						<TablePager
+							page={page1}
+							pageSize={10}
+							totalCount={50}
+							onPageChange={setPage1}
+							aria-label="Short pagination"
+						/>
 					</LayerCard>
 					<LayerCard className="space-y-basalt-space-sm">
 						<p className="text-basalt-sm text-basalt-muted-foreground font-mono">long (20 pages)</p>
-						<TablePager page={page2} pageSize={10} totalCount={200} onPageChange={setPage2} />
+						<TablePager
+							page={page2}
+							pageSize={10}
+							totalCount={200}
+							onPageChange={setPage2}
+							aria-label="Long pagination"
+						/>
 					</LayerCard>
 					<LayerCard className="space-y-basalt-space-sm">
 						<p className="text-basalt-sm text-basalt-muted-foreground font-mono">with context</p>
@@ -147,6 +166,7 @@ export default function NavigationPage() {
 							pageSize={10}
 							totalCount={200}
 							onPageChange={setPage2}
+							aria-label="Pagination with context"
 							formatRange={({ start, end, totalCount }) => (
 								<>
 									Showing{" "}
@@ -215,7 +235,11 @@ export default function NavigationPage() {
 														: "border border-basalt-border text-basalt-muted-foreground"
 											}`}
 										>
-											{i < stepperIndex ? <CheckCircle2 className="size-basalt-icon" /> : i + 1}
+											{i < stepperIndex ? (
+												<CheckCircle2 className="size-basalt-icon" aria-hidden="true" />
+											) : (
+												i + 1
+											)}
 										</div>
 										{i < stepperSteps.length - 1 && (
 											<div

@@ -12,14 +12,26 @@ describe("NavigationPage", () => {
 		expect(source).toContain("Showing");
 		expect(source).toContain("results");
 		expect(source).not.toContain("41-50");
-		expect(source).toContain("<TablePager page={page1}");
-		expect(source).toContain("<TablePager page={page2}");
 	});
 
-	it("renders the contextual range through TablePager", () => {
-		render(<NavigationPage />);
+	it("renders unique breadcrumb and pagination landmarks with decorative icons hidden", () => {
+		const { container } = render(<NavigationPage />);
 		expect(screen.getByText("41-50")).toBeInTheDocument();
 		expect(screen.getByText("200")).toBeInTheDocument();
-		expect(screen.getAllByRole("navigation", { name: "Pagination" })).toHaveLength(3);
+
+		for (const label of [
+			"Simple breadcrumb",
+			"Breadcrumb with icons",
+			"Card breadcrumb",
+			"Short pagination",
+			"Long pagination",
+			"Pagination with context",
+		]) {
+			expect(screen.getByRole("navigation", { name: label })).toBeInTheDocument();
+		}
+
+		for (const icon of container.querySelectorAll("svg.lucide")) {
+			expect(icon).toHaveAttribute("aria-hidden", "true");
+		}
 	});
 });

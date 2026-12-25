@@ -15,7 +15,10 @@ export function RecentListCard() {
 		<LayerCard className="flex flex-col h-full">
 			<LayerCard.Header>
 				<div className="flex items-center gap-basalt-space-lg">
-					<ArrowLeftRight className="size-basalt-icon text-basalt-muted-foreground" />
+					<ArrowLeftRight
+						className="size-basalt-icon text-basalt-muted-foreground"
+						aria-hidden="true"
+					/>
 					<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
 						Recent Care Activity
 					</h2>
@@ -29,12 +32,18 @@ export function RecentListCard() {
 					{transactions.map((tx, i) => (
 						<div key={i} className="flex items-center gap-basalt-space-lg">
 							<div
-								className={`flex h-8 w-8 items-center justify-center rounded-basalt-md ${tx.type === "income" ? "bg-basalt-success/10" : "bg-basalt-danger-solid/10"}`}
+								className={`flex h-8 w-8 items-center justify-center rounded-basalt-md ${tx.type === "income" ? "bg-basalt-success/10" : "bg-basalt-danger-tint"}`}
 							>
 								{tx.type === "income" ? (
-									<ArrowDownLeft className="size-basalt-icon text-basalt-success" />
+									<ArrowDownLeft
+										className="size-basalt-icon text-basalt-success"
+										aria-hidden="true"
+									/>
 								) : (
-									<ArrowUpRight className="size-basalt-icon text-basalt-danger-solid" />
+									<ArrowUpRight
+										className="size-basalt-icon text-basalt-danger"
+										aria-hidden="true"
+									/>
 								)}
 							</div>
 							<div className="flex-1 min-w-0">

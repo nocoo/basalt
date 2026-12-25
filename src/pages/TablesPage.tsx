@@ -16,6 +16,8 @@ import {
 } from "@nocoo/basalt/components/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@nocoo/basalt/components/tabs";
 import { TagBadge, type TagColor } from "@nocoo/basalt/components/tag-badge";
+import { toast } from "@nocoo/basalt/components/toast";
+import { useState } from "react";
 import { Sparkline } from "@/components/charts/sparkline";
 import { ShowcasePage } from "@/components/ShowcasePage";
 import { formatPercent, formatUsd } from "@/lib/format";
@@ -61,7 +63,7 @@ function TagStack({ tags }: { tags: readonly string[] }) {
 function OwnerCell({ name, initials }: { name: string; initials: string }) {
 	return (
 		<div className="flex items-center gap-basalt-space-lg">
-			<AvatarInitials name={name} initials={initials} size="sm" />
+			<AvatarInitials name={name} initials={initials} size="sm" decorative />
 			<span>{name}</span>
 		</div>
 	);
@@ -81,6 +83,18 @@ function deviceStatus(status: string) {
 
 export default function TablesPage() {
 	const vm = useTableShowcaseViewModel();
+	const [calcMode, setCalcMode] = useState<"none" | "weighted" | "deals">("none");
+	const weightedPipeline = vm.companies.reduce(
+		(sum, row) => sum + Math.round((row.pipeline * row.win) / 100),
+		0,
+	);
+	const totalOpenDeals = vm.companies.reduce((sum, row) => sum + row.deals, 0);
+	const calcLabel =
+		calcMode === "weighted"
+			? `Weighted ${formatUsd(weightedPipeline)}`
+			: calcMode === "deals"
+				? `Open deals ${totalOpenDeals}`
+				: "Add calculation";
 
 	const companyColumns: DataTableColumn<CompanyRow>[] = [
 		{
@@ -381,8 +395,23 @@ export default function TablesPage() {
 								<TabsTrigger value="forecast">Forecast</TabsTrigger>
 							</TabsList>
 							<div className="flex flex-wrap gap-basalt-space-lg">
-								<Button variant="outline">Export</Button>
-								<Button>New company</Button>
+								<Button
+									variant="outline"
+									onClick={() => {
+										const summary =
+											vm.tab === "deals"
+												? `${vm.dealCount} deals`
+												: vm.tab === "forecast"
+													? `${vm.forecast.length} forecast stages`
+													: `${vm.companyCount} companies`;
+										toast.success(`Exported ${summary} to CSV (demo).`);
+									}}
+								>
+									Export
+								</Button>
+								<Button onClick={() => toast.success("New company draft created (demo).")}>
+									New company
+								</Button>
 							</div>
 						</div>
 						<div className="border-b border-basalt-border/60 px-basalt-card py-basalt-card-sm">
@@ -455,7 +484,7 @@ export default function TablesPage() {
 							</TabsContent>
 						</div>
 					</Tabs>
-					<div className="grid grid-cols-2 gap-basalt-card border-t border-basalt-border/60 px-basalt-card py-basalt-card-sm text-basalt-sm text-basalt-muted-foreground md:grid-cols-4">
+					<div className="grid grid-cols-2 items-center gap-basalt-card border-t border-basalt-border/60 px-basalt-card py-basalt-card-sm text-basalt-sm text-basalt-muted-foreground md:grid-cols-4">
 						<div>
 							{vm.tab === "deals"
 								? `${vm.dealCount} deals in view`
@@ -463,7 +492,21 @@ export default function TablesPage() {
 						</div>
 						<div className="tabular-nums">{`Sum of pipeline ${formatUsd(vm.pipelineSum)}`}</div>
 						<div className="tabular-nums">{`Avg win ${formatPercent(vm.winAvg)}`}</div>
-						<div>Add calculation</div>
+						<div className="flex items-center">
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								className="tabular-nums text-basalt-muted-foreground"
+								onClick={() =>
+									setCalcMode((current) =>
+										current === "none" ? "weighted" : current === "weighted" ? "deals" : "none",
+									)
+								}
+							>
+								{calcLabel}
+							</Button>
+						</div>
 					</div>
 				</LayerCard>
 			</SectionRule>

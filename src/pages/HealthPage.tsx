@@ -1,4 +1,4 @@
-import { Button } from "@nocoo/basalt/components/button";
+import { Button, LinkButton } from "@nocoo/basalt/components/button";
 import { chart } from "@nocoo/basalt/components/chart";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { SectionRule } from "@nocoo/basalt/components/section-rule";
@@ -10,6 +10,7 @@ import {
 	Brain,
 	CheckCircle2,
 	Droplet,
+	ExternalLink,
 	Flame,
 	Footprints,
 	Heart,
@@ -28,6 +29,7 @@ import { LineChartWidget } from "@/components/dashboard/LineChartWidget";
 import { DonutChartWidget } from "@/components/dashboard/PieChartWidget";
 import { ShowcasePage } from "@/components/ShowcasePage";
 import { formatPercent } from "@/lib/format";
+import { SITE } from "@/lib/site";
 
 const weeklySteps = [
 	{ label: "Mon", value: 7800 },
@@ -186,6 +188,18 @@ export default function HealthPage() {
 		<ShowcasePage
 			title="Health telemetry"
 			description="Sample sleep, heart rate, activity, and insight data."
+			actions={
+				<LinkButton
+					variant="outline"
+					size="sm"
+					href={`${SITE.github}/blob/main/src/pages/HealthPage.tsx`}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<ExternalLink aria-hidden="true" />
+					View source
+				</LinkButton>
+			}
 		>
 			<SectionRule
 				title="Sample day"

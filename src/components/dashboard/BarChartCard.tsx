@@ -1,5 +1,5 @@
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
-import { PiggyBank } from "lucide-react";
+import { HeartPulse } from "lucide-react";
 import { BarChart } from "@/components/charts/bar";
 import { formatUsd } from "@/lib/format";
 
@@ -25,7 +25,10 @@ export function BarChartCard() {
 		<LayerCard className="flex flex-col h-full">
 			<LayerCard.Header className="flex-col items-start">
 				<div className="flex items-center gap-basalt-space-lg">
-					<PiggyBank className="size-basalt-icon text-basalt-muted-foreground" />
+					<HeartPulse
+						className="size-basalt-icon text-basalt-muted-foreground"
+						aria-hidden="true"
+					/>
 					<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
 						Monthly care spending
 					</h2>
@@ -34,9 +37,7 @@ export function BarChartCard() {
 					<p className="text-basalt-3xl font-semibold text-basalt-foreground font-basalt-display tabular-nums tracking-tight">
 						{total}
 					</p>
-					<span className="text-basalt-lg font-semibold text-basalt-foreground">
-						total for Jan–Dec
-					</span>
+					<span className="text-basalt-sm text-basalt-muted-foreground">total for Jan–Dec</span>
 				</div>
 			</LayerCard.Header>
 			<LayerCard.Body className="min-h-0 flex-1 flex flex-col">

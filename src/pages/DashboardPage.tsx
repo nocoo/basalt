@@ -1,4 +1,6 @@
+import { LinkButton } from "@nocoo/basalt/components/button";
 import { StatCard, StatGrid } from "@nocoo/basalt/components/stat-card";
+import { ExternalLink } from "lucide-react";
 import { DashboardTemplateAnatomy } from "@/components/DashboardTemplateAnatomy";
 import { ActionGridCard } from "@/components/dashboard/ActionGridCard";
 import { AreaChartCard } from "@/components/dashboard/AreaChartCard";
@@ -13,11 +15,12 @@ import { SecondaryMetricCard } from "@/components/dashboard/SecondaryMetricCard"
 import { SummaryMetricCard } from "@/components/dashboard/SummaryMetricCard";
 import { TrendLineCard } from "@/components/dashboard/TrendLineCard";
 import { ShowcasePage } from "@/components/ShowcasePage";
+import { SITE } from "@/lib/site";
 import { useStatsOverviewViewModel } from "@/viewmodels/useStatsOverviewViewModel";
 
 const DIRECTION_CLASSES = {
 	positive: "text-basalt-success",
-	negative: "text-basalt-danger-solid",
+	negative: "text-basalt-danger",
 	neutral: "text-basalt-muted-foreground",
 } as const;
 
@@ -28,6 +31,18 @@ export default function DashboardPage() {
 		<ShowcasePage
 			title="Analytics overview"
 			description="Metrics, trends, and the bigger picture in one place. Sample data, not a live service."
+			actions={
+				<LinkButton
+					variant="outline"
+					size="sm"
+					href={`${SITE.github}/blob/main/src/pages/DashboardPage.tsx`}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<ExternalLink aria-hidden="true" />
+					View source
+				</LinkButton>
+			}
 		>
 			{/* Row 0: analytics stat cards */}
 			<StatGrid>
@@ -59,7 +74,7 @@ export default function DashboardPage() {
 
 			{/* Row 2: wide bar chart + donut */}
 			<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
-				<div className="@[56rem]/island:col-span-2">
+				<div className="min-w-0 @[56rem]/island:col-span-2">
 					<BarChartCard />
 				</div>
 				<DonutChartCard />
@@ -67,10 +82,10 @@ export default function DashboardPage() {
 
 			{/* Row 3: wide area chart + 2 radial cards */}
 			<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
-				<div className="@[56rem]/island:col-span-2">
+				<div className="min-w-0 @[56rem]/island:col-span-2">
 					<AreaChartCard />
 				</div>
-				<div className="flex flex-col gap-basalt-layout">
+				<div className="flex min-w-0 flex-col gap-basalt-layout">
 					<RadialProgressCard />
 					<GaugeCard />
 				</div>
@@ -78,7 +93,7 @@ export default function DashboardPage() {
 
 			{/* Row 4: wide grouped bar chart + transactions */}
 			<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
-				<div className="@[56rem]/island:col-span-2">
+				<div className="min-w-0 @[56rem]/island:col-span-2">
 					<GroupedBarCard />
 				</div>
 				<RecentListCard />
@@ -86,7 +101,7 @@ export default function DashboardPage() {
 
 			{/* Row 5: quick actions + accounts */}
 			<div className="grid grid-cols-1 gap-basalt-layout @[44rem]/island:grid-cols-2">
-				<ActionGridCard demo />
+				<ActionGridCard />
 				<ItemListCard />
 			</div>
 

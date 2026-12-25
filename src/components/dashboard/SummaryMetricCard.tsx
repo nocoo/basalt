@@ -1,5 +1,5 @@
 import { StatCard } from "@nocoo/basalt/components/stat-card";
-import { Globe } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { LineChart } from "@/components/charts/line";
 import { formatUsd } from "@/lib/format";
 
@@ -25,7 +25,7 @@ export function SummaryMetricCard() {
 		<StatCard
 			title="Available care funds"
 			value="$8,800"
-			icon={<Globe />}
+			icon={<Wallet aria-hidden="true" />}
 			trend={{ value: 3.1, label: "vs last month" }}
 		>
 			<div className="space-y-basalt-card-sm">

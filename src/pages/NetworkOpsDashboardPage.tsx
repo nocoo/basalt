@@ -1,7 +1,8 @@
+import { LinkButton } from "@nocoo/basalt/components/button";
 import { chart } from "@nocoo/basalt/components/chart";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { StatCard, StatGrid } from "@nocoo/basalt/components/stat-card";
-import { AlertTriangle, Clock, Router, Server, Wifi } from "lucide-react";
+import { AlertTriangle, Clock, ExternalLink, Router, Server, Wifi } from "lucide-react";
 import { Timeline } from "@/components/charts/timeline";
 import { DashboardTemplateAnatomy } from "@/components/DashboardTemplateAnatomy";
 import { HeatmapCard } from "@/components/dashboard/HeatmapCard";
@@ -11,6 +12,7 @@ import { SankeyCard } from "@/components/dashboard/SankeyCard";
 import { StackedAreaCard } from "@/components/dashboard/StackedAreaCard";
 import { StackedBarCard } from "@/components/dashboard/StackedBarCard";
 import { ShowcasePage } from "@/components/ShowcasePage";
+import { SITE } from "@/lib/site";
 
 const latencyTrend = [
 	{ label: "00", value: 18 },
@@ -78,6 +80,18 @@ export default function NetworkOpsDashboardPage() {
 		<ShowcasePage
 			title="Network operations"
 			description="Latency trends, traffic topology, service health, and recent incidents. Sample data, not a live service."
+			actions={
+				<LinkButton
+					variant="outline"
+					size="sm"
+					href={`${SITE.github}/blob/main/src/pages/NetworkOpsDashboardPage.tsx`}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<ExternalLink aria-hidden="true" />
+					View source
+				</LinkButton>
+			}
 		>
 			<StatGrid columns={4} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
 				{statCards.map((stat) => (
@@ -88,7 +102,7 @@ export default function NetworkOpsDashboardPage() {
 			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
 				<LayerCard>
 					<LayerCard.Header className="items-center justify-start">
-						<Wifi className="size-basalt-icon-lg text-basalt-muted-foreground" />
+						<Wifi className="size-basalt-icon-lg text-basalt-muted-foreground" aria-hidden="true" />
 						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">Latency trend</h2>
 					</LayerCard.Header>
 					<LayerCard.Body>
@@ -114,7 +128,10 @@ export default function NetworkOpsDashboardPage() {
 				<HeatmapCard />
 				<LayerCard className="lg:col-span-2">
 					<LayerCard.Header className="items-center justify-start">
-						<Clock className="size-basalt-icon-lg text-basalt-muted-foreground" />
+						<Clock
+							className="size-basalt-icon-lg text-basalt-muted-foreground"
+							aria-hidden="true"
+						/>
 						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
 							Incident timeline
 						</h2>

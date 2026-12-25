@@ -6,6 +6,10 @@ describe("HealthPage", () => {
 	it("marks unavailable insights as a demo while keeping the prompt editable", () => {
 		render(<HealthPage />);
 
+		expect(screen.getByRole("link", { name: "View source" })).toHaveAttribute(
+			"href",
+			"https://github.com/nocoo/basalt/blob/main/src/pages/HealthPage.tsx",
+		);
 		expect(screen.getByRole("textbox", { name: "Prompt studio" })).toBeEnabled();
 		expect(screen.getByText("Demo only. Insight generation is unavailable.")).toBeInTheDocument();
 		for (const name of [

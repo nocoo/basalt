@@ -1,6 +1,11 @@
+import { toast } from "@nocoo/basalt/components/toast";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import TablesPage from "@/pages/TablesPage";
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
 
 describe("TablesPage", () => {
 	it("renders a dense pipeline with tags, owners and meters", () => {
@@ -28,9 +33,29 @@ describe("TablesPage", () => {
 			expect(button).toHaveClass("basalt-action");
 			expect(button).not.toHaveClass("basalt-action-sm");
 		}
-		const ownerAvatar = within(table).getByRole("img", { name: "Sarah Nguyen" });
-		expect(ownerAvatar).toHaveClass("size-basalt-6");
-		expect(within(ownerAvatar).getByText("SN")).toHaveClass("text-basalt-xs");
+		expect(within(table).queryByRole("img", { name: "Sarah Nguyen" })).toBeNull();
+		const avatarInitials = within(table).getByText("SN");
+		expect(avatarInitials).toHaveClass("text-basalt-xs");
+		expect(avatarInitials.closest('[aria-hidden="true"]')).toHaveClass("size-basalt-6");
+	});
+
+	it("wires interactive demo feedback on toolbar actions and footer calculation", () => {
+		const successSpy = vi.spyOn(toast, "success").mockReturnValue("toast-id");
+		render(<TablesPage />);
+
+		fireEvent.click(screen.getByRole("button", { name: "Export" }));
+		expect(successSpy).toHaveBeenCalledWith("Exported 12 companies to CSV (demo).");
+
+		fireEvent.click(screen.getByRole("button", { name: "New company" }));
+		expect(successSpy).toHaveBeenCalledWith("New company draft created (demo).");
+
+		const calcButton = screen.getByRole("button", { name: "Add calculation" });
+		fireEvent.click(calcButton);
+		expect(calcButton).toHaveTextContent(/^Weighted \$/);
+		fireEvent.click(calcButton);
+		expect(calcButton).toHaveTextContent("Open deals 58");
+		fireEvent.click(calcButton);
+		expect(calcButton).toHaveTextContent("Add calculation");
 	});
 
 	it("recombines the same chrome with deals and forecast bodies", () => {

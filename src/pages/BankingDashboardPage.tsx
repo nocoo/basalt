@@ -1,9 +1,11 @@
+import { LinkButton } from "@nocoo/basalt/components/button";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { StatCard, StatGrid } from "@nocoo/basalt/components/stat-card";
 import {
 	ArrowDownLeft,
 	ArrowUpRight,
 	CreditCard,
+	ExternalLink,
 	ShieldCheck,
 	TrendingUp,
 	Wallet,
@@ -18,6 +20,7 @@ import { RecentListCard } from "@/components/dashboard/RecentListCard";
 import { SankeyCard } from "@/components/dashboard/SankeyCard";
 import { StackedAreaCard } from "@/components/dashboard/StackedAreaCard";
 import { ShowcasePage } from "@/components/ShowcasePage";
+import { SITE } from "@/lib/site";
 
 const transfers = [
 	{ name: "Care fund transfer", amount: "$120k", direction: "in" },
@@ -61,6 +64,18 @@ export default function BankingDashboardPage() {
 		<ShowcasePage
 			title="Finance & wealth"
 			description="Balances, portfolio allocation, funding flows, and recent transfers. Sample data, not a live service."
+			actions={
+				<LinkButton
+					variant="outline"
+					size="sm"
+					href={`${SITE.github}/blob/main/src/pages/BankingDashboardPage.tsx`}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<ExternalLink aria-hidden="true" />
+					View source
+				</LinkButton>
+			}
 		>
 			<StatGrid columns={4} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
 				{statCards.map((stat) => (
@@ -85,7 +100,10 @@ export default function BankingDashboardPage() {
 				<RecentListCard />
 				<LayerCard>
 					<LayerCard.Header className="items-center justify-start">
-						<CreditCard className="size-basalt-icon-lg text-basalt-muted-foreground" />
+						<CreditCard
+							className="size-basalt-icon-lg text-basalt-muted-foreground"
+							aria-hidden="true"
+						/>
 						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
 							Recent transfers
 						</h2>
@@ -98,12 +116,18 @@ export default function BankingDashboardPage() {
 							>
 								<div className="flex min-w-0 items-center gap-basalt-space-lg">
 									<div
-										className={`flex h-8 w-8 items-center justify-center rounded-basalt-md ${item.direction === "in" ? "bg-basalt-success/10" : "bg-basalt-danger-solid/10"}`}
+										className={`flex h-8 w-8 items-center justify-center rounded-basalt-md ${item.direction === "in" ? "bg-basalt-success/10" : "bg-basalt-danger-tint"}`}
 									>
 										{item.direction === "in" ? (
-											<ArrowDownLeft className="size-basalt-icon text-basalt-success" />
+											<ArrowDownLeft
+												className="size-basalt-icon text-basalt-success"
+												aria-hidden="true"
+											/>
 										) : (
-											<ArrowUpRight className="size-basalt-icon text-basalt-danger-solid" />
+											<ArrowUpRight
+												className="size-basalt-icon text-basalt-danger"
+												aria-hidden="true"
+											/>
 										)}
 									</div>
 									<span className="text-basalt-base text-basalt-foreground">{item.name}</span>
