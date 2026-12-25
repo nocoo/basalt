@@ -1,12 +1,25 @@
-import { TooltipProvider } from "@nocoo/basalt/components/tooltip";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { LinkProvider } from "@nocoo/basalt/providers/link";
 import { ThemeProvider } from "@nocoo/basalt/providers/theme";
 import { type ComponentType, lazy, type ReactNode, Suspense, useLayoutEffect } from "react";
-import { BrowserRouter, Route, Link as RouterLink, Routes, useLocation } from "react-router";
+import {
+	BrowserRouter,
+	Outlet,
+	Route,
+	Link as RouterLink,
+	Routes,
+	useLocation,
+} from "react-router";
 import { DeferredToaster } from "@/components/DeferredToaster";
 import { RouteScrollReset } from "@/components/RouteScrollReset";
 import { SitePaletteProvider } from "@/components/SitePaletteProvider";
 import LandingPage from "./pages/LandingPage";
+
+const AppTooltipProvider = lazy(() =>
+	import("@nocoo/basalt/components/tooltip").then((module) => ({
+		default: module.TooltipProvider,
+	})),
+);
 
 const ReaderPage = lazy(() => import("./pages/layout-examples/ReaderPage"));
 const ListDetailPage = lazy(() => import("./pages/layout-examples/ListDetailPage"));
@@ -78,9 +91,25 @@ function RouteLoadingFallback() {
 		<div
 			role="status"
 			aria-live="polite"
-			className="flex min-h-48 w-full max-w-full items-center justify-center overflow-hidden p-basalt-space-lg text-basalt-base text-basalt-muted-foreground"
+			aria-label="Loading page"
+			className="mx-auto flex w-full max-w-6xl flex-col gap-basalt-layout-lg p-basalt-layout-lg"
 		>
-			Loading page…
+			<span className="sr-only">Loading page</span>
+			<div className="space-y-basalt-space-lg">
+				<Skeleton
+					variant="line"
+					width="12rem"
+					height="1.5rem"
+					className="max-w-full rounded-basalt-sm"
+				/>
+				<Skeleton variant="line" width="24rem" height="1rem" className="max-w-full" />
+			</div>
+			<div className="grid grid-cols-1 gap-basalt-layout md:grid-cols-3">
+				<Skeleton variant="block" height="7rem" className="rounded-basalt-lg" />
+				<Skeleton variant="block" height="7rem" className="rounded-basalt-lg" />
+				<Skeleton variant="block" height="7rem" className="rounded-basalt-lg" />
+			</div>
+			<Skeleton variant="block" height="16rem" className="rounded-basalt-lg" />
 		</div>
 	);
 }
@@ -106,18 +135,20 @@ function AppProviders() {
 		>
 			<SitePaletteProvider>
 				<LinkProvider render={AppLink}>
-					<TooltipProvider>
-						<DeferredToaster />
-						<Routes>
-							<Route path="/" element={routeElement(LandingPage)} />
+					<DeferredToaster />
+					<Routes>
+						<Route path="/" element={routeElement(LandingPage)} />
+						<Route
+							element={
+								<Suspense fallback={<RouteLoadingFallback />}>
+									<AppTooltipProvider>
+										<Outlet />
+									</AppTooltipProvider>
+								</Suspense>
+							}
+						>
 							{/* Layout route: sidebar + header wraps all dashboard pages */}
-							<Route
-								element={
-									<Suspense fallback={<RouteLoadingFallback />}>
-										<DashboardLayout />
-									</Suspense>
-								}
-							>
+							<Route element={<DashboardLayout />}>
 								<Route path="/templates/:slug" element={routeElement(TemplateDetailPage)} />
 								<Route path="/dashboard" element={routeElement(DashboardPage)} />
 								<Route path="/banking" element={routeElement(BankingDashboardPage)} />
@@ -148,8 +179,8 @@ function AppProviders() {
 							<Route path="/examples/workspace" element={routeElement(WorkspacePage)} />
 							<Route path="/404" element={routeElement(NotFound)} />
 							<Route path="*" element={routeElement(NotFound)} />
-						</Routes>
-					</TooltipProvider>
+						</Route>
+					</Routes>
 				</LinkProvider>
 			</SitePaletteProvider>
 		</ThemeProvider>

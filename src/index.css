@@ -4,9 +4,8 @@
 @import "tailwindcss";
 @import "./styles/fonts.css";
 @import "./styles/site-tokens.css";
-@import "./styles/landing.css";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
 
 /*
  * Base styles

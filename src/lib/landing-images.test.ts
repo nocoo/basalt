@@ -103,9 +103,13 @@ describe("hero preload", () => {
 		expect(home.split(HERO_PRELOAD_START)).toHaveLength(2);
 		expect(applyLandingToIndexHtml(home)).toBe(home);
 		expect(applyCrawlPage(home, homeCrawlPage())).toContain(HERO_PRELOAD_START);
+		expect(applyCrawlPage(home, homeCrawlPage())).toContain("dm-sans-latin.woff2");
+		expect(applyCrawlPage(home, homeCrawlPage())).toContain("inter-latin.woff2");
 		const other = applyCrawlPage(home, uiIndexCrawlPage([]));
 		expect(other).not.toContain(HERO_PRELOAD_START);
 		expect(other).not.toContain("scene-hero-960.avif 960w");
+		expect(other).not.toContain("dm-sans-latin.woff2");
+		expect(other).toContain("inter-latin.woff2");
 	});
 
 	it("falls back to the end of <head> without a font preload", () => {

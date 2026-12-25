@@ -12,9 +12,9 @@ export function renderLandingBody(): string {
 	);
 }
 
-/** Self-hosted display and UI fonts; every document preloads the latin subsets. */
+/** Self-hosted UI font; every document preloads the latin subset (DM Sans is landing-only). */
 export const FONT_PRELOAD =
-	'<link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />\n    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />';
+	'<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />';
 
 export function landingBodyMarkers(inner: string): string {
 	return `<!--seo:body-->${inner}<!--/seo:body-->`;

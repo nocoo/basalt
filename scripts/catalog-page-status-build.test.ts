@@ -50,6 +50,11 @@ describe("application route build boundary", () => {
 		expect(source.match(/fallback={<RouteLoadingFallback \/>}/g)).toHaveLength(2);
 		expect(source).toContain('role="status"');
 		expect(source).toContain('aria-live="polite"');
+		expect(source).toContain("<Skeleton");
+		expect(source).not.toContain("Loading page…");
+		expect(source).not.toMatch(
+			/import\s+\{[^}]*TooltipProvider[^}]*\}\s+from\s+["']@nocoo\/basalt\/components\/tooltip["']/,
+		);
 	});
 
 	it("keeps the dashboard, heavy catalog data, and server renderer outside the landing entry", async () => {
@@ -121,6 +126,20 @@ describe("application route build boundary", () => {
 				staticModules.some((id) => id.endsWith(suffix)),
 				suffix,
 			).toBe(false);
+		}
+		expect(
+			staticModules.some((id) => id.includes("/node_modules/@radix-ui/react-tooltip/")),
+			"landing entry must not statically import @radix-ui/react-tooltip",
+		).toBe(false);
+		expect(
+			[...staticFiles].some((file) => /\/(?:radix-ui|recharts)-/.test(file)),
+			"landing entry must not statically import radix-ui or recharts vendor chunks",
+		).toBe(false);
+		for (const vendor of ["react-runtime", "router", "lucide-icons", "radix-ui", "recharts"]) {
+			expect(
+				chunks.some((chunk) => chunk.fileName.includes(`/${vendor}-`)),
+				`missing vendor chunk ${vendor}`,
+			).toBe(true);
 		}
 		expect(staticModules.some((id) => id.endsWith("/src/pages/LandingPage.tsx"))).toBe(true);
 

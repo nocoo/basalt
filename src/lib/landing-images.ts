@@ -72,8 +72,13 @@ export function heroPreloadLinks(): string[] {
 export const HERO_PRELOAD_START = "<!--landing:preload-->";
 export const HERO_PRELOAD_END = "<!--/landing:preload-->";
 
+export const LANDING_FONT_PRELOAD =
+	'<link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />';
+
 export function heroPreloadBlock(): string {
-	return [HERO_PRELOAD_START, ...heroPreloadLinks(), HERO_PRELOAD_END].join("\n    ");
+	return [HERO_PRELOAD_START, ...heroPreloadLinks(), LANDING_FONT_PRELOAD, HERO_PRELOAD_END].join(
+		"\n    ",
+	);
 }
 
 /** Other prerendered pages reuse the homepage document as a template; drop its hero hints. */

@@ -27,6 +27,36 @@
         document.documentElement.classList.toggle("dark", dark);
         document.documentElement.classList.toggle("light", !dark);
         document.documentElement.dataset.mode = dark ? "dark" : "light";
+        let accent = null;
+        try { accent = window.localStorage.getItem("basalt-accent"); } catch {}
+        let customMode = false;
+        try {
+          const raw = window.localStorage.getItem("basalt-palette-v1");
+          if (raw) customMode = JSON.parse(raw)?.mode === "custom";
+        } catch {}
+        const presets = {
+          sky: ["191 79% 29%", "191 79% 33%", "191 79% 74%"],
+          teal: ["182 62% 28%", "182 62% 32%", "182 62% 63%"],
+          green: ["113 58% 29%", "113 58% 33%", "113 58% 70%"],
+          lime: ["79 70% 25%", "79 70% 29%", "79 70% 70%"],
+          amber: ["49 100% 24%", "49 100% 27%", "49 100% 73%"],
+          orange: ["27 95% 34%", "27 95% 38%", "27 95% 72%"],
+          red: ["5 85% 45%", "5 85% 48%", "5 85% 73%"],
+          rose: ["345 88% 45%", "345 88% 48%", "345 88% 77%"],
+          purple: ["280 53% 50%", "280 53% 55%", "280 53% 77%"],
+          indigo: ["237 66% 59%", "237 66% 60%", "237 66% 77%"],
+          gray: ["210 20% 41%", "210 20% 47%", "210 20% 88%"],
+        };
+        if (accent && Object.prototype.hasOwnProperty.call(presets, accent)) {
+          document.documentElement.dataset.accent = accent;
+          if (!customMode) {
+            const [lp, dp, dl] = presets[accent];
+            const style = document.createElement("style");
+            style.id = "basalt-accent-preload";
+            style.textContent = `:root,.light,[data-mode="light"]{--basalt-primary:${lp};--basalt-link:${lp};--basalt-ring:${lp}}.dark,[data-mode="dark"]{--basalt-primary:${dp};--basalt-link:${dl};--basalt-ring:${dl}}`;
+            document.head.appendChild(style);
+          }
+        }
       })();
     </script>
     <title>Basalt — React UI components &amp; dashboard templates</title>
@@ -37,8 +67,8 @@
     <meta name="description" content="Build with Basalt: an open-source React UI library with matte components, charts, and dashboard templates. TypeScript, light and dark themes, MIT licensed." />
     <meta name="author" content="Basalt" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f4" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171717" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131313" />
     <script>
       if (window.location.pathname === "/") {
         for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
@@ -49,8 +79,8 @@
     <link rel="alternate" type="text/plain" title="llms.txt" href="https://basaltui.com/llms.txt" />
     <!--landing:preload-->
     <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/landing/scene-hero-960.avif 960w, /landing/scene-hero-1600.avif 1600w, /landing/scene-hero-2400.avif 2400w, /landing/scene-hero-2880.avif 2880w" imagesizes="100vw" />
-    <!--/landing:preload-->
     <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!--/landing:preload-->
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <meta property="og:title" content="Basalt — React UI components &amp; dashboard templates" />
