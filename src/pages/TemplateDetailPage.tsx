@@ -19,6 +19,7 @@ import {
 } from "react";
 import { useParams } from "react-router";
 import { ShowcasePage } from "@/components/ShowcasePage";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getTemplateBySlug, type TemplateEntry } from "@/lib/template-catalog";
 import { cn } from "@/lib/utils";
 import {
@@ -102,26 +103,51 @@ function TemplateFrame({
 	const initialTheme = useRef(theme);
 	return (
 		<div className="overflow-hidden bg-basalt-background p-basalt-layout">
-			<div className={cn("relative", viewportContainerClass(viewport))}>
-				{!ready && (
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 flex items-center justify-center bg-basalt-background"
-					>
-						<Loader label="Loading preview" showElapsed={false} />
-					</div>
+			<div
+				data-template-viewport={viewport}
+				className={cn(
+					"overflow-hidden rounded-basalt-lg border border-basalt-border bg-basalt-background shadow-basalt-card",
+					viewportContainerClass(viewport),
 				)}
-				<iframe
-					ref={frameRef}
-					title={entry.fileName}
-					src={`/view/${entry.slug}?theme=${initialTheme.current}`}
-					className={cn(
-						"block w-full border-0 bg-basalt-background transition-opacity basalt-motion duration-basalt-normal",
-						ready ? "opacity-100" : "opacity-0",
+			>
+				<div
+					data-slot="preview-chrome"
+					className="flex items-center justify-between gap-basalt-space-lg border-b border-basalt-border bg-basalt-well px-basalt-panel-x py-basalt-panel-y text-basalt-sm text-basalt-muted-foreground"
+				>
+					<div className="flex min-w-0 items-center gap-basalt-space-lg">
+						<span className="flex shrink-0 items-center gap-basalt-space-sm" aria-hidden="true">
+							<span className="size-basalt-2 rounded-basalt-full bg-basalt-border" />
+							<span className="size-basalt-2 rounded-basalt-full bg-basalt-border" />
+							<span className="size-basalt-2 rounded-basalt-full bg-basalt-border" />
+						</span>
+						<span className="truncate font-basalt-mono text-basalt-xs">/view/{entry.slug}</span>
+					</div>
+					<span className="shrink-0 font-basalt-mono text-basalt-xs capitalize">
+						{VIEWPORT_LABELS[viewport]} · {theme}
+					</span>
+				</div>
+				<div className="relative">
+					{!ready && (
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 flex items-center justify-center bg-basalt-background"
+						>
+							<Loader label="Loading preview" showElapsed={false} />
+						</div>
 					)}
-					style={{ height: `${entry.heightRem}rem` }}
-					onLoad={onLoad}
-				/>
+					<iframe
+						ref={frameRef}
+						title={`${entry.title} live preview`}
+						aria-hidden={!ready || undefined}
+						src={`/view/${entry.slug}?theme=${initialTheme.current}`}
+						className={cn(
+							"block w-full border-0 bg-basalt-background transition-opacity basalt-motion duration-basalt-normal",
+							ready ? "opacity-100" : "opacity-0",
+						)}
+						style={{ height: `${entry.heightRem}rem` }}
+						onLoad={onLoad}
+					/>
+				</div>
 			</div>
 		</div>
 	);
@@ -136,7 +162,12 @@ function TemplateWorkbench({
 	slug: TemplateSlug;
 	resolvedSiteTheme: "light" | "dark";
 }) {
-	const vm = useTemplateWorkbenchViewModel(slug, resolvedSiteTheme);
+	const isMobile = useIsMobile();
+	const vm = useTemplateWorkbenchViewModel(
+		slug,
+		resolvedSiteTheme,
+		isMobile ? "mobile" : "desktop",
+	);
 	const frameRef = useRef<HTMLIFrameElement>(null);
 	const pendingFocusRef = useRef<string | null>(null);
 	const readyFallbackTimerRef = useRef<number | null>(null);
@@ -244,7 +275,7 @@ function TemplateWorkbench({
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						<FileText />
+						<FileText aria-hidden="true" />
 						View .md
 					</LinkButton>
 					<LinkButton
@@ -254,7 +285,7 @@ function TemplateWorkbench({
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						<ExternalLink />
+						<ExternalLink aria-hidden="true" />
 						Open fullscreen
 					</LinkButton>
 				</div>
@@ -262,56 +293,60 @@ function TemplateWorkbench({
 		>
 			<LayerCard padding="none">
 				<LayerCard.Header divided className="flex-wrap">
+					<SegmentControl
+						aria-label="Display mode"
+						value={vm.mode}
+						onValueChange={(value) => vm.setMode(value as WorkbenchMode)}
+						options={[
+							{ value: "preview", label: "Preview" },
+							{ value: "code", label: "Code" },
+						]}
+					/>
 					<div className="flex flex-wrap items-center gap-basalt-space-lg">
-						<SegmentControl
-							aria-label="Display mode"
-							value={vm.mode}
-							onValueChange={(value) => vm.setMode(value as WorkbenchMode)}
-							options={[
-								{ value: "preview", label: "Preview" },
-								{ value: "code", label: "Code" },
-							]}
-						/>
-						{vm.mode === "preview" && (
-							<>
-								<SegmentControl
-									aria-label="Preview width"
-									value={vm.viewport}
-									onValueChange={(value) => vm.setViewport(value as TemplateViewport)}
-									options={VIEWPORTS.map((value) => ({
-										value,
-										label: VIEWPORT_LABELS[value],
-									}))}
-								/>
-								<SegmentControl
-									aria-label="Preview theme"
-									value={vm.themeOverride}
-									onValueChange={(value) => vm.setThemeOverride(value as PreviewThemeOverride)}
-									options={THEME_OPTIONS.map((value) => ({
-										value,
-										label: THEME_LABELS[value],
-									}))}
-								/>
-							</>
-						)}
-					</div>
-					<div className="flex flex-wrap items-center gap-basalt-space-lg">
-						{vm.mode === "preview" && (
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label="Reload preview"
-								onClick={vm.reload}
-							>
-								<RotateCw />
-							</Button>
-						)}
-						<Button variant="outline" size="sm" onClick={() => void vm.copySource()}>
-							<Copy />
+						<Button
+							variant="outline"
+							size="sm"
+							aria-label={vm.copied ? `Copied: ${entry.fileName}` : `Copy code: ${entry.fileName}`}
+							onClick={() => void vm.copySource()}
+						>
+							<Copy aria-hidden="true" />
 							{vm.copied ? "Copied" : "Copy code"}
 						</Button>
+						<span role="status" className="sr-only">
+							{vm.copied ? "Template code copied." : ""}
+						</span>
 					</div>
 				</LayerCard.Header>
+				{vm.mode === "preview" && (
+					<div
+						data-slot="workbench-preview-bar"
+						className="flex flex-wrap items-center justify-between gap-basalt-space-lg border-b border-basalt-border bg-basalt-well px-basalt-card py-basalt-card-sm"
+					>
+						<div className="flex flex-wrap items-center gap-basalt-space-lg">
+							<SegmentControl
+								aria-label="Preview width"
+								value={vm.viewport}
+								onValueChange={(value) => vm.setViewport(value as TemplateViewport)}
+								options={VIEWPORTS.map((value) => ({
+									value,
+									label: VIEWPORT_LABELS[value],
+								}))}
+							/>
+							<SegmentControl
+								aria-label="Preview theme"
+								value={vm.themeOverride}
+								onValueChange={(value) => vm.setThemeOverride(value as PreviewThemeOverride)}
+								options={THEME_OPTIONS.map((value) => ({
+									value,
+									label: THEME_LABELS[value],
+								}))}
+							/>
+						</div>
+						<Button variant="ghost" size="icon-sm" aria-label="Reload preview" onClick={vm.reload}>
+							<RotateCw aria-hidden="true" />
+						</Button>
+					</div>
+				)}
 				{vm.copyError && (
 					<LayerCard.Body>
 						<p role="alert" className="text-basalt-sm text-basalt-danger">
@@ -356,6 +391,7 @@ function TemplateWorkbench({
 										size="sm"
 										variant={active ? "secondary" : "outline"}
 										aria-pressed={active}
+										aria-label={`Locate ${part.label}`}
 										onClick={() => focusPart(part.id)}
 									>
 										{active ? "Focused" : "Locate"}
@@ -406,6 +442,7 @@ function TemplateWorkbench({
 													type="button"
 													size="sm"
 													variant="ghost"
+													aria-label={`Locate ${step.title}`}
 													onClick={() => focusPart(step.anchor as string)}
 												>
 													Locate
@@ -425,7 +462,7 @@ function TemplateWorkbench({
 							title="root.tsx"
 							code={SETUP_SNIPPET}
 							lineNumbers
-							copyable={false}
+							copyable={true}
 						/>
 					</LayerCard>
 				</div>
@@ -434,7 +471,7 @@ function TemplateWorkbench({
 			<div className="flex flex-wrap items-center justify-between gap-basalt-layout">
 				{neighbors.prev ? (
 					<LinkButton variant="outline" href={`/templates/${neighbors.prev.slug}`}>
-						<ArrowLeft />
+						<ArrowLeft aria-hidden="true" />
 						{neighbors.prev.title}
 					</LinkButton>
 				) : (
@@ -443,7 +480,7 @@ function TemplateWorkbench({
 				{neighbors.next && (
 					<LinkButton variant="outline" href={`/templates/${neighbors.next.slug}`}>
 						{neighbors.next.title}
-						<ArrowRight />
+						<ArrowRight aria-hidden="true" />
 					</LinkButton>
 				)}
 			</div>
