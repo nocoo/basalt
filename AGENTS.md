@@ -40,3 +40,6 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 - `basalt-geometry-craft` ([SKILL.md](.agents/skills/basalt-geometry-craft/SKILL.md)): corners, nesting, capsules, hairlines, `Kbd`.
 - `basalt-ink-typography` ([SKILL.md](.agents/skills/basalt-ink-typography/SKILL.md)): icon optical strokes, `tabular-nums`, text wrap.
 - `basalt-tactile-motion` ([SKILL.md](.agents/skills/basalt-tactile-motion/SKILL.md)): press physics, overlays, scroll fades, touch targets.
+- `basalt-contrast-theming` ([SKILL.md](.agents/skills/basalt-contrast-theming/SKILL.md)): ink vs solid fills, SC 1.4.11 borders/meters, dark accent, theme-color lock.
+- `basalt-a11y-semantics` ([SKILL.md](.agents/skills/basalt-a11y-semantics/SKILL.md)): ARIA roles, single `<h1>`, Label-in-Name, forced-colors, `LinkProvider`, RTL/reflow.
+- `basalt-perf-delivery` ([SKILL.md](.agents/skills/basalt-perf-delivery/SKILL.md)): memo/rAF/caches, edge `Cache-Control`, chunking, showcase dogfooding & previews.
