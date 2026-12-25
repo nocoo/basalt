@@ -203,34 +203,89 @@ export interface AccentTokens {
 	ring: string;
 }
 
+function satisfiesDarkPrimary(
+	rgb: [number, number, number],
+	fgRgb: [number, number, number],
+): boolean {
+	if (Math.min(...DARK_SURFACES_RGB.map((bg) => wcagContrast(rgb, bg))) < 3.05) {
+		return false;
+	}
+	if (wcagContrast(rgb, fgRgb) < 4.55) {
+		return false;
+	}
+	return DARK_SURFACES_RGB.every(
+		(bg) => wcagContrast(compositeRgb([...rgb, 0.9], bg), fgRgb) >= 4.55,
+	);
+}
+
 export function deriveAccentTokens(
 	swatch: { light: string; dark: string },
 	dark: boolean,
 ): AccentTokens {
 	const [h, s, origL] = parseHslChannels(dark ? swatch.dark : swatch.light);
+	const satPct = Math.round(s * 100);
 	const targetSurfaces = dark ? DARK_SURFACES_RGB : LIGHT_SURFACES_RGB;
 	let primary = dark ? swatch.dark : swatch.light;
-	const start = Math.min(Math.round(origL * 100), 60);
 
-	for (let l = start; l >= 15; l--) {
-		const rgb = hslToRgbChannels(h, s, l / 100);
-		if (!dark && Math.min(...targetSurfaces.map((bg) => wcagContrast(rgb, bg))) < 4.55) {
-			continue;
-		}
-		if (wcagContrast(rgb, WHITE_TEXT_RGB) < 4.55) {
-			continue;
-		}
-		let hoverOk = true;
-		for (const bg of targetSurfaces) {
-			const hoverBg = compositeRgb([...rgb, 0.9], bg);
-			if (wcagContrast(hoverBg, WHITE_TEXT_RGB) < 4.55) {
-				hoverOk = false;
+	if (!dark) {
+		const start = Math.min(Math.round(origL * 100), 60);
+		for (let l = start; l >= 15; l--) {
+			const rgb = hslToRgbChannels(h, s, l / 100);
+			if (Math.min(...targetSurfaces.map((bg) => wcagContrast(rgb, bg))) < 4.55) {
+				continue;
+			}
+			if (wcagContrast(rgb, WHITE_TEXT_RGB) < 4.55) {
+				continue;
+			}
+			let hoverOk = true;
+			for (const bg of targetSurfaces) {
+				const hoverBg = compositeRgb([...rgb, 0.9], bg);
+				if (wcagContrast(hoverBg, WHITE_TEXT_RGB) < 4.55) {
+					hoverOk = false;
+					break;
+				}
+			}
+			if (hoverOk) {
+				primary = `${h} ${satPct}% ${l}%`;
 				break;
 			}
 		}
-		if (hoverOk) {
-			primary = `${h} ${Math.round(s * 100)}% ${l}%`;
-			break;
+	} else {
+		let resolved: string | null = null;
+		const whiteStart = Math.min(Math.round(origL * 100), 75);
+		for (let l = whiteStart; l >= 15; l--) {
+			if (satisfiesDarkPrimary(hslToRgbChannels(h, s, l / 100), WHITE_TEXT_RGB)) {
+				resolved = `${h} ${satPct}% ${l}%`;
+				break;
+			}
+		}
+		if (!resolved) {
+			for (let l = Math.max(whiteStart + 1, 15); l <= 75; l++) {
+				if (satisfiesDarkPrimary(hslToRgbChannels(h, s, l / 100), WHITE_TEXT_RGB)) {
+					resolved = `${h} ${satPct}% ${l}%`;
+					break;
+				}
+			}
+		}
+		if (!resolved) {
+			const darkFgStart = Math.min(Math.round(origL * 100), 90);
+			for (let l = darkFgStart; l <= 90; l++) {
+				if (satisfiesDarkPrimary(hslToRgbChannels(h, s, l / 100), DARK_TEXT_RGB)) {
+					resolved = `${h} ${satPct}% ${l}%`;
+					break;
+				}
+			}
+			if (!resolved) {
+				for (let l = darkFgStart - 1; l >= 35; l--) {
+					if (satisfiesDarkPrimary(hslToRgbChannels(h, s, l / 100), DARK_TEXT_RGB)) {
+						resolved = `${h} ${satPct}% ${l}%`;
+						break;
+					}
+				}
+			}
+		}
+		if (resolved) {
+			primary = resolved;
 		}
 	}
 
@@ -241,7 +296,7 @@ export function deriveAccentTokens(
 		for (let l = linkStart; l <= 85; l++) {
 			const rgb = hslToRgbChannels(h, s, l / 100);
 			if (targetSurfaces.every((bg) => wcagContrast(rgb, bg) >= 4.55)) {
-				link = `${h} ${Math.round(s * 100)}% ${l}%`;
+				link = `${h} ${satPct}% ${l}%`;
 				break;
 			}
 		}
@@ -263,11 +318,60 @@ export function accentForeground(hsl: string) {
 	return contrastDark >= contrastWhite ? ("0 0% 10%" as const) : ("0 0% 100%" as const);
 }
 
-export function applyAccent(id: string, dark = false) {
+export function applyAccent(id: string, dark = isDarkMode()) {
 	if (typeof document === "undefined") {
 		return;
 	}
 	applySwatch(accentSwatchById(id), dark);
+}
+
+const ACCENT_STYLE_ATTR = "data-basalt-accent";
+
+type AccentDocumentEntry = {
+	accent: string;
+	cssText: string;
+};
+
+const activeAccentEntries: AccentDocumentEntry[] = [];
+
+function buildAccentStylesheet(
+	activeSwatch: AccentSwatch,
+	swatches: readonly AccentSwatch[],
+): string {
+	const lightTokens = deriveAccentTokens(activeSwatch, false);
+	const darkTokens = deriveAccentTokens(activeSwatch, true);
+	const formatScope = (mode: "light" | "dark", tokens: AccentTokens) =>
+		[
+			...swatches.map((swatch) => `\t${swatch.token}: ${swatch[mode]};`),
+			`\t--basalt-primary: ${tokens.primary};`,
+			`\t--basalt-primary-foreground: ${tokens.primaryForeground};`,
+			`\t--basalt-link: ${tokens.link};`,
+			`\t--basalt-ring: ${tokens.ring};`,
+		].join("\n");
+	return `:root, .light, [data-mode="light"] {\n${formatScope("light", lightTokens)}\n}\n.dark, [data-mode="dark"] {\n${formatScope("dark", darkTokens)}\n}\n`;
+}
+
+function syncAccentDocumentStyle() {
+	if (typeof document === "undefined") {
+		return;
+	}
+	const root = document.documentElement;
+	const existing = document.querySelector<HTMLStyleElement>(`style[${ACCENT_STYLE_ATTR}]`);
+	const latest = activeAccentEntries[activeAccentEntries.length - 1];
+	if (!latest) {
+		existing?.remove();
+		delete root.dataset.accent;
+		return;
+	}
+	const styleEl = existing ?? document.createElement("style");
+	if (!existing) {
+		styleEl.setAttribute(ACCENT_STYLE_ATTR, "");
+		(document.head ?? root).appendChild(styleEl);
+	}
+	if (styleEl.textContent !== latest.cssText) {
+		styleEl.textContent = latest.cssText;
+	}
+	root.dataset.accent = latest.accent;
 }
 
 function applySwatch(swatch: AccentSwatch, dark: boolean) {
@@ -341,7 +445,8 @@ function isDarkMode(): boolean {
 	if (typeof document === "undefined") {
 		return false;
 	}
-	return document.documentElement.classList.contains("dark");
+	const root = document.documentElement;
+	return root.classList.contains("dark") || root.dataset.mode === "dark";
 }
 
 export function AccentProvider({
@@ -391,16 +496,20 @@ export function AccentProvider({
 		if (!applyToDocument || typeof document === "undefined") {
 			return;
 		}
-		const apply = () => {
-			const dark = isDarkMode();
-			for (const swatch of swatches)
-				document.documentElement.style.setProperty(swatch.token, dark ? swatch.dark : swatch.light);
-			applySwatch(swatches.find((swatch) => swatch.id === currentAccent) ?? swatches[0], dark);
+		const activeSwatch = swatches.find((swatch) => swatch.id === currentAccent) ?? swatches[0];
+		const entry: AccentDocumentEntry = {
+			accent: activeSwatch.id,
+			cssText: buildAccentStylesheet(activeSwatch, swatches),
 		};
-		apply();
-		const observer = new MutationObserver(apply);
-		observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-		return () => observer.disconnect();
+		activeAccentEntries.push(entry);
+		syncAccentDocumentStyle();
+		return () => {
+			const index = activeAccentEntries.indexOf(entry);
+			if (index !== -1) {
+				activeAccentEntries.splice(index, 1);
+			}
+			syncAccentDocumentStyle();
+		};
 	}, [currentAccent, applyToDocument, swatches]);
 
 	const setAccent = useCallback(

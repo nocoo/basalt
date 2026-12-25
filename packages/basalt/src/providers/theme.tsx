@@ -13,6 +13,8 @@ import { createPreferenceStore } from "../utils/preference-store";
 export type BasaltTheme = "light" | "dark" | "system";
 
 const STORAGE_KEY = "theme";
+const THEME_COLOR_LIGHT = "#f2f2f2";
+const THEME_COLOR_DARK = "#131313";
 
 type ThemeContextValue = {
 	theme: BasaltTheme;
@@ -20,6 +22,43 @@ type ThemeContextValue = {
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+function syncThemeColor(theme: BasaltTheme, dark: boolean) {
+	const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+	if (metas.length === 0) {
+		return;
+	}
+	const color = dark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT;
+	if (theme === "system") {
+		for (const meta of metas) {
+			const originalMedia = meta.dataset.basaltThemeMedia;
+			if (originalMedia !== undefined) {
+				if (originalMedia) {
+					meta.setAttribute("media", originalMedia);
+				} else {
+					meta.removeAttribute("media");
+				}
+				delete meta.dataset.basaltThemeMedia;
+			}
+			const media = meta.getAttribute("media");
+			if (media?.includes("dark")) {
+				meta.setAttribute("content", THEME_COLOR_DARK);
+			} else if (media?.includes("light")) {
+				meta.setAttribute("content", THEME_COLOR_LIGHT);
+			} else {
+				meta.setAttribute("content", color);
+			}
+		}
+		return;
+	}
+	for (const meta of metas) {
+		if (meta.hasAttribute("media") && meta.dataset.basaltThemeMedia === undefined) {
+			meta.dataset.basaltThemeMedia = meta.getAttribute("media") ?? "";
+		}
+		meta.removeAttribute("media");
+		meta.setAttribute("content", color);
+	}
+}
 
 function applyTheme(theme: BasaltTheme) {
 	if (typeof document === "undefined") {
@@ -38,6 +77,7 @@ function applyTheme(theme: BasaltTheme) {
 	root.classList.toggle("dark", dark);
 	root.classList.toggle("light", !dark);
 	root.dataset.mode = dark ? "dark" : "light";
+	syncThemeColor(theme, dark);
 }
 
 export interface ThemeProviderProps {

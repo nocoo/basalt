@@ -26,6 +26,9 @@ describe("ThemeProvider", () => {
 		window.localStorage.clear();
 		document.documentElement.className = "";
 		delete document.documentElement.dataset.mode;
+		for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+			meta.remove();
+		}
 	});
 
 	it("provides a default system theme without reading storage at module load", () => {
@@ -1064,5 +1067,79 @@ describe("ThemeProvider", () => {
 				}
 			}
 		}
+	});
+
+	it("syncs existing theme-color meta tags and removes media mismatch on manual overrides", () => {
+		const lightMeta = document.createElement("meta");
+		lightMeta.setAttribute("name", "theme-color");
+		lightMeta.setAttribute("media", "(prefers-color-scheme: light)");
+		lightMeta.setAttribute("content", "#ffffff");
+		const darkMeta = document.createElement("meta");
+		darkMeta.setAttribute("name", "theme-color");
+		darkMeta.setAttribute("media", "(prefers-color-scheme: dark)");
+		darkMeta.setAttribute("content", "#000000");
+		document.head.append(lightMeta, darkMeta);
+
+		render(
+			<ThemeProvider persist={false} defaultTheme="system">
+				<Probe />
+			</ThemeProvider>,
+		);
+
+		expect(lightMeta.getAttribute("media")).toBe("(prefers-color-scheme: light)");
+		expect(lightMeta.getAttribute("content")).toBe("#f2f2f2");
+		expect(darkMeta.getAttribute("media")).toBe("(prefers-color-scheme: dark)");
+		expect(darkMeta.getAttribute("content")).toBe("#131313");
+
+		act(() => {
+			screen.getByRole("button", { name: "set-dark" }).click();
+		});
+		expect(lightMeta.hasAttribute("media")).toBe(false);
+		expect(darkMeta.hasAttribute("media")).toBe(false);
+		expect(lightMeta.getAttribute("content")).toBe("#131313");
+		expect(darkMeta.getAttribute("content")).toBe("#131313");
+
+		act(() => {
+			screen.getByRole("button", { name: "set-light" }).click();
+		});
+		expect(lightMeta.hasAttribute("media")).toBe(false);
+		expect(darkMeta.hasAttribute("media")).toBe(false);
+		expect(lightMeta.getAttribute("content")).toBe("#f2f2f2");
+		expect(darkMeta.getAttribute("content")).toBe("#f2f2f2");
+
+		act(() => {
+			screen.getByRole("button", { name: "set-system" }).click();
+		});
+		expect(lightMeta.getAttribute("media")).toBe("(prefers-color-scheme: light)");
+		expect(lightMeta.getAttribute("content")).toBe("#f2f2f2");
+		expect(darkMeta.getAttribute("media")).toBe("(prefers-color-scheme: dark)");
+		expect(darkMeta.getAttribute("content")).toBe("#131313");
+	});
+
+	it("updates a single theme-color meta tag across resolved themes and leaves head untouched when absent", () => {
+		const { unmount } = render(
+			<ThemeProvider persist={false} defaultTheme="dark">
+				<Probe />
+			</ThemeProvider>,
+		);
+		expect(document.querySelector('meta[name="theme-color"]')).toBeNull();
+		unmount();
+
+		const singleMeta = document.createElement("meta");
+		singleMeta.setAttribute("name", "theme-color");
+		singleMeta.setAttribute("content", "#ffffff");
+		document.head.append(singleMeta);
+
+		render(
+			<ThemeProvider persist={false} defaultTheme="dark">
+				<Probe />
+			</ThemeProvider>,
+		);
+		expect(singleMeta.getAttribute("content")).toBe("#131313");
+
+		act(() => {
+			screen.getByRole("button", { name: "set-light" }).click();
+		});
+		expect(singleMeta.getAttribute("content")).toBe("#f2f2f2");
 	});
 });

@@ -34,7 +34,10 @@ describe("accent", () => {
 		document.documentElement.style.removeProperty("--basalt-primary-foreground");
 		document.documentElement.style.removeProperty("--basalt-link");
 		document.documentElement.style.removeProperty("--basalt-ring");
+		document.documentElement.classList.remove("dark", "light");
+		delete document.documentElement.dataset.mode;
 		delete document.documentElement.dataset.accent;
+		document.querySelector("style[data-basalt-accent]")?.remove();
 		for (const swatch of ACCENT_SWATCHES)
 			document.documentElement.style.removeProperty(swatch.token);
 	});
@@ -57,48 +60,52 @@ describe("accent", () => {
 		expect(screen.getByTestId("accent")).toHaveTextContent("red");
 	});
 
-	it("applies caller color pairs independently of charts and updates with the selected theme", async () => {
+	it("applies caller color pairs via managed style rules across class and data-mode themes", () => {
+		const computed = (prop: string) =>
+			getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
 		const overrides = { primary: { light: "18 70% 55%", dark: "18 70% 70%" } };
-		const { rerender } = render(
+		const { rerender, unmount } = render(
 			<AccentProvider persist={false} paletteOverrides={overrides}>
 				<Probe />
 			</AccentProvider>,
 		);
-		expect(document.documentElement.style.getPropertyValue("--basalt-accent-1")).toBe(
-			overrides.primary.light,
-		);
-		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toMatch(/^18 70%/);
-		expect(document.documentElement.style.getPropertyValue("--basalt-chart-1")).toBe("");
-		await act(async () => {
-			document.documentElement.classList.add("dark");
-		});
-		expect(document.documentElement.style.getPropertyValue("--basalt-accent-1")).toBe(
-			overrides.primary.dark,
-		);
-		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toMatch(/^18 70%/);
-		expect(document.documentElement.style.getPropertyValue("--basalt-link")).toBe(
-			overrides.primary.dark,
-		);
+		const styleEl = document.querySelector("style[data-basalt-accent]");
+		expect(styleEl).not.toBeNull();
+		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe("");
+		expect(computed("--basalt-accent-1")).toBe(overrides.primary.light);
+		expect(computed("--basalt-primary")).toMatch(/^18 70%/);
+		expect(computed("--basalt-chart-1")).toBe("");
+
+		document.documentElement.classList.add("dark");
+		expect(computed("--basalt-accent-1")).toBe(overrides.primary.dark);
+		expect(computed("--basalt-primary")).toMatch(/^18 70%/);
+		expect(computed("--basalt-link")).toBe(overrides.primary.dark);
+
+		document.documentElement.classList.remove("dark");
+		document.documentElement.dataset.mode = "dark";
+		expect(computed("--basalt-accent-1")).toBe(overrides.primary.dark);
+		expect(computed("--basalt-link")).toBe(overrides.primary.dark);
+
 		rerender(
 			<AccentProvider persist={false}>
 				<Probe />
 			</AccentProvider>,
 		);
-		expect(document.documentElement.style.getPropertyValue("--basalt-accent-1")).toBe(
-			ACCENT_SWATCHES[0].dark,
-		);
-		await act(async () => {
-			document.documentElement.classList.remove("dark");
-		});
+		expect(computed("--basalt-accent-1")).toBe(ACCENT_SWATCHES[0].dark);
+		unmount();
+		expect(document.querySelector("style[data-basalt-accent]")).toBeNull();
+		expect(document.documentElement.dataset.accent).toBeUndefined();
 	});
 
 	it("ignores malformed custom pairs and unknown slots without injecting CSS", () => {
+		const computed = (prop: string) =>
+			getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
 		const { rerender } = render(
 			<AccentProvider persist={false}>
 				<Probe />
 			</AccentProvider>,
 		);
-		const primary = document.documentElement.style.getPropertyValue("--basalt-primary");
+		const primary = computed("--basalt-primary");
 		for (const light of ["red", "400 20% 30%", "20 101% 30%", "20 20% 101%", undefined]) {
 			rerender(
 				<AccentProvider
@@ -108,7 +115,7 @@ describe("accent", () => {
 					<Probe />
 				</AccentProvider>,
 			);
-			expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe(primary);
+			expect(computed("--basalt-primary")).toBe(primary);
 		}
 		rerender(
 			<AccentProvider
@@ -121,7 +128,7 @@ describe("accent", () => {
 				<Probe />
 			</AccentProvider>,
 		);
-		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe(primary);
+		expect(computed("--basalt-primary")).toBe(primary);
 	});
 
 	it("applies primary and ring from the theme palette swatch", () => {
@@ -272,8 +279,43 @@ describe("accent", () => {
 					const hoverBg = over([...pRgb, 0.9], bg);
 					expect(contrast(fgRgb, hoverBg)).toBeGreaterThanOrEqual(4.5);
 				}
+
+				// 4. Dark surface contrast: primary fill never vanishes on dark surfaces
+				if (dark) {
+					for (const bg of surfaces) {
+						expect(contrast(pRgb, bg), `${swatch.id} dark surface contrast`).toBeGreaterThanOrEqual(
+							3.05,
+						);
+					}
+				}
 			}
 		}
+
+		// Dark overrides (including very dark or bright yellow inputs) lift safely
+		for (const override of [
+			{ light: "237 66% 69%", dark: "237 66% 18%" },
+			{ light: "0 0% 50%", dark: "0 0% 10%" },
+			{ light: "49 100% 69%", dark: "49 100% 10%" },
+		]) {
+			const derived = deriveAccentTokens(override, true);
+			const [ph, ps, pl] = parseHsl(derived.primary);
+			const pRgb = hslToRgb(ph, ps, pl);
+			const [fh, fs, fl] = parseHsl(derived.primaryForeground);
+			const fgRgb = hslToRgb(fh, fs, fl);
+			expect(contrast(fgRgb, pRgb)).toBeGreaterThanOrEqual(4.5);
+			for (const bg of darkSurfaces) {
+				expect(contrast(pRgb, bg)).toBeGreaterThanOrEqual(3.05);
+				expect(contrast(fgRgb, over([...pRgb, 0.9], bg))).toBeGreaterThanOrEqual(4.5);
+			}
+		}
+
+		// applyAccent detects [data-mode="dark"] when dark flag is omitted
+		document.documentElement.dataset.mode = "dark";
+		applyAccent("indigo");
+		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe(
+			deriveAccentTokens(accentSwatchById("indigo"), true).primary,
+		);
+		delete document.documentElement.dataset.mode;
 
 		// Ensure control swatch raw definitions were not mutated
 		expect(ACCENT_SWATCHES[0].light).toBe("204 88% 62%");
@@ -556,7 +598,7 @@ describe("accent", () => {
 		expect(screen.getByTestId("accent")).toHaveTextContent("rose");
 	});
 
-	it("does not mutate document styles or dataset when applyToDocument is false and applies when toggled true", () => {
+	it("does not mutate document styles or dataset when applyToDocument is false and cleans up on toggle", () => {
 		document.documentElement.style.setProperty("--basalt-primary", "custom-color");
 		delete document.documentElement.dataset.accent;
 
@@ -570,15 +612,29 @@ describe("accent", () => {
 			"custom-color",
 		);
 		expect(document.documentElement.dataset.accent).toBeUndefined();
+		expect(document.querySelector("style[data-basalt-accent]")).toBeNull();
 
-		// Toggling applyToDocument false -> true applies the accent
+		// Toggling applyToDocument false -> true injects managed style without clobbering inline style
 		rerender(
 			<AccentProvider applyToDocument={true} defaultAccent="rose">
 				<Probe />
 			</AccentProvider>,
 		);
 		expect(document.documentElement.dataset.accent).toBe("rose");
-		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe("345 88% 45%");
+		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe(
+			"custom-color",
+		);
+		const styleEl = document.querySelector("style[data-basalt-accent]");
+		expect(styleEl?.textContent).toContain("--basalt-primary: 345 88% 45%;");
+
+		// Toggling applyToDocument true -> false cleans up the managed style and data-accent
+		rerender(
+			<AccentProvider applyToDocument={false} defaultAccent="rose">
+				<Probe />
+			</AccentProvider>,
+		);
+		expect(document.querySelector("style[data-basalt-accent]")).toBeNull();
+		expect(document.documentElement.dataset.accent).toBeUndefined();
 	});
 
 	it("supports custom storageKey and cross-tab storage sync", () => {
@@ -1060,7 +1116,9 @@ describe("accent", () => {
 		expect(screen.getByTestId("accent")).toHaveTextContent("sky");
 	});
 
-	it("disconnects mutation observer on unmount and responds to document dark class changes", async () => {
+	it("manages style element across dark class, data-mode, unrelated classes, and unmount", () => {
+		const computed = (prop: string) =>
+			getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
 		let capturedStorageListener: EventListener | null = null;
 		const originalAddEventListener = window.addEventListener.bind(window);
 		vi.spyOn(window, "addEventListener").mockImplementation((type, listener, options) => {
@@ -1083,44 +1141,38 @@ describe("accent", () => {
 
 		expect(capturedStorageListener).not.toBeNull();
 		expect(document.documentElement.dataset.accent).toBe("green");
-		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe("113 58% 29%");
+		expect(computed("--basalt-primary")).toBe("113 58% 29%");
+
+		const styleEl = document.querySelector("style[data-basalt-accent]");
+		const initialCss = styleEl?.textContent;
+		expect(initialCss).toContain(':root, .light, [data-mode="light"]');
+		expect(initialCss).toContain('.dark, [data-mode="dark"]');
 
 		// Toggle dark class on documentElement
-		act(() => {
-			document.documentElement.classList.add("dark");
-		});
+		document.documentElement.classList.add("dark");
+		expect(computed("--basalt-primary")).toBe("113 58% 33%");
+		expect(computed("--basalt-link")).toBe("113 58% 70%");
 
-		// Allow MutationObserver callback to run
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		// Unrelated class mutations do not touch inline styles or rewrite the stylesheet
+		document.documentElement.classList.add("sidebar-open");
+		expect(styleEl?.textContent).toBe(initialCss);
+		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe("");
 
-		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe("113 58% 33%");
-		expect(document.documentElement.style.getPropertyValue("--basalt-link")).toBe("113 58% 70%");
-
-		// Unmount provider
-		unmount();
-
-		// Storage listener removed with identical reference
-		expect(removeEventListenerSpy).toHaveBeenCalledWith("storage", capturedStorageListener);
-
-		// Mutating class after unmount: should not alter accent properties
-		document.documentElement.style.setProperty("--basalt-primary", "custom-color");
-		act(() => {
-			document.documentElement.classList.remove("dark");
-		});
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
-		expect(document.documentElement.style.getPropertyValue("--basalt-primary")).toBe(
-			"custom-color",
+		// Nested [data-mode="dark"] scopes resolve dark tokens independently of light root
+		document.documentElement.classList.remove("dark", "sidebar-open");
+		const nestedDark = document.createElement("div");
+		nestedDark.dataset.mode = "dark";
+		document.body.appendChild(nestedDark);
+		expect(getComputedStyle(nestedDark).getPropertyValue("--basalt-primary").trim()).toBe(
+			"113 58% 33%",
 		);
+		nestedDark.remove();
 
-		// Cleanup root attributes
-		document.documentElement.className = "";
-		delete document.documentElement.dataset.accent;
-		document.documentElement.style.removeProperty("--basalt-primary");
-		document.documentElement.style.removeProperty("--basalt-link");
+		// Unmount provider cleans up style element, data-accent, and storage listener
+		unmount();
+		expect(removeEventListenerSpy).toHaveBeenCalledWith("storage", capturedStorageListener);
+		expect(document.querySelector("style[data-basalt-accent]")).toBeNull();
+		expect(document.documentElement.dataset.accent).toBeUndefined();
 	});
 
 	it("falls back to in-memory mode when window.localStorage is undefined and isolates from foreign sessionStorage events", () => {
