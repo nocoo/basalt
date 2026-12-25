@@ -638,11 +638,8 @@ export function DataTable<T>({
 						<TableBody>
 							{loading ? (
 								<TableRow>
-									<TableCell colSpan={colCount} className={attachedEdge(edge, 0, 1)}>
-										<div
-											role="status"
-											className="flex flex-col gap-basalt-space-lg py-basalt-space-lg"
-										>
+									<TableCell colSpan={colCount} className={cn("p-0", attachedEdge(edge, 0, 1))}>
+										<div role="status" className="flex flex-col gap-basalt-space-lg p-basalt-card">
 											<span className="sr-only">Loading</span>
 											<Skeleton width="84%" />
 											<Skeleton width="60%" />
@@ -652,10 +649,10 @@ export function DataTable<T>({
 								</TableRow>
 							) : error != null && error !== false ? (
 								<TableRow>
-									<TableCell colSpan={colCount} className={attachedEdge(edge, 0, 1)}>
+									<TableCell colSpan={colCount} className={cn("p-0", attachedEdge(edge, 0, 1))}>
 										<div
 											role="alert"
-											className="flex flex-wrap items-center justify-between gap-basalt-space-lg py-basalt-card-sm"
+											className="flex flex-wrap items-center justify-between gap-basalt-space-lg px-basalt-card py-basalt-card-sm"
 										>
 											<div className="flex min-w-0 items-center gap-basalt-space-lg text-basalt-base text-basalt-foreground">
 												<CircleAlert
@@ -674,7 +671,7 @@ export function DataTable<T>({
 								</TableRow>
 							) : paged.length === 0 ? (
 								<TableRow>
-									<TableCell colSpan={colCount} className={attachedEdge(edge, 0, 1)}>
+									<TableCell colSpan={colCount} className={cn("p-0", attachedEdge(edge, 0, 1))}>
 										<div role="status">
 											{typeof empty === "string" ? <Empty size="sm" title={empty} /> : empty}
 										</div>

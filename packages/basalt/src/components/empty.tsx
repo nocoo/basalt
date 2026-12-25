@@ -51,8 +51,8 @@ export const Empty = forwardRef<HTMLDivElement, EmptyProps>(function Empty(
 				BASALT_UI_CLASS,
 				"flex flex-col items-center text-center",
 				isSm
-					? "gap-basalt-space-sm px-basalt-card-sm py-basalt-card"
-					: "gap-basalt-space-md px-basalt-card py-basalt-card-lg",
+					? "gap-basalt-space-lg px-basalt-card-sm py-basalt-card"
+					: "gap-basalt-card-sm px-basalt-card py-basalt-card-lg",
 				className,
 			)}
 			{...props}
@@ -69,29 +69,31 @@ export const Empty = forwardRef<HTMLDivElement, EmptyProps>(function Empty(
 					{icon}
 				</div>
 			) : null}
-			<p
-				className={cn(
-					"text-balance text-basalt-foreground",
-					isSm ? "text-basalt-base font-medium" : "text-basalt-lg font-semibold",
-				)}
-			>
-				{title}
-			</p>
-			{description ? (
+			<div className="space-y-basalt-space-sm">
 				<p
 					className={cn(
-						"max-w-[42ch] text-pretty text-basalt-muted-foreground",
-						isSm ? "text-basalt-sm" : "text-basalt-base",
+						"text-balance text-basalt-foreground",
+						isSm ? "text-basalt-base font-medium" : "text-basalt-lg font-semibold",
 					)}
 				>
-					{description}
+					{title}
 				</p>
-			) : null}
+				{description ? (
+					<p
+						className={cn(
+							"max-w-[42ch] text-pretty text-basalt-muted-foreground",
+							isSm ? "text-basalt-sm" : "text-basalt-base",
+						)}
+					>
+						{description}
+					</p>
+				) : null}
+			</div>
 			{children !== undefined && children !== null ? (
 				<div className="text-basalt-sm text-basalt-muted-foreground">{children}</div>
 			) : null}
 			{action !== undefined && action !== null ? (
-				<div className="mt-basalt-space-lg flex items-center justify-center gap-basalt-space-lg">
+				<div className="mt-basalt-space-sm flex items-center justify-center gap-basalt-space-lg">
 					{action}
 				</div>
 			) : null}

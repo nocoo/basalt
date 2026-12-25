@@ -64,6 +64,7 @@ export const ResourceList = forwardRef<HTMLDivElement, ResourceListProps>(
 		},
 		ref,
 	) => {
+		const hasControls = toolbar != null || filters != null || bulkActions != null;
 		return (
 			<div
 				ref={ref}
@@ -71,21 +72,27 @@ export const ResourceList = forwardRef<HTMLDivElement, ResourceListProps>(
 				className={cn("min-w-0 space-y-basalt-layout-lg", className)}
 			>
 				{header ?? <PageHeader title={title} description={description} />}
-				{toolbar != null ? <div>{toolbar}</div> : null}
-				{filters != null ? <div>{filters}</div> : null}
-				{bulkActions != null ? <div>{bulkActions}</div> : null}
-				{state ?? children ?? (
-					<DataTable
-						data={data}
-						columns={COLUMNS}
-						loading={loading}
-						empty={empty}
-						error={error}
-						onRetry={onRetry}
-						aria-label={title}
-					/>
-				)}
-				{footer != null ? <div>{footer}</div> : null}
+				<div className="min-w-0 space-y-basalt-layout-sm">
+					{hasControls ? (
+						<div className="min-w-0 space-y-basalt-space-lg">
+							{toolbar != null ? <div>{toolbar}</div> : null}
+							{filters != null ? <div>{filters}</div> : null}
+							{bulkActions != null ? <div>{bulkActions}</div> : null}
+						</div>
+					) : null}
+					{state ?? children ?? (
+						<DataTable
+							data={data}
+							columns={COLUMNS}
+							loading={loading}
+							empty={empty}
+							error={error}
+							onRetry={onRetry}
+							aria-label={title}
+						/>
+					)}
+					{footer != null ? <div>{footer}</div> : null}
+				</div>
 			</div>
 		);
 	},
