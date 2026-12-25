@@ -1,5 +1,6 @@
 import { Kbd } from "@nocoo/basalt/components/kbd";
 import {
+	ArrowDown,
 	ArrowRight,
 	ArrowUp,
 	ArrowUpRight,
@@ -61,6 +62,7 @@ type LandingLinkComponent = ElementType<
 interface LandingContentProps {
 	linkComponent?: LandingLinkComponent;
 	installAction?: ReactNode;
+	renderStepAction?: (step: (typeof LANDING_STEPS)[number], index: number) => ReactNode;
 	brandArtwork?: ReactNode;
 }
 
@@ -84,7 +86,15 @@ function ScenePicture({ scene, priority = false }: { scene: LandingScene; priori
 	);
 }
 
-function TemplatePicture({ name, alt }: { name: string; alt: string }) {
+function TemplatePicture({
+	name,
+	alt,
+	eager = false,
+}: {
+	name: string;
+	alt: string;
+	eager?: boolean;
+}) {
 	return (
 		<picture>
 			<source
@@ -99,7 +109,7 @@ function TemplatePicture({ name, alt }: { name: string; alt: string }) {
 				alt={alt}
 				width={3200}
 				height={2000}
-				loading="lazy"
+				loading={eager ? "eager" : "lazy"}
 				decoding="async"
 			/>
 		</picture>
@@ -292,9 +302,10 @@ function TemplateShowcase({ Link }: { Link: LandingLinkComponent }) {
 					aria-label={`Open the ${template.name} template`}
 				>
 					<TemplatePicture
-						key={template.image}
+						key={template.href}
 						name={template.image}
 						alt={`${template.name} template preview`}
+						eager
 					/>
 				</Link>
 			</figure>
@@ -324,15 +335,15 @@ function TemplateShowcase({ Link }: { Link: LandingLinkComponent }) {
 					<span>There’s more to build on.</span>
 					<Link href="/health">
 						Health & activity
-						<ArrowUpRight size={13} aria-hidden="true" />
+						<ArrowRight size={13} aria-hidden="true" />
 					</Link>
 					<Link href="/layout">
 						Application shell
-						<ArrowUpRight size={13} aria-hidden="true" />
+						<ArrowRight size={13} aria-hidden="true" />
 					</Link>
 					<Link href="/templates/visitor-login">
 						Sign-in page
-						<ArrowUpRight size={13} aria-hidden="true" />
+						<ArrowRight size={13} aria-hidden="true" />
 					</Link>
 				</div>
 			</div>
@@ -344,6 +355,7 @@ function TemplateShowcase({ Link }: { Link: LandingLinkComponent }) {
 export function LandingContent({
 	linkComponent: Link = "a",
 	installAction,
+	renderStepAction,
 	brandArtwork,
 }: LandingContentProps) {
 	return (
@@ -405,7 +417,9 @@ export function LandingContent({
 							</svg>
 						</a>
 						<Link href="/ui" className="landing-button landing-button-light landing-header-cta">
-							Open catalog
+							<span className="landing-header-cta-text">
+								<span className="landing-header-cta-prefix">Open </span>catalog
+							</span>
 							<ArrowRight size={15} aria-hidden="true" />
 						</Link>
 					</div>
@@ -419,7 +433,7 @@ export function LandingContent({
 						<a href="#foundation" className="landing-pill landing-pill-link">
 							<span className="landing-dot" />
 							{LANDING_KICKER}
-							<ArrowRight size={13} aria-hidden="true" />
+							<ArrowDown size={13} aria-hidden="true" />
 						</a>
 						<h1 id="landing-title">
 							<span>{LANDING_HEADING_LINES[0]}</span>{" "}
@@ -435,7 +449,7 @@ export function LandingContent({
 							</Link>
 							<a href="#templates" className="landing-button landing-button-ghost">
 								Explore templates
-								<ArrowUpRight size={16} aria-hidden="true" />
+								<ArrowDown size={16} aria-hidden="true" />
 							</a>
 						</div>
 					</div>
@@ -448,7 +462,7 @@ export function LandingContent({
 							</span>
 							<Link href="/dashboard">
 								Open dashboard
-								<ArrowUpRight size={14} aria-hidden="true" />
+								<ArrowRight size={14} aria-hidden="true" />
 							</Link>
 						</figcaption>
 					</figure>
@@ -470,7 +484,7 @@ export function LandingContent({
 							</p>
 							<a href="#foundation" className="landing-button landing-button-light">
 								See how it fits together
-								<ArrowRight size={15} aria-hidden="true" />
+								<ArrowDown size={15} aria-hidden="true" />
 							</a>
 						</div>
 						<nav className="landing-stats" aria-label="Inside the library">
@@ -479,7 +493,7 @@ export function LandingContent({
 									<strong>{stat.value}</strong>
 									<span>
 										{stat.label}
-										<ArrowUpRight size={13} aria-hidden="true" />
+										<ArrowRight size={13} aria-hidden="true" />
 									</span>
 								</Link>
 							))}
@@ -583,7 +597,10 @@ export function LandingContent({
 										{step.title}
 									</h3>
 									<p>{step.body}</p>
-									<code>{step.code}</code>
+									<div className="landing-step-code">
+										<code>{step.code}</code>
+										{renderStepAction?.(step, index)}
+									</div>
 								</li>
 							))}
 						</ol>
@@ -663,7 +680,7 @@ export function LandingContent({
 							</div>
 							<Link href="/palette" className="landing-text-link">
 								Explore our colors
-								<ArrowUpRight size={14} aria-hidden="true" />
+								<ArrowRight size={14} aria-hidden="true" />
 							</Link>
 						</div>
 					</section>

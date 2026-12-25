@@ -1,8 +1,14 @@
 import { type BasaltTheme, ThemeProvider } from "@nocoo/basalt/providers/theme";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LANDING_HEADING, LANDING_INSTALL, LANDING_TEMPLATES } from "@/lib/landing";
+import {
+	LANDING_HEADING,
+	LANDING_INSTALL,
+	LANDING_STATS,
+	LANDING_STEPS,
+	LANDING_TEMPLATES,
+} from "@/lib/landing";
 import { SITE } from "@/lib/site";
 import { APP_VERSION } from "@/lib/version";
 import LandingPage from "@/pages/LandingPage";
@@ -18,6 +24,7 @@ function renderLanding(defaultTheme: BasaltTheme = "light") {
 }
 
 afterEach(() => {
+	vi.useRealTimers();
 	Reflect.deleteProperty(navigator, "clipboard");
 	vi.restoreAllMocks();
 	localStorage.clear();
@@ -187,5 +194,104 @@ describe("LandingPage", () => {
 		expect(cancelSpy).toHaveBeenCalledWith(2);
 		expect(artwork).not.toHaveAttribute("data-tilting");
 		expect(artwork.style.getPropertyValue("--tower-yaw")).toBe("");
+	});
+
+	it("auto-resets the install copy state after 2 seconds and cleans up on unmount", async () => {
+		vi.useFakeTimers();
+		const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+
+		const { unmount } = renderLanding();
+		const button = screen.getByRole("button", { name: "Copy install command" });
+		await act(async () => {
+			fireEvent.click(button);
+			await Promise.resolve();
+		});
+		expect(button).toHaveAccessibleName("Install command copied");
+		expect(screen.getByRole("status")).toHaveTextContent("Copied to clipboard.");
+
+		act(() => {
+			vi.advanceTimersByTime(1999);
+		});
+		expect(button).toHaveAccessibleName("Install command copied");
+
+		act(() => {
+			vi.advanceTimersByTime(1);
+		});
+		expect(button).toHaveAccessibleName("Copy install command");
+		expect(screen.getByRole("status")).toHaveTextContent("");
+
+		await act(async () => {
+			fireEvent.click(button);
+			await Promise.resolve();
+		});
+		unmount();
+		expect(clearTimeoutSpy).toHaveBeenCalled();
+	});
+
+	it("copies each 3-step install snippet independently", async () => {
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+		renderLanding();
+
+		for (const [index, step] of LANDING_STEPS.entries()) {
+			const button = screen.getByRole("button", {
+				name: `Copy step ${index + 1}: ${step.title}`,
+			});
+			fireEvent.click(button);
+			await waitFor(() => expect(button).toHaveAccessibleName(`Step ${index + 1} copied`));
+			expect(writeText).toHaveBeenCalledWith(step.code);
+		}
+	});
+
+	it("shows Agent workspace in templates with eager active image and accurate stats", () => {
+		renderLanding();
+		expect(LANDING_TEMPLATES.some((t) => t.href === "/templates/agent-workspace")).toBe(true);
+		expect(LANDING_STATS.map((s) => s.label)).toEqual(["Components", "Templates"]);
+
+		const statsNav = screen.getByRole("navigation", { name: "Inside the library" });
+		expect(statsNav).toHaveTextContent("Components");
+		expect(statsNav).toHaveTextContent("Templates");
+		expect(statsNav).toHaveTextContent("MIT");
+
+		const frame = screen.getByRole("link", { name: /^Open the .* template$/ });
+		expect(frame.querySelector("img")).toHaveAttribute("loading", "eager");
+
+		const agentDetails = screen
+			.getByText("Agent workspace")
+			.closest("details") as HTMLDetailsElement;
+		agentDetails.open = true;
+		fireEvent(agentDetails, new Event("toggle"));
+		expect(screen.getByRole("link", { name: "Open the Agent workspace template" })).toHaveAttribute(
+			"href",
+			"/templates/agent-workspace",
+		);
+	});
+
+	it("uses directional arrows for anchors, internal routes, and external links", () => {
+		renderLanding();
+		const templatesAnchor = screen.getByRole("link", { name: "Explore templates" });
+		expect(templatesAnchor.querySelector(".lucide-arrow-down")).not.toBeNull();
+
+		for (const label of [
+			"Open dashboard",
+			"Health & activity",
+			"Application shell",
+			"Sign-in page",
+			"Explore our colors",
+			"Browse components",
+		]) {
+			const link = screen.getByRole("link", { name: label });
+			expect(link.querySelector(".lucide-arrow-right"), label).not.toBeNull();
+			expect(link.querySelector(".lucide-arrow-up-right"), label).toBeNull();
+		}
+
+		const upRightIcons = Array.from(document.querySelectorAll(".lucide-arrow-up-right"));
+		expect(upRightIcons.length).toBeGreaterThan(0);
+		for (const icon of upRightIcons) {
+			const anchor = icon.closest("a");
+			expect(anchor).toHaveAttribute("target", "_blank");
+		}
 	});
 });

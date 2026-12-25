@@ -743,6 +743,7 @@
 	padding: clamp(1.25rem, 4vw, 3.5rem);
 	border-radius: calc(var(--landing-radius-lg) * var(--basalt-corner-scale));
 	corner-shape: var(--basalt-corner-shape);
+	background: var(--basalt-scene-night-raised);
 	overflow: hidden;
 }
 .landing-showcase-frame::before {
@@ -773,6 +774,7 @@
 	aspect-ratio: 16 / 10;
 	object-fit: cover;
 	object-position: top left;
+	background: var(--basalt-scene-night-panel);
 }
 .landing-showcase-list {
 	display: grid;
@@ -1107,19 +1109,31 @@
 	font-size: var(--basalt-text-sm);
 	line-height: 1.65;
 }
-.landing-steps :where(code) {
-	display: block;
+.landing-step-code {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
 	margin-top: 0.5rem;
-	padding: 0.75rem 0.875rem;
+	padding: 0.5rem 0.5rem 0.5rem 0.875rem;
 	border: 1px solid var(--basalt-scene-line);
 	border-radius: calc(var(--landing-radius-md) * var(--basalt-corner-scale));
 	corner-shape: var(--basalt-corner-shape);
 	background: var(--basalt-scene-night-raised);
+}
+.landing-step-code :where(code) {
+	flex: 1;
+	min-width: 0;
+	padding-block: 0.25rem;
 	color: var(--basalt-scene-ink-soft);
 	font-family: var(--landing-mono);
-	font-size: var(--basalt-text-xs);
+	font-size: var(--basalt-text-sm);
 	line-height: 1.6;
 	overflow-wrap: anywhere;
+}
+.landing-step-code :where(button) {
+	flex: none;
+	color: var(--basalt-scene-ink-soft);
 }
 .landing-install {
 	position: relative;

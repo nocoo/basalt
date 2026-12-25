@@ -1,4 +1,5 @@
-import { CATALOG, CATALOG_CATEGORIES } from "../pages/ui/catalog";
+import { TEMPLATE_MANIFEST } from "../models/template-manifest";
+import { CATALOG } from "../pages/ui/catalog";
 import { SITE } from "./site";
 
 export const LANDING_HEADING_LINES = ["React components", "for complex interfaces"] as const;
@@ -36,15 +37,15 @@ export const LANDING_RELATED_LINKS: readonly LandingLink[] = [
 export const LANDING_STATS = [
 	{
 		label: "Components",
-		value: String(CATALOG.filter((entry) => entry.category !== "block").length),
+		value: String(CATALOG.length),
 		href: "/ui",
 	},
-	...CATALOG_CATEGORIES.filter((category) => category.id === "block").map((category) => ({
-		label: category.label,
-		value: String(CATALOG.filter((entry) => entry.category === category.id).length),
-		href: `/ui?category=${category.id}`,
-	})),
-];
+	{
+		label: "Templates",
+		value: String(TEMPLATE_MANIFEST.length),
+		href: "/templates/agent-workspace",
+	},
+] as const;
 
 export const LANDING_STORY = [
 	"Dashboards collect everything: metrics, tables, alerts, forms and charts. Most UI kits make each piece look fine alone and loud together.",
@@ -85,6 +86,14 @@ export const LANDING_TEMPLATES = [
 		description: "Bring traffic, service health, and system activity into focus.",
 		href: "/network",
 		image: "network",
+	},
+	{
+		name: "Agent workspace",
+		category: "Workspace",
+		description: "A collaborative agent session with a trace, composer, and file inspector.",
+		href: "/templates/agent-workspace",
+		// Uses dashboard preview until Wave C captures agent-workspace-dark responsive variants.
+		image: "dashboard",
 	},
 ] as const;
 
