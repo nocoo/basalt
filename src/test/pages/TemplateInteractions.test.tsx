@@ -65,13 +65,27 @@ describe("standalone template interactions", () => {
 		});
 		expect(screen.getByRole("button", { name: /Queue backlog growing/ })).toBeInTheDocument();
 	});
+	it.each([
+		["agent workspace", AgentWorkspaceTemplate],
+		["executive dashboard", ExecutiveDashboardTemplate],
+		["operations inbox", OpsInboxTemplate],
+		["workspace settings", WorkspaceSettingsTemplate],
+	] as const)("renders a single h1 heading in %s", (_name, Template) => {
+		render(
+			<TooltipProvider>
+				<Template />
+			</TooltipProvider>,
+		);
+		expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+	});
 	it("keeps incident actions synchronized with the visible queue", () => {
 		render(
 			<TooltipProvider>
 				<OpsInboxTemplate />
 			</TooltipProvider>,
 		);
-		fireEvent.mouseDown(screen.getByRole("tab", { name: "Open" }));
+		expect(screen.queryAllByRole("tab")).toHaveLength(0);
+		fireEvent.click(screen.getByRole("radio", { name: "Open" }));
 		fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
 		expect(
 			screen.getByText("Queue backlog growing", { selector: "[data-slot=card-header]" }),
@@ -260,10 +274,10 @@ describe("standalone template interactions", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Revoke iPhone 15 — Safari" }));
 		expect(screen.queryByText("iPhone 15 — Safari")).not.toBeInTheDocument();
 		fireEvent.mouseDown(screen.getByRole("tab", { name: "API Keys" }));
+		expect(screen.getByRole("button", { name: "Revoke Production key" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Revoke Development key" })).toBeInTheDocument();
 		fireEvent.click(screen.getByRole("button", { name: "Create key" }));
-		const row = screen.getByText(/New key 1/).closest("div");
-		if (!row) throw new Error("Missing key row");
-		fireEvent.click(within(row).getByRole("button", { name: "Revoke" }));
+		fireEvent.click(screen.getByRole("button", { name: "Revoke New key 1" }));
 		expect(screen.queryByText(/New key 1/)).not.toBeInTheDocument();
 		fireEvent.mouseDown(screen.getByRole("tab", { name: "Quotas" }));
 		expect(screen.getByRole("meter", { name: "API requests" })).toBeInTheDocument();

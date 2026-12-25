@@ -212,6 +212,7 @@ export default function AgentWorkspaceTemplate() {
 							)
 						}
 						title={session}
+						titleAs="span"
 						actions={<Badge variant="outline">{AGENT_CONFIG.workspaceLabel}</Badge>}
 					/>
 					<ContentIsland className="overflow-auto">

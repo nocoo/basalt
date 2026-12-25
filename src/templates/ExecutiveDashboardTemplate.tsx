@@ -130,6 +130,7 @@ export default function ExecutiveDashboardTemplate() {
 				<AppMain>
 					<AppHeader
 						title={EXECUTIVE_CONFIG.headerTitle}
+						titleAs="span"
 						leading={
 							mobile && (
 								<AppHeaderMenuButton

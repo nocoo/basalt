@@ -20,7 +20,7 @@ import {
 	SidebarProvider,
 	SidebarToggle,
 } from "@nocoo/basalt/components/sidebar";
-import { Tabs, TabsList, TabsTrigger } from "@nocoo/basalt/components/tabs";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
 import { Activity, Inbox, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -158,6 +158,7 @@ export default function OpsInboxTemplate() {
 				<AppMain>
 					<AppHeader
 						title={OPS_CONFIG.title}
+						titleAs="span"
 						leading={
 							mobile && (
 								<AppHeaderMenuButton
@@ -188,14 +189,17 @@ export default function OpsInboxTemplate() {
 											value={query}
 											onChange={(event) => setQuery(event.target.value)}
 										/>
-										<Tabs value={filter} onValueChange={setFilter}>
-											<TabsList>
-												<TabsTrigger value="all">All</TabsTrigger>
-												<TabsTrigger value="open">Open</TabsTrigger>
-												<TabsTrigger value="resolved">Resolved</TabsTrigger>
-												<TabsTrigger value="escalated">Escalated</TabsTrigger>
-											</TabsList>
-										</Tabs>
+										<SegmentControl
+											aria-label="Filter incidents"
+											value={filter}
+											onValueChange={setFilter}
+											options={[
+												{ value: "all", label: "All" },
+												{ value: "open", label: "Open" },
+												{ value: "resolved", label: "Resolved" },
+												{ value: "escalated", label: "Escalated" },
+											]}
+										/>
 										<div className="flex flex-col gap-basalt-space-sm">
 											{visible.map((item) => (
 												<SidebarItem

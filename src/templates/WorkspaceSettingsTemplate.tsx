@@ -125,6 +125,7 @@ export default function WorkspaceSettingsTemplate() {
 				<AppMain>
 					<AppHeader
 						title="Workspace settings"
+						titleAs="span"
 						leading={
 							mobile && (
 								<AppHeaderMenuButton
@@ -288,6 +289,7 @@ export default function WorkspaceSettingsTemplate() {
 														<Button
 															size="sm"
 															variant="outline"
+															aria-label={`Revoke ${key}`}
 															onClick={() =>
 																setKeys((current) => current.filter((item) => item !== key))
 															}
