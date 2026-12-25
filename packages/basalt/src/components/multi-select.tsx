@@ -204,7 +204,7 @@ export function MultiSelect({
 									type="button"
 									disabled={disabled || option?.disabled}
 									aria-label={`${removeLabel} ${text}`}
-									className="basalt-focus basalt-focus-inset inline-flex size-basalt-4 shrink-0 items-center justify-center rounded-basalt-xs text-current opacity-70 transition-colors basalt-motion hover:bg-basalt-hover hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
+									className="basalt-focus basalt-focus-inset basalt-touch-target inline-flex size-basalt-4 shrink-0 items-center justify-center rounded-basalt-xs text-current opacity-70 transition-colors basalt-motion hover:bg-basalt-hover hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
 									onClick={() => changeValue(selected.filter((value) => value !== item))}
 								>
 									<X className="size-basalt-icon-sm" aria-hidden="true" />
@@ -326,7 +326,7 @@ export function MultiSelect({
 									aria-disabled={option.disabled || undefined}
 									disabled={option.disabled}
 									className={cn(
-										"flex w-full items-center gap-basalt-space-lg rounded-basalt-sm px-basalt-space-lg py-basalt-space-lg text-left text-basalt-base disabled:opacity-40",
+										"flex w-full items-center gap-basalt-space-lg rounded-basalt-sm px-basalt-space-lg py-basalt-space-lg text-start text-basalt-base disabled:opacity-40",
 									)}
 									onPointerMove={(event) => {
 										const previous = pointer.current;

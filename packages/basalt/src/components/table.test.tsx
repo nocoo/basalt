@@ -302,7 +302,14 @@ describe("Table", () => {
 			</Table>,
 		);
 		const button = screen.getByRole("button", { name: "Plan" });
-		expect(button).toHaveClass("p-0", "border-0", "text-start");
+		expect(button).toHaveClass(
+			"basalt-touch-target",
+			"px-0",
+			"py-basalt-table-y",
+			"border-0",
+			"text-start",
+		);
+		expect(button.closest("th")).toHaveClass("has-[[data-slot=table-sortable-header]]:py-0");
 		expect(button.className).not.toContain("basalt-action");
 		expect(button.querySelector("svg")).toHaveClass("size-basalt-icon-sm");
 		expect(button.querySelector("svg")).not.toHaveClass("ms-auto", "ml-auto");

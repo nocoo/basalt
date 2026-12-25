@@ -83,7 +83,9 @@ describe("MultiSelect", () => {
 			/>,
 		);
 		expect(screen.getByRole("button", { name: "Remove Archive" })).toBeDisabled();
-		fireEvent.click(screen.getByRole("button", { name: "Remove Atlas" }));
+		const removeAtlas = screen.getByRole("button", { name: "Remove Atlas" });
+		expect(removeAtlas).toHaveClass("basalt-touch-target");
+		fireEvent.click(removeAtlas);
 		expect(change).toHaveBeenLastCalledWith(["missing", "locked"]);
 		const trigger = screen.getByRole("button", { name: "Models" });
 		fireEvent.keyDown(trigger, { key: "Backspace" });
@@ -91,6 +93,7 @@ describe("MultiSelect", () => {
 		fireEvent.keyDown(trigger, { key: "Backspace" });
 		expect(change).toHaveBeenCalledTimes(2);
 		const input = await open();
+		expect(screen.getByRole("option", { name: "Boreal" })).toHaveClass("text-start");
 		fireEvent.keyDown(input, { key: "Backspace" });
 		fireEvent.change(input, { target: { value: "a" } });
 		fireEvent.keyDown(input, { key: "Backspace" });

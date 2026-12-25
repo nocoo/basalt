@@ -82,7 +82,7 @@ describe("AppHeader", () => {
 		expect(header).toHaveClass("px-basalt-space-lg", "md:px-basalt-layout-sm");
 		expect(header).toHaveAttribute("data-sticky", "true");
 		expect(header).toHaveAttribute("data-density", "compact");
-		expect(header).toHaveClass("h-[3.25rem]");
+		expect(header).toHaveClass("min-h-basalt-12");
 		expect(header).not.toHaveAttribute("sticky");
 		expect(header).not.toHaveAttribute("density");
 	});
@@ -112,7 +112,7 @@ describe("AppHeader", () => {
 			/>,
 		);
 		const banner = screen.getByRole("banner", { name: "Workspace chrome" });
-		expect(banner.className.split(/\s+/)).toContain("h-basalt-14");
+		expect(banner.className.split(/\s+/)).toContain("min-h-basalt-14");
 		const ancestor = screen.getByRole("link", { name: "Examples" });
 		const title = screen.getByRole("heading", { level: 1, name: "Dashboard" });
 		expect(title.tagName).toBe("H1");

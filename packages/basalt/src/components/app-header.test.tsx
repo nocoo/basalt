@@ -30,6 +30,7 @@ describe("HeaderAction", () => {
 		expect(action).toHaveAttribute("data-slot", "header-action");
 		expect(action).toHaveClass(
 			"basalt-action-icon",
+			"basalt-touch-target",
 			"text-basalt-muted-foreground",
 			"hover:text-basalt-foreground",
 		);
@@ -161,8 +162,9 @@ describe("AppHeader breadcrumbs label", () => {
 		);
 		const nav = screen.getByRole("navigation", { name: "面包屑导航" });
 		expect(nav).toBeInTheDocument();
-		expect(nav).toHaveClass("min-w-0", "overflow-x-auto");
-		expect(nav.parentElement).toHaveClass("min-w-0", "flex-1", "overflow-hidden");
+		expect(nav).toHaveClass("min-w-0");
+		expect(nav).not.toHaveClass("overflow-x-auto");
+		expect(nav.parentElement).toHaveClass("min-w-0", "flex-1", "overflow-x-clip");
 		rerender(<AppHeader breadcrumbs={[{ href: "/", label: "Home" }]} />);
 		expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
 	});

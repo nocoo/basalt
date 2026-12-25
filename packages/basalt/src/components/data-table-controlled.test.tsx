@@ -274,7 +274,14 @@ describe("column alignment", () => {
 		const header = screen.getByRole("columnheader", { name: "Count" });
 		const button = screen.getByRole("button", { name: "Count" });
 		expect(header).toHaveClass("text-end", "tabular-nums");
-		expect(button).toHaveClass("justify-end", "text-end", "p-0", "border-0");
+		expect(button).toHaveClass(
+			"justify-end",
+			"text-end",
+			"basalt-touch-target",
+			"px-0",
+			"py-basalt-table-y",
+			"border-0",
+		);
 		expect(button.firstElementChild?.tagName).toBe("svg");
 		expect(button.querySelector("svg")).not.toHaveClass("ml-auto");
 		expect(screen.getByRole("cell", { name: "$20" })).toHaveClass("text-end", "tabular-nums");

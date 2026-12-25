@@ -15,7 +15,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tool
 
 /** Muted 34px ghost icon control with an 18px glyph, shared by every top-right header action. */
 const HEADER_ACTION_CLASS =
-	"text-basalt-muted-foreground hover:text-basalt-foreground [&_svg]:size-[1.125rem]";
+	"basalt-touch-target text-basalt-muted-foreground hover:text-basalt-foreground [&_svg]:size-[1.125rem]";
 
 export interface HeaderActionProps extends Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
@@ -326,7 +326,7 @@ export function AppHeader({
 	actions?: ReactNode;
 	/** Keep this row visible in its current scroll owner, including the shell safe area. */
 	sticky?: boolean;
-	/** Compact is a 52px row; default is 56px. @default "default" */
+	/** Compact is a 48px row (`min-h-basalt-12`); default is 56px (`min-h-basalt-14`). @default "default" */
 	density?: "default" | "compact";
 }) {
 	const TitleTag = titleAs;
@@ -338,7 +338,7 @@ export function AppHeader({
 			className={cn(
 				BASALT_UI_CLASS,
 				"flex shrink-0 items-center justify-between gap-basalt-space-lg px-basalt-space-lg md:px-basalt-layout-sm",
-				density === "compact" ? "h-[3.25rem]" : "h-basalt-14",
+				density === "compact" ? "min-h-basalt-12" : "min-h-basalt-14",
 				className,
 			)}
 			{...props}
@@ -349,7 +349,7 @@ export function AppHeader({
 						{leading}
 					</div>
 				) : null}
-				<div className="flex min-w-0 flex-1 items-center gap-basalt-space-sm overflow-hidden">
+				<div className="flex min-w-0 flex-1 items-center gap-basalt-space-sm overflow-x-clip">
 					{breadcrumbs && breadcrumbs.length > 0 ? (
 						<>
 							<Breadcrumbs

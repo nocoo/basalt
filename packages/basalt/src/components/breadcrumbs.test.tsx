@@ -63,6 +63,40 @@ describe("Breadcrumbs", () => {
 		expect(classTokens(plain.className)).toContain("text-basalt-muted-foreground");
 		expect(classTokens(current.className)).toContain("text-basalt-foreground");
 		expect(classTokens(current.className)).not.toContain("text-basalt-muted-foreground");
-		expect(nav).toHaveClass("min-w-0", "overflow-x-auto", "whitespace-nowrap");
+		expect(nav).toHaveClass("min-w-0");
+		expect(nav).not.toHaveClass("overflow-x-auto");
+		const list = nav.querySelector("ol");
+		expect(list).toHaveClass(
+			"m-0",
+			"flex",
+			"list-none",
+			"items-center",
+			"p-0",
+			"whitespace-nowrap",
+		);
+		expect(ancestor).toHaveClass("basalt-touch-target", "min-h-basalt-touch", "sm:min-h-0");
+		expect(plain.closest("li")).toHaveClass("hidden", "sm:flex");
+		expect(current).toHaveClass("min-w-0", "truncate");
+		expect(current.closest("li")).toHaveClass("min-w-0");
+		const ellipsis = nav.querySelector('[data-slot="breadcrumb-ellipsis"]');
+		expect(ellipsis?.tagName).toBe("LI");
+		expect(ellipsis).toHaveAttribute("aria-hidden", "true");
+		expect(ellipsis).toHaveClass("sm:hidden");
+	});
+
+	it("marks consumer item icons aria-hidden without altering accessible link names", () => {
+		render(
+			<Breadcrumbs
+				items={[
+					{ href: "/", label: "Home", icon: <span data-testid="home-icon">*</span> },
+					{ label: "Current", icon: <span data-testid="current-icon">#</span> },
+				]}
+			/>,
+		);
+		expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+		expect(screen.getByTestId("home-icon").parentElement).toHaveAttribute("aria-hidden", "true");
+		expect(screen.getByTestId("current-icon").parentElement).toHaveAttribute("aria-hidden", "true");
+		expect(screen.getByText("Current").parentElement).toHaveAttribute("aria-current", "page");
+		expect(document.querySelector('[data-slot="breadcrumb-ellipsis"]')).toBeNull();
 	});
 });

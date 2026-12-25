@@ -58,7 +58,7 @@ describe("PageHeader", () => {
 		const banner = screen.getByRole("banner");
 		expect(within(banner).getByText("Overview of recent project activity.").tagName).toBe("P");
 		expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "*Home" })).toHaveAttribute("href", "/");
+		expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
 		expect(screen.getByTestId("crumb-icon")).toBeInTheDocument();
 		expect(
 			screen.getByText("Dashboard", { selector: "[aria-current='page']" }),

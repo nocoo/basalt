@@ -111,7 +111,7 @@ export const TableHead = React.forwardRef<
 		ref={ref}
 		data-slot="table-head"
 		className={cn(
-			"relative h-basalt-table-row whitespace-nowrap border-b border-basalt-border ps-basalt-table-x pe-basalt-table-x py-basalt-table-y align-middle text-basalt-sm font-medium text-basalt-muted-foreground",
+			"relative h-basalt-table-row whitespace-nowrap border-b border-basalt-border ps-basalt-table-x pe-basalt-table-x py-basalt-table-y has-[[data-slot=table-sortable-header]]:py-0 align-middle text-basalt-sm font-medium text-basalt-muted-foreground",
 			textAlignClass(textAlign) ?? (align == null ? "text-start" : undefined),
 			className,
 		)}
@@ -212,7 +212,7 @@ export const TableSortableHeader = React.forwardRef<HTMLButtonElement, TableSort
 				ref={ref}
 				data-slot="table-sortable-header"
 				className={cn(
-					"basalt-focus group flex w-full cursor-pointer items-center gap-basalt-space-sm rounded-basalt-xs border-0 bg-transparent p-0 font-inherit text-inherit font-medium",
+					"basalt-focus basalt-touch-target group flex w-full cursor-pointer items-center gap-basalt-space-sm rounded-basalt-xs border-0 bg-transparent px-0 py-basalt-table-y font-inherit text-inherit font-medium",
 					textAlign === "end" ? "justify-end text-end" : "text-start",
 					className,
 				)}
