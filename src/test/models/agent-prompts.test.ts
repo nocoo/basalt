@@ -57,7 +57,7 @@ describe("agent-prompts model", () => {
 		expect(onboard.prompt).toContain("ai/registry.json");
 		expect(onboard.prompt).toContain("LayerCard.Well");
 		expect(onboard.prompt).toContain('titleAs="span"');
-		expect(onboard.prompt).toContain('type="submit"');
+		expect(onboard.prompt).toContain('Preserve explicit `type="button"`');
 		expect(onboard.prompt.indexOf("## 1. Verify Prerequisites & Install First")).toBeLessThan(
 			onboard.prompt.indexOf("## 2. Read Installed Ground Truth"),
 		);
@@ -67,7 +67,7 @@ describe("agent-prompts model", () => {
 		expect(upgrade.prompt).toContain("text-basalt-danger-solid");
 		expect(upgrade.prompt).toContain("LayerCard.Empty");
 		expect(upgrade.prompt).toContain("!important");
-		expect(upgrade.prompt).toContain('type="submit"');
+		expect(upgrade.prompt).toContain('Preserve explicit `type="button"`');
 		expect(upgrade.prompt).toContain("<SelectTrigger");
 		for (const check of CSS_PRUNING_CHECKS) {
 			expect(upgrade.prompt).toContain(check.rgArgs);
@@ -81,14 +81,16 @@ describe("agent-prompts model", () => {
 
 		const cleanUsage = getAgentPrompt("clean-usage");
 		expect(cleanUsage.prompt).toContain(COMPONENT_OVERRIDE_SCAN_ARGS);
-		expect(cleanUsage.prompt).toContain('type="submit"');
+		expect(cleanUsage.prompt).toContain('Preserve explicit `type="button"`');
 		for (const zone of DESIGN_CONTRACT_ZONES) {
 			expect(cleanUsage.prompt).toContain(zone.title);
 			for (const check of zone.auditCommands) {
 				expect(cleanUsage.prompt).toContain(check.rgArgs);
 			}
 			expect(zone.auditScript).toContain("SCAN_ERRORS=0");
-			expect(zone.fixPrompt.length).toBeGreaterThan(80);
+			expect(zone.fixPrompt).toContain("Scope & safety guardrails");
+			expect(zone.fixPrompt).toContain("exempt marketing/landing compositions");
+			expect(zone.fixPrompt).toContain("Review functional, layout, and state-driven classes");
 		}
 	});
 
@@ -213,7 +215,26 @@ describe("agent-prompts model", () => {
 			const resA = runShell(triageScript, caseADir);
 			expect(resA.status).toBe(0);
 			expect(resA.stdout).toContain("declared: NONE");
+			expect(resA.stdout).toContain("declaredIn: NONE");
 			expect(resA.stdout).toContain("installed: NOT_INSTALLED");
+
+			// Optional-only consumer declaration must be detected (not misclassified as NONE)
+			const optionalDir = path.join(tmp, "optional-app");
+			mkdirSync(optionalDir, { recursive: true });
+			writeFileSync(
+				path.join(optionalDir, "package.json"),
+				JSON.stringify({
+					name: "optional-app",
+					type: "module",
+					dependencies: { react: "^19.0.0" },
+					optionalDependencies: { "@nocoo/basalt": "^3.8.0" },
+				}),
+			);
+			const resOpt = runShell(triageScript, optionalDir);
+			expect(resOpt.status).toBe(0);
+			expect(resOpt.stdout).toContain("declared: ^3.8.0");
+			expect(resOpt.stdout).toContain("declaredIn: optionalDependencies");
+			expect(resOpt.stdout).toContain("installed: NOT_INSTALLED");
 
 			// Case B/C: monorepo app with hoisted ESM-only @nocoo/basalt (exports omits ./package.json)
 			const monoRoot = path.join(tmp, "mono");
@@ -294,11 +315,36 @@ describe("agent-prompts model", () => {
 				expect(solidRes.stdout).toContain("badDarkSolidInk");
 				expect(solidRes.stdout).not.toContain("okSolidFg");
 
-				// PALETTE_SHADOW_GLASS_SCAN_ARGS: catches lime, bg-white, bg-black, backdrop-blur
-				const paletteRes = runShell(`rg ${PALETTE_SHADOW_GLASS_SCAN_ARGS} app`, tmp);
-				expect(paletteRes.status).toBe(0);
-				expect(paletteRes.stdout).toContain("badPalette");
-				expect(paletteRes.stdout).not.toContain("okPalette");
+				// PALETTE_SHADOW_GLASS_SCAN_ARGS: test each token independently so none masks another
+				const palettePositives = [
+					"text-lime-500",
+					"bg-white",
+					"bg-black",
+					"shadow-md",
+					"backdrop-blur",
+					"backdrop-blur-md",
+					"backdrop-blur-[8px]",
+					"dark:backdrop-blur-sm",
+				];
+				for (const token of palettePositives) {
+					const tokenFile = path.join(tmp, "app/TokenCheck.tsx");
+					writeFileSync(tokenFile, `export const cls = "${token}";\n`);
+					const res = runShell(`rg ${PALETTE_SHADOW_GLASS_SCAN_ARGS} app/TokenCheck.tsx`, tmp);
+					expect(res.status, `Expected palette/glass scan to match ${token}`).toBe(0);
+				}
+				const paletteNegatives = [
+					"bg-basalt-card",
+					"shadow-basalt-card",
+					"my-backdrop-blur",
+					"backdrop-blurry",
+				];
+				for (const token of paletteNegatives) {
+					const tokenFile = path.join(tmp, "app/TokenCheck.tsx");
+					writeFileSync(tokenFile, `export const cls = "${token}";\n`);
+					const res = runShell(`rg ${PALETTE_SHADOW_GLASS_SCAN_ARGS} app/TokenCheck.tsx`, tmp);
+					expect(res.status, `Expected palette/glass scan NOT to match ${token}`).toBe(1);
+				}
+				rmSync(path.join(tmp, "app/TokenCheck.tsx"), { force: true });
 
 				// BARE_CONTROL_SCAN_ARGS: catches JSX expression roles, single quotes, and bare tags
 				const bareRes = runShell(`rg ${BARE_CONTROL_SCAN_ARGS} app`, tmp);
@@ -326,12 +372,36 @@ describe("agent-prompts model", () => {
 				expect(cardRes.stdout).toContain('className="border shadow-md"');
 				expect(cardRes.stdout).not.toContain("bg-basalt-well");
 
-				// Zone auditScript runs all checks even when one check has 0 matches (non-src root `app/`)
+				// Zone auditScript under strict `bash -e`: early no-match (rc=1) must NOT abort before later hits
+				const noMatchThenHitDir = path.join(tmp, "strict-bash");
+				mkdirSync(path.join(noMatchThenHitDir, "app"), { recursive: true });
+				writeFileSync(
+					path.join(noMatchThenHitDir, "app/Card.tsx"),
+					'<Button className="rounded-basalt-lg">Ok</Button>\n',
+				);
 				const cornersZone = DESIGN_CONTRACT_ZONES[0];
-				const zoneRes = runShell(cornersZone.auditScript, tmp);
-				expect(zoneRes.status).toBe(0);
-				expect(zoneRes.stdout).toContain("=== Raw Tailwind & arbitrary radii ===");
-				expect(zoneRes.stdout).toContain("=== Radius overrides on Basalt primitives ===");
+				const strictRes = spawnSync("bash", ["-e", "-c", cornersZone.auditScript], {
+					cwd: noMatchThenHitDir,
+					encoding: "utf8",
+				});
+				expect(strictRes.status).toBe(0);
+				expect(strictRes.stdout).toContain("=== Raw Tailwind & arbitrary radii ===");
+				expect(strictRes.stdout).toContain("=== Radius overrides on Basalt primitives ===");
+				expect(strictRes.stdout).toContain("rounded-basalt-lg");
+
+				// Early scan error (rc=2) under `bash -e` must still run subsequent scans and exit 2 at the end
+				const strictErrorScript = cornersZone.auditScript.replace(
+					'scan "Raw Tailwind & arbitrary radii"',
+					'scan "Simulated invalid flag" --invalid-rg-flag-xyz\nscan "Raw Tailwind & arbitrary radii"',
+				);
+				const strictErrRes = spawnSync("bash", ["-e", "-c", strictErrorScript], {
+					cwd: noMatchThenHitDir,
+					encoding: "utf8",
+				});
+				expect(strictErrRes.status).toBe(2);
+				expect(strictErrRes.stderr).toContain("SCAN_ERROR (2): Simulated invalid flag");
+				expect(strictErrRes.stdout).toContain("=== Radius overrides on Basalt primitives ===");
+				expect(strictErrRes.stdout).toContain("rounded-basalt-lg");
 
 				// Missing roots fails loudly with exit code 2
 				const emptyDir = path.join(tmp, "empty");

@@ -66,14 +66,14 @@ const DEFAULT_ORIGIN = "https://basaltui.com";
 
 const SCAN_HELPER_PREAMBLE = [
 	"# Run from the consuming app directory (e.g. repo root or apps/web in a monorepo).",
-	'ROOTS=(); for d in src app pages components styles; do [ -d "$d" ] && ROOTS+=("$d"); done',
+	'ROOTS=(); for d in src app pages components styles; do if [ -d "$d" ]; then ROOTS+=("$d"); fi; done',
 	'[ "${#ROOTS[@]}" -gt 0 ] || { echo "No source roots found; set ROOTS=(...) explicitly." >&2; exit 2; }',
 	"SCAN_ERRORS=0",
 	"scan() {",
 	'  local label="$1"; shift',
 	'  echo "=== $label ==="',
-	'  rg "$@" "${ROOTS[@]}"',
-	"  local rc=$?",
+	"  local rc=0",
+	'  rg "$@" "${ROOTS[@]}" || rc=$?',
 	'  if [ "$rc" -gt 1 ]; then SCAN_ERRORS=1; echo "SCAN_ERROR ($rc): $label" >&2; fi',
 	"}",
 ];
@@ -88,7 +88,7 @@ function buildScanScript(checks: readonly { label: string; rgArgs: string }[]): 
 
 export const BARE_CONTROL_SCAN_ARGS = `-n '<(select|option|input|textarea|button|dialog|table|progress|meter)\\b|role=(\\{)?["\\x27]?(listbox|combobox|dialog|alertdialog|menu|tablist|switch)\\b|fixed inset-0'`;
 
-export const PALETTE_SHADOW_GLASS_SCAN_ARGS = `-n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur)([^[:alnum:]_-]|$)'`;
+export const PALETTE_SHADOW_GLASS_SCAN_ARGS = `-n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl))([^[:alnum:]_-]|$)|(^|[^[:alnum:]_-])backdrop-blur\\b'`;
 
 export const COMPONENT_OVERRIDE_SCAN_ARGS = `-n -U '<(LayerCard(\\.(Body|Header|Footer|Well))?|Button|LinkButton|Input|Select|SelectTrigger|Textarea|DialogContent|AlertDialogContent|SheetContent|Badge|StatCard|Field|TabsContent|Empty|Banner|DataTable|SectionRule)\\b(?:<[A-Za-z0-9_.,\\s|&]+>)?(?:=>|[^>]){0,240}?className='`;
 
@@ -166,7 +166,7 @@ export const BARE_CONTROL_REPLACEMENTS: readonly BareControlReplacement[] = [
 			{ symbol: "ToggleGroup", importPath: "@nocoo/basalt/components/toggle-group" },
 		],
 		notes:
-			'Basalt `Button` defaults to `type="button"`—always pass explicit `type="submit"` or `type="reset"` inside `<form>`. Wire `LinkProvider` when using a client router.',
+			'Basalt `Button` defaults to `type="button"`, whereas an untyped native `<button>` inside `<form>` defaults to `type="submit"`. Preserve explicit `type="button"` (e.g. Cancel, toggles) and `type="reset"`, and map untyped/implicit-submit native form buttons to explicit `type="submit"`. Wire `LinkProvider` when using a client router.',
 	},
 	{
 		rawPattern: '`role="tablist"`, tab panels, disclosures',
@@ -278,9 +278,12 @@ export const CSS_PRUNING_CHECKS: readonly CssPruningCheck[] = [
 	},
 ];
 
+const SHARED_ZONE_SCOPE_GUARDRAIL =
+	'- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS. Review functional, layout, and state-driven classes before deleting them, and record justified exceptions.';
+
 const SHARED_SCOPE_GUARDRAILS = [
-	'- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS.',
-	'- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas native `<button>` inside `<form>` defaults to `type="submit"`. Explicitly set `type="submit"` or `type="reset"` when replacing form buttons, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing. Record any justified exceptions.',
+	SHARED_ZONE_SCOPE_GUARDRAIL,
+	'- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas an untyped native `<button>` inside `<form>` defaults to `type="submit"`. Preserve explicit `type="button"` (e.g. Cancel, toggles) and `type="reset"`, map untyped/implicit-submit native form buttons to explicit `type="submit"`, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing.',
 	"- **Intentional control exceptions**: Basalt's own control-internal `2px`/`6px` micro-geometry (focus offset, 34px `row-y`, concentric `menu-inset`, capsule optical insets) is documented in `ai/DESIGN.md`—do not break internal component tokens.",
 ];
 
@@ -295,7 +298,7 @@ export function getAgentTriageRules(version = APP_VERSION): readonly AgentTriage
 			caseId: "A",
 			promptId: "onboard",
 			condition:
-				"`@nocoo/basalt` is NOT declared in the consuming app's `package.json` dependencies",
+				"`@nocoo/basalt` is NOT declared in the consuming app's `package.json` (`dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`)",
 			targetSection: "Onboard a Project",
 			actionSummary:
 				"Install `@nocoo/basalt`, read local `ai/` docs, wire styles/providers, and sync `AGENTS.md`.",
@@ -303,15 +306,15 @@ export function getAgentTriageRules(version = APP_VERSION): readonly AgentTriage
 		{
 			caseId: "B",
 			promptId: "upgrade",
-			condition: `\`@nocoo/basalt\` is declared below \`v${version}\` (semver) OR confirmed legacy/bare HTML migration work exists`,
+			condition: `\`@nocoo/basalt\` is declared and (after resolving/installing) the installed version is \`< v${version}\` (semver) OR owned app UI has confirmed legacy/bare HTML migration work`,
 			targetSection: "Upgrade & Self-Audit",
 			actionSummary:
-				"Upgrade if below target (reconcile local `ai/` docs if newer), migrate bare controls safely, and strip overrides.",
+				"Upgrade if installed is below target (reconcile local `ai/` docs if newer), migrate bare controls safely, and strip overrides.",
 		},
 		{
 			caseId: "C",
 			promptId: "clean-usage",
-			condition: `\`@nocoo/basalt\` is already \`>= v${version}\` with no legacy widget migration needed`,
+			condition: `\`@nocoo/basalt\` is declared and the installed version is \`>= v${version}\` with no legacy widget migration needed`,
 			targetSection: "Audit & Strip Overrides",
 			actionSummary:
 				"Run the 5-zone override, corner, spacing, anti-clipping, and ink audit (or report a clean pass).",
@@ -324,16 +327,16 @@ export const AGENT_TRIAGE_RULES: readonly AgentTriageRule[] = getAgentTriageRule
 export function getTriageScript(version = APP_VERSION): string {
 	return [
 		"# 1. Run from the consuming app directory (e.g. repo root or apps/web in a monorepo).",
-		"#    Check dependency declaration cleanly (ignores package name and overrides):",
-		`node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); const spec = p.dependencies?.["@nocoo/basalt"] ?? p.devDependencies?.["@nocoo/basalt"] ?? p.peerDependencies?.["@nocoo/basalt"]; console.log("declared:", spec ?? "NONE"); console.log("react:", p.dependencies?.react ?? p.peerDependencies?.react ?? "NONE");'`,
+		"#    Check dependency declaration cleanly across all 4 dependency fields (ignores package name and overrides):",
+		`node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); const fields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]; const hit = fields.find((k) => p[k]?.["@nocoo/basalt"]); console.log("declared:", hit ? p[hit]["@nocoo/basalt"] : "NONE"); console.log("declaredIn:", hit ?? "NONE"); console.log("react:", p.dependencies?.react ?? p.peerDependencies?.react ?? "NONE");'`,
 		"",
 		"# 2. If declared, resolve the installed ESM package directory (works with ESM-only exports, hoisting, workspaces & pnpm):",
 		`node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; let entryDir = ""; try { entryDir = path.dirname(fileURLToPath(import.meta.resolve("@nocoo/basalt"))); } catch {} for (const start of entryDir ? [entryDir, process.cwd()] : [process.cwd()]) { let cur = start; while (true) { for (const f of start === entryDir ? [path.join(cur, "package.json")] : [path.join(cur, "node_modules/@nocoo/basalt/package.json")]) { if (fs.existsSync(f)) { const pkg = JSON.parse(fs.readFileSync(f, "utf8")); if (pkg.name === "@nocoo/basalt") { console.log("installed:", pkg.version, "dir:", path.dirname(f)); process.exit(0); } } } const parent = path.dirname(cur); if (parent === cur) break; cur = parent; } } console.log("installed: NOT_INSTALLED");'`,
 		"",
-		`# 3. Compare installed semver against target v${version} independently of any code scans:`,
+		`# 3. Select the track using declaration presence for A, then INSTALLED semver vs v${version} for B/C (independently of code scans):`,
 		"#    - declared: NONE -> Case A (Onboard a Project), even if native HTML controls exist.",
-		"#    - declared present but installed: NOT_INSTALLED -> install dependencies first, then re-run step 2 to compare semver.",
-		`#    - installed < v${version}, OR owned app UI has confirmed bare controls / legacy widgets -> Case B (Upgrade & Self-Audit; skip version bump if already >= v${version}; if > v${version}, reconcile with the installed package's ai/ docs before editing).`,
+		"#    - declared present but installed: NOT_INSTALLED -> install/resolve workspace dependencies first (preserve optionalDependencies intent if declaredIn is optionalDependencies), then re-run step 2 to get installed semver.",
+		`#    - installed < v${version}, OR owned app UI has confirmed bare controls / legacy widgets -> Case B (Upgrade & Self-Audit; skip version bump if installed >= v${version}; if installed > v${version}, reconcile with the installed package's ai/ docs before editing).`,
 		`#    - installed >= v${version} with no legacy widget migration -> Case C (Audit & Strip Overrides).`,
 	].join("\n");
 }
@@ -346,7 +349,7 @@ export function getUniversalRouterPrompt(origin = DEFAULT_ORIGIN, version = APP_
 		...rules.map(
 			(r) => `- Case ${r.caseId}: ${r.condition} -> follow ONLY '## ${r.targetSection}'.`,
 		),
-		"Report which workspace, installed version, and case matched, execute that track end-to-end (preserving form submit/reset, refs, and third-party controls), verify typecheck + build, and summarize changes.",
+		"Report which workspace, installed version, and case matched, execute that track end-to-end (preserving explicit button types, form submit/reset, refs, and third-party controls), verify typecheck + build, and summarize changes.",
 	].join("\n");
 }
 
@@ -411,7 +414,8 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 			buildScanScript(CORNERS_AUDIT_CHECKS),
 			"```",
 			"1. Delete all `rounded-*` overrides passed onto Basalt primitives (`LayerCard`, `Button`, `LinkButton`, `Input`, `SelectTrigger`, `Textarea`, `DialogContent`, `SheetContent`, `Badge`) so native `superellipse(1.6)` and `--basalt-nested-radius` apply automatically.",
-			"2. On custom owned layout wrappers, replace raw Tailwind `rounded-*` with `rounded-basalt-xs/sm/md/lg/xl/full` following concentric math (`R_in = R - g`, or `sm` 6px inside tight 8–12px frames, `md` 8px inside 16–24px frames). Leave exempt marketing routes and third-party widgets intact.",
+			"2. On custom owned layout wrappers, replace raw Tailwind `rounded-*` with `rounded-basalt-xs/sm/md/lg/xl/full` following concentric math (`R_in = R - g`, or `sm` 6px inside tight 8–12px frames, `md` 8px inside 16–24px frames).",
+			SHARED_ZONE_SCOPE_GUARDRAIL,
 		].join("\n"),
 	},
 	{
@@ -448,6 +452,7 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 			"1. Also inspect multiline JSX, compound slots (`LayerCard.Body/Header/Footer/Well`), component aliases, spreads, and class helpers for directional or responsive padding overrides (`p-*`, `px-*`, `py-*`, `ps-*`, `pe-*`, `sm:p-*`).",
 			"2. Enforce 4px multiples (`4/8/12/16/24/32px`) via Basalt spacing tokens (`space-sm/lg`, `card-sm/card/card-lg`, `layout-sm/layout/layout-lg/layout-xl`), keeping outer >= inner and within-group < between-group (>= 2:1). Preserve intentional 2px/6px control-internal exceptions.",
 			"3. Eliminate double padding and stacked margins: replace `<LayerCard.Body><Empty .../></LayerCard.Body>` with `<LayerCard.Empty .../>`, delete padding overrides on `LayerCard.Body`/`Header`/`Footer`/`DialogContent`, and remove redundant `mt-basalt-layout` on first children inside `DialogContent`/`SheetContent`.",
+			SHARED_ZONE_SCOPE_GUARDRAIL,
 		].join("\n"),
 	},
 	{
@@ -482,7 +487,8 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 			buildScanScript(CARDS_AUDIT_CHECKS),
 			"```",
 			"1. Delete all caller `border*`, `ring-*`, `shadow-*`, and `bg-*` overrides on `LayerCard` so its built-in inward `ring-1 ring-inset` perimeter and matte L2/L3 ladder work cleanly in light and dark modes.",
-			"2. Convert recessed nested boxes inside cards to `<LayerCard.Well>`, add `min-w-0` on flex/grid card parents, and ensure any custom `overflow-*` wrapper around a top-level `LayerCard` provides `>= 4px` shadow/focus clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`). Leave third-party controlled widgets and chart SVG containers intact.",
+			"2. Convert recessed nested boxes inside cards to `<LayerCard.Well>`, add `min-w-0` on flex/grid card parents, and ensure any custom `overflow-*` wrapper around a top-level `LayerCard` provides `>= 4px` shadow/focus clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
+			SHARED_ZONE_SCOPE_GUARDRAIL,
 		].join("\n"),
 	},
 	{
@@ -503,7 +509,7 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		bad: {
 			headline: "Solid fill tokens as text, raw Tailwind colors, or glassmorphism",
 			points: [
-				"Using `text-basalt-danger-solid` on text or icons drops contrast on dark L2 cards to 3.40:1 (2.99–3.87:1 across dark surfaces — WCAG AA fail).",
+				"Using `text-basalt-danger-solid` on text or icons drops contrast on dark `--basalt-card` to 3.65:1 (2.99–3.87:1 across dark surfaces — WCAG AA fail).",
 				"Hardcoding `bg-gray-100`, `bg-white`, `text-slate-500`, `text-lime-500`, `text-red-500`, or `shadow-lg` breaks theme switching and dark mode.",
 				"Adding `backdrop-blur` / semi-transparent glass panels contradicts Basalt's matte surface contract.",
 			],
@@ -518,6 +524,7 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 			"```",
 			"1. Inspect every `text-basalt-*-solid` hit (the pattern intentionally excludes valid `*-solid-foreground` white text on solid fills): replace confirmed text/icon misuse (e.g. `text-basalt-danger-solid`) with semantic ink (`text-basalt-danger`). Ignore documentation strings.",
 			"2. Replace raw Tailwind palette colors (`bg-gray-*`, `bg-white`, `text-slate-*`, `text-lime-*`, etc.) with semantic `--basalt-*` tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`), replace raw shadows with `shadow-basalt-*` (or delete when a Basalt component already owns elevation), and remove `backdrop-blur` outside exempt marketing compositions.",
+			SHARED_ZONE_SCOPE_GUARDRAIL,
 		].join("\n"),
 	},
 	{

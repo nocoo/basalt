@@ -1,10 +1,11 @@
 <!-- basalt:start -->
 # Basalt Agent Instructions
 
-Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basaltui.com/setup.md · Prompts: https://basaltui.com/prompts.md
+Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basaltui.com/setup.md · Prompts (auto-triage, onboard, upgrade self-audit & override cleanup): https://basaltui.com/prompts.md
 
 ## Retrieval-Over-Memory Rules
 
+- Fetch `https://basaltui.com/prompts.md` or read `node_modules/@nocoo/basalt/ai/PROMPTS.md` for the auto-triage router plus onboarding, upgrade self-audit, and override-cleanup prompts.
 - Fetch `https://basaltui.com/ui/<slug>.md` or read `node_modules/@nocoo/basalt/ai/registry.json` before writing component props or signatures.
 - Fetch `https://basaltui.com/ui/overview/<category>.md` when choosing between components in a family.
 - Fetch `https://basaltui.com/templates/<slug>.md` for complete single-file page compositions.

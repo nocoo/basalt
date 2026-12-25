@@ -238,7 +238,7 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 		}
 		return (
 			<div className="overflow-hidden border-s-2 border-basalt-danger bg-basalt-background p-0">
-				<div className="-ms-basalt-space-sm rounded-basalt-card border-y border-e border-dashed border-basalt-danger bg-basalt-well p-basalt-card-sm shadow-basalt-card">
+				<div className="-ms-basalt-space-sm rounded-basalt-card border border-dashed border-basalt-danger bg-basalt-well p-basalt-card-sm shadow-basalt-card">
 					<p className="text-basalt-xs font-medium text-basalt-danger">
 						Schematic · Left border &amp; shadow clipped by overflow-hidden p-0
 					</p>
@@ -277,7 +277,7 @@ function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "g
 							className="size-basalt-2_5 rounded-basalt-xs bg-basalt-danger-solid"
 							aria-hidden="true"
 						/>
-						<span>Dark L2 + solid ink = 3.40:1</span>
+						<span>Dark --basalt-card + solid ink = 3.65:1</span>
 					</span>
 					<span className="text-basalt-xs font-medium text-basalt-danger">
 						Schematic · AA fail (use text-basalt-danger)

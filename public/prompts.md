@@ -9,24 +9,24 @@ Before editing code, inspect the consuming app and pick **exactly one** track be
 
 | Case | When this applies | Follow section | Goal |
 | ---- | ----------------- | -------------- | ---- |
-| Case A | `@nocoo/basalt` is NOT declared in the consuming app's `package.json` dependencies | `## Onboard a Project` | Install `@nocoo/basalt`, read local `ai/` docs, wire styles/providers, and sync `AGENTS.md`. |
-| Case B | `@nocoo/basalt` is declared below `v3.8.0` (semver) OR confirmed legacy/bare HTML migration work exists | `## Upgrade & Self-Audit` | Upgrade if below target (reconcile local `ai/` docs if newer), migrate bare controls safely, and strip overrides. |
-| Case C | `@nocoo/basalt` is already `>= v3.8.0` with no legacy widget migration needed | `## Audit & Strip Overrides` | Run the 5-zone override, corner, spacing, anti-clipping, and ink audit (or report a clean pass). |
+| Case A | `@nocoo/basalt` is NOT declared in the consuming app's `package.json` (`dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`) | `## Onboard a Project` | Install `@nocoo/basalt`, read local `ai/` docs, wire styles/providers, and sync `AGENTS.md`. |
+| Case B | `@nocoo/basalt` is declared and (after resolving/installing) the installed version is `< v3.8.0` (semver) OR owned app UI has confirmed legacy/bare HTML migration work | `## Upgrade & Self-Audit` | Upgrade if installed is below target (reconcile local `ai/` docs if newer), migrate bare controls safely, and strip overrides. |
+| Case C | `@nocoo/basalt` is declared and the installed version is `>= v3.8.0` with no legacy widget migration needed | `## Audit & Strip Overrides` | Run the 5-zone override, corner, spacing, anti-clipping, and ink audit (or report a clean pass). |
 
 ### Triage Detection Script (Monorepo & Hoisting Safe)
 
 ```bash
 # 1. Run from the consuming app directory (e.g. repo root or apps/web in a monorepo).
-#    Check dependency declaration cleanly (ignores package name and overrides):
-node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); const spec = p.dependencies?.["@nocoo/basalt"] ?? p.devDependencies?.["@nocoo/basalt"] ?? p.peerDependencies?.["@nocoo/basalt"]; console.log("declared:", spec ?? "NONE"); console.log("react:", p.dependencies?.react ?? p.peerDependencies?.react ?? "NONE");'
+#    Check dependency declaration cleanly across all 4 dependency fields (ignores package name and overrides):
+node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); const fields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]; const hit = fields.find((k) => p[k]?.["@nocoo/basalt"]); console.log("declared:", hit ? p[hit]["@nocoo/basalt"] : "NONE"); console.log("declaredIn:", hit ?? "NONE"); console.log("react:", p.dependencies?.react ?? p.peerDependencies?.react ?? "NONE");'
 
 # 2. If declared, resolve the installed ESM package directory (works with ESM-only exports, hoisting, workspaces & pnpm):
 node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; let entryDir = ""; try { entryDir = path.dirname(fileURLToPath(import.meta.resolve("@nocoo/basalt"))); } catch {} for (const start of entryDir ? [entryDir, process.cwd()] : [process.cwd()]) { let cur = start; while (true) { for (const f of start === entryDir ? [path.join(cur, "package.json")] : [path.join(cur, "node_modules/@nocoo/basalt/package.json")]) { if (fs.existsSync(f)) { const pkg = JSON.parse(fs.readFileSync(f, "utf8")); if (pkg.name === "@nocoo/basalt") { console.log("installed:", pkg.version, "dir:", path.dirname(f)); process.exit(0); } } } const parent = path.dirname(cur); if (parent === cur) break; cur = parent; } } console.log("installed: NOT_INSTALLED");'
 
-# 3. Compare installed semver against target v3.8.0 independently of any code scans:
+# 3. Select the track using declaration presence for A, then INSTALLED semver vs v3.8.0 for B/C (independently of code scans):
 #    - declared: NONE -> Case A (Onboard a Project), even if native HTML controls exist.
-#    - declared present but installed: NOT_INSTALLED -> install dependencies first, then re-run step 2 to compare semver.
-#    - installed < v3.8.0, OR owned app UI has confirmed bare controls / legacy widgets -> Case B (Upgrade & Self-Audit; skip version bump if already >= v3.8.0; if > v3.8.0, reconcile with the installed package's ai/ docs before editing).
+#    - declared present but installed: NOT_INSTALLED -> install/resolve workspace dependencies first (preserve optionalDependencies intent if declaredIn is optionalDependencies), then re-run step 2 to get installed semver.
+#    - installed < v3.8.0, OR owned app UI has confirmed bare controls / legacy widgets -> Case B (Upgrade & Self-Audit; skip version bump if installed >= v3.8.0; if installed > v3.8.0, reconcile with the installed package's ai/ docs before editing).
 #    - installed >= v3.8.0 with no legacy widget migration -> Case C (Audit & Strip Overrides).
 ```
 
@@ -38,10 +38,10 @@ node --input-type=module -e 'import fs from "node:fs"; import path from "node:pa
 <!-- prompt:router:start -->
 Retrieve Basalt prompts: prefer the consuming app's installed `<basaltDir>/ai/PROMPTS.md` if already on `@nocoo/basalt` v3.8.0, otherwise fetch `https://basaltui.com/prompts.md` (if offline and unavailable locally, ask the user to paste `Copy prompts.md`).
 First run '## Agent Situation Triage (Read This First)' from the consuming app directory (supporting monorepos) and select exactly one track in order:
-- Case A: `@nocoo/basalt` is NOT declared in the consuming app's `package.json` dependencies -> follow ONLY '## Onboard a Project'.
-- Case B: `@nocoo/basalt` is declared below `v3.8.0` (semver) OR confirmed legacy/bare HTML migration work exists -> follow ONLY '## Upgrade & Self-Audit'.
-- Case C: `@nocoo/basalt` is already `>= v3.8.0` with no legacy widget migration needed -> follow ONLY '## Audit & Strip Overrides'.
-Report which workspace, installed version, and case matched, execute that track end-to-end (preserving form submit/reset, refs, and third-party controls), verify typecheck + build, and summarize changes.
+- Case A: `@nocoo/basalt` is NOT declared in the consuming app's `package.json` (`dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`) -> follow ONLY '## Onboard a Project'.
+- Case B: `@nocoo/basalt` is declared and (after resolving/installing) the installed version is `< v3.8.0` (semver) OR owned app UI has confirmed legacy/bare HTML migration work -> follow ONLY '## Upgrade & Self-Audit'.
+- Case C: `@nocoo/basalt` is declared and the installed version is `>= v3.8.0` with no legacy widget migration needed -> follow ONLY '## Audit & Strip Overrides'.
+Report which workspace, installed version, and case matched, execute that track end-to-end (preserving explicit button types, form submit/reset, refs, and third-party controls), verify typecheck + build, and summarize changes.
 <!-- prompt:router:end -->
 
 ---
@@ -89,8 +89,8 @@ import "@nocoo/basalt/styles/standalone";
 - **Semantic ink vs solid fill**: use `text-basalt-danger` for error/negative text and icons; reserve `bg-basalt-danger-solid` + `text-basalt-danger-solid-foreground` strictly for solid button/badge fills.
 - **4px spacing ladder & proximity**: step layout spacing in 4px multiples (`4/8/12/16/24/32px`), outer >= inner, within-group < between-group (>= 2:1); use `<LayerCard.Empty />` directly and never stack `mt-*` inside `DialogContent`/`SheetContent`.
 - **Anti-clipping**: prefer `LayerCard.Well` for recessed sections inside a card; when wrapping a top-level `LayerCard` in a custom `overflow-*` container, include `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).
-- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS.
-- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas native `<button>` inside `<form>` defaults to `type="submit"`. Explicitly set `type="submit"` or `type="reset"` when replacing form buttons, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing. Record any justified exceptions.
+- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS. Review functional, layout, and state-driven classes before deleting them, and record justified exceptions.
+- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas an untyped native `<button>` inside `<form>` defaults to `type="submit"`. Preserve explicit `type="button"` (e.g. Cancel, toggles) and `type="reset"`, map untyped/implicit-submit native form buttons to explicit `type="submit"`, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing.
 - **Intentional control exceptions**: Basalt's own control-internal `2px`/`6px` micro-geometry (focus offset, 34px `row-y`, concentric `menu-inset`, capsule optical insets) is documented in `ai/DESIGN.md`—do not break internal component tokens.
 
 ## 5. Persist Repo Rules & Verify
@@ -120,18 +120,18 @@ Upgrade this consuming application to @nocoo/basalt (v3.8.0) when below target a
 Run every scan independently from the consuming app directory (never chain `rg` with `&&`, because 0 matches returns exit code 1). Inspect every hit as a candidate and also review multiline JSX, aliased imports, spreads, and class helpers:
 ```bash
 # Run from the consuming app directory (e.g. repo root or apps/web in a monorepo).
-ROOTS=(); for d in src app pages components styles; do [ -d "$d" ] && ROOTS+=("$d"); done
+ROOTS=(); for d in src app pages components styles; do if [ -d "$d" ]; then ROOTS+=("$d"); fi; done
 [ "${#ROOTS[@]}" -gt 0 ] || { echo "No source roots found; set ROOTS=(...) explicitly." >&2; exit 2; }
 SCAN_ERRORS=0
 scan() {
   local label="$1"; shift
   echo "=== $label ==="
-  rg "$@" "${ROOTS[@]}"
-  local rc=$?
+  local rc=0
+  rg "$@" "${ROOTS[@]}" || rc=$?
   if [ "$rc" -gt 1 ]; then SCAN_ERRORS=1; echo "SCAN_ERROR ($rc): $label" >&2; fi
 }
 scan "Bare HTML & hand-rolled controls" -n '<(select|option|input|textarea|button|dialog|table|progress|meter)\b|role=(\{)?["\x27]?(listbox|combobox|dialog|alertdialog|menu|tablist|switch)\b|fixed inset-0'
-scan "Raw palettes, shadows & glass" -n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur)([^[:alnum:]_-]|$)'
+scan "Raw palettes, shadows & glass" -n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl))([^[:alnum:]_-]|$)|(^|[^[:alnum:]_-])backdrop-blur\b'
 scan "Component & slot className overrides" -n -U '<(LayerCard(\.(Body|Header|Footer|Well))?|Button|LinkButton|Input|Select|SelectTrigger|Textarea|DialogContent|AlertDialogContent|SheetContent|Badge|StatCard|Field|TabsContent|Empty|Banner|DataTable|SectionRule)\b(?:<[A-Za-z0-9_.,\s|&]+>)?(?:=>|[^>]){0,240}?className='
 scan "Arbitrary & off-4px spacing" -n '(p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|space-y|space-x|rounded|text|h|w)-\[[0-9]|(^|[^[:alnum:]_-])(p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|gap|space-y|space-x)-(0\.5|1\.5|2\.5|3\.5)([^[:alnum:]_-]|$)|basalt-space-(xs|md)'
 scan "Private Basalt CSS & !important" -n '(\.basalt-|\[data-basalt-|\[data-slot=|!important)' --glob '*.css'
@@ -146,15 +146,15 @@ Inspect every candidate from the bare-control scan and replace owned custom/nati
 - `<input>` (text, password, search, date) -> `Input` from `@nocoo/basalt/components/input`; `SensitiveInput` from `@nocoo/basalt/components/sensitive-input`; `InputGroup` from `@nocoo/basalt/components/input-group`; `DatePicker` from `@nocoo/basalt/components/date-picker`; `Field` from `@nocoo/basalt/components/field`; `Label` from `@nocoo/basalt/components/label` — Wrap inputs in `Field` + `Label` (`htmlFor`) so validation wires `aria-invalid` and `aria-describedby`. Keep `<input type="hidden">` native.
 - checkbox, radio, switch, range slider -> `Checkbox` from `@nocoo/basalt/components/checkbox`; `RadioGroup, Radio` from `@nocoo/basalt/components/radio`; `Switch` from `@nocoo/basalt/components/switch`; `Slider` from `@nocoo/basalt/components/slider` — Replace custom `role="switch"` / `role="checkbox"` divs and bare native `<input type="checkbox|radio|range">`.
 - `<textarea>` -> `Textarea` from `@nocoo/basalt/components/textarea` — Supports natural growth, `autoResize`, and shared error/focus styling.
-- `<button>`, action `<a>`, segmented toggles -> `Button, LinkButton` from `@nocoo/basalt/components/button`; `SegmentControl` from `@nocoo/basalt/components/segment-control`; `ToggleGroup` from `@nocoo/basalt/components/toggle-group` — Basalt `Button` defaults to `type="button"`—always pass explicit `type="submit"` or `type="reset"` inside `<form>`. Wire `LinkProvider` when using a client router.
+- `<button>`, action `<a>`, segmented toggles -> `Button, LinkButton` from `@nocoo/basalt/components/button`; `SegmentControl` from `@nocoo/basalt/components/segment-control`; `ToggleGroup` from `@nocoo/basalt/components/toggle-group` — Basalt `Button` defaults to `type="button"`, whereas an untyped native `<button>` inside `<form>` defaults to `type="submit"`. Preserve explicit `type="button"` (e.g. Cancel, toggles) and `type="reset"`, and map untyped/implicit-submit native form buttons to explicit `type="submit"`. Wire `LinkProvider` when using a client router.
 - `role="tablist"`, tab panels, disclosures -> `Tabs` from `@nocoo/basalt/components/tabs`; `Accordion` from `@nocoo/basalt/components/accordion`; `Collapsible` from `@nocoo/basalt/components/collapsible` — Keep tab-panel keyboard semantics (`Tabs`) distinct from segmented value toggles (`SegmentControl`).
 - `<dialog>`, `fixed inset-0` modals & drawers -> `Dialog` from `@nocoo/basalt/components/dialog`; `AlertDialog` from `@nocoo/basalt/components/alert-dialog`; `ConfirmDialog` from `@nocoo/basalt/components/confirm-dialog`; `Sheet` from `@nocoo/basalt/components/sheet` — `DialogContent`, `AlertDialogContent`, and `SheetContent` own `flex-col gap-basalt-layout` (16px) and focus trapping.
 - `<table>`, custom data grids -> `Table` from `@nocoo/basalt/components/table`; `DataTable` from `@nocoo/basalt/components/data-table`; `TablePager` from `@nocoo/basalt/components/table-pager` — Use `Table` for static tabular data; `DataTable` provides built-in sorting, filtering, selection, pagination, and single-layer empty/error cells.
 - `<progress>`, `<meter>`, custom bars -> `Progress` from `@nocoo/basalt/components/progress`; `Meter` from `@nocoo/basalt/components/meter` — Meets WCAG SC 1.4.11 non-text contrast in light and dark modes.
 - Hand-rolled empty, loading, upload, alert & toast -> `Empty` from `@nocoo/basalt/components/empty`; `LayerCard` from `@nocoo/basalt/components/layer-card`; `Skeleton` from `@nocoo/basalt/components/skeleton`; `Banner` from `@nocoo/basalt/components/banner`; `FileDropzone` from `@nocoo/basalt/components/file-dropzone`; `UploadQueue` from `@nocoo/basalt/components/upload-queue`; `Toaster, toast` from `@nocoo/basalt/components/toast` — Use `LayerCard.Empty` (via `LayerCard`) inside cards; mount one global `<Toaster />` without an `id`; call `toast(message)` with a required message argument.
 - For `Select` + `Field`, place `<Field label=... htmlFor=... error=...>` inside `<Select>` wrapping `<SelectTrigger id=...>` as its direct child (with `<SelectContent>` as `Field`'s sibling) so label activation and `aria-invalid`/`aria-describedby` reach the trigger.
-- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS.
-- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas native `<button>` inside `<form>` defaults to `type="submit"`. Explicitly set `type="submit"` or `type="reset"` when replacing form buttons, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing. Record any justified exceptions.
+- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS. Review functional, layout, and state-driven classes before deleting them, and record justified exceptions.
+- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas an untyped native `<button>` inside `<form>` defaults to `type="submit"`. Preserve explicit `type="button"` (e.g. Cancel, toggles) and `type="reset"`, map untyped/implicit-submit native form buttons to explicit `type="submit"`, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing.
 - **Intentional control exceptions**: Basalt's own control-internal `2px`/`6px` micro-geometry (focus offset, 34px `row-y`, concentric `menu-inset`, capsule optical insets) is documented in `ai/DESIGN.md`—do not break internal component tokens.
 
 ## Phase 4 — Strip Unnecessary CSS Overrides & Redundant Classes
@@ -197,8 +197,8 @@ Reference contract: installed `ai/DESIGN.md` + `ai/registry.json` and `https://b
 ## Rules: Keep Layout Classes Only, Strip All Visual Overrides
 - **Allowed on Basalt primitives**: structural layout positioning (`w-full`, `flex-1`, `min-w-0`, `shrink-0`, grid/flex placement) and documented component props (`variant`, `size`, `padding`, `divided`, `attached`).
 - **Forbidden on Basalt primitives**: redundant `bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, `backdrop-blur`, arbitrary `p-[*]`/`h-[*]`, directional/responsive slot padding overrides (`LayerCard.Body`/`Header`/`Footer`/`Well`, `DialogContent`), and owned private CSS targeting `.basalt-*` / `[data-basalt-*]` / `[data-slot=*]` or `!important`.
-- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS.
-- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas native `<button>` inside `<form>` defaults to `type="submit"`. Explicitly set `type="submit"` or `type="reset"` when replacing form buttons, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing. Record any justified exceptions.
+- **Scope & safety guardrails**: Edit ONLY owned application UI—preserve third-party controlled widgets (payment/auth SDKs), chart SVG/canvas internals, exempt marketing/landing compositions (`ai/DESIGN.md`), `<input type="hidden">`, and unrelated external library CSS. Review functional, layout, and state-driven classes before deleting them, and record justified exceptions.
+- **Preserve form & interaction behavior**: Basalt `<Button>` defaults to `type="button"`, whereas an untyped native `<button>` inside `<form>` defaults to `type="submit"`. Preserve explicit `type="button"` (e.g. Cancel, toggles) and `type="reset"`, map untyped/implicit-submit native form buttons to explicit `type="submit"`, and preserve `name`/`value`, form association, refs, handlers, validation, focus return, and responsive visibility/sizing.
 - **Intentional control exceptions**: Basalt's own control-internal `2px`/`6px` micro-geometry (focus offset, 34px `row-y`, concentric `menu-inset`, capsule optical insets) is documented in `ai/DESIGN.md`—do not break internal component tokens.
 - **Idempotent `AGENTS.md` / `CLAUDE.md` sync**: Fetch `https://basaltui.com/agents.md` and replace the existing `<!-- basalt:start -->` ... `<!-- basalt:end -->` block in place (append only if absent; preserve all surrounding rules; flag malformed/duplicate markers). If offline and the fetch fails, use the installed package's `ai/` docs, report deferred `AGENTS.md` sync, and do not fail the session.
 
@@ -206,14 +206,14 @@ Reference contract: installed `ai/DESIGN.md` + `ai/registry.json` and `https://b
 Run from the consuming app directory (`SCAN_ERRORS=0` ensures complete coverage across `src/`, `app/`, `pages/`, `components/`, `styles/`), and also review multiline JSX, compound slots, aliases, spreads, and class helpers:
 ```bash
 # Run from the consuming app directory (e.g. repo root or apps/web in a monorepo).
-ROOTS=(); for d in src app pages components styles; do [ -d "$d" ] && ROOTS+=("$d"); done
+ROOTS=(); for d in src app pages components styles; do if [ -d "$d" ]; then ROOTS+=("$d"); fi; done
 [ "${#ROOTS[@]}" -gt 0 ] || { echo "No source roots found; set ROOTS=(...) explicitly." >&2; exit 2; }
 SCAN_ERRORS=0
 scan() {
   local label="$1"; shift
   echo "=== $label ==="
-  rg "$@" "${ROOTS[@]}"
-  local rc=$?
+  local rc=0
+  rg "$@" "${ROOTS[@]}" || rc=$?
   if [ "$rc" -gt 1 ]; then SCAN_ERRORS=1; echo "SCAN_ERROR ($rc): $label" >&2; fi
 }
 scan "Raw Tailwind & arbitrary radii" -n '(^|[^[:alnum:]_-])rounded-(none|xs|sm|md|lg|xl|2xl|3xl|\[[^\]]+\])([^[:alnum:]_-]|$)'
@@ -223,7 +223,7 @@ scan "Component & slot-padding overrides" -n -U '<(LayerCard(\.(Body|Header|Foot
 scan "Border/ring/shadow/bg overrides on LayerCard" -n -U '<LayerCard\b(?:=>|[^>]){0,240}?className=(?:=>|[^>]){0,160}?\b(border|ring-|shadow-|bg-)'
 scan "Overflow wrappers to check for >= 4px clearance" -n 'overflow-(hidden|auto|x-auto|y-auto)'
 scan "Solid fill tokens used as text ink" -n '(^|[^[:alnum:]_-])text-basalt-(danger|warning|success|info)-solid([^[:alnum:]_-]|$)'
-scan "Raw palettes, shadows & glass" -n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur)([^[:alnum:]_-]|$)'
+scan "Raw palettes, shadows & glass" -n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl))([^[:alnum:]_-]|$)|(^|[^[:alnum:]_-])backdrop-blur\b'
 scan "Bare HTML & hand-rolled controls" -n '<(select|option|input|textarea|button|dialog|table|progress|meter)\b|role=(\{)?["\x27]?(listbox|combobox|dialog|alertdialog|menu|tablist|switch)\b|fixed inset-0'
 scan "Private Basalt CSS & !important" -n '(\.basalt-|\[data-basalt-|\[data-slot=|!important)' --glob '*.css'
 [ "$SCAN_ERRORS" -eq 0 ] || { echo "Incomplete audit: one or more scans failed (exit >= 2)." >&2; exit 2; }
@@ -244,7 +244,7 @@ scan "Private Basalt CSS & !important" -n '(\.basalt-|\[data-basalt-|\[data-slot
 
 ### 4. Matte Surfaces, Semantic Ink & Zero Glass
 - **DO**: Matte L0–L3 surfaces + semantic ink tokens (>= 4.5:1) — Use `text-basalt-danger` for validation errors and negative trends (5.18–7.01:1 across L0–L2 light and dark).
-- **DON'T**: Solid fill tokens as text, raw Tailwind colors, or glassmorphism — Using `text-basalt-danger-solid` on text or icons drops contrast on dark L2 cards to 3.40:1 (2.99–3.87:1 across dark surfaces — WCAG AA fail).
+- **DON'T**: Solid fill tokens as text, raw Tailwind colors, or glassmorphism — Using `text-basalt-danger-solid` on text or icons drops contrast on dark `--basalt-card` to 3.65:1 (2.99–3.87:1 across dark surfaces — WCAG AA fail).
 
 ### 5. Use Native Basalt Primitives Without Overrides
 - **DO**: Compose official primitives cleanly with zero visual overrides — Use `Select`, `Combobox`, `MultiSelect`, `DropdownMenu`, `Input`, `SensitiveInput`, `Field`, `Button`, `LinkButton`, `Dialog`, `Tabs`, `DataTable`, and `Empty` directly.
