@@ -38,18 +38,29 @@ export function loadCatalogIndex(): TrackedPromise<CatalogIndexData> {
 	}
 	catalogIndexPromise = trackPromise(
 		loadCatalogContentRecord().then((contentBySlug) => {
+			const docsBySlug: Record<string, (typeof contentBySlug)[string]["docs"]> = {};
+			for (const slug in contentBySlug) {
+				docsBySlug[slug] = contentBySlug[slug].docs;
+			}
 			const groups = createCatalogIndex({
 				entries: CATALOG,
-				docsBySlug: Object.fromEntries(
-					Object.entries(contentBySlug).map(([slug, content]) => [slug, content.docs]),
-				),
+				docsBySlug,
 				heroForSlug: (slug) => contentBySlug[slug]?.examples[0],
 			});
-			const items = groups.flatMap((group) => group.items);
+			const items: CatalogIndexGroup["items"] = [];
+			let readyCount = 0;
+			for (const group of groups) {
+				for (const item of group.items) {
+					items.push(item);
+					if (item.pageStatus === "ready") {
+						readyCount += 1;
+					}
+				}
+			}
 			return {
 				groups,
 				items,
-				readyCount: items.filter((item) => item.pageStatus === "ready").length,
+				readyCount,
 			};
 		}),
 	);

@@ -134,12 +134,28 @@ export function serializeCatalogIndexQuery(
 	return result;
 }
 
+const entrySearchTextCache = new WeakMap<CatalogEntry, string>();
+
+function searchableEntryText(entry: CatalogEntry): string {
+	const cached = entrySearchTextCache.get(entry);
+	if (cached !== undefined) {
+		return cached;
+	}
+	const computed = normalizeCatalogSearchText(
+		[entry.name, entry.navName, entry.slug].filter(Boolean).join(" "),
+	);
+	entrySearchTextCache.set(entry, computed);
+	return computed;
+}
+
 export function filterCatalogIndexGroups(
 	groups: readonly CatalogIndexGroup[],
 	query: Partial<CatalogIndexQuery>,
 ): CatalogIndexGroup[] {
 	const normalized = normalizeCatalogIndexQuery(query);
-	const tokens = normalizeCatalogSearchText(normalized.q).split(" ").filter(Boolean);
+	const tokens = normalized.q
+		? normalizeCatalogSearchText(normalized.q).split(" ").filter(Boolean)
+		: [];
 
 	return groups.flatMap((group) => {
 		if (normalized.category !== "all" && group.id !== normalized.category) {
@@ -149,9 +165,10 @@ export function filterCatalogIndexGroups(
 			if (normalized.release !== "all" && item.releaseStatus !== normalized.release) {
 				return false;
 			}
-			const searchableText = normalizeCatalogSearchText(
-				[item.entry.name, item.entry.navName, item.entry.slug].filter(Boolean).join(" "),
-			);
+			if (tokens.length === 0) {
+				return true;
+			}
+			const searchableText = searchableEntryText(item.entry);
 			return tokens.every((token) => searchableText.includes(token));
 		});
 		return items.length > 0 ? [{ ...group, items }] : [];

@@ -47,14 +47,16 @@ describe("ui catalog", () => {
 		expect(banner).toBeVisible();
 		expect(within(banner).getByRole("heading", { name: "Component library" })).toBeInTheDocument();
 		const filtersToggle = within(banner).getByRole("button", { name: "Filters" });
-		expect(filtersToggle).toHaveAttribute("aria-expanded", "false");
-		expect(screen.queryByRole("searchbox", { name: "Search" })).not.toBeInTheDocument();
-		fireEvent.click(filtersToggle);
 		expect(filtersToggle).toHaveAttribute("aria-expanded", "true");
 		expect(document.querySelector('search[aria-label="Filter components"]')).toBeInTheDocument();
 		expect(screen.getByRole("searchbox", { name: "Search" })).toBeInTheDocument();
 		expect(document.getElementById("catalog-filters")).toHaveAttribute("data-basalt-surface");
 		expect(document.getElementById("catalog-filters")).toHaveClass("p-basalt-card");
+		fireEvent.click(filtersToggle);
+		expect(filtersToggle).toHaveAttribute("aria-expanded", "false");
+		expect(screen.queryByRole("searchbox", { name: "Search" })).not.toBeInTheDocument();
+		fireEvent.click(filtersToggle);
+		expect(filtersToggle).toHaveAttribute("aria-expanded", "true");
 
 		const tableSlugs = new Set(["table", "data-table", "table-pager"]);
 		for (const group of CATALOG_INDEX_GROUPS) {
@@ -65,6 +67,10 @@ describe("ui catalog", () => {
 			expect(section.querySelectorAll("[data-catalog-card]")).toHaveLength(remaining.length);
 		}
 		const tablesSection = screen.getByRole("region", { name: "Tables", hidden: true });
+		const blocksSection = screen.getByRole("region", { name: "Blocks", hidden: true });
+		expect(
+			blocksSection.compareDocumentPosition(tablesSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 		expect(tablesSection.querySelectorAll("[data-catalog-card]")).toHaveLength(3);
 		expect(
 			Array.from(tablesSection.querySelectorAll<HTMLElement>("[data-catalog-card]")).map(
@@ -118,6 +124,7 @@ describe("ui catalog", () => {
 
 	it("filters the catalog from URL-backed search and toggle controls", () => {
 		renderCatalog("/ui?q=input&release=catalog");
+		expect(screen.getByRole("button", { name: "Filters (2 active)" })).toBeInTheDocument();
 		const searchInput = screen.getByRole("searchbox", { name: "Search" });
 		expect(searchInput).toHaveValue("input");
 		expect(screen.getByRole("combobox", { name: "Category" })).toBeInTheDocument();
@@ -191,17 +198,20 @@ describe("ui catalog", () => {
 		);
 	});
 
-	it("renders one empty state and resets owned filters while preserving foreign values", () => {
+	it("renders Basalt Empty state and resets owned filters while preserving foreign values", () => {
 		renderCatalog("/ui?foreign=kept&q=does-not-exist&category=block");
 		const filters = within(document.getElementById("catalog-filters") as HTMLElement);
+		const emptyStatus = document.querySelector("[data-empty-status]") as HTMLElement;
 		expect(document.querySelector("[data-result-summary]")).toHaveTextContent("0 results");
-		expect(document.querySelector("[data-empty-status]")).toHaveAttribute("data-basalt-surface");
-		expect(document.querySelector("[data-empty-status]")).toHaveClass("p-basalt-card");
+		expect(emptyStatus).toHaveAttribute("data-basalt-surface");
+		expect(emptyStatus.querySelector('[data-slot="empty"]')).toBeInTheDocument();
 		expect(document.querySelectorAll("[data-catalog-card]")).toHaveLength(0);
 		expect(screen.queryByRole("region")).not.toBeInTheDocument();
 		expect(filters.getAllByRole("button", { name: "Reset filters" })).toHaveLength(1);
+		const emptyReset = within(emptyStatus).getByRole("button", { name: "Reset filters" });
+		expect(emptyReset).toBeInTheDocument();
 
-		fireEvent.click(filters.getByRole("button", { name: "Reset filters" }));
+		fireEvent.click(emptyReset);
 		expect(filters.getByRole("searchbox", { name: "Search" })).toHaveFocus();
 		expect(document.querySelector("[data-result-summary]")).toHaveTextContent("82 results");
 		expect(document.querySelectorAll("[data-catalog-card]")).toHaveLength(82);
@@ -210,6 +220,85 @@ describe("ui catalog", () => {
 			"data-router-location",
 			"/ui?foreign=kept",
 		);
+	});
+
+	it("keeps HomeGrid controls accessible, isolates HomeThemeToggle, and lazy-mounts below-fold cards", () => {
+		window.localStorage.removeItem("theme");
+		document.documentElement.dataset.mode = "host-sentinel";
+		renderCatalog("/ui");
+
+		const checkboxCard = document.querySelector('[data-catalog-card="checkbox"]') as HTMLElement;
+		expect(
+			within(checkboxCard).getByRole("checkbox", { name: "Share with care team" }),
+		).toBeInTheDocument();
+		expect(within(checkboxCard).queryByLabelText("Max bandwidth")).toBeNull();
+
+		const radioCard = document.querySelector('[data-catalog-card="radio"]') as HTMLElement;
+		expect(within(radioCard).getByRole("radio", { name: "Today" })).toBeInTheDocument();
+		expect(within(radioCard).getByRole("radio", { name: "This week" })).toBeInTheDocument();
+		expect(within(radioCard).queryByLabelText("Option 1")).toBeNull();
+
+		const inputCard = document.querySelector('[data-catalog-card="input"]') as HTMLElement;
+		expect(
+			within(inputCard).getByRole("textbox", { name: "Search health records" }),
+		).toBeInTheDocument();
+		expect(within(inputCard).getByRole("textbox", { name: "Appointment date" })).toHaveAttribute(
+			"aria-invalid",
+			"true",
+		);
+
+		const themeCard = document.querySelector('[data-catalog-card="theme-toggle"]') as HTMLElement;
+		fireEvent.click(within(themeCard).getByRole("button", { name: "Toggle theme" }));
+		expect(window.localStorage.getItem("theme")).toBeNull();
+		expect(document.documentElement.dataset.mode).toBe("host-sentinel");
+
+		cleanup();
+		const observed = new Map<Element, IntersectionObserverCallback>();
+		class MockIntersectionObserver {
+			private callback: IntersectionObserverCallback;
+			constructor(callback: IntersectionObserverCallback) {
+				this.callback = callback;
+			}
+			observe = (target: Element) => {
+				observed.set(target, this.callback);
+			};
+			unobserve = vi.fn();
+			disconnect = vi.fn();
+			takeRecords = () => [];
+			root = null;
+			rootMargin = "300px 0px";
+			thresholds = [0];
+		}
+		const originalIntersectionObserver = globalThis.IntersectionObserver;
+		Object.defineProperty(globalThis, "IntersectionObserver", {
+			configurable: true,
+			writable: true,
+			value: MockIntersectionObserver,
+		});
+		try {
+			renderCatalog("/ui");
+			const tableCard = document.querySelector('[data-catalog-card="table"]') as HTMLElement;
+			const tablePreview = tableCard.querySelector("[data-gallery-preview]") as HTMLElement;
+			expect(tablePreview.querySelector("[data-gallery-placeholder]")).toBeInTheDocument();
+			expect(within(tableCard).queryByRole("table")).toBeNull();
+
+			const callback = observed.get(tablePreview);
+			expect(callback).toBeDefined();
+			act(() => {
+				callback?.(
+					[{ isIntersecting: true, target: tablePreview } as unknown as IntersectionObserverEntry],
+					{} as IntersectionObserver,
+				);
+			});
+			expect(tablePreview.querySelector("[data-gallery-placeholder]")).toBeNull();
+			expect(within(tableCard).getByRole("table")).toBeInTheDocument();
+		} finally {
+			Object.defineProperty(globalThis, "IntersectionObserver", {
+				configurable: true,
+				writable: true,
+				value: originalIntersectionObserver,
+			});
+		}
 	});
 
 	it("marks unknown slugs as missing", () => {

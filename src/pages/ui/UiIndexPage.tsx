@@ -1,4 +1,5 @@
 import { Button } from "@nocoo/basalt/components/button";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { InputGroup } from "@nocoo/basalt/components/input-group";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { SegmentControl } from "@nocoo/basalt/components/segment-control";
@@ -10,7 +11,7 @@ import {
 	SelectValue,
 } from "@nocoo/basalt/components/select";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { ShowcasePage } from "@/components/ShowcasePage";
 import { CATALOG_CATEGORIES } from "./catalog-categories";
@@ -45,12 +46,21 @@ export default function UiIndexPage() {
 	const index = readCatalogIndex();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const searchInputRef = useRef<HTMLInputElement>(null);
-	const query = parseCatalogIndexQuery(searchParams);
+	const query = useMemo(() => parseCatalogIndexQuery(searchParams), [searchParams]);
 	const [searchValue, setSearchValue] = useState(query.q);
-	const [filtersOpen, setFiltersOpen] = useState(() => !queryIsDefault(query));
-	const canonicalSearchParams = serializeCatalogIndexQuery(query, searchParams);
-	const groups = filterCatalogIndexGroups(index.groups, query);
-	const resultCount = groups.reduce((count, group) => count + group.items.length, 0);
+	const [filtersOpen, setFiltersOpen] = useState(true);
+	const canonicalSearchParams = useMemo(
+		() => serializeCatalogIndexQuery(query, searchParams),
+		[query, searchParams],
+	);
+	const groups = useMemo(
+		() => filterCatalogIndexGroups(index.groups, query),
+		[index.groups, query],
+	);
+	const resultCount = useMemo(
+		() => groups.reduce((count, group) => count + group.items.length, 0),
+		[groups],
+	);
 	const hasFilters = !queryIsDefault(query);
 	const filterCount = activeFilterCount(query);
 
@@ -87,19 +97,23 @@ export default function UiIndexPage() {
 				<Button
 					variant={filtersOpen ? "secondary" : "outline"}
 					size="sm"
-					icon={<SlidersHorizontal />}
+					icon={<SlidersHorizontal aria-hidden="true" />}
 					aria-expanded={filtersOpen}
 					aria-controls="catalog-filters"
 					onClick={() => setFiltersOpen((open) => !open)}
 				>
 					Filters
 					{filterCount > 0 ? (
-						<span
-							aria-hidden="true"
-							className="flex h-4 min-w-4 items-center justify-center rounded-basalt-full bg-basalt-primary px-basalt-space-sm text-basalt-sm leading-basalt-tight text-basalt-primary-foreground"
-						>
-							{filterCount}
-						</span>
+						<>
+							{" "}
+							<span
+								aria-hidden="true"
+								className="flex h-4 min-w-4 items-center justify-center rounded-basalt-full bg-basalt-primary px-basalt-space-sm text-basalt-sm leading-basalt-tight tabular-nums text-basalt-primary-foreground"
+							>
+								{filterCount}
+							</span>
+							<span className="sr-only">({filterCount} active)</span>
+						</>
 					) : null}
 				</Button>
 			}
@@ -193,14 +207,19 @@ export default function UiIndexPage() {
 			{resultCount > 0 ? (
 				<HomeGrid groups={groups} />
 			) : (
-				<LayerCard
-					padding="md"
-					className="text-center text-basalt-base text-basalt-muted-foreground"
-					data-empty-status
-				>
-					<p className="text-basalt-base font-medium text-basalt-foreground">
-						No matching catalog items
-					</p>
+				<LayerCard padding="none" data-empty-status>
+					<Empty
+						icon={<Search aria-hidden="true" />}
+						title="No matching catalog items"
+						description="Try a different keyword or clear the active category and release filters."
+						action={
+							hasFilters ? (
+								<Button variant="outline" size="sm" onClick={resetFilters}>
+									Reset filters
+								</Button>
+							) : null
+						}
+					/>
 				</LayerCard>
 			)}
 		</ShowcasePage>

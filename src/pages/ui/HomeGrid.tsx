@@ -26,6 +26,7 @@ import {
 	SidebarSearch,
 	SidebarToggle,
 } from "@nocoo/basalt/components/sidebar";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { Spinner } from "@nocoo/basalt/components/spinner";
 import { Switch } from "@nocoo/basalt/components/switch";
 import { Text } from "@nocoo/basalt/components/text";
@@ -41,7 +42,7 @@ import {
 import { LinkProvider } from "@nocoo/basalt/providers/link";
 import { ThemeProvider } from "@nocoo/basalt/providers/theme";
 import { ArrowUp, ChevronRight, CircleCheck, Home, Plus, Search, Users } from "lucide-react";
-import { type ComponentType, useState } from "react";
+import { type ComponentType, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import { catalogNavName } from "./catalog";
@@ -51,10 +52,10 @@ import type { CatalogIndexGroup, CatalogIndexItem } from "./catalog-index";
 function HomeButton() {
 	return (
 		<div className="grid gap-basalt-layout">
-			<Button variant="outline" icon={<Plus />}>
+			<Button variant="outline" icon={<Plus aria-hidden="true" />}>
 				Add health record
 			</Button>
-			<Button icon={<Plus />}>Add health record</Button>
+			<Button icon={<Plus aria-hidden="true" />}>Add health record</Button>
 			<Button variant="outline" loading>
 				Add health record
 			</Button>
@@ -65,8 +66,13 @@ function HomeButton() {
 function HomeInput() {
 	return (
 		<div className="grid w-[12.5rem] gap-basalt-layout">
-			<Input placeholder="Search health records" />
-			<Input defaultValue="Invalid date" className="border-basalt-danger-solid" />
+			<Input aria-label="Search health records" placeholder="Search health records" />
+			<Input
+				aria-label="Appointment date"
+				aria-invalid="true"
+				defaultValue="Invalid date"
+				className="border-basalt-danger"
+			/>
 		</div>
 	);
 }
@@ -83,7 +89,7 @@ function HomeTooltip() {
 				<Tooltip>
 					<TooltipTrigger asChild>
 						<Button size="icon" variant="outline" aria-label="Add">
-							<Plus />
+							<Plus aria-hidden="true" />
 						</Button>
 					</TooltipTrigger>
 					<TooltipContent>Add</TooltipContent>
@@ -91,7 +97,7 @@ function HomeTooltip() {
 				<Tooltip>
 					<TooltipTrigger asChild>
 						<Button size="icon" variant="outline" aria-label="Search">
-							<Search />
+							<Search aria-hidden="true" />
 						</Button>
 					</TooltipTrigger>
 					<TooltipContent>Search</TooltipContent>
@@ -102,15 +108,12 @@ function HomeTooltip() {
 }
 
 function HomeCheckbox() {
+	const id = useId();
 	const [checked, setChecked] = useState(true);
 	return (
 		<div className="flex items-center gap-basalt-space-lg text-basalt-base">
-			<Checkbox
-				checked={checked}
-				onCheckedChange={(value) => setChecked(value === true)}
-				aria-label="Max bandwidth"
-			/>
-			<span>Share with care team</span>
+			<Checkbox id={id} checked={checked} onCheckedChange={(value) => setChecked(value === true)} />
+			<Label htmlFor={id}>Share with care team</Label>
 		</div>
 	);
 }
@@ -155,7 +158,7 @@ function HomeInputGroup() {
 			<InputGroup.Input defaultValue="atlas-care" aria-label="Care portal" />
 			<InputGroup.Suffix>.basalt.dev</InputGroup.Suffix>
 			<InputGroup.Addon align="end">
-				<CircleCheck className="text-basalt-success" />
+				<CircleCheck className="text-basalt-success" aria-hidden="true" />
 			</InputGroup.Addon>
 		</InputGroup>
 	);
@@ -182,19 +185,18 @@ function HomeLabel() {
 }
 
 function HomeRadio() {
+	const baseId = useId();
+	const todayId = `${baseId}-today`;
+	const weekId = `${baseId}-week`;
 	return (
-		<RadioGroup
-			defaultValue="option1"
-			className="grid gap-basalt-layout"
-			aria-label="Select option"
-		>
+		<RadioGroup defaultValue="today" className="grid gap-basalt-layout" aria-label="Timeframe">
 			<div className="flex items-center gap-basalt-space-lg text-basalt-base">
-				<Radio value="option1" aria-label="Option 1" />
-				<span>Today</span>
+				<Radio id={todayId} value="today" />
+				<Label htmlFor={todayId}>Today</Label>
 			</div>
 			<div className="flex items-center gap-basalt-space-lg text-basalt-base">
-				<Radio value="option2" aria-label="Option 2" />
-				<span>This week</span>
+				<Radio id={weekId} value="week" />
+				<Label htmlFor={weekId}>This week</Label>
 			</div>
 		</RadioGroup>
 	);
@@ -321,7 +323,7 @@ function HomeLoader() {
 
 function HomeThemeToggle() {
 	return (
-		<ThemeProvider>
+		<ThemeProvider persist={false} applyToDocument={false}>
 			<ThemeToggle aria-label="Toggle theme" />
 		</ThemeProvider>
 	);
@@ -472,16 +474,45 @@ function gallerySpan(slug: string): GallerySpan {
 	return "compact";
 }
 
+const EAGER_PREVIEW_COUNT = 8;
+
 interface CatalogCardProps {
 	item: CatalogIndexItem;
 	className: string;
+	eager: boolean;
 }
 
-function CatalogCard({ item, className }: CatalogCardProps) {
+function CatalogCard({ item, className, eager }: CatalogCardProps) {
 	const Demo = itemDemo(item);
 	const title = catalogNavName(item.entry);
 	const span = gallerySpan(item.entry.slug);
 	const stretch = STRETCH_PREVIEW_SLUGS.has(item.entry.slug);
+	const supportsObserver =
+		typeof window !== "undefined" && typeof IntersectionObserver !== "undefined";
+	const [mounted, setMounted] = useState(eager || !supportsObserver);
+	const previewRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (mounted || !supportsObserver) {
+			return;
+		}
+		const node = previewRef.current;
+		if (!node) {
+			return;
+		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					setMounted(true);
+					observer.disconnect();
+				}
+			},
+			{ rootMargin: "300px 0px" },
+		);
+		observer.observe(node);
+		return () => observer.disconnect();
+	}, [mounted, supportsObserver]);
+
 	const titleClass =
 		"basalt-focus min-w-0 max-w-full text-basalt-base font-medium text-basalt-foreground [overflow-wrap:anywhere] underline-offset-4 hover:underline";
 	return (
@@ -495,13 +526,27 @@ function CatalogCard({ item, className }: CatalogCardProps) {
 					<span className="text-basalt-base font-medium text-basalt-muted-foreground">{title}</span>
 				)}
 				<div
+					ref={previewRef}
 					data-gallery-preview=""
+					style={{ contentVisibility: "auto", containIntrinsicSize: "auto 9rem" }}
 					className={cn(
 						"flex min-h-36 min-w-0 max-w-full flex-1 items-center justify-start overflow-x-auto p-basalt-space-lg [&>*]:min-w-0 [&>*]:max-w-full sm:justify-center-safe",
 						stretch && "[&>*]:w-full",
 					)}
 				>
-					{Demo ? <Demo /> : null}
+					{Demo ? (
+						mounted ? (
+							<Demo />
+						) : (
+							<div
+								data-gallery-placeholder=""
+								aria-hidden="true"
+								className="flex min-h-24 w-full items-center justify-center"
+							>
+								<Skeleton className="h-20 w-full max-w-xs" />
+							</div>
+						)
+					) : null}
 				</div>
 			</div>
 		</li>
@@ -537,38 +582,9 @@ export interface HomeGridProps {
 
 export function HomeGrid({ groups }: HomeGridProps) {
 	const { tables, componentGroups } = partitionTableCards(groups);
+	let renderedIndex = 0;
 	return (
 		<div className="space-y-basalt-layout-lg">
-			{tables.length > 0 ? (
-				<section className="min-w-0 max-w-full" aria-label="Tables">
-					<LayerCard padding="none">
-						<LayerCard.Header divided className="flex-wrap items-center">
-							<div className="flex min-w-0 flex-wrap items-center gap-basalt-space-lg">
-								<h2>Tables</h2>
-								<Badge
-									variant="outline"
-									className="font-normal tabular-nums text-basalt-muted-foreground"
-								>
-									{tables.length} items
-								</Badge>
-							</div>
-						</LayerCard.Header>
-						<ul className="-mb-px -mr-px grid min-w-0 grid-cols-1 @[44rem]/island:grid-cols-2">
-							{tables.map((item) => (
-								<CatalogCard
-									key={item.entry.slug}
-									item={item}
-									className={
-										FULL_GALLERY_SLUGS.has(item.entry.slug)
-											? WIDE_TABLE_CARD_CLASS
-											: TABLE_CARD_CLASS
-									}
-								/>
-							))}
-						</ul>
-					</LayerCard>
-				</section>
-			) : null}
 			{componentGroups.map((group) => (
 				<section key={group.id} className="min-w-0 max-w-full" aria-label={group.label}>
 					<LayerCard padding="none">
@@ -592,17 +608,57 @@ export function HomeGrid({ groups }: HomeGridProps) {
 							</Link>
 						</LayerCard.Header>
 						<ul className="-mb-px -mr-px grid min-w-0 grid-cols-1 @[44rem]/island:grid-cols-2 @[60rem]/island:grid-cols-6 @[84rem]/island:grid-cols-4">
-							{group.items.map((item) => (
-								<CatalogCard
-									key={item.entry.slug}
-									item={item}
-									className={GROUP_CARD_CLASSES[gallerySpan(item.entry.slug)]}
-								/>
-							))}
+							{group.items.map((item) => {
+								const eager = renderedIndex < EAGER_PREVIEW_COUNT;
+								renderedIndex += 1;
+								return (
+									<CatalogCard
+										key={item.entry.slug}
+										item={item}
+										eager={eager}
+										className={GROUP_CARD_CLASSES[gallerySpan(item.entry.slug)]}
+									/>
+								);
+							})}
 						</ul>
 					</LayerCard>
 				</section>
 			))}
+			{tables.length > 0 ? (
+				<section className="min-w-0 max-w-full" aria-label="Tables">
+					<LayerCard padding="none">
+						<LayerCard.Header divided className="flex-wrap items-center">
+							<div className="flex min-w-0 flex-wrap items-center gap-basalt-space-lg">
+								<h2>Tables</h2>
+								<Badge
+									variant="outline"
+									className="font-normal tabular-nums text-basalt-muted-foreground"
+								>
+									{tables.length} items
+								</Badge>
+							</div>
+						</LayerCard.Header>
+						<ul className="-mb-px -mr-px grid min-w-0 grid-cols-1 @[44rem]/island:grid-cols-2">
+							{tables.map((item) => {
+								const eager = renderedIndex < EAGER_PREVIEW_COUNT;
+								renderedIndex += 1;
+								return (
+									<CatalogCard
+										key={item.entry.slug}
+										item={item}
+										eager={eager}
+										className={
+											FULL_GALLERY_SLUGS.has(item.entry.slug)
+												? WIDE_TABLE_CARD_CLASS
+												: TABLE_CARD_CLASS
+										}
+									/>
+								);
+							})}
+						</ul>
+					</LayerCard>
+				</section>
+			) : null}
 		</div>
 	);
 }
