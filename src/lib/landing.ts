@@ -92,8 +92,7 @@ export const LANDING_TEMPLATES = [
 		category: "Workspace",
 		description: "A collaborative agent session with a trace, composer, and file inspector.",
 		href: "/templates/agent-workspace",
-		// Uses dashboard preview until Wave C captures agent-workspace-dark responsive variants.
-		image: "dashboard",
+		image: "agent-workspace",
 	},
 ] as const;
 

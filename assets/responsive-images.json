@@ -1,6 +1,6 @@
 {
 	"generator": "scripts/generate-responsive-images.py",
-	"pillow": "13.0.0",
+	"pillow": "11.3.0",
 	"files": [
 		{
 			"path": "public/landing/dashboard-dark-640.webp",
@@ -8,8 +8,8 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 640,
 			"height": 400,
-			"bytes": 16234,
-			"sha256": "8179a39f9869985ce78944c411a7e1399a64ca42838861aa57140a70038484bd"
+			"bytes": 17084,
+			"sha256": "39f48cc4aef0f79ff9a244f9e59b40355e396466c4f631277d884627c12ea689"
 		},
 		{
 			"path": "public/landing/dashboard-dark-960.webp",
@@ -17,8 +17,17 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 960,
 			"height": 600,
-			"bytes": 29474,
-			"sha256": "71d8b633e76aee2c451a749b1a4e8bc6267acd9eaf82137a57a79d360c1efd96"
+			"bytes": 30526,
+			"sha256": "eeeee0557438907cfc8f7a50b2a73b9ba3d8af7e0fce2e1433b0f073b0e15ea4"
+		},
+		{
+			"path": "public/landing/dashboard-dark-1200.webp",
+			"role": "template preview",
+			"source": "public/landing/dashboard-dark.webp",
+			"width": 1200,
+			"height": 750,
+			"bytes": 42294,
+			"sha256": "f76fc53cd91c9b3a36e790c5af90daa83b321ecf7a408b1d329efaaf7118286c"
 		},
 		{
 			"path": "public/landing/dashboard-dark-1600.webp",
@@ -26,8 +35,8 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 1600,
 			"height": 1000,
-			"bytes": 58658,
-			"sha256": "99231f138d3ebdbdcf34467c2f27f818e8fbcad380943c248ac66ea3e2c0477d"
+			"bytes": 61266,
+			"sha256": "7fb841db0865d36e5031544d6ecb1371fe1a99165c2328cf4047e510622f978f"
 		},
 		{
 			"path": "public/landing/dashboard-dark-640.avif",
@@ -35,8 +44,8 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 640,
 			"height": 400,
-			"bytes": 13069,
-			"sha256": "bd49dea8b5d96c73ed31474bac73a0c7e0f68aed724d556a240843c912286029"
+			"bytes": 11838,
+			"sha256": "92bce25975eaf6fde33281298d34f8a268efd0b9298ace57a789a72214c01746"
 		},
 		{
 			"path": "public/landing/dashboard-dark-960.avif",
@@ -44,8 +53,8 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 960,
 			"height": 600,
-			"bytes": 23404,
-			"sha256": "8d77d948ceb97f785b3cca214266000bcec40aa2bf3d817461f0359c5a02e1f0"
+			"bytes": 23382,
+			"sha256": "861e6bd9b43f672d5f054456059108ffe87f6a4c05ed0b9a6a683ba5c2fc90fb"
 		},
 		{
 			"path": "public/landing/dashboard-dark-1200.avif",
@@ -53,8 +62,8 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 1200,
 			"height": 750,
-			"bytes": 32120,
-			"sha256": "842a38d35e7901e9929c1c97316661ef4ccd490bb2ffc00d5337285129ee39cf"
+			"bytes": 32972,
+			"sha256": "302d220ac75c60dfa2c6e51a78f60c60c029c789dca7969e1f310d3c81af3eb3"
 		},
 		{
 			"path": "public/landing/dashboard-dark-1600.avif",
@@ -62,8 +71,8 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 1600,
 			"height": 1000,
-			"bytes": 45952,
-			"sha256": "69a63d9ce9b9810e2aadf042aa0fac817cf6b55d24cbbe326565ffccf5e0bc75"
+			"bytes": 47166,
+			"sha256": "6e7b70aecd623b8d93f1e2f5ddcf7b7e705d977facaa38f206335ebe65d49004"
 		},
 		{
 			"path": "public/landing/dashboard-dark.avif",
@@ -71,8 +80,8 @@
 			"source": "public/landing/dashboard-dark.webp",
 			"width": 3200,
 			"height": 2000,
-			"bytes": 90863,
-			"sha256": "8fc9308aa49ce7e292afa6a9b527a07ad0fcfd36bcd7ac48940cbd22c48c48d6"
+			"bytes": 96973,
+			"sha256": "64ef336dc4504513a357d8df97f08e347b5989790e854d4229fd13465a9b0271"
 		},
 		{
 			"path": "public/landing/banking-dark-640.webp",
@@ -80,8 +89,8 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 640,
 			"height": 400,
-			"bytes": 15494,
-			"sha256": "c14b487866cc4740ab9348d6ff9692becb8522c28229e724e0d4e07a7857e0f0"
+			"bytes": 15296,
+			"sha256": "ef06624a32b0ac509e018f98ec87927880b47a78469b01385fea2ea923da5845"
 		},
 		{
 			"path": "public/landing/banking-dark-960.webp",
@@ -89,8 +98,17 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 960,
 			"height": 600,
-			"bytes": 27730,
-			"sha256": "e87aaa6dbe4f7e4e4169df8659f5f452567cc72ac69b03f5a0ef9a421175f2d8"
+			"bytes": 28518,
+			"sha256": "ac069244b5d073a111a9e5daf043c07d89d92e1f8e511bc4a4caa26457518c9d"
+		},
+		{
+			"path": "public/landing/banking-dark-1200.webp",
+			"role": "template preview",
+			"source": "public/landing/banking-dark.webp",
+			"width": 1200,
+			"height": 750,
+			"bytes": 39282,
+			"sha256": "88c963f785636f141d7dd7a190a31e40138c9decbf350baf0ad3a45d27d352eb"
 		},
 		{
 			"path": "public/landing/banking-dark-1600.webp",
@@ -98,8 +116,8 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 1600,
 			"height": 1000,
-			"bytes": 56040,
-			"sha256": "99d4e2a33d2dc341fef987a5a8d24b892bfda49ad02ba82d32eda6c462afb212"
+			"bytes": 57796,
+			"sha256": "770e39d2ee3ddcca0c77bea91c117db81e44c473f40ffbaf79169a7b8e6c9e5b"
 		},
 		{
 			"path": "public/landing/banking-dark-640.avif",
@@ -107,8 +125,8 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 640,
 			"height": 400,
-			"bytes": 12510,
-			"sha256": "73a600cbd65727eb94b58b2b83ab80824759698e1b1b40c73551e9865fc513ce"
+			"bytes": 11493,
+			"sha256": "07270c2878aa5480d4f2a52b24e362dd6a17f46b96f8eb6f8a23521e6e5598d9"
 		},
 		{
 			"path": "public/landing/banking-dark-960.avif",
@@ -116,8 +134,8 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 960,
 			"height": 600,
-			"bytes": 22142,
-			"sha256": "c857fe7eb061df1d97e4317af5bcc4d49b4f5ec7520b310a08fca1b9a9cbb414"
+			"bytes": 21725,
+			"sha256": "8c411354454185aa891c2e16eff183bae1cb44fe52a8bc9d71527b4345145e43"
 		},
 		{
 			"path": "public/landing/banking-dark-1200.avif",
@@ -125,8 +143,8 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 1200,
 			"height": 750,
-			"bytes": 30552,
-			"sha256": "0eac7933a61466e7a76ff453273f5c053236cf5a366d1152d27e7d9cd6e8ff3a"
+			"bytes": 30399,
+			"sha256": "d4d47d69497ac934843cc91064108ed62b344bfac96c7b36e5f33f7649ef3bc0"
 		},
 		{
 			"path": "public/landing/banking-dark-1600.avif",
@@ -134,8 +152,8 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 1600,
 			"height": 1000,
-			"bytes": 43782,
-			"sha256": "6a5c8dc6f570e9f36c813813344800365bb95bef4ea9b89711ae6aee7ddfde9a"
+			"bytes": 43687,
+			"sha256": "bd613d625198de4018fcf2d493ee74bda918688c0c9cc4ad0fea45f2bde975cc"
 		},
 		{
 			"path": "public/landing/banking-dark.avif",
@@ -143,8 +161,8 @@
 			"source": "public/landing/banking-dark.webp",
 			"width": 3200,
 			"height": 2000,
-			"bytes": 86184,
-			"sha256": "9c0e55b3678f6e3e26cae7861e68732cddadcfafd91d9be78251ca930ac1e0e0"
+			"bytes": 75640,
+			"sha256": "c66ffd53d14219c327844ded23a8bbbaef71f39b4712509ab6715aefcc6a8f19"
 		},
 		{
 			"path": "public/landing/network-dark-640.webp",
@@ -152,8 +170,8 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 640,
 			"height": 400,
-			"bytes": 15210,
-			"sha256": "e12b8c0fd5ff810aea74d8464e7e805b30b72e1d85c1e8a06a4d7f4fff1eceb5"
+			"bytes": 14956,
+			"sha256": "9c171f67b4f2aa0c5a22ae224a67a72625450cdbb0a12c72971d2e85fc6f8e70"
 		},
 		{
 			"path": "public/landing/network-dark-960.webp",
@@ -161,8 +179,17 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 960,
 			"height": 600,
-			"bytes": 26934,
-			"sha256": "e80a8b4953236e1afd20e6ee03e9b6513885e75e27f7b707c1907eb236de4dba"
+			"bytes": 27584,
+			"sha256": "2c88d0a580251a169b0079dbd0128275434f2520a1c252dd2875107f71197dc5"
+		},
+		{
+			"path": "public/landing/network-dark-1200.webp",
+			"role": "template preview",
+			"source": "public/landing/network-dark.webp",
+			"width": 1200,
+			"height": 750,
+			"bytes": 38048,
+			"sha256": "83c824d54ea7354889946fa4168795766033e15759a77150d54f379191524a16"
 		},
 		{
 			"path": "public/landing/network-dark-1600.webp",
@@ -170,8 +197,8 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 1600,
 			"height": 1000,
-			"bytes": 55882,
-			"sha256": "77dc7c3a62aba2b6b24f00f3e5a0a7bb2e9c1fae61b04844034c02a24c5d678e"
+			"bytes": 57112,
+			"sha256": "47469b50060ea559f2e29280b60a2d741604c6ba6c965f57498690fbc903a45b"
 		},
 		{
 			"path": "public/landing/network-dark-640.avif",
@@ -179,8 +206,8 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 640,
 			"height": 400,
-			"bytes": 11952,
-			"sha256": "beeef557a0ba7b8eed0b4c7b6b6ebb44ecf2c09b996003111895e6b0dee98a10"
+			"bytes": 11178,
+			"sha256": "338239e8c626b65f3ea87ea2f6d4be85e2a840ac87fa93b9c7b1efadf62607db"
 		},
 		{
 			"path": "public/landing/network-dark-960.avif",
@@ -188,8 +215,8 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 960,
 			"height": 600,
-			"bytes": 22096,
-			"sha256": "d70128298ece6513850ac7a150983d52c9a7d09ec9646907e2a7c10f3dbd3b2e"
+			"bytes": 21047,
+			"sha256": "31844a041718ddf3fd8e606a5aabcb76b0b870d2fb47f31fe5b4a4805c62e7a7"
 		},
 		{
 			"path": "public/landing/network-dark-1200.avif",
@@ -197,8 +224,8 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 1200,
 			"height": 750,
-			"bytes": 30345,
-			"sha256": "dbd85d547748faafff59fe6887c02c5ac733f89c7afee78aa31a4769ed64977c"
+			"bytes": 29350,
+			"sha256": "8adb23b67aeaf09349b0846652112a8adedd0a672c872e1c85c24c0adf74849b"
 		},
 		{
 			"path": "public/landing/network-dark-1600.avif",
@@ -206,8 +233,8 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 1600,
 			"height": 1000,
-			"bytes": 43599,
-			"sha256": "25921532e88f2a5839516c1292e795f0def7986856062645a31a8ed80a7468a8"
+			"bytes": 42408,
+			"sha256": "a8d47349a3868b2d99b79567c3196c8c9882e5f357b1babbbb6e2bd3c548a49f"
 		},
 		{
 			"path": "public/landing/network-dark.avif",
@@ -215,8 +242,89 @@
 			"source": "public/landing/network-dark.webp",
 			"width": 3200,
 			"height": 2000,
-			"bytes": 88106,
-			"sha256": "92f00b37b2ff59cc3909249989a2dafe79ecd19f3380edb39b4b062287249bcc"
+			"bytes": 89634,
+			"sha256": "19294c777d9e24eed9eb49242d4d4f891d17084c67e01ce8c70a6b5e5e4f119f"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-640.webp",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 640,
+			"height": 400,
+			"bytes": 11244,
+			"sha256": "93585bd5c8ec0924540b62118ceb6acce746956ebfb9401b70a2c3d4040e543a"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-960.webp",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 960,
+			"height": 600,
+			"bytes": 21252,
+			"sha256": "cae1fabedf9fd94245f8eafecfde7efd22eeaf138fb6c4eb090f79ef53013c73"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-1200.webp",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 1200,
+			"height": 750,
+			"bytes": 30620,
+			"sha256": "079b58d278be4fb535a23ee20bd7d6f87bcea7b499deaf66c40173c4c71ab7ca"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-1600.webp",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 1600,
+			"height": 1000,
+			"bytes": 44126,
+			"sha256": "8111da72bf9dfddfe0883297659daa609593882d7f9e02e6d54c29c8d7af7a49"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-640.avif",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 640,
+			"height": 400,
+			"bytes": 8654,
+			"sha256": "3c06e5392338e85685580d703d7baf40db1345a4849a3204173a149cd359a336"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-960.avif",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 960,
+			"height": 600,
+			"bytes": 17691,
+			"sha256": "5600fb6716fe23125f339f4614ff2c3a5f04dd62c02d5f7bdebc3a759147c522"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-1200.avif",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 1200,
+			"height": 750,
+			"bytes": 25450,
+			"sha256": "0e58b6cd6eed04ec3eab38b146ed842ce55501a5a764583f9b1bdf555fe09890"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark-1600.avif",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 1600,
+			"height": 1000,
+			"bytes": 33369,
+			"sha256": "bc4461c4531679e499af10f3f9ae6cba747bfb55b0fa4c0ed4d66172730f55e2"
+		},
+		{
+			"path": "public/landing/agent-workspace-dark.avif",
+			"role": "template preview",
+			"source": "public/landing/agent-workspace-dark.webp",
+			"width": 3200,
+			"height": 2000,
+			"bytes": 75170,
+			"sha256": "c1634f8f94c84b0c0dead2e33e72ba8508a41218f8c68e4c8a9a1f52eeb815bb"
 		},
 		{
 			"path": "public/landing/tower-480.webp",
@@ -260,8 +368,8 @@
 			"source": "public/landing/tower.webp",
 			"width": 480,
 			"height": 480,
-			"bytes": 51109,
-			"sha256": "0aec7acc613f500e701092bfa6528ca4b3ed96d2f4327830b1e4df0219ad5f51"
+			"bytes": 55156,
+			"sha256": "962e297efdce51467b67da23b0d96c06e836ca91589b585a037a50de4dd05c0a"
 		},
 		{
 			"path": "public/landing/tower-600.avif",
@@ -269,8 +377,8 @@
 			"source": "public/landing/tower.webp",
 			"width": 600,
 			"height": 600,
-			"bytes": 70773,
-			"sha256": "25d62071febbb9b4c0b9a2e2b63007510ceb865fd684d214dca19a3b5ff484a4"
+			"bytes": 76394,
+			"sha256": "3ecb0712daf5c06272e0c451734a5e1e759618b338af5ee504a2db14fb972c2d"
 		},
 		{
 			"path": "public/landing/tower-720.avif",
@@ -278,8 +386,8 @@
 			"source": "public/landing/tower.webp",
 			"width": 720,
 			"height": 720,
-			"bytes": 92626,
-			"sha256": "77a7966695ec74a9ac2b57d3c0dc095bd9dbc752e24d89984df294f85ebc7b65"
+			"bytes": 99614,
+			"sha256": "20d5ea033e5cb9851f31dfb614952304085a149cbc686a9f38432fdde1bd8f77"
 		},
 		{
 			"path": "public/landing/tower-960.avif",
@@ -287,8 +395,8 @@
 			"source": "public/landing/tower.webp",
 			"width": 960,
 			"height": 960,
-			"bytes": 141328,
-			"sha256": "e077858b7b24a5620288bb219be6a66c319e8f586ffd5005c351ca8ad2d3f67c"
+			"bytes": 149907,
+			"sha256": "dea133d12d3273181143010dfd822224c285a6b571070622e6978120869c5900"
 		},
 		{
 			"path": "public/landing/tower.avif",
@@ -296,8 +404,8 @@
 			"source": "public/landing/tower.webp",
 			"width": 1280,
 			"height": 1280,
-			"bytes": 211658,
-			"sha256": "1db838233cc8e76f7c5717c9541e5787bab0d2a7c181933915b473d4579e4878"
+			"bytes": 217820,
+			"sha256": "ce31ec79e4d4013bd758f83dfad474c1cea469f598bdda10dadb838b85b3ae43"
 		},
 		{
 			"path": "public/landing/scene-hero-960.avif",
@@ -305,8 +413,8 @@
 			"source": "assets/landing/generated/2026-11-15/hero/raw/generated.png",
 			"width": 960,
 			"height": 533,
-			"bytes": 10424,
-			"sha256": "071b1eb5cd6ff254153163662580f0fc6ca2903295521778a1aa48349b14d34f"
+			"bytes": 7763,
+			"sha256": "6bb6247605655368b2014ae1de7da990171cabb9daa8c0e8a95ccfcdd0a531d5"
 		},
 		{
 			"path": "public/landing/scene-hero-960.webp",
@@ -323,8 +431,8 @@
 			"source": "assets/landing/generated/2026-11-15/hero/raw/generated.png",
 			"width": 1600,
 			"height": 889,
-			"bytes": 21970,
-			"sha256": "351e99410376a1a5f689f5d94422f46579b9c8daadefc45cc57f497bd6a2e854"
+			"bytes": 14778,
+			"sha256": "9459b737627a9c28ff08f5a9bd6cd01fbd2ea72f4a08e6b328ebc3140af72e2a"
 		},
 		{
 			"path": "public/landing/scene-hero-1600.webp",
@@ -341,8 +449,8 @@
 			"source": "assets/landing/generated/2026-11-15/hero/raw/generated.png",
 			"width": 2400,
 			"height": 1333,
-			"bytes": 39510,
-			"sha256": "9b7fb29541d7213bd80864fe87e8ffdf9ba7000f1a79bdc6f9ccfb0b07408536"
+			"bytes": 24898,
+			"sha256": "7aae2717aaf438ab98849c90c1195e0c7e256d10ce43ea9cde1dfe103eaba5ca"
 		},
 		{
 			"path": "public/landing/scene-hero-2400.webp",
@@ -359,8 +467,8 @@
 			"source": "assets/landing/generated/2026-11-15/hero/raw/generated.png",
 			"width": 2880,
 			"height": 1600,
-			"bytes": 50167,
-			"sha256": "9ff528442a5a987bf691598ca0add75ef65eed7efa5132ad3f621fbe9ddec32d"
+			"bytes": 30949,
+			"sha256": "186bdd157735db0eed2b999aec5ecf6b6b023b8836dc9c5e772bb43929bc8230"
 		},
 		{
 			"path": "public/landing/scene-hero-2880.webp",
@@ -377,8 +485,8 @@
 			"source": "assets/landing/generated/2026-11-15/dusk/raw/generated.png",
 			"width": 800,
 			"height": 600,
-			"bytes": 15968,
-			"sha256": "2336c5753e24de2920feca2db809e0d58a8d901f32769590e2a5d6e1ace28225"
+			"bytes": 10608,
+			"sha256": "b6877d0251eb0766b3664c36554942ef46e9c021b27ec9f339e60f623c4cb011"
 		},
 		{
 			"path": "public/landing/scene-dusk-800.webp",
@@ -395,8 +503,8 @@
 			"source": "assets/landing/generated/2026-11-15/dusk/raw/generated.png",
 			"width": 1200,
 			"height": 900,
-			"bytes": 30629,
-			"sha256": "3777e588ca0bfe3743ac52c9ea52dd9001f853851ccb8d45602042d58c8d935b"
+			"bytes": 20121,
+			"sha256": "b1c70ec83b9e7692acb6e8794274bb8b92ed27cf7e4780e5dd38fe2c2c765ca7"
 		},
 		{
 			"path": "public/landing/scene-dusk-1200.webp",
@@ -413,8 +521,8 @@
 			"source": "assets/landing/generated/2026-11-15/dusk/raw/generated.png",
 			"width": 1600,
 			"height": 1200,
-			"bytes": 48367,
-			"sha256": "f17b65f5e4b61eb842442cd512a0f21c8f07df9936dfd5a769a00c3651a7fb4b"
+			"bytes": 30823,
+			"sha256": "102e64865fbc311c3d194fcb38609fd6270953f754571ef75c760414e0c0c43b"
 		},
 		{
 			"path": "public/landing/scene-dusk-1600.webp",
@@ -431,8 +539,8 @@
 			"source": "assets/landing/generated/2026-11-15/dusk/raw/generated.png",
 			"width": 2048,
 			"height": 1536,
-			"bytes": 68941,
-			"sha256": "bdfea982a892bf80918644e7a5541de344ccc7b15621911147debc1077511c91"
+			"bytes": 43497,
+			"sha256": "342238c51742fc2c7912375b5a4ddb7cf78b2d60f5cc003978793caf4997e7e3"
 		},
 		{
 			"path": "public/landing/scene-dusk-2048.webp",
@@ -449,8 +557,8 @@
 			"source": "assets/landing/generated/2026-11-15/teal/raw/generated.png",
 			"width": 800,
 			"height": 600,
-			"bytes": 22566,
-			"sha256": "19e928d99d7a5acec8996db94c903d11789b1b8dafceab6727384a725c547bec"
+			"bytes": 18375,
+			"sha256": "e3363671b0fe11d9246bc414141fc69134105d0e10883caf183be0f56e3e892f"
 		},
 		{
 			"path": "public/landing/scene-teal-800.webp",
@@ -467,8 +575,8 @@
 			"source": "assets/landing/generated/2026-11-15/teal/raw/generated.png",
 			"width": 1200,
 			"height": 900,
-			"bytes": 46234,
-			"sha256": "c2995a387e1bfbc87d781d80df694b920f0c47e4de7d000e4ca1c57bdf79d48d"
+			"bytes": 37646,
+			"sha256": "1490f3685748b67811a876b7d6048a540480e15d45e58d663da9a65c679cc162"
 		},
 		{
 			"path": "public/landing/scene-teal-1200.webp",
@@ -485,8 +593,8 @@
 			"source": "assets/landing/generated/2026-11-15/teal/raw/generated.png",
 			"width": 1600,
 			"height": 1200,
-			"bytes": 76195,
-			"sha256": "7bc4f5266f47d3a0d5d873c28d936371361dfd98e08ba8b909cc51cd940ea548"
+			"bytes": 59278,
+			"sha256": "92c1c0601a348b3deb08540c5fdb59d7f8f9c35c4de3816fcc85f174f1d9a3fe"
 		},
 		{
 			"path": "public/landing/scene-teal-1600.webp",
@@ -503,8 +611,8 @@
 			"source": "assets/landing/generated/2026-11-15/teal/raw/generated.png",
 			"width": 2048,
 			"height": 1536,
-			"bytes": 111228,
-			"sha256": "9fbaa5029beaca797b61f08dfda578ee6b668385e23a7226364cedc7024b4cdc"
+			"bytes": 85365,
+			"sha256": "9f278c3beb6c23c76e4b57d295c2f14b81061b3d31f23066bcefada68fc672bf"
 		},
 		{
 			"path": "public/landing/scene-teal-2048.webp",
@@ -521,8 +629,8 @@
 			"source": "assets/landing/generated/2026-11-15/night/raw/generated.png",
 			"width": 960,
 			"height": 533,
-			"bytes": 14164,
-			"sha256": "b41feba30d65bba664de349b2649ffbbe99730e6c57325257912096b9405be0b"
+			"bytes": 10953,
+			"sha256": "106ce35fb6648709fe812e731b23a75b00534157f4772d551a11612cd39bac75"
 		},
 		{
 			"path": "public/landing/scene-night-960.webp",
@@ -539,8 +647,8 @@
 			"source": "assets/landing/generated/2026-11-15/night/raw/generated.png",
 			"width": 1600,
 			"height": 889,
-			"bytes": 33448,
-			"sha256": "5ec356b4a05a87d302170286ad1f99a144b916f30151b3902c47d1ff0eb8607c"
+			"bytes": 26001,
+			"sha256": "d970c3c83ba1fa09019850a6dcce3c0fbf11e111208ec4fad92d1480393e2a45"
 		},
 		{
 			"path": "public/landing/scene-night-1600.webp",
@@ -557,8 +665,8 @@
 			"source": "assets/landing/generated/2026-11-15/night/raw/generated.png",
 			"width": 2400,
 			"height": 1333,
-			"bytes": 66669,
-			"sha256": "b08083c9c0bd2b2d27c295d3aed3306113dd5548ce377b2f75457a18bcb5910c"
+			"bytes": 50418,
+			"sha256": "da350d8203ed53b952578e11b111a85fd4792da1555f9f37aa6790c80924d826"
 		},
 		{
 			"path": "public/landing/scene-night-2400.webp",
@@ -575,8 +683,8 @@
 			"source": "assets/landing/generated/2026-11-15/night/raw/generated.png",
 			"width": 2880,
 			"height": 1600,
-			"bytes": 88266,
-			"sha256": "fd4d45b186d2951fc8ca15ed75e3dfab07de95f58e46009136872dbf0ee4386d"
+			"bytes": 66945,
+			"sha256": "2e69ef0413e06bd350f001982335351e83b1266990edd6f1a8c30de0ca4e09a5"
 		},
 		{
 			"path": "public/landing/scene-night-2880.webp",
@@ -593,8 +701,8 @@
 			"source": "logo.png",
 			"width": 64,
 			"height": 64,
-			"bytes": 4694,
-			"sha256": "db45d97c2adaf022b304efc31eb034e6b93e6d6d8a29c359453623892da8ec54"
+			"bytes": 4696,
+			"sha256": "8271305907cfa1fe377ae1e19b35daa024b2c62e8267ca819c72b097540f4a35"
 		},
 		{
 			"path": "public/logo-96.webp",
@@ -602,8 +710,8 @@
 			"source": "logo.png",
 			"width": 96,
 			"height": 96,
-			"bytes": 9516,
-			"sha256": "0d17e9d9390294685728669a3b9bf519c5f33602fda6afed7d6039974d26368a"
+			"bytes": 9522,
+			"sha256": "b87652fe3da805917150f59e617a93e4afc97c367f1f906657f6820102f54114"
 		}
 	]
 }

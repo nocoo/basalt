@@ -46,9 +46,9 @@ def resized(image: Image.Image, width: int) -> Image.Image:
 
 
 # Template previews: 3200x2000 dark masters, shown from ~350px (mobile cards) to ~900px.
-TEMPLATE_WEBP_WIDTHS = [640, 960, 1600]  # 1200 and 3200 WebP already ship
+TEMPLATE_WEBP_WIDTHS = [640, 960, 1200, 1600]  # 3200 WebP is the master
 TEMPLATE_AVIF_WIDTHS = [640, 960, 1200, 1600, 3200]
-for name in ["dashboard", "banking", "network"]:
+for name in ["dashboard", "banking", "network", "agent-workspace"]:
     source = f"public/landing/{name}-dark.webp"
     master = Image.open(root / source).convert("RGB")
     for width in TEMPLATE_WEBP_WIDTHS:
