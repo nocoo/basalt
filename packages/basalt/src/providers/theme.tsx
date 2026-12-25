@@ -31,6 +31,9 @@ function syncThemeColor(theme: BasaltTheme, dark: boolean) {
 	const color = dark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT;
 	if (theme === "system") {
 		for (const meta of metas) {
+			if (meta.dataset.basaltThemeColorLock === "true") {
+				continue;
+			}
 			const originalMedia = meta.dataset.basaltThemeMedia;
 			if (originalMedia !== undefined) {
 				if (originalMedia) {
@@ -52,6 +55,9 @@ function syncThemeColor(theme: BasaltTheme, dark: boolean) {
 		return;
 	}
 	for (const meta of metas) {
+		if (meta.dataset.basaltThemeColorLock === "true") {
+			continue;
+		}
 		if (meta.hasAttribute("media") && meta.dataset.basaltThemeMedia === undefined) {
 			meta.dataset.basaltThemeMedia = meta.getAttribute("media") ?? "";
 		}

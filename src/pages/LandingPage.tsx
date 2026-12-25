@@ -91,24 +91,35 @@ function CopyInstallCommand() {
 
 function useLandingThemeColor() {
 	useLayoutEffect(() => {
-		const metas = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+		const metas = Array.from(
+			document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
+		);
 		if (metas.length === 0) {
 			const meta = document.createElement("meta");
 			meta.setAttribute("name", "theme-color");
 			meta.setAttribute("content", LANDING_THEME_COLOR);
+			meta.dataset.basaltThemeColorLock = "true";
 			document.head.appendChild(meta);
 			return () => meta.remove();
 		}
+		const previous = metas.map((meta) => ({
+			meta,
+			content: meta.getAttribute("content"),
+		}));
 		for (const meta of metas) {
+			meta.dataset.basaltThemeColorLock = "true";
 			meta.setAttribute("content", LANDING_THEME_COLOR);
 		}
 		return () => {
-			for (const meta of metas) {
+			for (const { meta, content } of previous) {
+				delete meta.dataset.basaltThemeColorLock;
 				const media = meta.getAttribute("media") ?? "";
 				if (media.includes("light")) {
 					meta.setAttribute("content", SITE.themeColorLight);
 				} else if (media.includes("dark")) {
 					meta.setAttribute("content", SITE.themeColorDark);
+				} else if (content !== null) {
+					meta.setAttribute("content", content);
 				}
 			}
 		};
