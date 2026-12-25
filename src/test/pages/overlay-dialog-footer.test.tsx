@@ -35,9 +35,12 @@ describe("overlay dialog action footer", () => {
 			</MemoryRouter>,
 		);
 		fireEvent.click(screen.getByRole("button", { name: "Small (288px)" }));
-		const sizesFooter = screen.getByRole("dialog").querySelector(".mt-basalt-layout.flex");
+		const sizesDialogEl = screen.getByRole("dialog");
+		expect(sizesDialogEl).toHaveClass("flex", "flex-col", "gap-basalt-layout");
+		const sizesFooter = sizesDialogEl.querySelector(".gap-basalt-space-lg.flex");
 		expect(sizesFooter).toBeTruthy();
 		expect(sizesFooter).toHaveClass("gap-basalt-space-lg");
+		expect(sizesFooter).not.toHaveClass("mt-basalt-layout");
 		expect(sizesFooter).not.toHaveClass("mt-basalt-space-lg");
 		const sizesDialog = within(screen.getByRole("dialog"));
 		expect(sizesDialog.getByRole("columnheader", { name: "Care plan" })).toHaveClass(
@@ -73,8 +76,11 @@ describe("overlay dialog action footer", () => {
 			</MemoryRouter>,
 		);
 		fireEvent.click(screen.getByRole("button", { name: "Delete care plan" }));
-		const confirmFooter = screen.getByRole("dialog").querySelector(".mt-basalt-layout.flex");
+		const confirmDialogEl = screen.getByRole("dialog");
+		expect(confirmDialogEl).toHaveClass("flex", "flex-col", "gap-basalt-layout");
+		const confirmFooter = confirmDialogEl.querySelector(".gap-basalt-space-lg.flex");
 		expect(confirmFooter).toBeTruthy();
+		expect(confirmFooter).not.toHaveClass("mt-basalt-layout");
 		expect(confirmFooter).not.toHaveClass("mt-basalt-space-lg");
 		expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
 	});

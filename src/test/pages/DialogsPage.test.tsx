@@ -62,9 +62,11 @@ describe("DialogsPage", () => {
 		expect(screen.getByRole("heading", { name: "Log contribution" })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
 		expect(screen.getByLabelText("Amount")).toBeInTheDocument();
-		const contributionFields = screen.getByRole("dialog").querySelector("[data-dialog-fields]");
-		expect(contributionFields).toHaveClass("mt-basalt-layout", "space-y-basalt-layout");
-		expect(screen.getByRole("dialog").querySelector(".mt-basalt-layout.flex")).toBeTruthy();
+		const contributionDialog = screen.getByRole("dialog");
+		expect(contributionDialog).toHaveClass("flex", "flex-col", "gap-basalt-layout");
+		const contributionFields = contributionDialog.querySelector("[data-dialog-fields]");
+		expect(contributionFields).toHaveClass("space-y-basalt-layout");
+		expect(contributionDialog.querySelector(".gap-basalt-space-lg.flex")).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
 		fireEvent.click(screen.getByRole("button", { name: "Open holding" }));

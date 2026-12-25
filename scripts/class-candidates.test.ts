@@ -37,7 +37,7 @@ className="border-separate border-spacing-0 caption-bottom"`),
 		const modalSurface = classCandidates(
 			readFileSync(path.join(process.cwd(), "packages/basalt/src/utils/modal-surface.tsx"), "utf8"),
 		);
-		expect(modalSurface).toContain("space-y-basalt-space-md");
+		expect(modalSurface).toContain("space-y-basalt-space-sm");
 
 		const dialog = classCandidates(
 			readFileSync(path.join(process.cwd(), "packages/basalt/src/components/dialog.tsx"), "utf8"),
@@ -70,7 +70,7 @@ className="border-separate border-spacing-0 caption-bottom"`),
 		expect(css).toContain("border-separate");
 		expect(css).toContain("border-spacing-0");
 		expect(css).toContain("caption-bottom");
-		expect(css).toContain("space-y-basalt-space-md");
+		expect(css).toContain("space-y-basalt-space-sm");
 		expect(css).toContain(".pe-basalt-space-lg");
 	});
 });
