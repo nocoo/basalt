@@ -96,11 +96,14 @@ describe("prerender-markdown", () => {
 		};
 		expect(catalogJson.generatedFromVersion).toBe(APP_VERSION);
 		expect(catalogJson.origin).toBe(SITE_ORIGIN);
-		expect(catalogJson.total).toBe(expectedFileCount - 1 + 2);
+		expect(catalogJson.total).toBe(expectedFileCount - 1 + 3);
 		expect(catalogJson.routes.some((r) => r.path === "/agents.md" && r.kind === "agent-doc")).toBe(
 			true,
 		);
 		expect(catalogJson.routes.some((r) => r.path === "/setup.md" && r.kind === "agent-doc")).toBe(
+			true,
+		);
+		expect(catalogJson.routes.some((r) => r.path === "/prompts.md" && r.kind === "agent-doc")).toBe(
 			true,
 		);
 

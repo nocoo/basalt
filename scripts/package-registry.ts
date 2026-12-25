@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import * as ts from "typescript-api";
+import { renderPromptsMd } from "../src/models/agent-prompts";
 import { CATALOG } from "../src/pages/ui/catalog";
 import {
 	type CatalogComponentGuide,
@@ -641,6 +642,7 @@ Coding agents can fetch up-to-date Markdown and discovery endpoints directly fro
 - Catalog orientation: https://basaltui.com/llms.txt
 - Agent instructions snippet (\`AGENTS.md\` / \`CLAUDE.md\`): https://basaltui.com/agents.md
 - Setup playbook: https://basaltui.com/setup.md
+- Onboarding & upgrade self-audit prompts: https://basaltui.com/prompts (raw Markdown: https://basaltui.com/prompts.md, installed package: \`ai/PROMPTS.md\`)
 - Component documentation: \`https://basaltui.com/ui/<slug>.md\`
 - Application template documentation: \`https://basaltui.com/templates/<slug>.md\`
 `;
@@ -764,9 +766,11 @@ export function syncAiPackageAssets(
 	const rawRegistryJson = `${JSON.stringify(registry, null, "\t")}\n`;
 	writeFileSync(registryPath, formatJsonDeterministic(rawRegistryJson, registryPath));
 
-	// 2. Write USAGE.md
+	// 2. Write USAGE.md & PROMPTS.md
 	const usagePath = path.join(aiDir, "USAGE.md");
 	writeFileSync(usagePath, generateBasicUsageGuide(registry));
+	const promptsPath = path.join(aiDir, "PROMPTS.md");
+	writeFileSync(promptsPath, renderPromptsMd("https://basaltui.com", registry.packageVersion));
 
 	// 3. Mirror INTEGRATION.md into packages/basalt/ai/INTEGRATION.md for standalone tarball consumption
 	const integrationSrc = path.join(repoRoot, "INTEGRATION.md");
@@ -878,6 +882,7 @@ export function checkAiPackageAssetsFreshness(
 	const aiDir = path.join(repoRoot, "packages/basalt/ai");
 	const registryPath = path.join(aiDir, "registry.json");
 	const usagePath = path.join(aiDir, "USAGE.md");
+	const promptsPath = path.join(aiDir, "PROMPTS.md");
 	const integrationSrc = path.join(repoRoot, "INTEGRATION.md");
 	const integrationDst = path.join(aiDir, "INTEGRATION.md");
 	const designSrc = path.join(repoRoot, "DESIGN.md");
@@ -890,6 +895,9 @@ export function checkAiPackageAssetsFreshness(
 	}
 	if (!existsSync(usagePath)) {
 		throw new Error("Missing packages/basalt/ai/USAGE.md. Run sync or build.");
+	}
+	if (!existsSync(promptsPath)) {
+		throw new Error("Missing packages/basalt/ai/PROMPTS.md. Run sync or build.");
 	}
 	if (existsSync(integrationSrc)) {
 		if (!existsSync(integrationDst)) {
@@ -928,6 +936,10 @@ export function checkAiPackageAssetsFreshness(
 	const expectedUsage = generateBasicUsageGuide(expectedRegistry);
 	if (readFileSync(usagePath, "utf8") !== expectedUsage) {
 		throw new Error("Stale packages/basalt/ai/USAGE.md. Run sync or build.");
+	}
+	const expectedPrompts = renderPromptsMd("https://basaltui.com", expectedRegistry.packageVersion);
+	if (readFileSync(promptsPath, "utf8") !== expectedPrompts) {
+		throw new Error("Stale packages/basalt/ai/PROMPTS.md. Run sync or build.");
 	}
 
 	const expectedSourcesBundle = generateSourcesBundle(repoRoot, surfaceManifest);

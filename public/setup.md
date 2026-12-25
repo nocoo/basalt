@@ -39,7 +39,7 @@ In Next.js, isolate interactive provider wrappers and Basalt client components i
 
 ## 5. Persist Agent Rules
 
-Fetch https://basaltui.com/agents.md and append its `<!-- basalt:start -->` ... `<!-- basalt:end -->` block to your repository's `AGENTS.md` or `CLAUDE.md`.
+Fetch https://basaltui.com/agents.md and append its `<!-- basalt:start -->` ... `<!-- basalt:end -->` block to your repository's `AGENTS.md` or `CLAUDE.md`. For ready-to-paste onboarding and upgrade self-audit prompts, read https://basaltui.com/prompts.md or `node_modules/@nocoo/basalt/ai/PROMPTS.md`.
 
 ## 6. Verify Typecheck and Build
 

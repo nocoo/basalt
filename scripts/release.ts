@@ -529,6 +529,7 @@ export async function executeRelease(
 		"src/pages/ui/generated/catalog-source-files.ts",
 		"packages/basalt/ai/registry.json",
 		"packages/basalt/ai/USAGE.md",
+		"packages/basalt/ai/PROMPTS.md",
 		"packages/basalt/ai/INTEGRATION.md",
 		"packages/basalt/ai/sources.json",
 		"index.html",
@@ -536,6 +537,7 @@ export async function executeRelease(
 		"public/sitemap.xml",
 		"public/llms.txt",
 		"public/llms-full.txt",
+		"public/prompts.md",
 		"public/_headers",
 	];
 	const addResult = await ctx.run("git", ["add", ...filesToStage]);

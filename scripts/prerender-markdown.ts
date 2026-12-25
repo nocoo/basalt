@@ -194,6 +194,14 @@ export async function prerenderMarkdown(options: PrerenderMarkdownOptions): Prom
 			title: "Basalt Setup Guide",
 			description: "Installation, CSS tokens, Tailwind v4, and provider setup for @nocoo/basalt.",
 		},
+		{
+			path: "/prompts.md",
+			url: `${baseOrigin}/prompts.md`,
+			kind: "agent-doc",
+			title: "Basalt Agent Prompts",
+			description:
+				"Onboarding and upgrade self-audit prompts for eliminating bare controls and redundant CSS overrides in @nocoo/basalt consumers.",
+		},
 	);
 
 	written.push(

@@ -12,6 +12,7 @@ Matte design system component library. ESM, granular exports, Tailwind CSS v4 or
 - **Documentation & Showcase:** [https://basaltui.com](https://basaltui.com)
 - **Repository:** [https://github.com/nocoo/basalt](https://github.com/nocoo/basalt)
 - **Complete Application Guide:** [ai/INTEGRATION.md](ai/INTEGRATION.md)
+- **Agent Onboarding & Upgrade Prompts:** [ai/PROMPTS.md](ai/PROMPTS.md) ([Live page](https://basaltui.com/prompts))
 - **Compilable AppFrame / Login / Resources:** [ai/RECIPES.md](ai/RECIPES.md)
 - **Compatibility & Version Policy:** [ai/COMPATIBILITY.md](ai/COMPATIBILITY.md)
 

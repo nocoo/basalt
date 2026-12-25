@@ -234,6 +234,7 @@ describe("package registry generator and AI package assets", () => {
 				"packages/basalt/ai/COMPATIBILITY.md",
 				"packages/basalt/ai/registry.json",
 				"packages/basalt/ai/USAGE.md",
+				"packages/basalt/ai/PROMPTS.md",
 				"packages/basalt/ai/INTEGRATION.md",
 				"packages/basalt/ai/DESIGN.md",
 				"packages/basalt/ai/sources.json",

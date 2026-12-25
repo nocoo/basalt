@@ -270,6 +270,7 @@ for (const item of wildcards) {
 const requiredAiAssets = [
 	"ai/registry.json",
 	"ai/USAGE.md",
+	"ai/PROMPTS.md",
 	"ai/COMPATIBILITY.md",
 	"ai/INTEGRATION.md",
 	"ai/DESIGN.md",

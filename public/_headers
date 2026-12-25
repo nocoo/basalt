@@ -30,6 +30,11 @@
   X-Content-Type-Options: nosniff
   Access-Control-Allow-Origin: *
 
+/prompts.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+
 /index.md
   Content-Type: text/markdown; charset=utf-8
   X-Content-Type-Options: nosniff

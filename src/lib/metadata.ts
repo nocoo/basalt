@@ -26,6 +26,7 @@ const PAGE_TITLES: Readonly<Record<string, string>> = {
 	"/layout": "App Shell & Dashboard Layout System · basalt.",
 	"/animation": "UI Motion & Animation Tokens — React · basalt.",
 	"/loading-states": "React Skeleton & Loading States · basalt.",
+	"/prompts": "AI Agent Prompts — Onboard & Upgrade Audit · basalt.",
 	"/templates/not-found": "Not Found Page Template — React UI · basalt.",
 	"/templates/agent-workspace": "AI Agent Workspace Template — React UI · basalt.",
 	"/templates/ops-inbox": "Ops Inbox Dashboard Template — React UI · basalt.",
@@ -66,6 +67,8 @@ const PAGE_DESCRIPTIONS: Readonly<Record<string, string>> = {
 		"Explore Basalt React UI motion tokens, easing curves, transition durations, and reduced-motion safeguards for calm, responsive dashboard interfaces.",
 	"/loading-states":
 		"React UI loading state patterns with matte skeletons, spinners, progress bars, and optimistic transitions built with @nocoo/basalt design primitives.",
+	"/prompts":
+		"Copy-and-paste AI agent prompts for onboarding projects to @nocoo/basalt, upgrading with bare-control and CSS-override self-audits, and syncing AGENTS.md.",
 	"/templates/not-found":
 		"Reusable React UI 404 not-found page template with recovery CTA. Preview responsive layouts, inspect anatomy, and copy standalone source code.",
 	"/templates/agent-workspace":

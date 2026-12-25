@@ -146,6 +146,7 @@ export const SHOWCASE_ROUTES: readonly ShowcaseRouteEntry[] = [
 	{ path: "/layout", title: "Layout", inSitemap: true },
 	{ path: "/animation", title: "Motion", inSitemap: true },
 	{ path: "/loading-states", title: "Loading", inSitemap: true },
+	{ path: "/prompts", title: "Agent Prompts", inSitemap: true },
 	{ path: "/ui", title: "Component library", inSitemap: true },
 	{ path: "/404", title: "404 Page", inSitemap: false },
 ];
@@ -209,6 +210,7 @@ export const FOUNDATION_NAV_ITEMS: readonly ShellNavItem[] = [
 	{ label: "Layout", iconId: "layout-grid", path: "/layout" },
 	{ label: "Motion", iconId: "sparkles", path: "/animation" },
 	{ label: "Loading", iconId: "loader", path: "/loading-states" },
+	{ label: "Agent Prompts", iconId: "message-square", path: "/prompts" },
 ];
 
 export const LIBRARY_INDEX_ITEM: ShellNavItem = {
@@ -491,6 +493,7 @@ const FOUNDATION_SEARCH_KEYWORDS: Readonly<Record<string, string>> = {
 	"/layout": "foundations spacing grid surfaces cards islands",
 	"/animation": "foundations motion transitions reduced motion",
 	"/loading-states": "foundations skeleton spinner loader progress",
+	"/prompts": "foundations prompts ai agent onboard upgrade audit migration select css",
 };
 
 const SEARCHABLE_TEMPLATE_GROUPS = TEMPLATE_NAV_GROUPS.map((group) => ({

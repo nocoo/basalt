@@ -42,6 +42,7 @@ const NavigationPage = lazy(() => import("./pages/NavigationPage"));
 const NetworkOpsDashboardPage = lazy(() => import("./pages/NetworkOpsDashboardPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PalettePage = lazy(() => import("./pages/PalettePage"));
+const PromptsPage = lazy(() => import("./pages/PromptsPage"));
 const TablesPage = lazy(() => import("./pages/TablesPage"));
 const TemplateDetailPage = lazy(() => import("./pages/TemplateDetailPage"));
 const TemplateViewportPage = lazy(() => import("./pages/TemplateViewportPage"));
@@ -163,6 +164,7 @@ function AppProviders() {
 								<Route path="/layout" element={routeElement(LayoutPage)} />
 								<Route path="/animation" element={routeElement(AnimationPage)} />
 								<Route path="/loading-states" element={routeElement(LoadingStatesPage)} />
+								<Route path="/prompts" element={routeElement(PromptsPage)} />
 								<Route path="/ui" element={routeElement(UiIndexPage)} />
 								<Route
 									path="/ui/overview/:category"

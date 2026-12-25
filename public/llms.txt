@@ -18,6 +18,7 @@ Fetch raw Markdown directly instead of scraping HTML:
 
 ## Agent Entrypoints
 
+- [Agent prompts](https://basaltui.com/prompts) ([Markdown](https://basaltui.com/prompts.md)): Copy-and-paste prompts for onboarding and upgrade self-audits
 - [Agent rules snippet](https://basaltui.com/agents.md): Drop-in `<!-- basalt:start -->` block for `AGENTS.md` / `CLAUDE.md`
 - [Setup playbook](https://basaltui.com/setup.md): Step-by-step installation, CSS tokens, and provider setup
 - [AI crawler policy](https://basaltui.com/ai.txt): Permissions, attribution, and scope
@@ -35,6 +36,7 @@ Fetch raw Markdown directly instead of scraping HTML:
 - npm: [@nocoo/basalt](https://www.npmjs.com/package/@nocoo/basalt)
 - Repository: [github.com/nocoo/basalt](https://github.com/nocoo/basalt)
 - Agent usage guide (installed package): `ai/USAGE.md`
+- Agent prompts (installed package): `ai/PROMPTS.md`
 - Application chrome: `ai/INTEGRATION.md`
 - Compilable recipes: `ai/RECIPES.md`
 - Machine registry: `ai/registry.json`

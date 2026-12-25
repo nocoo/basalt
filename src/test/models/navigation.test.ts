@@ -64,6 +64,7 @@ describe("navigation model", () => {
 			"Layout",
 			"Motion",
 			"Loading",
+			"Agent Prompts",
 		]);
 		expect(LIBRARY_INDEX_ITEM.path).toBe("/ui");
 		expect(ALL_COLLAPSED_NAV_ITEMS).toHaveLength(

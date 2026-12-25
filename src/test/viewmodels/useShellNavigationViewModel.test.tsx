@@ -51,7 +51,7 @@ describe("useShellNavigationViewModel", () => {
 		expect(result.current.commandResults.catalogEntries).toHaveLength(82);
 		expect(result.current.showcaseNavItems).toHaveLength(4);
 		expect(result.current.patternNavItems).toHaveLength(4);
-		expect(result.current.foundationNavItems).toHaveLength(5);
+		expect(result.current.foundationNavItems).toHaveLength(6);
 		expect(result.current.libraryIndexItem.path).toBe("/ui");
 
 		const disabled = renderHook(() => useShellNavigationViewModel("button", false), {

@@ -8,6 +8,7 @@ import {
 	renderHeaders,
 	renderLlms,
 	renderLlmsFull,
+	renderPromptsMd,
 	renderRobots,
 	renderSetupMd,
 	renderSitemap,
@@ -29,6 +30,7 @@ export const SEO_FILES = [
 	"public/llms-full.txt",
 	"public/agents.md",
 	"public/setup.md",
+	"public/prompts.md",
 	"public/ai.txt",
 	"public/_headers",
 ] as const;
@@ -61,6 +63,7 @@ export function renderSeoFiles(): Record<(typeof SEO_FILES)[number], string> {
 		"public/llms-full.txt": renderLlmsFull(links),
 		"public/agents.md": renderAgentsMd(),
 		"public/setup.md": renderSetupMd(),
+		"public/prompts.md": renderPromptsMd(),
 		"public/ai.txt": renderAiTxt(),
 		"public/_headers": renderHeaders(),
 	};

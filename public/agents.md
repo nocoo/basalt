@@ -1,7 +1,7 @@
 <!-- basalt:start -->
 # Basalt Agent Instructions
 
-Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basaltui.com/setup.md
+Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basaltui.com/setup.md · Prompts: https://basaltui.com/prompts.md
 
 ## Retrieval-Over-Memory Rules
 

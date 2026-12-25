@@ -1,3 +1,4 @@
+import { renderPromptsMd as renderAgentPromptsMd } from "../models/agent-prompts";
 import { SHOWCASE_ROUTES, SHOWCASE_TITLES, type ShowcaseRouteEntry } from "../models/navigation";
 import { TEMPLATE_MANIFEST } from "../models/template-manifest";
 import { CATALOG, CATALOG_BY_SLUG, catalogNavName } from "../pages/ui/catalog";
@@ -38,6 +39,7 @@ export const SITE = {
 	npm: "https://www.npmjs.com/package/@nocoo/basalt",
 	portfolio: "https://hexly.ai/",
 	usageGuide: "ai/USAGE.md",
+	promptsGuide: "ai/PROMPTS.md",
 	integrationGuide: "ai/INTEGRATION.md",
 	recipesGuide: "ai/RECIPES.md",
 	registry: "ai/registry.json",
@@ -220,6 +222,7 @@ export function renderLlms(): string {
 		"",
 		"## Agent Entrypoints",
 		"",
+		`- [Agent prompts](${absoluteUrl("/prompts")}) ([Markdown](${absoluteUrl("/prompts.md")})): Copy-and-paste prompts for onboarding and upgrade self-audits`,
 		`- [Agent rules snippet](${absoluteUrl("/agents.md")}): Drop-in \`<!-- basalt:start -->\` block for \`AGENTS.md\` / \`CLAUDE.md\``,
 		`- [Setup playbook](${absoluteUrl("/setup.md")}): Step-by-step installation, CSS tokens, and provider setup`,
 		`- [AI crawler policy](${absoluteUrl("/ai.txt")}): Permissions, attribution, and scope`,
@@ -237,6 +240,7 @@ export function renderLlms(): string {
 		`- npm: [${SITE.packageName}](${SITE.npm})`,
 		`- Repository: [${SITE.github.replace("https://", "")}](${SITE.github})`,
 		`- Agent usage guide (installed package): \`${SITE.usageGuide}\``,
+		`- Agent prompts (installed package): \`${SITE.promptsGuide}\``,
 		`- Application chrome: \`${SITE.integrationGuide}\``,
 		`- Compilable recipes: \`${SITE.recipesGuide}\``,
 		`- Machine registry: \`${SITE.registry}\``,
@@ -342,7 +346,7 @@ export function renderAgentsMd(): string {
 		"<!-- basalt:start -->",
 		`# ${SITE.name} Agent Instructions`,
 		"",
-		`Package: \`${SITE.packageName}\` · Catalog: ${SITE_ORIGIN} · Setup: ${absoluteUrl("/setup.md")}`,
+		`Package: \`${SITE.packageName}\` · Catalog: ${SITE_ORIGIN} · Setup: ${absoluteUrl("/setup.md")} · Prompts: ${absoluteUrl("/prompts.md")}`,
 		"",
 		"## Retrieval-Over-Memory Rules",
 		"",
@@ -417,13 +421,17 @@ export function renderSetupMd(): string {
 		"",
 		"## 5. Persist Agent Rules",
 		"",
-		`Fetch ${absoluteUrl("/agents.md")} and append its \`<!-- basalt:start -->\` ... \`<!-- basalt:end -->\` block to your repository's \`AGENTS.md\` or \`CLAUDE.md\`.`,
+		`Fetch ${absoluteUrl("/agents.md")} and append its \`<!-- basalt:start -->\` ... \`<!-- basalt:end -->\` block to your repository's \`AGENTS.md\` or \`CLAUDE.md\`. For ready-to-paste onboarding and upgrade self-audit prompts, read ${absoluteUrl("/prompts.md")} or \`node_modules/@nocoo/basalt/ai/PROMPTS.md\`.`,
 		"",
 		"## 6. Verify Typecheck and Build",
 		"",
 		"Run your project's TypeScript typecheck and production build to confirm imports, styles, and SSR/client boundaries compile cleanly.",
 		"",
 	].join("\n");
+}
+
+export function renderPromptsMd(): string {
+	return renderAgentPromptsMd(SITE_ORIGIN);
 }
 
 export function renderAiTxt(): string {
@@ -437,6 +445,7 @@ export function renderAiTxt(): string {
 		`Allow: ${absoluteUrl("/llms-full.txt")}`,
 		`Allow: ${absoluteUrl("/agents.md")}`,
 		`Allow: ${absoluteUrl("/setup.md")}`,
+		`Allow: ${absoluteUrl("/prompts.md")}`,
 		`Allow: ${absoluteUrl("/md-catalog.json")}`,
 		"Allow: /ui/*.md",
 		"Allow: /ui/overview/*.md",
@@ -463,6 +472,7 @@ export function renderHeaders(): string {
 	const markdownPaths = [
 		"/agents.md",
 		"/setup.md",
+		"/prompts.md",
 		"/index.md",
 		"/ui.md",
 		"/ui/*.md",

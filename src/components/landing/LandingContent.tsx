@@ -759,6 +759,7 @@ export function LandingContent({
 									{link.label}
 								</a>
 							))}
+							<Link href="/prompts">Agent prompts</Link>
 							<a href="/llms.txt">For AI agents</a>
 						</nav>
 						<nav aria-label="Related projects">
