@@ -44,8 +44,8 @@ async function assertFormDialogSpacing(
 		const firstLabel = document.querySelector('label[for="profile-first"]') as HTMLElement;
 		const email = document.querySelector("#profile-email") as HTMLElement;
 		const emailLabel = document.querySelector('label[for="profile-email"]') as HTMLElement;
-		const firstField = first.closest("[data-field]") as HTMLElement;
-		const emailField = email.closest("[data-field]") as HTMLElement;
+		const firstField = (first.closest("[data-field]") ?? first.parentElement) as HTMLElement;
+		const emailField = (email.closest("[data-field]") ?? email.parentElement) as HTMLElement;
 		const names = firstField.parentElement as HTMLElement;
 		const island = document.querySelector("[data-doc-scroll]");
 		return {

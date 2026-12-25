@@ -627,6 +627,20 @@ export function AppSidebar({
 					/>
 				</SidebarNav>
 				<SidebarFooter className="gap-basalt-nav-gap">
+					{!collapsed ? (
+						<div className="flex items-center justify-between gap-basalt-space-md px-basalt-row-x pb-basalt-space-sm text-basalt-xs text-basalt-muted-foreground">
+							<span className="tabular-nums">@nocoo/basalt v{APP_VERSION}</span>
+							<a
+								href="https://github.com/nocoo/basalt"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="basalt-focus inline-flex items-center gap-basalt-space-xs rounded-basalt-xs text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:text-basalt-foreground"
+							>
+								<span>GitHub</span>
+								<ExternalLink className="size-basalt-icon-sm" aria-hidden="true" />
+							</a>
+						</div>
+					) : null}
 					<SidebarItem
 						href="/llms.txt"
 						icon={<FileText aria-hidden="true" />}
@@ -641,20 +655,6 @@ export function AppSidebar({
 						icon={<Palette aria-hidden="true" />}
 						label="Theme studio"
 					/>
-					{!collapsed ? (
-						<div className="flex items-center justify-between gap-basalt-space-md px-basalt-row-x pt-basalt-space-sm text-basalt-xs text-basalt-muted-foreground">
-							<span className="tabular-nums">@nocoo/basalt v{APP_VERSION}</span>
-							<a
-								href="https://github.com/nocoo/basalt"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="basalt-focus inline-flex items-center gap-basalt-space-xs rounded-basalt-xs text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:text-basalt-foreground"
-							>
-								<span>GitHub</span>
-								<ExternalLink className="size-basalt-icon-sm" aria-hidden="true" />
-							</a>
-						</div>
-					) : null}
 				</SidebarFooter>
 				{!isSearchControlled ? (
 					<ShellCommandPalette

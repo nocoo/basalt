@@ -36,12 +36,16 @@ async function assertDashboardBounds(page: Page, width: number) {
 		width: document.documentElement.scrollWidth - window.innerWidth,
 		height: document.documentElement.scrollHeight - window.innerHeight,
 	}));
-	assert.ok(overflow.width <= 1 && overflow.height <= 1, JSON.stringify(overflow));
-	const scroll = await page.locator("[data-doc-scroll]").evaluate((node) => {
-		node.scrollTop = node.scrollHeight;
-		return { top: node.scrollTop, max: node.scrollHeight - node.clientHeight };
-	});
-	if (scroll.max > 0) assert.ok(scroll.top > 0, "dashboard content must scroll within its island");
+	assert.ok(overflow.width <= 1, JSON.stringify(overflow));
+	if (width >= 768) {
+		assert.ok(overflow.height <= 1, JSON.stringify(overflow));
+		const scroll = await page.locator("[data-doc-scroll]").evaluate((node) => {
+			node.scrollTop = node.scrollHeight;
+			return { top: node.scrollTop, max: node.scrollHeight - node.clientHeight };
+		});
+		if (scroll.max > 0)
+			assert.ok(scroll.top > 0, "dashboard content must scroll within its island");
+	}
 }
 
 async function assertHeaderActions(

@@ -123,12 +123,14 @@ export function DashboardLayout() {
 								</HeaderAction>
 							) : null}
 							<AccentPicker />
-							<ProjectLinks
-								github="nocoo/basalt"
-								hexly="basalt"
-								name="Basalt"
-								githubLabel="GitHub repository"
-							/>
+							<span className="hidden items-center gap-basalt-space-sm sm:inline-flex">
+								<ProjectLinks
+									github="nocoo/basalt"
+									hexly="basalt"
+									name="Basalt"
+									githubLabel="GitHub repository"
+								/>
+							</span>
 							<ThemeToggle
 								labels={{
 									light: "Switch to light theme",

@@ -298,6 +298,10 @@ export async function assertLibraryShowcases(
 			await page.locator('[data-slot="sidebar-group"] a', { hasText: /^Overview$/ }).count(),
 			0,
 		);
+		const actionsGroupToggle = page
+			.locator('[data-slot="sidebar-group"] button[aria-expanded="false"]', { hasText: /^Actions/ })
+			.first();
+		if ((await actionsGroupToggle.count()) > 0) await actionsGroupToggle.click();
 		const buttonLink = page.locator('[data-catalog-slug="button"]:visible').first();
 		await buttonLink.focus();
 		await page.keyboard.press("Enter");

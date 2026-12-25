@@ -124,7 +124,7 @@ export async function assertTemplatesShowcase(page: Page, baseUrl: string) {
 	assert.ok(mobileBox && mobileBox.width <= 390);
 	await agent.getByRole("button", { name: "Open navigation" }).click();
 	await agent.getByRole("button", { name: "New session" }).click();
-	await agent.getByRole("heading", { name: "New session 4", exact: true }).waitFor();
+	await agent.locator("header").getByText("New session 4", { exact: true }).waitFor();
 	await page.waitForFunction(
 		(node) => {
 			const frame = node as HTMLIFrameElement;
@@ -171,7 +171,9 @@ export async function assertTemplatesShowcase(page: Page, baseUrl: string) {
 			},
 		});
 	});
-	await page.getByRole("button", { name: "Copy code" }).click();
+	await page
+		.getByRole("button", { name: "Copy code: AgentWorkspaceTemplate.tsx", exact: true })
+		.click();
 	await page.getByRole("button", { name: "Copied" }).waitFor();
 	assert.match(
 		await page.evaluate(() => document.body.dataset.copiedTemplate ?? ""),

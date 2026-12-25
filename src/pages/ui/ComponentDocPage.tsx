@@ -54,11 +54,11 @@ function CopyPageButton({ markdown, slug }: { markdown: string; slug: string }) 
 	});
 
 	return (
-		<div className="flex shrink-0 items-stretch">
+		<div className="flex max-w-full min-w-0 items-stretch">
 			<Button
 				variant="outline"
 				size="sm"
-				className="rounded-r-none"
+				className="min-w-0 shrink rounded-r-none"
 				onClick={async () => {
 					const ok = await copy(markdown, "Page Markdown copied to clipboard");
 					if (!ok) {
@@ -67,7 +67,9 @@ function CopyPageButton({ markdown, slug }: { markdown: string; slug: string }) 
 				}}
 			>
 				{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-				{copied ? "Copied" : status === "error" ? "Copy failed" : "Copy page"}
+				<span className="truncate">
+					{copied ? "Copied" : status === "error" ? "Copy failed" : "Copy page"}
+				</span>
 			</Button>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>

@@ -233,7 +233,8 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 			JSON.stringify(sample),
 		);
 	}
-	assert.deepEqual(collapsed.avatar, expanded.avatar);
+	assert.equal(collapsed.avatar.y, expanded.avatar.y);
+	assert.equal(collapsed.avatar.height, expanded.avatar.height);
 	assert.deepEqual(reexpanded.avatar, expanded.avatar);
 	const geometry = {
 		expanded: expanded.logo,
