@@ -144,7 +144,7 @@ export default function ExecutiveDashboardTemplate() {
 					/>
 					<ContentIsland className="overflow-auto">
 						<div className="space-y-basalt-layout-lg">
-							<div id="exec-kpis" className="space-y-basalt-layout-lg">
+							<div id="exec-kpis" className="space-y-basalt-layout">
 								<PageHeader
 									title={EXECUTIVE_CONFIG.title}
 									description={EXECUTIVE_CONFIG.description}
@@ -164,7 +164,7 @@ export default function ExecutiveDashboardTemplate() {
 							<div id="exec-capacity" className="grid gap-basalt-layout sm:grid-cols-2">
 								<LayerCard padding="none">
 									<LayerCard.Header>Capacity</LayerCard.Header>
-									<LayerCard.Body className="space-y-basalt-card">
+									<LayerCard.Body className="space-y-basalt-card-sm">
 										<Meter label="Team utilization" value={68} />
 										<Meter label="Delivery capacity" value={54} />
 										<Meter label="Support coverage" value={81} />
@@ -172,7 +172,7 @@ export default function ExecutiveDashboardTemplate() {
 								</LayerCard>
 								<LayerCard padding="none">
 									<LayerCard.Header>Channel mix</LayerCard.Header>
-									<LayerCard.Body className="space-y-basalt-card">
+									<LayerCard.Body className="space-y-basalt-card-sm">
 										<Meter label="Direct" value={48} />
 										<Meter label="Partners" value={32} />
 										<Meter label="Self-service" value={20} />

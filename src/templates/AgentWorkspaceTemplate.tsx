@@ -221,7 +221,7 @@ export default function AgentWorkspaceTemplate() {
 							style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))" }}
 						>
 							<div className="min-w-0 space-y-basalt-layout">
-								<div>
+								<div className="space-y-basalt-space-sm">
 									<p className="text-basalt-sm text-basalt-muted-foreground">
 										{AGENT_CONFIG.eyebrow}
 									</p>
@@ -236,7 +236,7 @@ export default function AgentWorkspaceTemplate() {
 								</div>
 								{session === "Release readiness" && (
 									<>
-										<LayerCard>
+										<LayerCard className="space-y-basalt-space-sm">
 											<p className="text-basalt-sm font-medium text-basalt-muted-foreground">You</p>
 											<p>
 												Check whether the migration is ready to ship and summarize any remaining
@@ -336,7 +336,7 @@ export default function AgentWorkspaceTemplate() {
 									</>
 								)}
 								{(turns[session] ?? []).map((turn, index) => (
-									<LayerCard key={`${index}-${turn}`}>
+									<LayerCard key={`${index}-${turn}`} className="space-y-basalt-space-sm">
 										<p className="text-basalt-sm font-medium text-basalt-muted-foreground">You</p>
 										<p>{turn}</p>
 									</LayerCard>
@@ -349,7 +349,7 @@ export default function AgentWorkspaceTemplate() {
 											value={draft}
 											onChange={(event) => setDraft(event.target.value)}
 										/>
-										<div className="flex flex-wrap gap-basalt-space-md">
+										<div className="flex flex-wrap gap-basalt-space-lg">
 											{files.map((file) => (
 												<Badge
 													key={file}

@@ -193,7 +193,7 @@ export default function WorkspaceSettingsTemplate() {
 									<TabsContent value="members">
 										<LayerCard padding="none">
 											<LayerCard.Header>Team access</LayerCard.Header>
-											<LayerCard.Body className="space-y-basalt-card">
+											<LayerCard.Body className="space-y-basalt-card-sm">
 												<div className="flex items-center justify-between gap-basalt-layout">
 													<div>
 														<p>Allow member invitations</p>
@@ -309,7 +309,7 @@ export default function WorkspaceSettingsTemplate() {
 									<TabsContent value="quotas">
 										<LayerCard padding="none">
 											<LayerCard.Header>Usage this month</LayerCard.Header>
-											<LayerCard.Body className="space-y-basalt-card">
+											<LayerCard.Body className="space-y-basalt-card-sm">
 												<Meter label="API requests" value={62} customValue="62k / 100k" />
 												<Meter label="Storage" value={38} customValue="38 GB / 100 GB" />
 												<Meter label="Members" value={30} customValue="3 / 10" />

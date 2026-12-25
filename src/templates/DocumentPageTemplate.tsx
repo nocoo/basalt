@@ -58,7 +58,7 @@ export default function DocumentPageTemplate() {
 	return (
 		<div
 			data-basalt-surface-root=""
-			className="min-h-dvh bg-basalt-background px-basalt-layout py-basalt-layout-lg"
+			className="min-h-dvh bg-basalt-background px-basalt-layout-lg py-basalt-layout-xl"
 		>
 			<div className="mx-auto space-y-basalt-layout" style={{ maxWidth: "42rem" }}>
 				<div>
@@ -87,9 +87,9 @@ export default function DocumentPageTemplate() {
 								</p>
 							</LayerCard.Header>
 
-							<LayerCard.Body id="doc-sections" className="space-y-basalt-card-lg">
+							<LayerCard.Body id="doc-sections" className="space-y-basalt-card">
 								{DOCUMENT_SECTIONS.map((section) => (
-									<section key={section.title} className="space-y-basalt-space-sm">
+									<section key={section.title} className="space-y-basalt-space-lg">
 										<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
 											{section.title}
 										</h2>
@@ -99,7 +99,7 @@ export default function DocumentPageTemplate() {
 										{section.items ? (
 											<ul className="space-y-basalt-space-sm text-basalt-base leading-basalt-relaxed text-basalt-muted-foreground">
 												{section.items.map((item) => (
-													<li key={item} className="flex items-start gap-basalt-space-md">
+													<li key={item} className="flex items-start gap-basalt-space-lg">
 														<span aria-hidden="true">·</span>
 														<span>{item}</span>
 													</li>

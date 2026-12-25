@@ -17,10 +17,10 @@ export default function NotFoundTemplate() {
 	return (
 		<div
 			data-basalt-surface-root=""
-			className="flex min-h-dvh items-center justify-center bg-basalt-background p-basalt-layout"
+			className="flex min-h-dvh items-center justify-center bg-basalt-background px-basalt-layout-lg py-basalt-layout-xl"
 		>
 			<main className="w-full" style={{ maxWidth: "22rem" }}>
-				<LayerCard id="not-found-card" padding="xl" className="text-center">
+				<LayerCard id="not-found-card" padding="lg" className="text-center">
 					<div className="flex flex-col items-center space-y-basalt-card">
 						<Badge variant="outline">{NOT_FOUND_CONFIG.code}</Badge>
 						<div className="space-y-basalt-space-sm">

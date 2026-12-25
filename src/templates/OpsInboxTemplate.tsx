@@ -5,7 +5,6 @@ import { AppMain, AppShell, AppSkipLink } from "@nocoo/basalt/components/app-she
 import { Badge } from "@nocoo/basalt/components/badge";
 import { Button } from "@nocoo/basalt/components/button";
 import { Checkbox } from "@nocoo/basalt/components/checkbox";
-import { Empty } from "@nocoo/basalt/components/empty";
 import { Input } from "@nocoo/basalt/components/input";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { Meter } from "@nocoo/basalt/components/meter";
@@ -174,8 +173,8 @@ export default function OpsInboxTemplate() {
 						}
 					/>
 					<ContentIsland className="overflow-auto">
-						<div className="space-y-basalt-layout">
-							<div>
+						<div className="space-y-basalt-layout-lg">
+							<div className="space-y-basalt-space-sm">
 								<h1 className="text-basalt-3xl font-semibold">{OPS_CONFIG.title}</h1>
 								<p className="text-basalt-muted-foreground">{OPS_CONFIG.description}</p>
 							</div>
@@ -226,7 +225,7 @@ export default function OpsInboxTemplate() {
 								<LayerCard id="ops-detail" padding="none">
 									<LayerCard.Header>{incident?.title ?? "Select an incident"}</LayerCard.Header>
 									{incident ? (
-										<LayerCard.Body className="space-y-basalt-layout">
+										<LayerCard.Body className="space-y-basalt-card-sm">
 											<div className="flex flex-wrap items-center gap-basalt-space-lg">
 												<span className="text-basalt-sm text-basalt-muted-foreground">
 													{incident.id} · {incident.service}
@@ -257,7 +256,7 @@ export default function OpsInboxTemplate() {
 												value={incident.sla}
 												tone={incident.sla >= 90 ? "danger" : "default"}
 											/>
-											<div id="ops-runbook" className="space-y-basalt-card-sm">
+											<div id="ops-runbook" className="space-y-basalt-space-lg">
 												<h2 className="text-basalt-lg font-semibold">Runbook</h2>
 												{RUNBOOK_STEPS.map((step, index) => (
 													<label
@@ -296,23 +295,21 @@ export default function OpsInboxTemplate() {
 											</div>
 										</LayerCard.Body>
 									) : (
-										<LayerCard.Body>
-											<Empty
-												title="No incident selected"
-												description="No incidents match this filter."
-												action={
-													<Button
-														variant="outline"
-														onClick={() => {
-															setFilter("all");
-															setQuery("");
-														}}
-													>
-														Reset filter
-													</Button>
-												}
-											/>
-										</LayerCard.Body>
+										<LayerCard.Empty
+											title="No incident selected"
+											description="No incidents match this filter."
+											action={
+												<Button
+													variant="outline"
+													onClick={() => {
+														setFilter("all");
+														setQuery("");
+													}}
+												>
+													Reset filter
+												</Button>
+											}
+										/>
 									)}
 								</LayerCard>
 							</div>

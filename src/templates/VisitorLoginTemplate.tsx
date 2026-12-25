@@ -58,7 +58,7 @@ export default function VisitorLoginTemplate() {
 				</div>
 				<form
 					id="login-form"
-					className="mt-basalt-card-sm space-y-basalt-card-sm"
+					className="mt-basalt-space-lg space-y-basalt-card-sm"
 					onSubmit={(event) => {
 						event.preventDefault();
 						setFeedback(
@@ -68,7 +68,7 @@ export default function VisitorLoginTemplate() {
 						);
 					}}
 				>
-					<div className="space-y-basalt-space-md">
+					<div className="space-y-basalt-space-lg">
 						<Label htmlFor="visitor-email">Email</Label>
 						<Input
 							id="visitor-email"
@@ -83,7 +83,7 @@ export default function VisitorLoginTemplate() {
 							onChange={(event) => setEmail(event.target.value)}
 						/>
 					</div>
-					<div className="space-y-basalt-space-md">
+					<div className="space-y-basalt-space-lg">
 						<Label htmlFor="visitor-password">Password</Label>
 						<Input
 							id="visitor-password"
@@ -100,7 +100,7 @@ export default function VisitorLoginTemplate() {
 						<Switch id="visitor-two-factor" checked={twoFactor} onCheckedChange={setTwoFactor} />
 					</div>
 					{twoFactor && (
-						<div className="space-y-basalt-space-md">
+						<div className="space-y-basalt-space-lg">
 							<Label htmlFor="visitor-code">Verification code</Label>
 							<Input
 								id="visitor-code"
@@ -113,7 +113,7 @@ export default function VisitorLoginTemplate() {
 							/>
 						</div>
 					)}
-					<Button type="submit" variant="secondary" size="lg" className="w-full">
+					<Button type="submit" variant="secondary" size="lg" className="mt-basalt-card w-full">
 						Sign in
 					</Button>
 					{feedback?.tone === "success" ? (
