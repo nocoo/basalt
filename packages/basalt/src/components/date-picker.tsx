@@ -169,13 +169,7 @@ function compareCivil(left: Civil, right: Civil) {
 	return left.d - right.d;
 }
 
-function withinBounds(iso: string, min?: string, max?: string) {
-	const date = parseIso(iso);
-	const minDate = min ? parseIso(min) : null;
-	const maxDate = max ? parseIso(max) : null;
-	if (!date) {
-		return false;
-	}
+function withinCivilBounds(date: Civil, minDate: Civil | null, maxDate: Civil | null) {
 	if (minDate && compareCivil(date, minDate) < 0) {
 		return false;
 	}
@@ -183,6 +177,16 @@ function withinBounds(iso: string, min?: string, max?: string) {
 		return false;
 	}
 	return true;
+}
+
+function withinBounds(iso: string, min?: string, max?: string) {
+	const date = parseIso(iso);
+	const minDate = min ? parseIso(min) : null;
+	const maxDate = max ? parseIso(max) : null;
+	if (!date) {
+		return false;
+	}
+	return withinCivilBounds(date, minDate, maxDate);
 }
 
 function dateSelectable(
@@ -688,6 +692,10 @@ export function DatePicker({
 	const followingMonth = shiftMonth(activeMonth, 1);
 	const rangeFrom = mode === "range" ? selectedRange.from : "";
 	const rangeTo = mode === "range" ? selectedRange.to : undefined;
+	const minDate = useMemo(() => (min ? parseIso(min) : null), [min]);
+	const maxDate = useMemo(() => (max ? parseIso(max) : null), [max]);
+	const rangeFromDate = useMemo(() => (rangeFrom ? parseIso(rangeFrom) : null), [rangeFrom]);
+	const rangeToDate = useMemo(() => (rangeTo ? parseIso(rangeTo) : null), [rangeTo]);
 	const hasSelectedValue = mode === "range" ? Boolean(rangeFrom || rangeTo) : Boolean(selectedDate);
 	const label = formatTriggerLabel({
 		mode,
@@ -905,7 +913,7 @@ export function DatePicker({
 						className: cn(
 							"w-auto font-normal",
 							!hasSelectedValue && "text-basalt-muted-foreground",
-							hasDestructiveStyle && "border-basalt-danger-solid text-basalt-danger-solid",
+							hasDestructiveStyle && "border-basalt-danger-solid text-basalt-danger",
 							className,
 						),
 					})}
@@ -918,14 +926,15 @@ export function DatePicker({
 				<span
 					id={errorId}
 					role="alert"
-					className="mt-basalt-space-sm block text-basalt-sm text-basalt-danger-solid"
+					className="mt-basalt-space-sm block text-basalt-sm text-basalt-danger"
 				>
 					{validationMessage}
 				</span>
 			) : null}
 			<PopoverContent
 				arrow={false}
-				className="w-basalt-64 p-basalt-space-lg"
+				collisionPadding={8}
+				className="w-basalt-64 max-w-[calc(100vw-2rem)] p-basalt-space-lg"
 				aria-label={calendarLabel}
 				aria-describedby={keyboardInstructionsId}
 				onOpenAutoFocus={(event) => {
@@ -1159,16 +1168,15 @@ export function DatePicker({
 									}
 									const iso = formatIso(date);
 									const inMonth = date.m === activeMonth.m;
-									const inRange = date.y >= 1 && selectable(iso);
-									const fromDate = rangeFrom ? parseIso(rangeFrom) : null;
-									const toDate = rangeTo ? parseIso(rangeTo) : null;
-									const thisDate = parseIso(iso);
+									const inRange =
+										date.y >= 1 &&
+										withinCivilBounds(date, minDate, maxDate) &&
+										!isDisabledDate?.(iso);
 									const inSelectedRange = Boolean(
-										fromDate &&
-										toDate &&
-										thisDate &&
-										compareCivil(thisDate, fromDate) >= 0 &&
-										compareCivil(thisDate, toDate) <= 0,
+										rangeFromDate &&
+										rangeToDate &&
+										compareCivil(date, rangeFromDate) >= 0 &&
+										compareCivil(date, rangeToDate) <= 0,
 									);
 									const isRangeEdge = iso === rangeFrom || iso === rangeTo;
 									const isSelected =

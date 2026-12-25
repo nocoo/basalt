@@ -123,8 +123,15 @@ describe("ChartFrame", () => {
 				<div>Plot</div>
 			</ChartFrame>,
 		);
-		expect(screen.getByRole("group", { name: "Plain" })).toHaveClass("contents");
-		expect(screen.getByText("Plot").parentElement).toHaveClass("custom", "h-24", "w-48");
+		const plain = screen.getByRole("group", { name: "Plain" });
+		expect(plain).toHaveClass("m-0", "flex", "min-h-0", "min-w-0", "flex-col", "p-0");
+		expect(plain).not.toHaveClass("contents");
+		expect(screen.getByText("Plot").parentElement).toHaveClass(
+			"custom",
+			"h-24",
+			"w-48",
+			"overflow-hidden",
+		);
 		rerender(
 			<ChartFrame ariaLabel="Alternative" dataAlternative="Table follows">
 				<div>Plot</div>

@@ -271,7 +271,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 				</PopoverTrigger>
 				<PopoverContent
 					align="start"
-					className="w-[var(--radix-popover-trigger-width)] min-w-basalt-56 p-0"
+					collisionPadding={8}
+					className="w-[var(--radix-popover-trigger-width)] min-w-basalt-56 max-w-[calc(100vw-2rem)] p-0"
 				>
 					<CommandPrimitive shouldFilter={shouldFilter} label={`${commandLabel}: search`}>
 						<div className="basalt-focus-group basalt-focus-inset flex items-center gap-basalt-space-md border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm">
@@ -291,7 +292,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 						</div>
 						<CommandPrimitive.List
 							id={listId}
-							className="max-h-basalt-60 overflow-y-auto p-basalt-menu-inset"
+							className="max-h-[min(15rem,var(--radix-popover-content-available-height))] overflow-y-auto p-basalt-menu-inset"
 						>
 							{loading ? (
 								<div

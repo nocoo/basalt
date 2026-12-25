@@ -98,7 +98,7 @@ export interface HoverCardContentProps extends Omit<
 	collisionBoundary?: RadixHoverCardContentProps["collisionBoundary"];
 	/**
 	 * Virtual padding from collision boundaries in pixels.
-	 * @default 0
+	 * @default 8
 	 */
 	collisionPadding?: RadixHoverCardContentProps["collisionPadding"];
 	/**
@@ -143,12 +143,15 @@ export interface HoverCardContentProps extends Omit<
 export const HoverCardContent = React.forwardRef<
 	React.ElementRef<typeof HoverCardPrimitive.Content>,
 	HoverCardContentProps
->(({ className, sideOffset = MENU_GAP, ...props }, ref) => (
+>(({ className, sideOffset = MENU_GAP, collisionPadding = 8, ...props }, ref) => (
 	<HoverCardPrimitive.Portal forceMount={props.forceMount}>
 		<HoverCardPrimitive.Content
 			ref={ref}
 			sideOffset={sideOffset}
-			className={floatingSurfaceClass(cn("w-basalt-64 p-basalt-space-lg", className))}
+			collisionPadding={collisionPadding}
+			className={floatingSurfaceClass(
+				cn("w-basalt-64 max-w-[calc(100vw-2rem)] p-basalt-space-lg", className),
+			)}
 			{...props}
 		/>
 	</HoverCardPrimitive.Portal>

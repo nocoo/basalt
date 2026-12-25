@@ -21,5 +21,6 @@ describe("HoverCard", () => {
 		);
 		expect(screen.getByText("More").className).toContain("z-50");
 		expect(screen.getByText("More").className).toContain("motion-reduce:animate-none");
+		expect(screen.getByText("More")).toHaveClass("max-w-[calc(100vw-2rem)]");
 	});
 });

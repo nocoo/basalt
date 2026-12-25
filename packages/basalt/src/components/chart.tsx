@@ -66,9 +66,9 @@ export function ChartFrame({
 	const plot = (
 		<div
 			className={cn(
-				hasLegend ? "w-full min-h-0 min-w-0 flex-1 basalt-chart" : resolvedSize,
+				hasLegend ? "w-full min-h-0 min-w-0 flex-1 overflow-hidden basalt-chart" : resolvedSize,
 				!hasLegend && className,
-				!hasLegend && "min-h-0 min-w-0 basalt-chart",
+				!hasLegend && "min-h-0 min-w-0 overflow-hidden basalt-chart",
 			)}
 		>
 			{plotChildren}
@@ -87,7 +87,7 @@ export function ChartFrame({
 	);
 	if (!hasSummary && !hasAlternative) {
 		return (
-			<figure role="group" aria-label={ariaLabel} className="contents m-0 p-0">
+			<figure role="group" aria-label={ariaLabel} className="m-0 flex min-h-0 min-w-0 flex-col p-0">
 				{framed}
 			</figure>
 		);
@@ -152,11 +152,20 @@ export interface ChartTooltipSummaryProps extends Omit<ComponentProps<"div">, "c
 
 export interface ChartTooltipDividerProps extends Omit<ComponentProps<"hr">, "children"> {}
 
+const chartNumberFormatters = new Map<number, Intl.NumberFormat>();
+
+function getChartNumberFormatter(maximumFractionDigits: number): Intl.NumberFormat {
+	let formatter = chartNumberFormatters.get(maximumFractionDigits);
+	if (!formatter) {
+		formatter = new Intl.NumberFormat(undefined, { maximumFractionDigits });
+		chartNumberFormatters.set(maximumFractionDigits, formatter);
+	}
+	return formatter;
+}
+
 export function formatChartNumber(value: number): string {
 	if (!Number.isFinite(value)) return "—";
-	return new Intl.NumberFormat(undefined, {
-		maximumFractionDigits: Number.isInteger(value) ? 0 : 1,
-	}).format(value);
+	return getChartNumberFormatter(Number.isInteger(value) ? 0 : 1).format(value);
 }
 
 function seriesLabel(item: ChartTooltipItem): string | undefined {

@@ -48,7 +48,7 @@ function ScrollBar({ orientation }: { orientation: "horizontal" | "vertical" }) 
 			className={cn(
 				SCROLLBAR_CLASSES,
 				orientation === "vertical"
-					? "h-full w-basalt-2_5 border-l border-l-transparent"
+					? "h-full w-basalt-2_5 border-s border-s-transparent"
 					: "h-basalt-2_5 flex-col border-t border-t-transparent",
 			)}
 		>
@@ -101,6 +101,7 @@ export const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
 						"basalt-focus basalt-focus-inset size-full rounded-basalt-inherit",
 						orientation === "vertical" && "overflow-x-hidden!",
 						orientation === "horizontal" && "basalt-scroll-fade-x overflow-y-hidden!",
+						hasHorizontal && "overscroll-x-contain",
 						viewportClassName,
 					)}
 				>

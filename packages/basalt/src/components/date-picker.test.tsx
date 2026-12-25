@@ -990,7 +990,8 @@ describe("DatePicker", () => {
 
 		rerender(<DatePicker aria-label="Invalid Date Bool" aria-invalid={true} />);
 		trigger = screen.getByRole("button", { name: "Invalid Date Bool" });
-		expect(trigger).toHaveClass("border-basalt-danger-solid");
+		expect(trigger).toHaveClass("border-basalt-danger-solid", "text-basalt-danger");
+		expect(trigger).not.toHaveClass("text-basalt-danger-solid");
 		expect(trigger).toHaveAttribute("aria-invalid", "true");
 
 		rerender(<DatePicker aria-label="Invalid Date Str" aria-invalid="true" />);

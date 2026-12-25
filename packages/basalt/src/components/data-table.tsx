@@ -317,7 +317,7 @@ export function DataTable<T>({
 	const symbolKeys = useRef(new Map<symbol, string>());
 	const query = filter.trim().toLowerCase();
 
-	const rows = useMemo(() => {
+	const keyedState = useMemo(() => {
 		const identityOf = (row: object) => {
 			let stored = rowIds.current.get(row);
 			if (!stored) {
@@ -436,48 +436,57 @@ export function DataTable<T>({
 			rememberKey(row, index, key, objectRow);
 			return { row, key, selectId: publicSelectId(row, index, key, getRowId) };
 		});
-		const filtered =
-			query && !manualFiltering
-				? keyed.filter(({ row }) =>
-						columns.some((column) => filterSource(column, row).toLowerCase().includes(query)),
-					)
-				: keyed;
-		const sorted = (() => {
-			if (!sort || manualSorting) {
-				return filtered;
-			}
-			const column = columns.find((item) => item.id === sort.id);
-			if (!column) {
-				return filtered;
-			}
-			return [...filtered].sort((a, b) => {
-				const left = column.sortValue?.(a.row) ?? column.accessor(a.row);
-				const right = column.sortValue?.(b.row) ?? column.accessor(b.row);
-				const cmp = compareUnknown(left, right);
-				return sort.dir === "asc" ? cmp : -cmp;
-			});
-		})();
 		return {
-			rows: sorted,
+			rows: keyed,
 			assigned: nextAssigned,
 			owner: nextOwner,
 			lastKey: nextLastKey,
 			dups: nextDups,
 		};
-	}, [columns, data, getRowId, query, sort, manualFiltering, manualSorting]);
+	}, [data, getRowId]);
 
 	useLayoutEffect(() => {
-		for (const [objectRow, keys] of rows.assigned) {
+		for (const [objectRow, keys] of keyedState.assigned) {
 			assignedKeys.current.set(objectRow, keys);
 		}
-		lastOwner.current = rows.owner;
-		lastKeyByCanonical.current = rows.lastKey;
-		lastDupsByCanonical.current = rows.dups;
-	}, [rows]);
+		lastOwner.current = keyedState.owner;
+		lastKeyByCanonical.current = keyedState.lastKey;
+		lastDupsByCanonical.current = keyedState.dups;
+	}, [keyedState]);
+
+	const filteredRows = useMemo(() => {
+		if (!query || manualFiltering) {
+			return keyedState.rows;
+		}
+		return keyedState.rows.filter(({ row }) =>
+			columns.some((column) => filterSource(column, row).toLowerCase().includes(query)),
+		);
+	}, [keyedState.rows, columns, query, manualFiltering]);
+
+	const sortedRows = useMemo(() => {
+		if (!sort || manualSorting) {
+			return filteredRows;
+		}
+		const column = columns.find((item) => item.id === sort.id);
+		if (!column) {
+			return filteredRows;
+		}
+		return filteredRows
+			.map((item) => ({
+				item,
+				sortKey: column.sortValue?.(item.row) ?? column.accessor(item.row),
+			}))
+			.sort((a, b) => {
+				const cmp = compareUnknown(a.sortKey, b.sortKey);
+				return sort.dir === "asc" ? cmp : -cmp;
+			})
+			.map((entry) => entry.item);
+	}, [filteredRows, columns, sort, manualSorting]);
 
 	const selectable =
 		selected !== undefined || defaultSelected !== undefined || onSelectedChange !== undefined;
 	const selectedIds = selected ?? uncontrolledSelected;
+	const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 	const setSelectedIds = useCallback(
 		(next: string[]) => {
 			if (selected === undefined) {
@@ -487,7 +496,7 @@ export function DataTable<T>({
 		},
 		[onSelectedChange, selected],
 	);
-	const rowCount = manualPagination && total !== undefined ? Math.max(0, total) : rows.rows.length;
+	const rowCount = manualPagination && total !== undefined ? Math.max(0, total) : sortedRows.length;
 	const pageCount = pageSize && pageSize > 0 ? Math.max(1, Math.ceil(rowCount / pageSize)) : 1;
 	const resolvedPage = Math.min(pageCount, Math.max(1, page ?? uncontrolledPage));
 	const setResolvedPage = useCallback(
@@ -514,17 +523,17 @@ export function DataTable<T>({
 	}, [page, uncontrolledPage, resolvedPage, loading, setResolvedPage]);
 	const paged =
 		!manualPagination && pageSize && pageSize > 0
-			? rows.rows.slice((resolvedPage - 1) * pageSize, resolvedPage * pageSize)
-			: rows.rows;
+			? sortedRows.slice((resolvedPage - 1) * pageSize, resolvedPage * pageSize)
+			: sortedRows;
 	const colCount = columns.length + (selectable ? 1 : 0) + (rowNumbers ? 1 : 0);
 	const toggleSelected = (id: string) => {
 		if (multiple) {
 			setSelectedIds(
-				selectedIds.includes(id) ? selectedIds.filter((item) => item !== id) : [...selectedIds, id],
+				selectedSet.has(id) ? selectedIds.filter((item) => item !== id) : [...selectedIds, id],
 			);
 			return;
 		}
-		setSelectedIds(selectedIds.includes(id) ? [] : [id]);
+		setSelectedIds(selectedSet.has(id) ? [] : [id]);
 	};
 
 	return (
@@ -535,7 +544,7 @@ export function DataTable<T>({
 					aria-label={`${ariaLabel} scroll area`}
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: Named overflow regions need keyboard scrolling.
 					tabIndex={0}
-					className="basalt-focus basalt-focus-inset relative isolate min-w-0 overflow-auto rounded-basalt-inherit"
+					className="basalt-focus basalt-focus-inset relative isolate min-w-0 overflow-auto overscroll-x-contain rounded-basalt-inherit"
 					style={{ maxHeight }}
 				>
 					<Table
@@ -673,7 +682,7 @@ export function DataTable<T>({
 								</TableRow>
 							) : (
 								paged.map(({ row, key, selectId }, rowIndex) => {
-									const isSelected = selectedIds.includes(selectId);
+									const isSelected = selectedSet.has(selectId);
 									return (
 										<TableRow
 											key={key}

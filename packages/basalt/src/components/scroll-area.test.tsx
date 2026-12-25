@@ -89,11 +89,19 @@ describe("ScrollArea", () => {
 		} else {
 			expect(viewport).not.toHaveClass("overflow-x-hidden!", "overflow-y-hidden!");
 		}
-		expect(
-			Array.from(document.querySelectorAll('[data-slot="scroll-area-scrollbar"]')).map((node) =>
-				node.getAttribute("data-orientation"),
-			),
-		).toEqual(expected);
+		if (orientation === "vertical") {
+			expect(viewport).not.toHaveClass("overscroll-x-contain");
+		} else {
+			expect(viewport).toHaveClass("overscroll-x-contain");
+		}
+		const scrollbars = Array.from(document.querySelectorAll('[data-slot="scroll-area-scrollbar"]'));
+		const verticalBar = scrollbars.find(
+			(node) => node.getAttribute("data-orientation") === "vertical",
+		);
+		if (verticalBar) {
+			expect(verticalBar).toHaveClass("border-s", "border-s-transparent");
+		}
+		expect(scrollbars.map((node) => node.getAttribute("data-orientation"))).toEqual(expected);
 	});
 
 	it("keeps the public type to the supported orientation values", () => {

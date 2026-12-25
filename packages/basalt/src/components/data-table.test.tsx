@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { DataTable } from "./data-table";
+import { DataTable, type DataTableColumn } from "./data-table";
 
 const rows = [
 	{ name: "Zed", count: 2 },
@@ -1130,5 +1130,43 @@ describe("DataTable", () => {
 		fireEvent.click(screen.getByRole("button", { name: /Count/ }));
 		expect(screen.getByText("A")).toBeInTheDocument();
 		expect(screen.getByText("B")).toBeInTheDocument();
+	});
+
+	it("caches sort keys per row, decouples key dedup from filtering, and contains horizontal overscroll", () => {
+		const many = Array.from({ length: 16 }, (_, index) => ({
+			id: `r-${index}`,
+			name: `Item ${16 - index}`,
+			count: (index * 7) % 16,
+		}));
+		const getRowId = vi.fn((row: (typeof many)[number]) => row.id);
+		const sortValue = vi.fn((row: (typeof many)[number]) => row.count);
+		const cols: DataTableColumn<(typeof many)[number]>[] = [
+			{ id: "name", header: "Name", accessor: (row) => row.name },
+			{ id: "count", header: "Count", accessor: (row) => row.count, sortValue },
+		];
+		const { rerender } = render(
+			<DataTable
+				data={many}
+				columns={cols}
+				getRowId={getRowId}
+				defaultSort={{ id: "count", dir: "asc" }}
+			/>,
+		);
+		expect(screen.getByRole("region", { name: "Data table scroll area" })).toHaveClass(
+			"overscroll-x-contain",
+		);
+		expect(sortValue).toHaveBeenCalledTimes(many.length);
+		const initialRowIdCalls = getRowId.mock.calls.length;
+
+		rerender(
+			<DataTable
+				data={many}
+				columns={cols}
+				getRowId={getRowId}
+				filter="Item 1"
+				defaultSort={{ id: "count", dir: "asc" }}
+			/>,
+		);
+		expect(getRowId).toHaveBeenCalledTimes(initialRowIdCalls);
 	});
 });
