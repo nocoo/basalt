@@ -22,7 +22,7 @@ export function DemoFeedback({
 			role={status === "error" ? "alert" : "status"}
 			className={
 				status === "error"
-					? "text-basalt-sm text-basalt-danger-solid"
+					? "text-basalt-sm text-basalt-danger"
 					: "text-basalt-sm text-basalt-muted-foreground"
 			}
 		>

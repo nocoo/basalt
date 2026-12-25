@@ -39,21 +39,99 @@ describe("local example service lifecycle", () => {
 		unmount();
 		expect(vi.getTimerCount()).toBe(0);
 	});
-	it("validates passwords without retaining them in submitted form results", () => {
+	it("validates fields, clears errors on edit, manages upload removal, and omits null payloads", () => {
 		const { result } = renderHook(() => useFormsViewModel());
-		act(() => result.current.updateSecurity("short", "short", false));
-		expect(result.current.passwordError).toBe(true);
-		act(() => result.current.updateSecurity("long-enough", "different", false));
-		expect(result.current.security.status).toBe("idle");
-		act(() => result.current.updateSecurity("long-enough", "long-enough", true));
-		act(() => vi.advanceTimersByTime(500));
-		expect(result.current.passwordError).toBe(false);
-		expect(result.current.security.result).toEqual({ twoFactor: true });
+		expect(result.current.hasSubmissions).toBe(false);
+
 		act(() => {
-			result.current.setFiles([{ name: "report.pdf", size: 1024 }]);
+			expect(
+				result.current.submitProfile({
+					firstName: "",
+					lastName: " ",
+					email: "invalid",
+					location: "",
+				}),
+			).toBe(false);
+		});
+		expect(result.current.profileErrors.firstName).toBe("Enter a first name.");
+		expect(result.current.profileErrors.lastName).toBe("Enter a last name.");
+		expect(result.current.profileErrors.email).toBe("Enter a valid email address.");
+
+		act(() => result.current.clearProfileError("firstName"));
+		expect(result.current.profileErrors.firstName).toBeUndefined();
+
+		act(() => {
+			expect(
+				result.current.submitProfile({
+					firstName: "Alex",
+					lastName: "Johnson",
+					email: "alex@basalt.app",
+					location: "San Francisco",
+				}),
+			).toBe(true);
+		});
+		act(() => vi.advanceTimersByTime(500));
+		expect(result.current.profile.result).toEqual({
+			firstName: "Alex",
+			lastName: "Johnson",
+			email: "alex@basalt.app",
+			location: "San Francisco",
+		});
+
+		act(() => {
+			expect(result.current.updateSecurity("short", "", false)).toBe(false);
+		});
+		expect(result.current.securityErrors.password).toBe("Use at least 8 characters.");
+		expect(result.current.securityErrors.confirmation).toBe("Re-enter your new password.");
+
+		act(() => {
+			expect(result.current.updateSecurity("long-enough", "different", false)).toBe(false);
+		});
+		expect(result.current.securityErrors.password).toBeUndefined();
+		expect(result.current.securityErrors.confirmation).toBe("Passwords must match.");
+		expect(result.current.security.status).toBe("idle");
+
+		act(() => result.current.clearSecurityError("password"));
+		expect(result.current.securityErrors.confirmation).toBeUndefined();
+
+		act(() => {
+			expect(result.current.updateSecurity("long-enough", "long-enough", true)).toBe(true);
+		});
+		act(() => vi.advanceTimersByTime(500));
+		expect(result.current.security.result).toEqual({ twoFactor: true });
+
+		act(() => {
+			expect(result.current.submitNewsletter("bad-email", false)).toBe(false);
+		});
+		expect(result.current.newsletterErrors.email).toBe("Enter a valid email address.");
+		expect(result.current.newsletterErrors.consent).toBe(
+			"Confirm that you want to receive updates.",
+		);
+		act(() => result.current.clearNewsletterError("consent"));
+		expect(result.current.newsletterErrors.consent).toBeUndefined();
+
+		act(() => {
+			result.current.addFiles([{ name: "report.pdf", size: 1024 }]);
 			result.current.setDetailsOpen(true);
 		});
-		expect(result.current.files).toEqual([{ name: "report.pdf", size: 1024 }]);
+		expect(result.current.files).toHaveLength(1);
+		expect(result.current.files[0]).toMatchObject({
+			name: "report.pdf",
+			size: 1024,
+			status: "success",
+		});
+		act(() => result.current.removeFile(result.current.files[0].id));
+		expect(result.current.files).toEqual([]);
 		expect(result.current.detailsOpen).toBe(true);
+		expect(result.current.hasSubmissions).toBe(true);
+		expect(result.current.submittedPayload).toEqual({
+			profile: {
+				firstName: "Alex",
+				lastName: "Johnson",
+				email: "alex@basalt.app",
+				location: "San Francisco",
+			},
+			security: { twoFactor: true },
+		});
 	});
 });
