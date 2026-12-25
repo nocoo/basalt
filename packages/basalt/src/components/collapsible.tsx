@@ -137,6 +137,7 @@ export const CollapsibleContent = React.forwardRef<
 		ref={ref}
 		className={cn(
 			"overflow-hidden data-[state=closed]:animate-basalt-collapsible-up data-[state=open]:animate-basalt-collapsible-down",
+			!unstyled && "-mx-basalt-space-sm px-basalt-space-sm",
 			OVERLAY_MOTION,
 			className,
 		)}

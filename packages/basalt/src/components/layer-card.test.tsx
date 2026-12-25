@@ -69,7 +69,7 @@ describe("LayerCard", () => {
 		expect(root).toHaveAttribute("data-basalt-surface");
 		expect(root.className).toContain("p-basalt-card");
 		expect(root.className).not.toContain("bg-basalt-bright");
-		expect(root).toHaveClass("ring-1", "ring-basalt-border/80", "shadow-basalt-card");
+		expect(root).toHaveClass("ring-1", "ring-inset", "ring-basalt-border/80", "shadow-basalt-card");
 	});
 
 	it("raises a well without a muted tray", () => {

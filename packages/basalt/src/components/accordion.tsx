@@ -207,6 +207,7 @@ export const AccordionContent = React.forwardRef<
 		asChild={asChild}
 		className={cn(
 			"overflow-hidden text-basalt-base text-basalt-muted-foreground data-[state=closed]:animate-basalt-accordion-up data-[state=open]:animate-basalt-accordion-down",
+			!asChild && "-mx-basalt-space-sm px-basalt-space-sm",
 			OVERLAY_MOTION,
 			className,
 		)}

@@ -14,7 +14,7 @@ import { FOCUS_INSET } from "../utils/overlay";
 import { Empty } from "./empty";
 import { Skeleton } from "./skeleton";
 
-const ROOT_CLASSES = `${BASALT_UI_CLASS} overflow-hidden rounded-basalt-card ring-1 ring-basalt-border/80 text-basalt-foreground shadow-basalt-card`;
+const ROOT_CLASSES = `${BASALT_UI_CLASS} overflow-hidden rounded-basalt-card ring-1 ring-inset ring-basalt-border/80 text-basalt-foreground shadow-basalt-card`;
 const PADDING_CLASSES = {
 	none: "",
 	sm: "p-basalt-card-sm",
@@ -219,7 +219,7 @@ function LayerCardWell({ className, outlined = false, ...props }: LayerCardWellP
 			data-outlined={outlined || undefined}
 			className={cn(
 				"min-w-0 flex-1 p-basalt-card",
-				outlined && "ring-1 ring-basalt-border/40",
+				outlined && "ring-1 ring-inset ring-basalt-border/40",
 				className,
 			)}
 			{...props}

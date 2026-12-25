@@ -265,9 +265,15 @@ interaction contracts; do not change their containment as a global workaround.
     their trigger or pointer (`OVERLAY_GAP = 4px` / `MENU_GAP = 8px`) with no scrim,
     using `floatingSurfaceClass()` (`bg-basalt-popover`, `shadow-basalt-floating`,
     `border-basalt-border`).
-- `LayerCard` adds a subtle `ring-1 ring-basalt-border/80` perimeter
-  and edge-lit `--basalt-shadow-card` in both themes; `outlined` strengthens the
-  perimeter. Structured non-`asChild` headers use 15px semibold foreground text with
+- `LayerCard` adds an inward `ring-1 ring-inset ring-basalt-border/80` perimeter
+  (with a matching `::after` inset hairline on structured cards so opaque `LayerCard.Well`
+  or attached children never paint over it) and edge-lit `--basalt-shadow-card` in both
+  themes; `outlined` strengthens the perimeter. Nested cards (`[data-basalt-surface] [data-basalt-surface]`)
+  automatically drop outward drop shadows (`--basalt-shadow-card-nested`) so inner borders and
+  shadows cannot clip against `overflow-hidden` or scroll containers; prefer `LayerCard.Well`
+  for recessed sub-sections, and when wrapping a top-level `LayerCard` in a custom `overflow-*`
+  container, keep `min-w-0` and `>= 4px` (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`)
+  clearance for outer drop shadows and focus rings. Structured non-`asChild` headers use 15px semibold foreground text with
   tight tracking; disclosure headers slotted with `asChild` retain 14px medium text.
   Controls contrast with their parent: secondary/control buttons and inputs fill with
   `--basalt-control-fill` (`#fff` in light mode; `--basalt-secondary` on roots and

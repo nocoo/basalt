@@ -274,6 +274,7 @@
 	--basalt-shadow-card:
 		inset 0 1px 0 0 rgb(255 255 255 / 0.75), inset 0 -1px 0 0 rgb(0 0 0 / 0.03),
 		0 1px 2px 0 rgb(0 0 0 / 0.04), 0 4px 12px -6px rgb(0 0 0 / 0.06);
+	--basalt-shadow-card-nested: inset 0 1px 0 0 rgb(255 255 255 / 0.75);
 	--basalt-shadow-card-foot: inset 0 -1px 0 0 rgb(0 0 0 / 0.03);
 	--basalt-shadow-floating: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 12px 28px -8px rgb(0 0 0 / 0.12);
 	--basalt-shadow-modal: 0 8px 24px -6px rgb(0 0 0 / 0.1), 0 24px 60px -18px rgb(0 0 0 / 0.26);
@@ -410,6 +411,7 @@
 	--basalt-shadow-card:
 		inset 0 1px 0 0 rgb(255 255 255 / 0.06), inset 0 -1px 0 0 rgb(0 0 0 / 0.28),
 		0 1px 2px 0 rgb(0 0 0 / 0.3), 0 4px 12px -6px rgb(0 0 0 / 0.4);
+	--basalt-shadow-card-nested: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
 	--basalt-shadow-card-foot: inset 0 -1px 0 0 rgb(0 0 0 / 0.28);
 	--basalt-shadow-floating:
 		inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 4px 12px -2px rgb(0 0 0 / 0.4),
@@ -617,6 +619,26 @@
 
 [data-basalt-surface] > [data-slot="card-well"]:last-child:not([data-outlined]) {
 	box-shadow: var(--basalt-shadow-card-foot);
+}
+
+[data-basalt-surface]
+	[data-basalt-surface]:not([data-basalt-floating]):not([data-slot="card-well"]) {
+	--tw-shadow: var(--basalt-shadow-card-nested);
+}
+
+:where([data-basalt-surface][data-card-structured]) {
+	position: relative;
+}
+
+[data-basalt-surface][data-card-structured]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	corner-shape: inherit;
+	box-shadow: inset 0 0 0 var(--basalt-border-width)
+		var(--tw-ring-color, hsl(var(--basalt-border) / 0.8));
+	pointer-events: none;
 }
 
 /* Piecewise nested corner contract (R = 12px card frame):
