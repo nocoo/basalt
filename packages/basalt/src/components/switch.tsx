@@ -87,7 +87,7 @@ const SwitchRoot = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Roo
 			data-size={size}
 			className={cn(
 				BASALT_UI_CLASS,
-				"basalt-switch basalt-touch-target peer inline-flex shrink-0 cursor-pointer items-center rounded-basalt-full border-2 border-transparent transition-colors basalt-motion data-[state=unchecked]:bg-basalt-well data-[state=unchecked]:shadow-basalt-well data-[state=unchecked]:hover:bg-basalt-input data-[state=checked]:bg-basalt-primary data-[state=checked]:shadow-basalt-solid data-[state=checked]:hover:bg-basalt-primary-hover disabled:cursor-not-allowed disabled:opacity-50",
+				"basalt-switch basalt-touch-target peer inline-flex shrink-0 cursor-pointer items-center rounded-basalt-full border-2 border-transparent transition-colors basalt-motion data-[state=unchecked]:bg-basalt-well data-[state=unchecked]:shadow-basalt-well data-[state=unchecked]:hover:bg-basalt-border data-[state=checked]:bg-basalt-primary data-[state=checked]:shadow-basalt-solid data-[state=checked]:hover:bg-basalt-primary-hover disabled:cursor-not-allowed disabled:opacity-50",
 				FOCUS_RING,
 				size === "sm" ? "h-basalt-4 w-basalt-7" : "h-basalt-4_5 w-basalt-8",
 				className,

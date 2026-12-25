@@ -119,12 +119,15 @@ export const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.R
 			>
 				<SliderPrimitive.Track
 					className={cn(
-						"relative grow overflow-hidden rounded-basalt-full bg-basalt-well shadow-basalt-well",
+						"relative grow overflow-hidden rounded-basalt-full border border-basalt-input bg-basalt-well shadow-basalt-well",
 						isVertical ? "h-full w-basalt-2" : "h-basalt-2 w-full",
 					)}
 				>
 					<SliderPrimitive.Range
-						className={cn("absolute bg-basalt-primary", isVertical ? "w-full" : "h-full")}
+						className={cn(
+							"absolute bg-basalt-meter-fill-default",
+							isVertical ? "w-full" : "h-full",
+						)}
 					/>
 				</SliderPrimitive.Track>
 				{Array.from({ length: thumbCount }, (_, index) => {

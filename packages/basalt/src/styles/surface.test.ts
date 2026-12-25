@@ -390,6 +390,42 @@ describe("nested surface CSS", () => {
 					).toBeGreaterThanOrEqual(4.5);
 				}
 			}
+			for (const syntax of ["code-string", "code-number"] as const) {
+				for (const surface of ["background", "card", "secondary", "bright", "popover"] as const) {
+					expect(
+						contrast(values, surface, syntax),
+						`${selector} ${syntax} on ${surface}`,
+					).toBeGreaterThanOrEqual(4.5);
+				}
+			}
+			for (const surface of ["background", "card", "secondary", "bright", "popover"] as const) {
+				expect(
+					contrast(values, surface, "input"),
+					`${selector} input border on ${surface}`,
+				).toBeGreaterThanOrEqual(3);
+			}
+			const wellAlpha = selector.includes("dark") ? 0.1 : 0.065;
+			const [fr, fg, fb] = hslaChannels(values, "foreground");
+			for (const surface of ["background", "card", "secondary", "bright", "popover"] as const) {
+				const [sr, sg, sb] = hslaChannels(values, surface);
+				const wellRgb: [number, number, number] = [
+					fr * wellAlpha + sr * (1 - wellAlpha),
+					fg * wellAlpha + sg * (1 - wellAlpha),
+					fb * wellAlpha + sb * (1 - wellAlpha),
+				];
+				for (const fill of [
+					"meter-fill-default",
+					"meter-fill-success",
+					"meter-fill-warning",
+					"meter-fill-danger",
+				] as const) {
+					const [mr, mg, mb] = hslaChannels(values, fill);
+					expect(
+						contrastRgb([mr, mg, mb], wellRgb),
+						`${selector} ${fill} on well over ${surface}`,
+					).toBeGreaterThanOrEqual(3);
+				}
+			}
 		}
 	});
 

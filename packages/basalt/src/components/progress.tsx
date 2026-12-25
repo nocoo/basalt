@@ -14,10 +14,10 @@ const SIZE_CLASSES: Record<ProgressSize, string> = {
 };
 
 const TONE_FILL_CLASSES: Record<ProgressTone, string> = {
-	default: "bg-basalt-primary",
-	success: "bg-basalt-success-solid",
-	warning: "bg-basalt-warning-solid",
-	danger: "bg-basalt-danger-solid",
+	default: "bg-basalt-meter-fill-default",
+	success: "bg-basalt-meter-fill-success",
+	warning: "bg-basalt-meter-fill-warning",
+	danger: "bg-basalt-meter-fill-danger",
 };
 
 export interface ProgressProps extends Omit<

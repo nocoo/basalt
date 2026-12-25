@@ -207,14 +207,20 @@
 	--basalt-danger-tint: 0 78% 96%;
 	--basalt-danger-solid: 0 72% 49%;
 	--basalt-danger-solid-foreground: 0 0% 100%;
+	--basalt-code-string: 150 64% 27%;
+	--basalt-code-number: 276 58% 42%;
 	--basalt-border: 0 0% 89%;
 	--basalt-hairline: hsl(var(--basalt-foreground) / 0.08);
 	--basalt-hairline-strong: hsl(var(--basalt-foreground) / 0.14);
 	--basalt-scrollbar-thumb: 0 0% 52%;
-	--basalt-input: 0 0% 86%;
+	--basalt-input: 0 0% 54%;
 	--basalt-ring: var(--basalt-primary);
 	--basalt-well: hsl(var(--basalt-foreground) / 0.065);
 	--basalt-meter-track-fill: var(--basalt-well);
+	--basalt-meter-fill-default: var(--basalt-primary);
+	--basalt-meter-fill-success: var(--basalt-success-solid);
+	--basalt-meter-fill-warning: var(--basalt-warning-solid);
+	--basalt-meter-fill-danger: var(--basalt-danger-solid);
 	--basalt-shadow-well:
 		inset 0 1px 1.5px 0 hsl(var(--basalt-backdrop) / 0.05),
 		inset 0 0 0 var(--basalt-border-width) hsl(var(--basalt-foreground) / 0.08);
@@ -388,11 +394,13 @@
 	--basalt-danger-tint: 0 40% 16%;
 	--basalt-danger-solid: 0 72% 51%;
 	--basalt-danger-solid-foreground: 0 0% 100%;
+	--basalt-code-string: 113 58% 70%;
+	--basalt-code-number: 280 32% 74%;
 	--basalt-border: 0 0% 19%;
 	--basalt-hairline: hsl(var(--basalt-foreground) / 0.12);
 	--basalt-hairline-strong: hsl(var(--basalt-foreground) / 0.18);
 	--basalt-scrollbar-thumb: 0 0% 46%;
-	--basalt-input: 0 0% 22%;
+	--basalt-input: 0 0% 45%;
 	--basalt-ring: var(--basalt-link);
 	--basalt-shadow-control: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.32);
 	--basalt-shadow-kbd:
@@ -430,6 +438,10 @@
 	--basalt-scrim: 0 0% 0% / 0.6;
 	--basalt-well: hsl(var(--basalt-foreground) / 0.1);
 	--basalt-meter-track-fill: var(--basalt-well);
+	--basalt-meter-fill-default: var(--basalt-link);
+	--basalt-meter-fill-success: var(--basalt-success);
+	--basalt-meter-fill-warning: var(--basalt-warning);
+	--basalt-meter-fill-danger: var(--basalt-danger);
 	--basalt-shadow-well:
 		inset 0 1px 2px 0 hsl(var(--basalt-backdrop) / 0.35),
 		inset 0 0 0 var(--basalt-border-width) hsl(var(--basalt-foreground) / 0.12);
@@ -1697,6 +1709,11 @@
 		}
 	}
 
+	.basalt-switch[data-state="unchecked"] {
+		box-shadow:
+			var(--basalt-shadow-well),
+			inset 0 0 0 var(--basalt-border-width) hsl(var(--basalt-input));
+	}
 	.basalt-switch-thumb {
 		transition:
 			transform var(--basalt-motion-normal) var(--basalt-motion-spring),

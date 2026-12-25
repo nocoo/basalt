@@ -193,6 +193,12 @@
 	--color-basalt-danger-tint: hsl(var(--basalt-danger-tint));
 	--color-basalt-danger-solid: hsl(var(--basalt-danger-solid));
 	--color-basalt-danger-solid-foreground: hsl(var(--basalt-danger-solid-foreground));
+	--color-basalt-code-string: hsl(var(--basalt-code-string));
+	--color-basalt-code-number: hsl(var(--basalt-code-number));
+	--color-basalt-meter-fill-default: hsl(var(--basalt-meter-fill-default));
+	--color-basalt-meter-fill-success: hsl(var(--basalt-meter-fill-success));
+	--color-basalt-meter-fill-warning: hsl(var(--basalt-meter-fill-warning));
+	--color-basalt-meter-fill-danger: hsl(var(--basalt-meter-fill-danger));
 	--color-basalt-border: hsl(var(--basalt-border));
 	--color-basalt-input: hsl(var(--basalt-input));
 	--color-basalt-ring: hsl(var(--basalt-ring));

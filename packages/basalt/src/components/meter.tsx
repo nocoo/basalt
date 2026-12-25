@@ -5,10 +5,10 @@ import { BASALT_UI_CLASS } from "../utils/control-surface";
 const SEGMENT_COUNT = 20;
 
 const TONE_FILL_CLASSES = {
-	default: "bg-basalt-primary",
-	success: "bg-basalt-success-solid",
-	warning: "bg-basalt-warning-solid",
-	danger: "bg-basalt-danger-solid",
+	default: "bg-basalt-meter-fill-default",
+	success: "bg-basalt-meter-fill-success",
+	warning: "bg-basalt-meter-fill-warning",
+	danger: "bg-basalt-meter-fill-danger",
 } as const;
 
 const BAR_SIZE_CLASSES = {

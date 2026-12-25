@@ -234,7 +234,7 @@ export function InlineEditable({
 				</p>
 			)}
 			{message && (
-				<p id={`${id}-error`} role="alert" className="text-basalt-sm text-basalt-danger-solid">
+				<p id={`${id}-error`} role="alert" className="text-basalt-sm text-basalt-danger">
 					{message}
 				</p>
 			)}

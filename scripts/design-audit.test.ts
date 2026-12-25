@@ -110,6 +110,24 @@ describe("design audit rules (without scanning the repository)", () => {
 		).toEqual([]);
 	});
 
+	it("rejects text-basalt-*-solid ink tokens while allowing solid-foreground and semantic ink", () => {
+		const issues = auditDesignSource(
+			"error.tsx",
+			'<p className="text-basalt-danger-solid hover:text-basalt-warning-solid text-basalt-success-solid/80"/>',
+		);
+		expect(issues).toEqual([
+			{ file: "error.tsx", rule: "solid-ink-token", value: "text-basalt-danger-solid" },
+			{ file: "error.tsx", rule: "solid-ink-token", value: "hover:text-basalt-warning-solid" },
+			{ file: "error.tsx", rule: "solid-ink-token", value: "text-basalt-success-solid/80" },
+		]);
+		expect(
+			auditDesignSource(
+				"error.tsx",
+				'<button className="bg-basalt-danger-solid text-basalt-danger-solid-foreground border-basalt-danger-solid"/><p className="text-basalt-danger text-basalt-success"/>',
+			),
+		).toEqual([]);
+	});
+
 	it("flags raw Tailwind elevation utilities and backdrop blur while allowing basalt shadow tokens", () => {
 		expect(
 			auditDesignSource(

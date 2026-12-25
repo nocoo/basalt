@@ -353,7 +353,7 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 							</span>
 						</div>
 						{roleLabel ? (
-							<span className="shrink-0 whitespace-nowrap text-basalt-xs font-medium uppercase tracking-widest text-basalt-primary-foreground/75">
+							<span className="shrink-0 whitespace-nowrap text-basalt-xs font-medium uppercase tracking-widest text-basalt-primary-foreground">
 								{roleLabel}
 							</span>
 						) : (
@@ -362,7 +362,7 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 					</div>
 					{showMetaRow ? (
 						<div className="mt-basalt-card-sm flex items-center justify-between gap-basalt-space-lg">
-							<span className="min-w-0 truncate whitespace-nowrap font-mono text-basalt-xs tracking-wider text-basalt-primary-foreground/60">
+							<span className="min-w-0 truncate whitespace-nowrap font-mono text-basalt-xs font-normal tracking-wider text-basalt-primary-foreground">
 								{resolvedBadgeId}
 							</span>
 							{showBarcode ? <BadgeBarcode /> : null}

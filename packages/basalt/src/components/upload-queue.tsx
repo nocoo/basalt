@@ -103,14 +103,14 @@ export function UploadItem({
 						<div
 							style={{ width: progress === undefined ? "40%" : `${progress}%` }}
 							className={cn(
-								"h-full rounded-basalt-full bg-basalt-primary",
+								"h-full rounded-basalt-full bg-basalt-meter-fill-default",
 								progress === undefined && "animate-basalt-pulse motion-reduce:animate-none",
 							)}
 						/>
 					</div>
 				)}
 				{file.status === "error" && file.error && (
-					<p role="alert" className="break-words text-basalt-sm text-basalt-danger-solid">
+					<p role="alert" className="break-words text-basalt-sm text-basalt-danger">
 						{file.error}
 					</p>
 				)}

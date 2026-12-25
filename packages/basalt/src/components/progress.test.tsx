@@ -20,7 +20,7 @@ describe("Progress", () => {
 
 		const indicator = bar.querySelector('[data-slot="progress-indicator"]');
 		expect(indicator).toHaveStyle({ transform: "translateX(-35%)" });
-		expect(indicator).toHaveClass("bg-basalt-success-solid");
+		expect(indicator).toHaveClass("bg-basalt-meter-fill-success");
 		expect(indicator).not.toHaveClass("opacity-0");
 	});
 
@@ -37,7 +37,7 @@ describe("Progress", () => {
 		expect(bar).toHaveAttribute("data-state", "complete");
 		expect(bar).toHaveClass("h-basalt-1_5");
 		expect(bar.querySelector('[data-slot="progress-indicator"]')).toHaveClass(
-			"bg-basalt-warning-solid",
+			"bg-basalt-meter-fill-warning",
 		);
 
 		rerender(<Progress value={25} max={0} tone="danger" aria-label="Build" />);
@@ -45,7 +45,7 @@ describe("Progress", () => {
 		expect(bar).toHaveAttribute("aria-valuemax", "100");
 		expect(bar).toHaveAttribute("aria-valuenow", "25");
 		expect(bar.querySelector('[data-slot="progress-indicator"]')).toHaveClass(
-			"bg-basalt-danger-solid",
+			"bg-basalt-meter-fill-danger",
 		);
 	});
 

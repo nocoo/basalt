@@ -23,7 +23,7 @@ export const ChoiceGroupLegend = React.forwardRef<
 
 export function ChoiceGroupError({ id, children }: { id: string; children: React.ReactNode }) {
 	return (
-		<p id={id} className="text-basalt-sm text-basalt-danger-solid" role="alert">
+		<p id={id} className="text-basalt-sm text-basalt-danger" role="alert">
 			{children}
 		</p>
 	);

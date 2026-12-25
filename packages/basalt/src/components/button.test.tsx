@@ -84,7 +84,7 @@ describe("Button", () => {
 		rerender(<Button variant="secondary">Cancel</Button>);
 		expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass(
 			"border",
-			"border-basalt-border",
+			"border-basalt-input",
 			"bg-basalt-control",
 			"shadow-basalt-control",
 			"active:scale-[0.975]",
@@ -93,7 +93,7 @@ describe("Button", () => {
 		const outline = screen.getByRole("button", { name: "Cancel" });
 		expect(outline).toHaveClass(
 			"border",
-			"border-basalt-border",
+			"border-basalt-input",
 			"bg-transparent",
 			"active:scale-[0.975]",
 		);

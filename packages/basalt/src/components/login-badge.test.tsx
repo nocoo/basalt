@@ -33,8 +33,12 @@ describe("LoginBadge", () => {
 		expect(root).toHaveClass("basalt-login-badge", "bg-basalt-card");
 		expect(screen.getByTestId("brand-logo")).toBeInTheDocument();
 		expect(screen.getByText("Larky")).toBeInTheDocument();
-		expect(screen.getByText("ADMIN")).toBeInTheDocument();
-		expect(screen.getByText("ID 2026-1218")).toBeInTheDocument();
+		const roleBadge = screen.getByText("ADMIN");
+		const idLabel = screen.getByText("ID 2026-1218");
+		expect(roleBadge).toHaveClass("text-basalt-primary-foreground");
+		expect(roleBadge.className).not.toContain("text-basalt-primary-foreground/");
+		expect(idLabel).toHaveClass("text-basalt-primary-foreground");
+		expect(idLabel.className).not.toContain("text-basalt-primary-foreground/");
 		expect(screen.getByRole("heading", { level: 1, name: "Welcome to Larky" })).toBeInTheDocument();
 		expect(screen.getByText("AI identity gateway")).toBeInTheDocument();
 		expect(screen.getByText("Microsoft Entra ID")).toBeInTheDocument();

@@ -99,7 +99,7 @@ describe("Code", () => {
 			expect.arrayContaining([
 				...CONTROL_SURFACE_CLASS.split(/\s+/).filter(
 					(token) =>
-						!["rounded-basalt-md", "border-basalt-border", "shadow-basalt-control"].includes(token),
+						!["rounded-basalt-md", "border-basalt-input", "shadow-basalt-control"].includes(token),
 				),
 				"rounded-basalt-lg",
 				"border-basalt-border/80",
@@ -182,8 +182,8 @@ describe("Code", () => {
 		);
 		expect(screen.getByText("export")).toHaveClass("text-basalt-link");
 		expect(screen.getByText("// note")).toHaveClass("text-basalt-muted-foreground");
-		expect(screen.getByText("1")).toHaveClass("text-basalt-chart-4");
-		expect(screen.getByText('"/api/users"')).toHaveClass("text-basalt-chart-5");
+		expect(screen.getByText("1")).toHaveClass("text-basalt-code-number");
+		expect(screen.getByText('"/api/users"')).toHaveClass("text-basalt-code-string");
 		expect(screen.getByText("plain")).toBeInTheDocument();
 	});
 });

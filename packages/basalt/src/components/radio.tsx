@@ -143,7 +143,7 @@ const RadioRoot = React.forwardRef<React.ElementRef<typeof RadioGroupPrimitive.I
 			ref={ref}
 			className={cn(
 				BASALT_UI_CLASS,
-				"basalt-touch-target peer aspect-square shrink-0 cursor-pointer rounded-basalt-full border border-basalt-border bg-basalt-control text-basalt-primary-foreground shadow-basalt-well transition-colors basalt-motion hover:border-basalt-foreground/30 data-[state=checked]:border-basalt-primary data-[state=checked]:bg-basalt-primary data-[state=checked]:shadow-basalt-solid disabled:cursor-not-allowed disabled:opacity-50",
+				"basalt-touch-target peer aspect-square shrink-0 cursor-pointer rounded-basalt-full border border-basalt-input bg-basalt-control text-basalt-primary-foreground shadow-basalt-well transition-colors basalt-motion hover:border-basalt-foreground/30 data-[state=checked]:border-basalt-primary data-[state=checked]:bg-basalt-primary data-[state=checked]:shadow-basalt-solid disabled:cursor-not-allowed disabled:opacity-50",
 				RADIO_SIZE_CLASS[size],
 				FOCUS_RING,
 				className,

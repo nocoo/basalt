@@ -20,11 +20,13 @@ describe("code lines", () => {
 			true,
 		);
 		expect(lines[0].find((token) => token.text === "const")?.className).toBe("text-basalt-link");
-		expect(lines[0].find((token) => token.text === "12")?.className).toBe("text-basalt-chart-4");
+		expect(lines[0].find((token) => token.text === "12")?.className).toBe(
+			"text-basalt-code-number",
+		);
 		expect(lines[0].find((token) => token.text === "// note")?.className).toBe(
 			"text-basalt-muted-foreground",
 		);
-		expect(lines[2][0]).toEqual({ text: "two`", className: "text-basalt-chart-5" });
+		expect(lines[2][0]).toEqual({ text: "two`", className: "text-basalt-code-string" });
 		expect(lines[3].map((token) => token.text).join("")).toBe("<div>plain</div>");
 	});
 });

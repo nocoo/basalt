@@ -18,7 +18,7 @@ describe("Meter", () => {
 		expect(meter).toHaveClass("basalt-meter-track", "h-basalt-2", "rounded-basalt-full");
 
 		const indicator = container.querySelector('[data-slot="meter-indicator"]');
-		expect(indicator).toHaveClass("basalt-meter-fill", "bg-basalt-primary");
+		expect(indicator).toHaveClass("basalt-meter-fill", "bg-basalt-meter-fill-default");
 		expect(indicator).toHaveStyle({ transform: "translateX(-60%)" });
 	});
 
@@ -57,25 +57,25 @@ describe("Meter", () => {
 		const { container, rerender } = render(<Meter value={50} label="Health" tone="success" />);
 		expect(screen.getByRole("meter")).toHaveAttribute("data-tone", "success");
 		expect(container.querySelector('[data-slot="meter-indicator"]')).toHaveClass(
-			"bg-basalt-success-solid",
+			"bg-basalt-meter-fill-success",
 		);
 
 		rerender(<Meter value={69} label="Memory" tone="auto" />);
 		expect(screen.getByRole("meter")).toHaveAttribute("data-tone", "default");
 		expect(container.querySelector('[data-slot="meter-indicator"]')).toHaveClass(
-			"bg-basalt-primary",
+			"bg-basalt-meter-fill-default",
 		);
 
 		rerender(<Meter value={70} label="Memory" tone="auto" />);
 		expect(screen.getByRole("meter")).toHaveAttribute("data-tone", "warning");
 		expect(container.querySelector('[data-slot="meter-indicator"]')).toHaveClass(
-			"bg-basalt-warning-solid",
+			"bg-basalt-meter-fill-warning",
 		);
 
 		rerender(<Meter value={90} label="Memory" tone="auto" />);
 		expect(screen.getByRole("meter")).toHaveAttribute("data-tone", "danger");
 		expect(container.querySelector('[data-slot="meter-indicator"]')).toHaveClass(
-			"bg-basalt-danger-solid",
+			"bg-basalt-meter-fill-danger",
 		);
 	});
 
@@ -106,10 +106,10 @@ describe("Meter", () => {
 		const filled = container.querySelectorAll('[data-filled="true"]');
 		expect(filled).toHaveLength(16);
 		for (const cell of filled) {
-			expect(cell).toHaveClass("basalt-meter-cell", "bg-basalt-warning-solid");
+			expect(cell).toHaveClass("basalt-meter-cell", "bg-basalt-meter-fill-warning");
 		}
 		expect(cells[16]).toHaveAttribute("data-filled", "false");
-		expect(cells[16]?.className).not.toContain("bg-basalt-warning");
+		expect(cells[16]?.className).not.toContain("bg-basalt-meter-fill-");
 
 		rerender(<Meter value={2} variant="segmented" label="Low positive" />);
 		expect(container.querySelectorAll('[data-filled="true"]')).toHaveLength(1);

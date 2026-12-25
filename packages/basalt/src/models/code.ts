@@ -15,9 +15,9 @@ export function codeLines(code: string, highlighted: boolean): CodeToken[][] {
 				className: match[1]
 					? "text-basalt-muted-foreground"
 					: match[2]
-						? "text-basalt-chart-5"
+						? "text-basalt-code-string"
 						: match[4]
-							? "text-basalt-chart-4"
+							? "text-basalt-code-number"
 							: "text-basalt-link",
 			});
 			offset = index + match[0].length;
