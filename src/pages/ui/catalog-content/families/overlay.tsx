@@ -321,8 +321,8 @@ function ContextMenuRichExample() {
 									<p
 										className={
 											wordWrap
-												? "mt-basalt-space-xs text-basalt-sm text-basalt-muted-foreground"
-												: "mt-basalt-space-xs truncate text-basalt-sm text-basalt-muted-foreground"
+												? "mt-basalt-space-sm text-basalt-sm text-basalt-muted-foreground"
+												: "mt-basalt-space-sm truncate text-basalt-sm text-basalt-muted-foreground"
 										}
 									>
 										{block.detail}
@@ -1446,8 +1446,8 @@ export default function Example() {
 									<p
 										className={
 											wordWrap
-												? "mt-basalt-space-xs text-basalt-sm text-basalt-muted-foreground"
-												: "mt-basalt-space-xs truncate text-basalt-sm text-basalt-muted-foreground"
+												? "mt-basalt-space-sm text-basalt-sm text-basalt-muted-foreground"
+												: "mt-basalt-space-sm truncate text-basalt-sm text-basalt-muted-foreground"
 										}
 									>
 										{block.detail}

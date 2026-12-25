@@ -134,12 +134,12 @@ export default function StatCardStateTransition() {
 							Refreshing ingestion telemetry...
 						</span>
 					) : state === "error" ? (
-						<span className="inline-flex items-center gap-basalt-space-md text-basalt-base font-medium text-basalt-danger">
+						<span className="inline-flex items-center gap-basalt-space-lg text-basalt-base font-medium text-basalt-danger">
 							<AlertCircle className="size-basalt-icon-lg" aria-hidden="true" />
 							Wearable sync offline
 						</span>
 					) : state === "empty" ? (
-						<span className="inline-flex items-center gap-basalt-space-md text-basalt-base font-medium text-basalt-muted-foreground">
+						<span className="inline-flex items-center gap-basalt-space-lg text-basalt-base font-medium text-basalt-muted-foreground">
 							<Inbox className="size-basalt-icon-lg" />
 							No active ingestion events
 						</span>
@@ -149,7 +149,7 @@ export default function StatCardStateTransition() {
 					<Button
 						size="sm"
 						variant="outline"
-						className="gap-basalt-space-md text-basalt-sm"
+						className="gap-basalt-space-lg text-basalt-sm"
 						aria-disabled={state === "loading"}
 						aria-label={state === "empty" ? "Configure ingestion" : "Refresh ingestion telemetry"}
 						onClick={() => {

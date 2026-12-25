@@ -133,186 +133,190 @@ export function catalogApiSurfaceId(name: string): string {
 export function CatalogApiReference({ api }: { api: CatalogApiSurface[] }) {
 	return (
 		<SectionRule variant="heading" id="api-reference" title="API Reference" className="scroll-mt-6">
-			{api.map((surface) => {
-				if (surface.callSignature) {
+			<div className="space-y-basalt-layout-lg">
+				{api.map((surface) => {
+					if (surface.callSignature) {
+						return (
+							<div key={surface.name} className="space-y-basalt-space-lg">
+								<h3
+									id={catalogApiSurfaceId(surface.name)}
+									className="scroll-mt-6 text-basalt-base font-medium"
+								>
+									{surface.name}
+								</h3>
+								<LayerCard className="min-w-0 space-y-basalt-card text-basalt-base [overflow-wrap:anywhere]">
+									<div>
+										<code className="text-basalt-sm font-mono text-basalt-link font-semibold">
+											{surface.callSignature}
+										</code>
+									</div>
+									{surface.description ? (
+										<p className="text-basalt-base text-basalt-muted-foreground">
+											{surface.description}
+										</p>
+									) : null}
+									{surface.parameters && surface.parameters.length > 0 ? (
+										<div className="space-y-basalt-space-sm">
+											<p className="text-basalt-sm font-medium text-basalt-foreground">
+												Parameters
+											</p>
+											<ul className="list-inside list-disc text-basalt-sm text-basalt-muted-foreground space-y-basalt-space-sm">
+												{surface.parameters.map((p) => (
+													<li key={p.name}>
+														<code>{p.name}</code> ({p.type}
+														{p.required ? ", required" : ", optional"})
+														{p.description ? ` — ${p.description}` : ""}
+													</li>
+												))}
+											</ul>
+										</div>
+									) : null}
+									{surface.returns ? (
+										<div className="text-basalt-sm text-basalt-muted-foreground">
+											<span className="font-medium text-basalt-foreground">Returns: </span>
+											<code>{surface.returns.type}</code>
+											{surface.returns.description ? ` — ${surface.returns.description}` : ""}
+										</div>
+									) : null}
+									{surface.options && surface.options.props.length > 0 ? (
+										<div className="space-y-basalt-card-sm pt-basalt-card-sm border-t border-basalt-border">
+											<p className="text-basalt-sm font-medium text-basalt-foreground">
+												Options (<code>{surface.options.name}</code>)
+											</p>
+											<div
+												role="region"
+												// biome-ignore lint/a11y/noNoninteractiveTabindex: Named overflow regions need keyboard scrolling.
+												tabIndex={0}
+												aria-label={`${surface.options.name} API scrolling table`}
+												className="basalt-focus basalt-focus-inset max-w-full overflow-x-auto rounded-basalt-md border border-basalt-border"
+											>
+												<Table
+													aria-label={`${surface.options.name} props`}
+													className="w-full min-w-[36rem] text-basalt-sm"
+												>
+													<TableHeader>
+														<TableRow>
+															<TableHead className="ps-basalt-table-edge">Option</TableHead>
+															<TableHead>Type</TableHead>
+															<TableHead>Default</TableHead>
+															<TableHead className="pe-basalt-table-edge">Description</TableHead>
+														</TableRow>
+													</TableHeader>
+													<TableBody>
+														{surface.options.props.map((opt) => (
+															<TableRow key={opt.name}>
+																<TableCell className="font-medium text-basalt-foreground ps-basalt-table-edge">
+																	{opt.name}
+																	{opt.required === false ? "?" : ""}
+																</TableCell>
+																<TableCell className="text-basalt-muted-foreground">
+																	<code>{opt.type}</code>
+																</TableCell>
+																<TableCell className="text-basalt-muted-foreground">
+																	{opt.default ?? "—"}
+																</TableCell>
+																<TableCell className="text-basalt-muted-foreground pe-basalt-table-edge">
+																	{opt.description ?? opt.name}
+																</TableCell>
+															</TableRow>
+														))}
+													</TableBody>
+												</Table>
+											</div>
+										</div>
+									) : null}
+								</LayerCard>
+							</div>
+						);
+					}
+					const nativeDoc = DOCUMENTED_NATIVE_ONLY_SURFACES[surface.name];
+					const isNative = isDocumentedNativeSurface(
+						surface.name,
+						surface.props.length,
+						surface.props[0]?.name,
+					);
+					const notes = (
+						<>
+							{surface.typeParameters ? (
+								<p className="text-basalt-sm text-basalt-muted-foreground break-words [overflow-wrap:anywhere]">
+									Type parameters: <code>{surface.typeParameters}</code>
+								</p>
+							) : null}
+							{isNative && nativeDoc ? (
+								<p className="text-basalt-sm text-basalt-muted-foreground">
+									{formatNativeSurfaceStrategy(nativeDoc)}
+								</p>
+							) : null}
+						</>
+					);
 					return (
-						<div key={surface.name} className="space-y-basalt-card-sm">
+						<div key={surface.name} className="space-y-basalt-space-lg">
 							<h3
 								id={catalogApiSurfaceId(surface.name)}
-								className="scroll-mt-6 text-basalt-base font-medium"
+								className="scroll-mt-6 font-mono text-basalt-base font-semibold text-basalt-foreground"
 							>
 								{surface.name}
 							</h3>
-							<LayerCard className="min-w-0 space-y-basalt-card text-basalt-base [overflow-wrap:anywhere]">
-								<div>
-									<code className="text-basalt-sm font-mono text-basalt-link font-semibold">
-										{surface.callSignature}
-									</code>
-								</div>
-								{surface.description ? (
+							{surface.props.length === 0 ? (
+								<LayerCard className="space-y-basalt-card-sm">
+									{notes}
 									<p className="text-basalt-base text-basalt-muted-foreground">
-										{surface.description}
+										No component-specific props.
 									</p>
-								) : null}
-								{surface.parameters && surface.parameters.length > 0 ? (
-									<div className="space-y-basalt-space-sm">
-										<p className="text-basalt-sm font-medium text-basalt-foreground">Parameters</p>
-										<ul className="list-inside list-disc text-basalt-sm text-basalt-muted-foreground space-y-basalt-space-xs">
-											{surface.parameters.map((p) => (
-												<li key={p.name}>
-													<code>{p.name}</code> ({p.type}
-													{p.required ? ", required" : ", optional"})
-													{p.description ? ` — ${p.description}` : ""}
-												</li>
-											))}
-										</ul>
-									</div>
-								) : null}
-								{surface.returns ? (
-									<div className="text-basalt-sm text-basalt-muted-foreground">
-										<span className="font-medium text-basalt-foreground">Returns: </span>
-										<code>{surface.returns.type}</code>
-										{surface.returns.description ? ` — ${surface.returns.description}` : ""}
-									</div>
-								) : null}
-								{surface.options && surface.options.props.length > 0 ? (
-									<div className="space-y-basalt-card-sm pt-basalt-card-sm border-t border-basalt-border">
-										<p className="text-basalt-sm font-medium text-basalt-foreground">
-											Options (<code>{surface.options.name}</code>)
-										</p>
-										<div
-											role="region"
-											// biome-ignore lint/a11y/noNoninteractiveTabindex: Named overflow regions need keyboard scrolling.
-											tabIndex={0}
-											aria-label={`${surface.options.name} API scrolling table`}
-											className="basalt-focus basalt-focus-inset max-w-full overflow-x-auto rounded-basalt-md border border-basalt-border"
-										>
-											<Table
-												aria-label={`${surface.options.name} props`}
-												className="w-full min-w-[36rem] text-basalt-sm"
-											>
-												<TableHeader>
-													<TableRow>
-														<TableHead className="ps-basalt-table-edge">Option</TableHead>
-														<TableHead>Type</TableHead>
-														<TableHead>Default</TableHead>
-														<TableHead className="pe-basalt-table-edge">Description</TableHead>
-													</TableRow>
-												</TableHeader>
-												<TableBody>
-													{surface.options.props.map((opt) => (
-														<TableRow key={opt.name}>
-															<TableCell className="font-medium text-basalt-foreground ps-basalt-table-edge">
-																{opt.name}
-																{opt.required === false ? "?" : ""}
-															</TableCell>
-															<TableCell className="text-basalt-muted-foreground">
-																<code>{opt.type}</code>
-															</TableCell>
-															<TableCell className="text-basalt-muted-foreground">
-																{opt.default ?? "—"}
-															</TableCell>
-															<TableCell className="text-basalt-muted-foreground pe-basalt-table-edge">
-																{opt.description ?? opt.name}
-															</TableCell>
-														</TableRow>
-													))}
-												</TableBody>
-											</Table>
+								</LayerCard>
+							) : (
+								<LayerCard padding="none" className="overflow-hidden">
+									{surface.typeParameters || (isNative && nativeDoc) ? (
+										<div className="space-y-basalt-space-sm border-b border-basalt-border/60 px-basalt-card py-basalt-card-sm">
+											{notes}
 										</div>
+									) : null}
+									<div
+										role="region"
+										// biome-ignore lint/a11y/noNoninteractiveTabindex: Named overflow regions need keyboard scrolling.
+										tabIndex={0}
+										aria-label={`${surface.name} API scrolling table`}
+										className="basalt-focus basalt-focus-inset max-w-full overflow-x-auto"
+									>
+										<Table
+											aria-label={`${surface.name} props`}
+											className="w-full min-w-[36rem] text-basalt-base [&_code]:break-words [&_code]:[overflow-wrap:anywhere]"
+										>
+											<TableHeader>
+												<TableRow>
+													<TableHead className="ps-basalt-table-edge">Prop</TableHead>
+													<TableHead>Type</TableHead>
+													<TableHead>Default</TableHead>
+													<TableHead className="pe-basalt-table-edge">Description</TableHead>
+												</TableRow>
+											</TableHeader>
+											<TableBody>
+												{surface.props.map((prop) => (
+													<TableRow key={prop.name}>
+														<TableCell className="font-medium text-basalt-foreground ps-basalt-table-edge">
+															{prop.name}
+															{prop.required === false ? "?" : ""}
+														</TableCell>
+														<TableCell className="text-basalt-muted-foreground">
+															<code>{prop.type}</code>
+														</TableCell>
+														<TableCell className="text-basalt-muted-foreground">
+															{prop.default ?? "—"}
+														</TableCell>
+														<TableCell className="text-basalt-muted-foreground pe-basalt-table-edge">
+															{prop.description ?? prop.name}
+														</TableCell>
+													</TableRow>
+												))}
+											</TableBody>
+										</Table>
 									</div>
-								) : null}
-							</LayerCard>
+								</LayerCard>
+							)}
 						</div>
 					);
-				}
-				const nativeDoc = DOCUMENTED_NATIVE_ONLY_SURFACES[surface.name];
-				const isNative = isDocumentedNativeSurface(
-					surface.name,
-					surface.props.length,
-					surface.props[0]?.name,
-				);
-				const notes = (
-					<>
-						{surface.typeParameters ? (
-							<p className="text-basalt-sm text-basalt-muted-foreground break-words [overflow-wrap:anywhere]">
-								Type parameters: <code>{surface.typeParameters}</code>
-							</p>
-						) : null}
-						{isNative && nativeDoc ? (
-							<p className="text-basalt-sm text-basalt-muted-foreground">
-								{formatNativeSurfaceStrategy(nativeDoc)}
-							</p>
-						) : null}
-					</>
-				);
-				return (
-					<div key={surface.name} className="space-y-basalt-card-sm">
-						<h3
-							id={catalogApiSurfaceId(surface.name)}
-							className="scroll-mt-6 font-mono text-basalt-base font-semibold text-basalt-foreground"
-						>
-							{surface.name}
-						</h3>
-						{surface.props.length === 0 ? (
-							<LayerCard className="space-y-basalt-card-sm">
-								{notes}
-								<p className="text-basalt-base text-basalt-muted-foreground">
-									No component-specific props.
-								</p>
-							</LayerCard>
-						) : (
-							<LayerCard padding="none" className="overflow-hidden">
-								{surface.typeParameters || (isNative && nativeDoc) ? (
-									<div className="space-y-basalt-space-sm border-b border-basalt-border/60 px-basalt-card py-basalt-card-sm">
-										{notes}
-									</div>
-								) : null}
-								<div
-									role="region"
-									// biome-ignore lint/a11y/noNoninteractiveTabindex: Named overflow regions need keyboard scrolling.
-									tabIndex={0}
-									aria-label={`${surface.name} API scrolling table`}
-									className="basalt-focus basalt-focus-inset max-w-full overflow-x-auto"
-								>
-									<Table
-										aria-label={`${surface.name} props`}
-										className="w-full min-w-[36rem] text-basalt-base [&_code]:break-words [&_code]:[overflow-wrap:anywhere]"
-									>
-										<TableHeader>
-											<TableRow>
-												<TableHead className="ps-basalt-table-edge">Prop</TableHead>
-												<TableHead>Type</TableHead>
-												<TableHead>Default</TableHead>
-												<TableHead className="pe-basalt-table-edge">Description</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											{surface.props.map((prop) => (
-												<TableRow key={prop.name}>
-													<TableCell className="font-medium text-basalt-foreground ps-basalt-table-edge">
-														{prop.name}
-														{prop.required === false ? "?" : ""}
-													</TableCell>
-													<TableCell className="text-basalt-muted-foreground">
-														<code>{prop.type}</code>
-													</TableCell>
-													<TableCell className="text-basalt-muted-foreground">
-														{prop.default ?? "—"}
-													</TableCell>
-													<TableCell className="text-basalt-muted-foreground pe-basalt-table-edge">
-														{prop.description ?? prop.name}
-													</TableCell>
-												</TableRow>
-											))}
-										</TableBody>
-									</Table>
-								</div>
-							</LayerCard>
-						)}
-					</div>
-				);
-			})}
+				})}
+			</div>
 		</SectionRule>
 	);
 }
@@ -407,7 +411,7 @@ function ReadyDoc({
 				<article
 					data-status="ready"
 					data-slug={entry.slug}
-					className="min-w-0 space-y-basalt-layout-lg"
+					className="min-w-0 space-y-basalt-layout-xl"
 				>
 					<div id="overview" className="scroll-mt-6">
 						<div
@@ -430,7 +434,7 @@ function ReadyDoc({
 							className="scroll-mt-6"
 						>
 							{barrel ? (
-								<>
+								<div className="space-y-basalt-space-lg">
 									<h3
 										id="barrel"
 										className="scroll-mt-6 text-basalt-base font-medium text-basalt-muted-foreground"
@@ -438,15 +442,17 @@ function ReadyDoc({
 										Barrel
 									</h3>
 									<DocCode code={barrel} />
-								</>
+								</div>
 							) : null}
-							<h3
-								id="granular"
-								className="scroll-mt-6 text-basalt-base font-medium text-basalt-muted-foreground"
-							>
-								Granular
-							</h3>
-							<DocCode code={granular} />
+							<div className="space-y-basalt-space-lg">
+								<h3
+									id="granular"
+									className="scroll-mt-6 text-basalt-base font-medium text-basalt-muted-foreground"
+								>
+									Granular
+								</h3>
+								<DocCode code={granular} />
+							</div>
 						</SectionRule>
 					) : null}
 					<SectionRule variant="heading" id="usage" title="Usage" className="scroll-mt-6">
@@ -454,19 +460,21 @@ function ReadyDoc({
 					</SectionRule>
 					{additionalExamples.length > 0 ? (
 						<SectionRule variant="heading" id="examples" title="Examples" className="scroll-mt-6">
-							{additionalExamples.map((example) => (
-								<div
-									key={example.id}
-									id={example.id}
-									data-scenario={example.id}
-									className="scroll-mt-6 space-y-basalt-layout-sm"
-								>
-									<h3 className="text-basalt-base font-medium">{example.title}</h3>
-									<DocExample code={example.code} wide={widePreview}>
-										<example.render />
-									</DocExample>
-								</div>
-							))}
+							<div className="space-y-basalt-layout-lg">
+								{additionalExamples.map((example) => (
+									<div
+										key={example.id}
+										id={example.id}
+										data-scenario={example.id}
+										className="scroll-mt-6 space-y-basalt-space-lg"
+									>
+										<h3 className="text-basalt-base font-medium">{example.title}</h3>
+										<DocExample code={example.code} wide={widePreview}>
+											<example.render />
+										</DocExample>
+									</div>
+								))}
+							</div>
 						</SectionRule>
 					) : null}
 					<CatalogApiReference api={docs.api} />

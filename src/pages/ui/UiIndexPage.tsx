@@ -121,7 +121,7 @@ export default function UiIndexPage() {
 			{filtersOpen ? (
 				<search aria-label="Filter components">
 					<LayerCard id="catalog-filters" className="space-y-basalt-card">
-						<div className="flex flex-col gap-basalt-space-lg xl:flex-row xl:flex-wrap xl:items-end">
+						<div className="flex flex-col gap-basalt-layout xl:flex-row xl:flex-wrap xl:items-end">
 							<div className="min-w-0 flex-1 space-y-basalt-space-lg xl:max-w-sm">
 								<label
 									htmlFor="catalog-search"

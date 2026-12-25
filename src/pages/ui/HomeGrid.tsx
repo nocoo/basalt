@@ -349,11 +349,11 @@ function HomeBadge() {
 function HomeKbd() {
 	return (
 		<div className="flex flex-wrap items-center justify-center gap-basalt-space-lg">
-			<div className="flex items-center gap-basalt-space-xs">
+			<div className="flex items-center gap-basalt-space-sm">
 				<Kbd>⌘</Kbd>
 				<Kbd>K</Kbd>
 			</div>
-			<div className="flex items-center gap-basalt-space-xs">
+			<div className="flex items-center gap-basalt-space-sm">
 				<Kbd>⌘</Kbd>
 				<Kbd>⇧</Kbd>
 				<Kbd>P</Kbd>
@@ -601,7 +601,7 @@ export function HomeGrid({ groups }: HomeGridProps) {
 							<Link
 								to={catalogCategoryPath(group.id)}
 								aria-label={`${group.label} overview`}
-								className="basalt-focus -my-basalt-space-xs inline-flex items-center gap-basalt-space-xs rounded-basalt-sm px-basalt-space-sm py-basalt-space-xs text-basalt-md font-medium tracking-normal text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:bg-basalt-hover hover:text-basalt-foreground"
+								className="basalt-focus -my-basalt-space-sm inline-flex items-center gap-basalt-space-sm rounded-basalt-sm px-basalt-space-sm py-basalt-space-sm text-basalt-md font-medium tracking-normal text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:bg-basalt-hover hover:text-basalt-foreground"
 							>
 								<span>Overview</span>
 								<ChevronRight className="size-basalt-icon-sm shrink-0" aria-hidden="true" />

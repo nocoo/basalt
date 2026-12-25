@@ -371,7 +371,7 @@ export default function SubscriptionTable() {
 									</TableCell>
 									<TableCell>
 										<p className="whitespace-nowrap font-medium">{row.name}</p>
-										<div className="mt-basalt-space-lg flex items-center gap-basalt-space-md">
+										<div className="mt-basalt-space-lg flex items-center gap-basalt-space-sm">
 											<Badge variant="outline" className="whitespace-nowrap">
 												{row.team}
 											</Badge>
@@ -421,7 +421,7 @@ export default function SubscriptionTable() {
 										<Badge
 											dot
 											tone={row.status === "Active" ? "success" : "warning"}
-											className="mt-basalt-space-md whitespace-nowrap"
+											className="mt-basalt-space-sm whitespace-nowrap"
 										>
 											{row.status}
 										</Badge>

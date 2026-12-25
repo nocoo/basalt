@@ -14,7 +14,7 @@ function IndependentControls() {
 				<span className="text-basalt-sm font-semibold uppercase tracking-wider text-basalt-muted-foreground">
 					Local Preferences
 				</span>
-				<span className="rounded-basalt-sm bg-basalt-secondary px-basalt-space-lg py-basalt-space-xs text-basalt-sm font-medium">
+				<span className="rounded-basalt-sm bg-basalt-secondary px-basalt-space-lg py-basalt-space-sm text-basalt-sm font-medium">
 					{theme} · {accent}
 				</span>
 			</div>
@@ -75,7 +75,7 @@ function HostControlledInner() {
 				<span className="text-basalt-sm font-semibold uppercase tracking-wider text-basalt-muted-foreground">
 					Child Request Area
 				</span>
-				<span className="rounded-basalt-sm bg-basalt-secondary px-basalt-space-lg py-basalt-space-xs text-basalt-sm font-medium">
+				<span className="rounded-basalt-sm bg-basalt-secondary px-basalt-space-lg py-basalt-space-sm text-basalt-sm font-medium">
 					Context: {theme} · {accent}
 				</span>
 			</div>

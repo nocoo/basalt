@@ -62,7 +62,7 @@ function TocLink({
 			aria-current={active ? "true" : undefined}
 			data-toc-id={heading.id}
 			className={cn(
-				"basalt-focus basalt-focus-inset basalt-choice rounded-basalt-sm block w-full truncate py-basalt-space-xs text-left text-basalt-base leading-basalt-body no-underline transition-colors basalt-motion duration-basalt-normal",
+				"basalt-focus basalt-focus-inset basalt-choice rounded-basalt-sm block w-full truncate py-basalt-space-sm text-left text-basalt-base leading-basalt-body no-underline transition-colors basalt-motion duration-basalt-normal",
 				nested ? "pl-basalt-layout" : "pl-basalt-space-lg",
 				active
 					? "font-medium text-basalt-foreground"
@@ -145,7 +145,7 @@ export function DocToc({
 							</p>
 							<ul
 								ref={listRef}
-								className="relative flex flex-col gap-basalt-space-lg border-l-2 border-basalt-border"
+								className="relative flex flex-col gap-basalt-layout-sm border-l-2 border-basalt-border"
 							>
 								<li
 									aria-hidden="true"
@@ -171,13 +171,13 @@ export function DocToc({
 										);
 									}
 									return (
-										<li key={group.h2.id} className="flex flex-col gap-basalt-space-lg">
+										<li key={group.h2.id} className="flex flex-col gap-basalt-space-sm">
 											<TocLink
 												heading={group.h2}
 												active={activeId === group.h2.id}
 												onSelect={selectSection}
 											/>
-											<ul className="flex flex-col gap-basalt-space-lg">
+											<ul className="flex flex-col gap-basalt-space-sm">
 												{group.h3s.map((h3) => (
 													<li key={h3.id}>
 														<TocLink

@@ -193,7 +193,7 @@ export default function SidebarDefault() {
 								Healthy
 							</Badge>
 						</div>
-						<p className="mt-basalt-space-xs text-basalt-xs text-basalt-muted-foreground tabular-nums">
+						<p className="mt-basalt-space-sm text-basalt-xs text-basalt-muted-foreground tabular-nums">
 							300 runs · 1 retry
 						</p>
 					</SidebarCard>

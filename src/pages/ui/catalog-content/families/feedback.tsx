@@ -1296,14 +1296,14 @@ export default function Example() {
 				id: catalogScenarioId("spinner", "with-label"),
 				title: "Inline busy status",
 				code: scenarioModule(
-					`<div className="inline-flex items-center gap-basalt-space-md text-basalt-sm text-basalt-muted-foreground">
+					`<div className="inline-flex items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 	<Spinner size="sm" aria-hidden="true" />
 	<span>Syncing deployment state…</span>
 </div>`,
 					['import { Spinner } from "@nocoo/basalt/components/spinner";'],
 				),
 				render: () => (
-					<div className="inline-flex items-center gap-basalt-space-md text-basalt-sm text-basalt-muted-foreground">
+					<div className="inline-flex items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 						<Spinner size="sm" aria-hidden="true" />
 						<span>Syncing deployment state…</span>
 					</div>
