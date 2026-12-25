@@ -66,12 +66,25 @@ function fieldErrorMessage(error: FieldError | undefined): React.ReactNode | und
 	return isStructuredError(error) ? error.message : error;
 }
 
+const NATIVE_CONTROL_TAGS = new Set(["input", "select", "textarea", "button"]);
+
+function isCloneableControl(node: React.ReactNode): node is React.ReactElement<FieldControlProps> {
+	if (!React.isValidElement(node)) {
+		return false;
+	}
+	if (node.type === React.Fragment) {
+		return false;
+	}
+	if (typeof node.type === "string") {
+		return NATIVE_CONTROL_TAGS.has(node.type);
+	}
+	return true;
+}
+
 export const Field = React.forwardRef<HTMLDivElement, FieldProps>(
 	({ label, htmlFor, hint, error, required, labelTooltip, className, children, ...props }, ref) => {
 		const generatedId = React.useId();
-		const child = React.isValidElement(children)
-			? (children as React.ReactElement<FieldControlProps>)
-			: null;
+		const child = isCloneableControl(children) ? children : null;
 		const controlId = child ? (htmlFor ?? child.props.id ?? generatedId) : htmlFor;
 		const hintId = controlId ? `${controlId}-hint` : undefined;
 		const errorId = controlId ? `${controlId}-error` : undefined;

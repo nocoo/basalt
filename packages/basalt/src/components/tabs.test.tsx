@@ -121,7 +121,9 @@ describe("Tabs", () => {
 				</TabsList>
 			</Tabs>,
 		);
-		expect(container.querySelector('[aria-hidden="true"]')).toBeTruthy();
+		const indicator = container.querySelector('[aria-hidden="true"]');
+		expect(indicator).toBeTruthy();
+		expect(indicator).toHaveClass("bg-basalt-link");
 	});
 
 	it("can hide the sliding indicator", () => {

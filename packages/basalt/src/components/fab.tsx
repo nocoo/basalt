@@ -55,7 +55,9 @@ export const Fab = React.forwardRef<HTMLButtonElement, FabProps>(
 				OVERLAY_LAYER,
 				"transition-[transform,opacity] basalt-motion duration-basalt-normal ease-basalt",
 				OVERLAY_MOTION,
-				open ? "pointer-events-none scale-75 opacity-0" : "hover:scale-[1.03] active:scale-[0.98]",
+				open
+					? "pointer-events-none scale-75 opacity-0"
+					: "hover:scale-[1.03] active:scale-[0.98] motion-reduce:hover:scale-100 motion-reduce:active:scale-100",
 				className,
 			)}
 		>

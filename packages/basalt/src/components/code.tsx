@@ -1,6 +1,6 @@
 import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { cn } from "../utils/cn";
-import { controlSurfaceClass } from "../utils/control-surface";
+import { BASALT_UI_CLASS, controlSurfaceClass } from "../utils/control-surface";
 import { Check, Copy, FileCode2 } from "../utils/internal-icons";
 import { useCodeBlock } from "../viewmodels/use-code-block";
 import { Button } from "./button";
@@ -14,7 +14,8 @@ export function Code({ className, ...props }: CodeProps & HTMLAttributes<HTMLEle
 	return (
 		<code
 			className={cn(
-				"rounded-basalt-xs bg-basalt-secondary px-basalt-space-md py-basalt-space-xs font-basalt-mono text-basalt-sm text-basalt-foreground",
+				BASALT_UI_CLASS,
+				"rounded-basalt-xs bg-basalt-well px-basalt-space-md py-basalt-space-xs font-basalt-mono text-basalt-sm text-basalt-foreground",
 				className,
 			)}
 			{...props}
@@ -146,7 +147,10 @@ function CodePanel({
 					event.currentTarget.scrollLeft +=
 						((event.key === "ArrowRight" ? 1 : -1) * event.currentTarget.clientWidth) / 4;
 				}}
-				className="basalt-focus basalt-focus-inset min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-y-auto py-basalt-panel-y font-basalt-mono text-basalt-md leading-[var(--basalt-line-body)]"
+				className={cn(
+					"basalt-focus basalt-focus-inset min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-y-auto py-basalt-panel-y font-basalt-mono text-basalt-md leading-[var(--basalt-line-body)]",
+					!lineNumbers && "basalt-scroll-fade-x",
+				)}
 			>
 				<span className="flex min-w-max">
 					{lineNumbers && (

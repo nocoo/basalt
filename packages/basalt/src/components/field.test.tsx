@@ -41,6 +41,35 @@ describe("Field", () => {
 		expect(document.querySelector("label[for]")).toBeNull();
 	});
 
+	it("does not clone React.Fragment or non-control wrapper elements with control attributes", () => {
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		const { rerender } = render(
+			<Field label="Range" htmlFor="range-start" error="Out of range">
+				<>
+					<Input id="range-start" />
+					<Input id="range-end" />
+				</>
+			</Field>,
+		);
+		expect(errorSpy).not.toHaveBeenCalled();
+		expect(screen.getByLabelText("Range")).toHaveAttribute("id", "range-start");
+		expect(screen.getByRole("alert")).toHaveClass("text-basalt-danger");
+
+		rerender(
+			<Field label="Wrapped" error="Invalid group">
+				<div data-testid="wrapper">
+					<Input aria-label="Inner" />
+				</div>
+			</Field>,
+		);
+		const wrapper = screen.getByTestId("wrapper");
+		expect(wrapper).not.toHaveAttribute("id");
+		expect(wrapper).not.toHaveAttribute("aria-invalid");
+		expect(wrapper).not.toHaveAttribute("aria-describedby");
+		expect(document.querySelector("label[for]")).toBeNull();
+		errorSpy.mockRestore();
+	});
+
 	it("merges caller described-by ids with hint and error", () => {
 		render(
 			<>

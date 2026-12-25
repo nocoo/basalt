@@ -152,7 +152,7 @@ export const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.R
 
 					const thumbProps: React.ComponentPropsWithoutRef<typeof SliderPrimitive.Thumb> = {
 						className: cn(
-							"basalt-touch-target block h-basalt-4 w-basalt-4 cursor-grab active:cursor-grabbing rounded-basalt-full bg-basalt-on-solid shadow-basalt-knob transition-transform basalt-motion hover:scale-110 active:scale-95 data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed",
+							"basalt-touch-target block h-basalt-4 w-basalt-4 cursor-grab active:cursor-grabbing rounded-basalt-full bg-basalt-on-solid shadow-basalt-knob transition-transform basalt-motion hover:scale-110 active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100 data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed",
 							FOCUS_RING,
 						),
 					};

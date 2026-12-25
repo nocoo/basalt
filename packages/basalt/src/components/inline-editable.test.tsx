@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest";
 import { InlineEditable } from "./inline-editable";
 
-async function edit() {
-	fireEvent.click(screen.getByRole("button", { name: "Edit Name" }));
+async function edit(current = "Old") {
+	fireEvent.click(screen.getByRole("button", { name: `Edit Name: ${current}` }));
 	return screen.findByRole("textbox", { name: "Name" });
 }
 function deferred() {
@@ -34,12 +34,14 @@ describe("InlineEditable", () => {
 		expect(screen.getByRole("status")).toHaveTextContent("Saving…");
 		expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 		await act(async () => pending.resolve());
-		expect(screen.getByRole("button", { name: "Edit Name" })).toHaveFocus();
+		expect(screen.getByRole("button", { name: "Edit Name: Old" })).toHaveFocus();
 		expect(change).toHaveBeenLastCalledWith(false, "save");
 		// A completed request does not invent an application-owned committed value.
-		expect(screen.getByRole("button", { name: "Edit Name" })).toHaveTextContent("Old");
+		expect(screen.getByRole("button", { name: "Edit Name: Old" })).toHaveTextContent("Old");
 		rerender(<InlineEditable label="Name" value="New name" onSave={save} />);
-		expect(screen.getByRole("button", { name: "Edit Name" })).toHaveTextContent("New name");
+		expect(screen.getByRole("button", { name: "Edit Name: New name" })).toHaveTextContent(
+			"New name",
+		);
 	});
 	it("saves on leaving the whole editor while preserving the new focus target", async () => {
 		const save = vi.fn(),
@@ -100,8 +102,8 @@ describe("InlineEditable", () => {
 		fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
 		expect(save).not.toHaveBeenCalled();
 		fireEvent.keyDown(input, { key: "Escape" });
-		expect(screen.getByRole("button", { name: "Edit Name" })).toHaveTextContent("Old");
-		expect(screen.getByRole("button", { name: "Edit Name" })).toHaveFocus();
+		expect(screen.getByRole("button", { name: "Edit Name: Old" })).toHaveTextContent("Old");
+		expect(screen.getByRole("button", { name: "Edit Name: Old" })).toHaveFocus();
 	});
 	it("supports optional untrimmed text, explicit save and cancellation without committing", async () => {
 		const save = vi.fn();
@@ -119,13 +121,13 @@ describe("InlineEditable", () => {
 			/>,
 		);
 		expect(screen.getByText("Add a name")).toBeInTheDocument();
-		const input = await edit();
+		const input = await edit("Add a name");
 		fireEvent.change(input, { target: { value: "  draft  " } });
 		fireEvent.blur(input);
 		expect(save).not.toHaveBeenCalled();
 		fireEvent.click(screen.getByRole("button", { name: "Discard" }));
 		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-		const second = await edit();
+		const second = await edit("Add a name");
 		fireEvent.change(second, { target: { value: "  exact  " } });
 		fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 		await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("  exact  "));
@@ -142,7 +144,7 @@ describe("InlineEditable", () => {
 				onEditingChange={change}
 			/>,
 		);
-		fireEvent.click(screen.getByRole("button", { name: "Edit Name" }));
+		fireEvent.click(screen.getByRole("button", { name: "Edit Name: Old" }));
 		expect(change).toHaveBeenCalledWith(true, "edit");
 		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 		rerender(

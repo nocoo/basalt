@@ -160,6 +160,9 @@ describe("toast", () => {
 		expect(payload.closeButton).toBe(true);
 		expect(payload.className).toBe("bg-basalt-popover");
 		expectIconType(payload.icon, Loader2);
+		expect((payload.icon as ReactElement<{ className?: string }>).props.className).toContain(
+			"motion-reduce:animate-none",
+		);
 
 		sonner.loading.mockClear();
 		toast.loading("Quiet", { close: false, icon: false });
@@ -254,6 +257,13 @@ describe("toast", () => {
 		expect(SonnerToaster).toHaveBeenCalledWith(
 			expect.objectContaining({
 				closeButton: true,
+				icons: expect.objectContaining({
+					loading: expect.objectContaining({
+						props: expect.objectContaining({
+							className: expect.stringContaining("motion-reduce:animate-none"),
+						}),
+					}),
+				}),
 				toastOptions: expect.objectContaining({
 					unstyled: true,
 					classNames: expect.objectContaining({

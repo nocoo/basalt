@@ -153,7 +153,7 @@ export const toast = Object.assign(show, {
 				icon === false ? null : icon != null ? (
 					icon
 				) : (
-					<Loader2 className="size-basalt-icon-lg animate-spin" />
+					<Loader2 className="size-basalt-icon-lg animate-spin motion-reduce:animate-none" />
 				),
 		});
 	},
@@ -327,7 +327,9 @@ export function Toaster({ closeButton = true, ...props }: ToasterProps) {
 				error: <CircleAlert className="size-basalt-icon-lg" />,
 				warning: <TriangleAlert className="size-basalt-icon-lg" />,
 				info: <Info className="size-basalt-icon-lg" />,
-				loading: <Loader2 className="size-basalt-icon-lg animate-spin" />,
+				loading: (
+					<Loader2 className="size-basalt-icon-lg animate-spin motion-reduce:animate-none" />
+				),
 				close: <X className="size-basalt-icon" />,
 			}}
 			toastOptions={{

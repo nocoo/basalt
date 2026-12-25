@@ -311,6 +311,10 @@
 	transition-duration: var(--basalt-motion-normal);
 }
 
+@utility font-inherit {
+	font: inherit;
+}
+
 @utility rounded-basalt-* {
 	border-radius: --value(--basalt-r-*);
 	corner-shape: var(--basalt-corner-shape);

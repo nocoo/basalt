@@ -221,6 +221,7 @@
 	[data-basalt-island] {
 		container-name: island;
 		container-type: inline-size;
+		overflow-x: clip;
 		overflow-y: var(--basalt-island-overflow, auto);
 		overscroll-behavior-y: var(--basalt-island-overscroll, contain);
 	}
@@ -337,13 +338,20 @@
 		.basalt-focus-group :is(input, textarea):focus-visible {
 			outline: none;
 		}
+
+		.basalt-focus-swatch:focus-visible {
+			outline: 2px solid Highlight;
+			outline-offset: var(--basalt-focus-offset);
+		}
 	}
 
-	[data-basalt-header][data-density="compact"]
-		:where([data-basalt-header-leading], [data-basalt-header-actions])
-		:where(button, a, [role="button"]) {
-		min-height: var(--basalt-size-touch);
-		min-width: var(--basalt-size-touch);
+	@media (pointer: coarse) {
+		[data-basalt-header]
+			:where([data-basalt-header-leading], [data-basalt-header-actions])
+			:where(button, a, [role="button"]) {
+			min-height: var(--basalt-size-touch);
+			min-width: var(--basalt-size-touch);
+		}
 	}
 }
 

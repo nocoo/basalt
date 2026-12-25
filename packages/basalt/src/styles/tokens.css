@@ -681,12 +681,12 @@
 	border-bottom: 1px solid hsl(var(--basalt-border) / 0.5);
 }
 
-[data-basalt-table] tbody tr[aria-selected="true"] td {
+[data-basalt-table] tbody tr[data-selected="true"] td {
 	background: hsl(var(--basalt-selected));
 	color: hsl(var(--basalt-selected-foreground));
 }
 
-[data-basalt-table] tbody tr:hover:not([aria-selected="true"]) td {
+[data-basalt-table] tbody tr:hover:not([data-selected="true"]) td {
 	background: var(--basalt-hover);
 }
 
@@ -704,7 +704,7 @@
 
 [data-basalt-table]
 	tbody
-	tr[data-diff-change="remove"][data-included="true"][aria-selected="true"]
+	tr[data-diff-change="remove"][data-included="true"][data-selected="true"]
 	td {
 	background: hsl(var(--basalt-danger-tint));
 	color: hsl(var(--basalt-danger));
@@ -712,7 +712,7 @@
 
 [data-basalt-table]
 	tbody
-	tr[data-diff-change="add"][data-included="true"][aria-selected="true"]
+	tr[data-diff-change="add"][data-included="true"][data-selected="true"]
 	td {
 	background: hsl(var(--basalt-info-tint));
 	color: hsl(var(--basalt-info));
@@ -1379,6 +1379,9 @@
 	[data-basalt-sidebar]:not([data-overlay]) {
 		transition: width var(--basalt-motion-normal) var(--basalt-motion-ease);
 	}
+	[data-basalt-sidebar][data-resizing] {
+		transition: none;
+	}
 	[data-basalt-sidebar][data-overlay] {
 		max-inline-size: 100vw;
 	}
@@ -1605,6 +1608,13 @@
 			transition: none;
 		}
 	}
+	@media (forced-colors: active) {
+		.basalt-hover-list[data-hover-visible="true"]::before,
+		.basalt-ui [data-highlighted] {
+			outline: 2px solid Highlight;
+			outline-offset: calc(-1 * var(--basalt-focus-offset));
+		}
+	}
 	[data-basalt-loader] > span {
 		opacity: 0.18;
 	}
@@ -1634,6 +1644,13 @@
 			background: none;
 		}
 	}
+	@media (forced-colors: active) {
+		.basalt-shimmer-label {
+			color: CanvasText;
+			background: none;
+			animation: none;
+		}
+	}
 	.basalt-command-list::before {
 		content: "";
 		position: absolute;
@@ -1655,6 +1672,13 @@
 	@media (prefers-reduced-motion: reduce) {
 		.basalt-command-list[data-basalt-command-animated]::before {
 			transition: none;
+		}
+	}
+	@media (forced-colors: active) {
+		.basalt-command-list:has([data-selected="true"])::before,
+		.basalt-command-list [data-selected="true"] {
+			outline: 2px solid Highlight;
+			outline-offset: calc(-1 * var(--basalt-focus-offset));
 		}
 	}
 

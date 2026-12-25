@@ -160,6 +160,13 @@ describe("nested surface CSS", () => {
 		let selectedEdgeCount = 0;
 		let resetShadowCount = 0;
 		postcss.parse(tokens).walkRules((rule) => {
+			if (
+				rule.parent?.type === "atrule" &&
+				rule.parent.name === "media" &&
+				rule.parent.params.includes("forced-colors")
+			) {
+				return;
+			}
 			if (rule.selector.includes("selected") || rule.selector.includes(".basalt-choice")) {
 				expect(rule.selector).not.toMatch(/::(?:before|after)/);
 				rule.walkDecls((declaration) => {
@@ -289,7 +296,7 @@ describe("nested surface CSS", () => {
 		).toBe("hsl(var(--basalt-surface-current))");
 		expect(tokens).not.toContain("[data-basalt-table] tbody tr:nth-child(even)");
 		expect(
-			tokenValues('[data-basalt-table] tbody tr[aria-selected="true"] td').get("background"),
+			tokenValues('[data-basalt-table] tbody tr[data-selected="true"] td').get("background"),
 		).toBe("hsl(var(--basalt-selected))");
 		for (const selector of [
 			"[data-basalt-table] tbody tr:not(:last-child)",
@@ -479,6 +486,19 @@ describe("nested surface CSS", () => {
 		expect(tokens).toContain(".basalt-switch-thumb");
 		expect(tokens).toContain('.basalt-floating[data-side="bottom"]');
 		expect(tokens).toContain(".basalt-scroll-fade-x");
+		expect(tokens).toContain("[data-basalt-sidebar][data-resizing]");
+		expect(tokens).toContain(".basalt-shimmer-label");
+		expect(tokens).toContain("color: CanvasText;");
+		expect(tokens).toContain('.basalt-hover-list[data-hover-visible="true"]::before');
+		expect(tokens).toContain('.basalt-command-list [data-selected="true"]');
+		expect(tailwind).toContain("@utility font-inherit");
+		expect(base).toContain("overflow-x: clip;");
+		expect(base).toContain(".basalt-focus-swatch:focus-visible");
+		expect(base).toMatch(/@media \(pointer: coarse\)\s*\{\s*\[data-basalt-header\]/);
+		expect(base).not.toContain('[data-basalt-header][data-density="compact"]');
+		expect(standalone).toContain("[data-basalt-sidebar][data-resizing]");
+		expect(standalone).toContain("overflow-x: clip");
+		expect(standalone).toContain("color: CanvasText");
 		expect(tokens).toContain("--basalt-shadow-kbd:");
 		expect(tailwind).toContain("--shadow-basalt-kbd: var(--basalt-shadow-kbd);");
 		expect(standalone).toContain(".basalt-media-frame::after");

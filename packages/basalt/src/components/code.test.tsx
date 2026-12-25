@@ -50,7 +50,12 @@ describe("Code", () => {
 	});
 	it("renders inline code without a panel", () => {
 		render(<Code>cn()</Code>);
-		expect(screen.getByText("cn()")).toHaveClass("text-basalt-sm", "font-basalt-mono");
+		expect(screen.getByText("cn()")).toHaveClass(
+			"basalt-ui",
+			"bg-basalt-well",
+			"text-basalt-sm",
+			"font-basalt-mono",
+		);
 		expect(screen.getByText("cn()")).not.toHaveClass("rounded-basalt-md");
 	});
 	it.each(["plain", "highlighted"])(
@@ -108,6 +113,9 @@ describe("Code", () => {
 		);
 		expect(panel).toHaveAttribute("id", "block");
 		expect(screen.getByRole("region", { name: "setup.sh" })).toHaveAttribute("tabindex", "0");
+		expect(screen.getByRole("region", { name: "setup.sh" })).not.toHaveClass(
+			"basalt-scroll-fade-x",
+		);
 		expect(screen.getByTestId("file-icon").parentElement).toHaveAttribute("aria-hidden", "true");
 		expect(container.querySelector("script")).toBeNull();
 		expect(container.querySelectorAll("[data-line-number]")).toHaveLength(4);
@@ -125,6 +133,7 @@ describe("Code", () => {
 		expect(header).toHaveTextContent("Copy code");
 		expect(header).not.toHaveTextContent("Code");
 		expect(screen.getByRole("region", { name: "Code" })).toHaveTextContent("plain");
+		expect(screen.getByRole("region", { name: "Code" })).toHaveClass("basalt-scroll-fade-x");
 	});
 	it("omits header, icon and numbering when disabled", () => {
 		const { container, rerender } = render(
@@ -136,6 +145,7 @@ describe("Code", () => {
 		expect(screen.queryByRole("button")).toBeNull();
 		expect(container.querySelector("[data-line-number]")).toBeNull();
 		expect(screen.getByRole("region", { name: "Code" })).toHaveTextContent("plain");
+		expect(screen.getByRole("region", { name: "Code" })).toHaveClass("basalt-scroll-fade-x");
 		rerender(
 			<CodeBlock title="Notes" copyable={false} icon={null}>
 				{""}

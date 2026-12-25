@@ -636,11 +636,11 @@
 [data-basalt-table] tbody tr:not(:last-child), [data-basalt-table] tbody tr:not(:last-child) > td {
   border-bottom: 1px solid hsl(var(--basalt-border) / 0.5);
 }
-[data-basalt-table] tbody tr[aria-selected="true"] td {
+[data-basalt-table] tbody tr[data-selected="true"] td {
   background: hsl(var(--basalt-selected));
   color: hsl(var(--basalt-selected-foreground));
 }
-[data-basalt-table] tbody tr:hover:not([aria-selected="true"]) td {
+[data-basalt-table] tbody tr:hover:not([data-selected="true"]) td {
   background: var(--basalt-hover);
 }
 [data-basalt-table][data-striped="true"] tbody tr:nth-child(even) {
@@ -652,11 +652,11 @@
 [data-basalt-table-container][data-edge="attached"] :where(th, td):last-child {
   padding-inline-end: var(--basalt-space-card);
 }
-[data-basalt-table]	tbody	tr[data-diff-change="remove"][data-included="true"][aria-selected="true"]	td {
+[data-basalt-table]	tbody	tr[data-diff-change="remove"][data-included="true"][data-selected="true"]	td {
   background: hsl(var(--basalt-danger-tint));
   color: hsl(var(--basalt-danger));
 }
-[data-basalt-table]	tbody	tr[data-diff-change="add"][data-included="true"][aria-selected="true"]	td {
+[data-basalt-table]	tbody	tr[data-diff-change="add"][data-included="true"][data-selected="true"]	td {
   background: hsl(var(--basalt-info-tint));
   color: hsl(var(--basalt-info));
 }
@@ -1276,6 +1276,9 @@
   [data-basalt-sidebar]:not([data-overlay]) {
     transition: width var(--basalt-motion-normal) var(--basalt-motion-ease);
   }
+  [data-basalt-sidebar][data-resizing] {
+    transition: none;
+  }
   [data-basalt-sidebar][data-overlay] {
     max-inline-size: 100vw;
   }
@@ -1468,6 +1471,12 @@
       transition: none;
     }
   }
+  @media (forced-colors: active) {
+    .basalt-hover-list[data-hover-visible="true"]::before,	.basalt-ui [data-highlighted] {
+      outline: 2px solid Highlight;
+      outline-offset: calc(-1 * var(--basalt-focus-offset));
+    }
+  }
   [data-basalt-loader] > span {
     opacity: 0.18;
   }
@@ -1490,6 +1499,13 @@
       background: none;
     }
   }
+  @media (forced-colors: active) {
+    .basalt-shimmer-label {
+      color: CanvasText;
+      background: none;
+      animation: none;
+    }
+  }
   .basalt-command-list::before {
     content: "";
     position: absolute;
@@ -1509,6 +1525,12 @@
   @media (prefers-reduced-motion: reduce) {
     .basalt-command-list[data-basalt-command-animated]::before {
       transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .basalt-command-list:has([data-selected="true"])::before,	.basalt-command-list [data-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: calc(-1 * var(--basalt-focus-offset));
     }
   }
   .basalt-floating {
@@ -2112,6 +2134,7 @@
   [data-basalt-island] {
     container-name: island;
     container-type: inline-size;
+    overflow-x: clip;
     overflow-y: var(--basalt-island-overflow, auto);
     overscroll-behavior-y: var(--basalt-island-overscroll, contain);
   }
@@ -2187,10 +2210,16 @@
     .basalt-focus-group :is(input, textarea):focus-visible {
       outline: none;
     }
+    .basalt-focus-swatch:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: var(--basalt-focus-offset);
+    }
   }
-  [data-basalt-header][data-density="compact"]	:where([data-basalt-header-leading], [data-basalt-header-actions])	:where(button, a, [role="button"]) {
-    min-height: var(--basalt-size-touch);
-    min-width: var(--basalt-size-touch);
+  @media (pointer: coarse) {
+    [data-basalt-header]	:where([data-basalt-header-leading], [data-basalt-header-actions])	:where(button, a, [role="button"]) {
+      min-height: var(--basalt-size-touch);
+      min-width: var(--basalt-size-touch);
+    }
   }
 }
 :is(.basalt-focus, .basalt-action):focus-visible, .basalt-nav-actions :focus-visible, .basalt-focus-group:has(:is(input, textarea):focus-visible):not(	:has(.basalt-focus-group :focus-visible)	), .basalt-chart :focus-visible {
@@ -3494,6 +3523,9 @@
   .bg-basalt-info-tint {
     background-color: hsl(var(--basalt-info-tint));
   }
+  .bg-basalt-link {
+    background-color: hsl(var(--basalt-link));
+  }
   .bg-basalt-meter-fill-danger {
     background-color: hsl(var(--basalt-meter-fill-danger));
   }
@@ -4779,6 +4811,14 @@
     }
     .motion-reduce\:transition-none {
       transition-property: none;
+    }
+    @media (hover: hover) {
+      .motion-reduce\:hover\:scale-100:hover {
+        --tw-scale-x: 100%;
+        --tw-scale-y: 100%;
+        --tw-scale-z: 100%;
+        scale: var(--tw-scale-x) var(--tw-scale-y);
+      }
     }
     .motion-reduce\:active\:scale-100:active {
       --tw-scale-x: 100%;

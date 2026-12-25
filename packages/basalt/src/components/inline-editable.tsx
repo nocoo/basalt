@@ -89,6 +89,7 @@ export function InlineEditable({
 	const isEditing = editing ?? localEditing;
 	const busy = pending || saving;
 	const message = error ?? failure;
+	const displayValue = value || placeholder;
 	useEffect(() => {
 		mounted.current = true;
 		return () => {
@@ -211,7 +212,7 @@ export function InlineEditable({
 					ref={trigger}
 					type="button"
 					disabled={disabled || pending}
-					aria-label={`${editLabel} ${label}`}
+					aria-label={`${editLabel} ${label}: ${displayValue}`}
 					className="basalt-focus group flex max-w-full items-center gap-basalt-space-lg rounded-basalt-md px-basalt-space-sm py-basalt-space-sm text-left text-basalt-base hover:bg-basalt-hover disabled:opacity-50"
 					onClick={() => {
 						setDraft(value);
@@ -220,7 +221,7 @@ export function InlineEditable({
 					}}
 				>
 					<span className={cn("min-w-0 break-words", !value && "text-basalt-muted-foreground")}>
-						{value || placeholder}
+						{displayValue}
 					</span>
 					<Pencil
 						className="size-basalt-icon shrink-0 text-basalt-muted-foreground"

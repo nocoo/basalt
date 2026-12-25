@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode, useRef, useState } from "react";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
 import { Info } from "../utils/internal-icons";
@@ -24,6 +24,12 @@ export function SectionRule({
 	variant = "label",
 	...props
 }: SectionRuleProps) {
+	const [hintOpen, setHintOpen] = useState(false);
+	const wasOpenOnPointerDownRef = useRef<boolean | null>(null);
+	const hintLabel =
+		typeof title === "string" && title.trim()
+			? `More information about ${title.trim()}`
+			: "More information";
 	return (
 		<section
 			className={cn(
@@ -46,14 +52,29 @@ export function SectionRule({
 					</h2>
 					{hint ? (
 						<TooltipProvider>
-							<Tooltip>
+							<Tooltip open={hintOpen} onOpenChange={setHintOpen}>
 								<TooltipTrigger asChild>
 									<button
 										type="button"
-										aria-label="More information"
-										className="inline-flex size-basalt-icon-lg shrink-0 items-center justify-center text-basalt-muted-foreground hover:text-basalt-foreground"
+										aria-label={hintLabel}
+										onPointerDown={() => {
+											wasOpenOnPointerDownRef.current = hintOpen;
+										}}
+										onBlur={() => {
+											wasOpenOnPointerDownRef.current = null;
+										}}
+										onClick={(event) => {
+											event.preventDefault();
+											const next =
+												wasOpenOnPointerDownRef.current === null
+													? !hintOpen
+													: !wasOpenOnPointerDownRef.current;
+											wasOpenOnPointerDownRef.current = null;
+											setHintOpen(next);
+										}}
+										className="basalt-focus basalt-touch-target inline-flex size-basalt-icon-lg shrink-0 items-center justify-center rounded-basalt-xs text-basalt-muted-foreground hover:text-basalt-foreground"
 									>
-										<Info className="size-basalt-icon" />
+										<Info className="size-basalt-icon" aria-hidden="true" />
 									</button>
 								</TooltipTrigger>
 								<TooltipContent>{hint}</TooltipContent>

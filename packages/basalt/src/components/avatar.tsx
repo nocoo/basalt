@@ -115,6 +115,8 @@ export interface AvatarInitialsProps {
 	initials?: string;
 	/** Avatar diameter. @default "md" */
 	size?: "sm" | "md";
+	/** Hide from assistive technologies when adjacent text already names the entity. @default false */
+	decorative?: boolean;
 	className?: string;
 }
 
@@ -123,12 +125,14 @@ export function AvatarInitials({
 	colorKey,
 	initials,
 	size = "md",
+	decorative = false,
 	className,
 }: AvatarInitialsProps) {
 	return (
 		<Avatar
-			role="img"
-			aria-label={name}
+			role={decorative ? undefined : "img"}
+			aria-label={decorative ? undefined : name}
+			aria-hidden={decorative || undefined}
 			className={cn(size === "sm" && "size-basalt-6", className)}
 		>
 			<AvatarFallback

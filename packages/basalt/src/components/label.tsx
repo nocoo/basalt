@@ -16,37 +16,62 @@ export type LabelProps = React.ComponentPropsWithoutRef<typeof LabelPrimitive.Ro
 };
 
 export const Label = React.forwardRef<React.ElementRef<typeof LabelPrimitive.Root>, LabelProps>(
-	({ className, children, showOptional = false, tooltip, ...props }, ref) => (
-		<LabelPrimitive.Root
-			ref={ref}
-			className={cn(
-				BASALT_UI_CLASS,
-				"inline-flex items-center gap-basalt-space-sm text-basalt-base font-medium leading-basalt-tight text-basalt-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-				className,
-			)}
-			{...props}
-		>
-			{children}
-			{showOptional ? (
-				<span className="font-normal text-basalt-muted-foreground">(optional)</span>
-			) : null}
-			{tooltip ? (
+	({ className, children, showOptional = false, tooltip, ...props }, ref) => {
+		const [tooltipOpen, setTooltipOpen] = React.useState(false);
+		const wasOpenOnPointerDownRef = React.useRef<boolean | null>(null);
+		const labelNode = (
+			<LabelPrimitive.Root
+				ref={ref}
+				className={cn(
+					BASALT_UI_CLASS,
+					"inline-flex items-center gap-basalt-space-sm text-basalt-base font-medium leading-basalt-tight text-basalt-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+					className,
+				)}
+				{...props}
+			>
+				{children}
+				{showOptional ? (
+					<span className="font-normal text-basalt-muted-foreground">(optional)</span>
+				) : null}
+			</LabelPrimitive.Root>
+		);
+		if (!tooltip) {
+			return labelNode;
+		}
+		return (
+			<span className={cn(BASALT_UI_CLASS, "inline-flex items-center gap-basalt-space-sm")}>
+				{labelNode}
 				<TooltipProvider>
-					<Tooltip>
+					<Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
 						<TooltipTrigger asChild>
 							<button
 								type="button"
 								aria-label="More information"
-								className="inline-flex size-basalt-icon-lg shrink-0 items-center justify-center text-basalt-muted-foreground hover:text-basalt-foreground"
+								onPointerDown={() => {
+									wasOpenOnPointerDownRef.current = tooltipOpen;
+								}}
+								onBlur={() => {
+									wasOpenOnPointerDownRef.current = null;
+								}}
+								onClick={(event) => {
+									event.preventDefault();
+									const next =
+										wasOpenOnPointerDownRef.current === null
+											? !tooltipOpen
+											: !wasOpenOnPointerDownRef.current;
+									wasOpenOnPointerDownRef.current = null;
+									setTooltipOpen(next);
+								}}
+								className="basalt-focus basalt-touch-target inline-flex size-basalt-icon-lg shrink-0 items-center justify-center rounded-basalt-xs text-basalt-muted-foreground hover:text-basalt-foreground"
 							>
-								<Info className="size-basalt-icon" />
+								<Info className="size-basalt-icon" aria-hidden="true" />
 							</button>
 						</TooltipTrigger>
 						<TooltipContent>{tooltip}</TooltipContent>
 					</Tooltip>
 				</TooltipProvider>
-			) : null}
-		</LabelPrimitive.Root>
-	),
+			</span>
+		);
+	},
 );
 Label.displayName = LabelPrimitive.Root.displayName;

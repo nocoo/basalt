@@ -19,6 +19,12 @@ describe("Avatar", () => {
 		expect(screen.getByText("XY")).toHaveClass("text-basalt-sm");
 		rerender(<AvatarInitials name="Fallback" initials="  " />);
 		expect(screen.getByText("FA")).toBeInTheDocument();
+		rerender(<AvatarInitials name="Decorative User" decorative />);
+		const decorativeAvatar = screen.getByText("DU").parentElement;
+		expect(screen.queryByRole("img")).toBeNull();
+		expect(decorativeAvatar).not.toHaveAttribute("role");
+		expect(decorativeAvatar).not.toHaveAttribute("aria-label");
+		expect(decorativeAvatar).toHaveAttribute("aria-hidden", "true");
 	});
 	it("renders fallback initials", () => {
 		render(
