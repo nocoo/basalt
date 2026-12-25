@@ -15,11 +15,12 @@ import {
 	TableHeader,
 	TableRow,
 } from "@nocoo/basalt/components/table";
-import { Check, ChevronDown, Copy } from "lucide-react";
-import { use, useState } from "react";
+import { toast } from "@nocoo/basalt/components/toast";
+import { Check, ChevronDown, Copy, FileCode2 } from "lucide-react";
+import { use } from "react";
 import { useParams } from "react-router";
-import { Github } from "@/components/icons/github";
 import { ShowcasePage } from "@/components/ShowcasePage";
+import { useClipboardFeedback } from "@/hooks/useClipboardFeedback";
 import { renderComponentMarkdown } from "@/lib/catalog-markdown";
 import {
 	CATALOG_BY_SLUG,
@@ -47,7 +48,11 @@ import { DocCode, DocExample } from "./DocCode";
 import { type DocHeading, DocToc } from "./DocToc";
 
 function CopyPageButton({ markdown, slug }: { markdown: string; slug: string }) {
-	const [copied, setCopied] = useState(false);
+	const { status, copied, announcement, copy } = useClipboardFeedback({
+		copiedAnnouncement: "Page Markdown copied to clipboard",
+		errorAnnouncement: "Failed to copy to clipboard",
+	});
+
 	return (
 		<div className="flex shrink-0 items-stretch">
 			<Button
@@ -55,12 +60,14 @@ function CopyPageButton({ markdown, slug }: { markdown: string; slug: string }) 
 				size="sm"
 				className="rounded-r-none"
 				onClick={async () => {
-					await navigator.clipboard.writeText(markdown);
-					setCopied(true);
+					const ok = await copy(markdown, "Page Markdown copied to clipboard");
+					if (!ok) {
+						toast.danger("Failed to copy page Markdown");
+					}
 				}}
 			>
-				{copied ? <Check /> : <Copy />}
-				Copy page
+				{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+				{copied ? "Copied" : status === "error" ? "Copy failed" : "Copy page"}
 			</Button>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
@@ -70,13 +77,18 @@ function CopyPageButton({ markdown, slug }: { markdown: string; slug: string }) 
 						className="rounded-l-none border-l-0"
 						aria-label="Copy page options"
 					>
-						<ChevronDown />
+						<ChevronDown aria-hidden="true" />
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end">
 					<DropdownMenuItem
 						onClick={async () => {
-							await navigator.clipboard.writeText(window.location.href);
+							const ok = await copy(window.location.href, "Page link copied to clipboard");
+							if (ok) {
+								toast.success("Page link copied");
+							} else {
+								toast.danger("Failed to copy page link");
+							}
 						}}
 					>
 						Copy page link
@@ -90,13 +102,24 @@ function CopyPageButton({ markdown, slug }: { markdown: string; slug: string }) 
 					</DropdownMenuItem>
 					<DropdownMenuItem
 						onClick={async () => {
-							await navigator.clipboard.writeText(`${window.location.origin}/ui/${slug}.md`);
+							const ok = await copy(
+								`${window.location.origin}/ui/${slug}.md`,
+								"Markdown URL copied to clipboard",
+							);
+							if (ok) {
+								toast.success("Markdown URL copied");
+							} else {
+								toast.danger("Failed to copy Markdown URL");
+							}
 						}}
 					>
 						Copy Markdown URL
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
+			<span role="status" aria-live="polite" className="sr-only">
+				{announcement}
+			</span>
 		</div>
 	);
 }
@@ -302,6 +325,7 @@ function ReadyDoc({
 	examples: readonly CatalogScenario[];
 }) {
 	const hero = examples[0];
+	const additionalExamples = examples.slice(1);
 	const widePreview = [
 		"inline-editable",
 		"editable-nav-item",
@@ -331,16 +355,21 @@ function ReadyDoc({
 		guide: getCatalogComponentGuide(entry.slug),
 	});
 	const headings: DocHeading[] = [
+		{ id: "overview", text: "Overview", depth: 2 as const },
 		{ id: "installation", text: "Installation", depth: 2 as const },
 		...(barrel ? [{ id: "barrel", text: "Barrel", depth: 3 as const }] : []),
 		{ id: "granular", text: "Granular", depth: 3 as const },
 		{ id: "usage", text: "Usage", depth: 2 },
-		{ id: "examples", text: "Examples", depth: 2 },
-		...examples.map((example) => ({
-			id: example.id,
-			text: example.title,
-			depth: 3 as const,
-		})),
+		...(additionalExamples.length > 0
+			? [
+					{ id: "examples", text: "Examples", depth: 2 as const },
+					...additionalExamples.map((example) => ({
+						id: example.id,
+						text: example.title,
+						depth: 3 as const,
+					})),
+				]
+			: []),
 		{ id: "api-reference", text: "API Reference", depth: 2 as const },
 		...docs.api.map((surface) => ({
 			id: catalogApiSurfaceId(surface.name),
@@ -362,7 +391,7 @@ function ReadyDoc({
 						size="sm"
 						aria-label="View Basalt component source"
 					>
-						<Github />
+						<FileCode2 aria-hidden="true" />
 						Source
 					</LinkButton>
 					<CopyPageButton markdown={pageMarkdown} slug={entry.slug} />
@@ -370,7 +399,7 @@ function ReadyDoc({
 			}
 		>
 			<div data-doc-toc-bar="" className="sticky top-0 z-10 xl:hidden">
-				<DocToc headings={headings} />
+				<DocToc headings={headings} compact />
 			</div>
 			<div className="xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-basalt-layout-xl">
 				<article
@@ -378,10 +407,18 @@ function ReadyDoc({
 					data-slug={entry.slug}
 					className="min-w-0 space-y-basalt-layout-lg"
 				>
-					<div data-hero-scenario={hero.id}>
-						<DocExample code={hero.code} wide={widePreview}>
-							<hero.render />
-						</DocExample>
+					<div id="overview" className="scroll-mt-6">
+						<div
+							id={hero.id}
+							data-hero-scenario={hero.id}
+							data-scenario={hero.id}
+							className="scroll-mt-6"
+						>
+							<h2 className="sr-only">{hero.title}</h2>
+							<DocExample code={hero.code} wide={widePreview}>
+								<hero.render />
+							</DocExample>
+						</div>
 					</div>
 					{granular ? (
 						<SectionRule
@@ -413,27 +450,29 @@ function ReadyDoc({
 					<SectionRule variant="heading" id="usage" title="Usage" className="scroll-mt-6">
 						<DocCode code={docs.usage} />
 					</SectionRule>
-					<SectionRule variant="heading" id="examples" title="Examples" className="scroll-mt-6">
-						{examples.map((example) => (
-							<div
-								key={example.id}
-								id={example.id}
-								data-scenario={example.id}
-								className="scroll-mt-6 space-y-basalt-layout-sm"
-							>
-								<h3 className="text-basalt-base font-medium">{example.title}</h3>
-								<DocExample code={example.code} wide={widePreview}>
-									<example.render />
-								</DocExample>
-							</div>
-						))}
-					</SectionRule>
+					{additionalExamples.length > 0 ? (
+						<SectionRule variant="heading" id="examples" title="Examples" className="scroll-mt-6">
+							{additionalExamples.map((example) => (
+								<div
+									key={example.id}
+									id={example.id}
+									data-scenario={example.id}
+									className="scroll-mt-6 space-y-basalt-layout-sm"
+								>
+									<h3 className="text-basalt-base font-medium">{example.title}</h3>
+									<DocExample code={example.code} wide={widePreview}>
+										<example.render />
+									</DocExample>
+								</div>
+							))}
+						</SectionRule>
+					) : null}
 					<CatalogApiReference api={docs.api} />
 					<LayerCard className="space-y-basalt-space-sm text-basalt-base text-basalt-muted-foreground [overflow-wrap:anywhere]">
 						<p>
 							Implementation{" "}
 							<a
-								className="text-basalt-foreground underline underline-offset-4"
+								className="basalt-focus rounded-basalt-xs text-basalt-foreground underline underline-offset-4"
 								href={catalogSourceViewerHref(entry.slug, docs.implementationSource.hash)}
 								rel="nofollow"
 							>
@@ -446,7 +485,7 @@ function ReadyDoc({
 							<p>
 								Provenance{" "}
 								<a
-									className="text-basalt-foreground underline underline-offset-4"
+									className="basalt-focus rounded-basalt-xs text-basalt-foreground underline underline-offset-4"
 									href={githubSourceHref(docs.provenance)}
 									target="_blank"
 									rel="noopener noreferrer"
@@ -459,7 +498,7 @@ function ReadyDoc({
 					</LayerCard>
 				</article>
 				<aside className="hidden min-w-0 xl:block">
-					<div className="sticky top-4">
+					<div className="sticky top-4 max-h-[calc(100dvh-6rem)] overflow-y-auto">
 						<DocToc headings={headings} />
 					</div>
 				</aside>

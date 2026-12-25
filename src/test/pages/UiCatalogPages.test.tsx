@@ -351,7 +351,14 @@ describe("ui catalog", () => {
 		);
 		expect(usage.getAllByRole("button", { name: "Copy code" }).length).toBeGreaterThan(0);
 		expect(toc.getAllByRole("navigation", { name: "On this page" }).length).toBeGreaterThan(0);
-		expect(document.querySelector("aside .sticky")).toBeTruthy();
+		const stickyToc = document.querySelector("aside .sticky");
+		expect(stickyToc).toBeTruthy();
+		expect(stickyToc).toHaveClass("max-h-[calc(100dvh-6rem)]", "overflow-y-auto");
+		const overviewTocLink = document.querySelector('[data-toc-id="overview"]');
+		expect(overviewTocLink).toHaveAttribute("aria-current", "true");
+		expect(overviewTocLink).toHaveAttribute("title", "Overview");
+		expect(overviewTocLink).toHaveClass("basalt-focus");
+		expect(document.querySelectorAll(`[data-scenario="${hero.id}"]`)).toHaveLength(1);
 		expect(toc.getAllByRole("combobox", { name: "Jump to section" }).length).toBeGreaterThan(0);
 		const viewerHref = catalogSourceViewerHref(slug, docs.implementationSource.hash);
 		const implementationLink = header.getByRole("link", {
@@ -359,16 +366,18 @@ describe("ui catalog", () => {
 		});
 		expect(implementationLink).toHaveAttribute("href", viewerHref);
 		expect(implementationLink).toHaveAttribute("rel", "nofollow");
+		expect(implementationLink.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
 		const footerLink = screen.getByRole("link", {
 			name: githubSourceLabel(docs.implementationSource),
 		});
 		expect(footerLink).toHaveAttribute("href", viewerHref);
 		expect(footerLink).toHaveAttribute("rel", "nofollow");
+		expect(footerLink).toHaveClass("basalt-focus");
 		expect(footerLink.closest("[data-basalt-surface]")).toHaveClass("p-basalt-card");
 		if (docs.provenance) {
-			expect(
-				screen.getByRole("link", { name: githubSourceLabel(docs.provenance) }),
-			).toHaveAttribute("href", githubSourceHref(docs.provenance));
+			const provenanceLink = screen.getByRole("link", { name: githubSourceLabel(docs.provenance) });
+			expect(provenanceLink).toHaveAttribute("href", githubSourceHref(docs.provenance));
+			expect(provenanceLink).toHaveClass("basalt-focus");
 		}
 	});
 
@@ -463,10 +472,13 @@ describe("ui catalog", () => {
 		Object.assign(navigator, { clipboard: { writeText } });
 		const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
 		try {
-			renderCatalog("/ui/button");
+			const { container } = renderCatalog("/ui/button");
+			const header = within(container.querySelector("header") as HTMLElement);
 			await act(async () => {
-				fireEvent.click(screen.getByRole("button", { name: "Copy page" }));
+				fireEvent.click(header.getByRole("button", { name: "Copy page" }));
 			});
+			expect(header.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+			expect(header.getByRole("status")).toHaveTextContent("Page Markdown copied to clipboard");
 			expect(writeText).toHaveBeenCalledTimes(1);
 			const markdown = String(writeText.mock.calls[0]?.[0]);
 			expect(markdown).toContain("## When to use");
@@ -475,7 +487,17 @@ describe("ui catalog", () => {
 			expect(markdown).toContain("- Placement:");
 			expect(markdown).toContain("## API Reference");
 
-			const optionsButton = screen.getByRole("button", { name: "Copy page options" });
+			const optionsButton = header.getByRole("button", { name: "Copy page options" });
+			await act(async () => {
+				fireEvent.pointerDown(optionsButton, { button: 0, ctrlKey: false });
+			});
+			const copyLinkItem = await screen.findByRole("menuitem", { name: "Copy page link" });
+			await act(async () => {
+				fireEvent.click(copyLinkItem);
+			});
+			expect(writeText).toHaveBeenLastCalledWith(window.location.href);
+			expect(header.getByRole("status")).toHaveTextContent("Page link copied to clipboard");
+
 			await act(async () => {
 				fireEvent.pointerDown(optionsButton, { button: 0, ctrlKey: false });
 			});
@@ -486,6 +508,7 @@ describe("ui catalog", () => {
 				fireEvent.click(copyUrlItem);
 			});
 			expect(writeText).toHaveBeenLastCalledWith(`${window.location.origin}/ui/button.md`);
+			expect(header.getByRole("status")).toHaveTextContent("Markdown URL copied to clipboard");
 
 			await act(async () => {
 				fireEvent.pointerDown(optionsButton, { button: 0, ctrlKey: false });

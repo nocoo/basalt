@@ -502,7 +502,7 @@ describe("ui catalog part 2", () => {
 		];
 		for (const id of surfaceIds) {
 			expect(document.getElementById(id)?.tagName).toBe("H3");
-			expect(document.querySelectorAll(`[data-toc-id="${id}"]`)).toHaveLength(2);
+			expect(document.querySelectorAll(`[data-toc-id="${id}"]`)).toHaveLength(1);
 		}
 		expect(screen.getByRole("heading", { name: "Select", level: 3 })).toBeInTheDocument();
 		expect(screen.getByRole("heading", { name: "SelectTrigger", level: 3 })).toBeInTheDocument();
@@ -958,8 +958,9 @@ describe("ui catalog part 2", () => {
 		expect(screen.getByRole("heading", { name: "External Links" })).toBeInTheDocument();
 		const hero = document.querySelector('[data-hero-scenario="link-basic-link"]');
 		expect(hero).toBeTruthy();
+		expect(document.querySelectorAll('[data-scenario="link-basic-link"]')).toHaveLength(1);
 		const sectionLinks = screen.getAllByRole("link", { name: "Inline link" });
-		expect(sectionLinks).toHaveLength(2);
+		expect(sectionLinks).toHaveLength(1);
 		for (const link of sectionLinks) {
 			expect(link).toHaveAttribute("href", "#section");
 		}
@@ -1070,19 +1071,16 @@ describe("ui catalog part 2", () => {
 		const hero = document.querySelector('[data-hero-scenario="theme-toggle-default"]');
 		const example = document.querySelector('[data-scenario="theme-toggle-default"]');
 		expect(hero).toBeTruthy();
-		expect(example).toBeTruthy();
+		expect(example).toBe(hero);
+		expect(document.getElementById("examples")).toBeNull();
 		if (!hero || !example) {
 			throw new Error("missing theme-toggle scenario surfaces");
 		}
 		const heroButton = within(hero as HTMLElement).getByRole("button", { name: "Toggle theme" });
-		const exampleButton = within(example as HTMLElement).getByRole("button", {
-			name: "Toggle theme",
-		});
 		expect(heroButton).toHaveClass("basalt-action", "basalt-action-icon", "hover:bg-basalt-hover");
 		const iconClass = (button: HTMLElement) =>
 			button.querySelector("svg")?.getAttribute("class") ?? "";
 		expect(iconClass(heroButton)).toContain("lucide-monitor");
-		expect(iconClass(exampleButton)).toContain("lucide-monitor");
 		expect(window.localStorage.getItem("theme")).toBeNull();
 		expect(document.documentElement).toHaveClass("host-root-sentinel");
 		expect(document.documentElement.dataset.mode).toBe("host-mode-sentinel");
@@ -1090,7 +1088,6 @@ describe("ui catalog part 2", () => {
 		// Click hero button: cycles monitor -> sun (in-memory only; host storage and root DOM untouched)
 		fireEvent.click(heroButton);
 		expect(iconClass(heroButton)).toContain("lucide-sun");
-		expect(iconClass(exampleButton)).toContain("lucide-monitor");
 		expect(window.localStorage.getItem("theme")).toBeNull();
 		expect(document.documentElement).toHaveClass("host-root-sentinel");
 		expect(document.documentElement.dataset.mode).toBe("host-mode-sentinel");
@@ -1098,7 +1095,6 @@ describe("ui catalog part 2", () => {
 		// Click hero button: cycles sun -> moon (in-memory only; host storage and root DOM untouched)
 		fireEvent.click(heroButton);
 		expect(iconClass(heroButton)).toContain("lucide-moon");
-		expect(iconClass(exampleButton)).toContain("lucide-monitor");
 		expect(window.localStorage.getItem("theme")).toBeNull();
 		expect(document.documentElement).toHaveClass("host-root-sentinel");
 		expect(document.documentElement.dataset.mode).toBe("host-mode-sentinel");
@@ -1106,12 +1102,11 @@ describe("ui catalog part 2", () => {
 		// Click hero button: cycles moon -> monitor (in-memory only; host storage and root DOM untouched)
 		fireEvent.click(heroButton);
 		expect(iconClass(heroButton)).toContain("lucide-monitor");
-		expect(iconClass(exampleButton)).toContain("lucide-monitor");
 		expect(window.localStorage.getItem("theme")).toBeNull();
 		expect(document.documentElement).toHaveClass("host-root-sentinel");
 		expect(document.documentElement.dataset.mode).toBe("host-mode-sentinel");
 
-		expect(exampleButton).toHaveAccessibleName("Toggle theme");
+		expect(heroButton).toHaveAccessibleName("Toggle theme");
 		for (const scenario of UI_EXAMPLES["theme-toggle"] ?? []) {
 			expect(scenario.code).toContain("export default");
 			expect(scenario.code).toContain("@nocoo/basalt/components/theme-toggle");
@@ -1233,9 +1228,9 @@ describe("ui catalog part 2", () => {
 		expect(hero.querySelector("[id$='-hint']")).toHaveTextContent("Never shared");
 		const hintLabel = hint.querySelector("label");
 		const hintInput = hint.querySelector("input");
+		expect(hint).toBe(hero);
 		expect(hintLabel).toHaveTextContent("Email");
 		expect(hintInput).toHaveAttribute("id", hintLabel?.getAttribute("for"));
-		expect(hintInput?.id).not.toBe(heroInput?.id);
 		expect(hintInput).toHaveAttribute("aria-describedby", `${hintInput?.id}-hint`);
 		expect(hint.querySelector("[id$='-hint']")).toHaveClass(
 			"text-basalt-sm",
@@ -1325,10 +1320,10 @@ describe("ui catalog part 2", () => {
 		expect(heroInput).not.toHaveAttribute("aria-invalid");
 		expect(hero.querySelector("[id$='-hint']")).toHaveTextContent("Never shared");
 		const labeledInput = labeled.querySelector("input");
+		expect(labeled).toBe(hero);
 		expect(labeled.querySelector("label")).toHaveTextContent("Email");
 		expect(labeledInput).toHaveAttribute("placeholder", "you@example.com");
 		expect(labeledInput).toHaveAttribute("id", labeled.querySelector("label")?.getAttribute("for"));
-		expect(labeledInput?.id).not.toBe(heroInput?.id);
 		expect(labeledInput).toHaveAttribute("aria-describedby", `${labeledInput?.id}-hint`);
 		const errorInput = error.querySelector("input");
 		expect(error.querySelector("label")).toHaveTextContent("Email");
@@ -1427,12 +1422,12 @@ describe("ui catalog part 2", () => {
 		const heroArea = hero.querySelector("textarea");
 		expect(heroLabel).toHaveTextContent("Notes");
 		expect(heroArea).not.toHaveAttribute("aria-invalid");
+		expect(labeled).toBe(hero);
 		expect(labeled.querySelector("label")).toHaveTextContent("Notes");
 		expect(labeled.querySelector("textarea")).toHaveAttribute(
 			"id",
 			labeled.querySelector("label")?.getAttribute("for"),
 		);
-		expect(labeled.querySelector("textarea")?.id).not.toBe(heroArea?.id);
 		expect(
 			within(rows as HTMLElement).getByRole("textbox", { name: "Tall notes" }),
 		).toHaveAttribute("rows", "6");
@@ -1823,8 +1818,7 @@ describe("ui catalog part 2", () => {
 		fireEvent.click(heroBeta);
 		expect(heroBeta).toBeChecked();
 		expect(heroAlpha).not.toBeChecked();
-		expect(within(labeled as HTMLElement).getByRole("radio", { name: "Alpha" })).toBeChecked();
-		expect(within(labeled as HTMLElement).getByRole("radio", { name: "Beta" })).not.toBeChecked();
+		expect(labeled).toBe(hero);
 		const horizontalAlpha = within(horizontal as HTMLElement).getByRole("radio", { name: "Alpha" });
 		const horizontalBeta = within(horizontal as HTMLElement).getByRole("radio", { name: "Beta" });
 		expect(horizontalAlpha).toBeChecked();
@@ -1897,7 +1891,7 @@ describe("ui catalog part 2", () => {
 		expect(heroSwitch).toBeEnabled();
 		fireEvent.click(heroSwitch);
 		expect(heroSwitch).toBeChecked();
-		expect(within(off as HTMLElement).getByRole("switch", { name: "Off" })).not.toBeChecked();
+		expect(off).toBe(hero);
 		const onSwitch = within(on as HTMLElement).getByRole("switch", { name: "On" });
 		expect(onSwitch).toBeChecked();
 		fireEvent.click(onSwitch);
@@ -2021,7 +2015,7 @@ describe("ui catalog part 2", () => {
 		fireEvent.click(heroTrigger);
 		fireEvent.click(screen.getByRole("option", { name: "v2" }));
 		expect(heroTrigger).toHaveTextContent("v2");
-		expect(labeledTrigger).toHaveTextContent("Select version");
+		expect(basic).toBe(hero);
 		fireEvent.click(emptyTrigger);
 		fireEvent.click(screen.getByRole("option", { name: "Alpha" }));
 		expect(emptyTrigger).toHaveTextContent("Alpha");

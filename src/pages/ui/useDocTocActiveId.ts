@@ -3,17 +3,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const SCROLL_SETTLE_MS = 150;
 const BOTTOM_PX = 8;
 
+function isDocumentScrollMode(scroller: HTMLElement): boolean {
+	return (
+		getComputedStyle(scroller).overflowY === "visible" &&
+		document.documentElement.scrollHeight > window.innerHeight
+	);
+}
+
 function scrollParent(): HTMLElement | null {
-	return document.querySelector("[data-doc-scroll]");
+	const el = document.querySelector<HTMLElement>("[data-doc-scroll]");
+	if (!el || isDocumentScrollMode(el)) {
+		return null;
+	}
+	return el;
 }
 
 function sectionOffset(scroller: HTMLElement | null): number {
-	if (!scroller) return 0;
-	const bar = scroller.querySelector("[data-doc-toc-bar]");
-	return (
-		(bar?.getBoundingClientRect().height ?? 0) +
-		(Number.parseFloat(getComputedStyle(scroller).paddingTop) || 0)
-	);
+	const root = scroller ?? document;
+	const bar = root.querySelector("[data-doc-toc-bar]");
+	const barHeight = bar?.getBoundingClientRect().height ?? 0;
+	if (!scroller) {
+		return barHeight;
+	}
+	return barHeight + (Number.parseFloat(getComputedStyle(scroller).paddingTop) || 0);
 }
 
 export function scrollToDocSection(id: string, behavior?: ScrollBehavior) {
@@ -45,8 +57,31 @@ function pickActiveId(ids: string[]): string {
 		return ids[0] ?? "";
 	}
 	const scroller = scrollParent();
-	if (scroller && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - BOTTOM_PX) {
-		return ordered[ordered.length - 1].id;
+	if (scroller) {
+		if (
+			scroller.scrollHeight > scroller.clientHeight &&
+			scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - BOTTOM_PX
+		) {
+			return ordered[ordered.length - 1].id;
+		}
+	} else {
+		const doc = document.documentElement;
+		if (doc.scrollHeight <= window.innerHeight && window.scrollY === 0) {
+			return ordered[0].id;
+		}
+		if (
+			doc.scrollHeight > window.innerHeight &&
+			window.scrollY + window.innerHeight >= doc.scrollHeight - BOTTOM_PX
+		) {
+			return ordered[ordered.length - 1].id;
+		}
+	}
+	const hasLayout = ordered.some((el) => {
+		const rect = el.getBoundingClientRect();
+		return rect.top !== 0 || rect.height !== 0;
+	});
+	if (!hasLayout) {
+		return ordered[0].id;
 	}
 	const line = (scroller?.getBoundingClientRect().top ?? 0) + sectionOffset(scroller);
 	let current = ordered[0].id;
@@ -68,9 +103,7 @@ export function useDocTocActiveId(ids: string[]) {
 	useEffect(() => {
 		const tracked = idsKey.split("\0").filter(Boolean);
 		const scroller = scrollParent();
-		if (!scroller) {
-			return;
-		}
+		const scrollTarget: EventTarget = scroller ?? window;
 		let frame = 0;
 		const update = () => {
 			if (pinned.current) {
@@ -90,10 +123,10 @@ export function useDocTocActiveId(ids: string[]) {
 				update();
 			});
 		};
-		scroller.addEventListener("scroll", onScroll, { passive: true });
+		scrollTarget.addEventListener("scroll", onScroll, { passive: true });
 		update();
 		return () => {
-			scroller.removeEventListener("scroll", onScroll);
+			scrollTarget.removeEventListener("scroll", onScroll);
 			if (frame) {
 				window.cancelAnimationFrame(frame);
 			}

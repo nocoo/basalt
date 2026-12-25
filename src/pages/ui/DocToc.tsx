@@ -58,10 +58,11 @@ function TocLink({
 	return (
 		<a
 			href={`#${heading.id}`}
+			title={heading.text}
 			aria-current={active ? "true" : undefined}
 			data-toc-id={heading.id}
 			className={cn(
-				"basalt-choice rounded-basalt-sm block w-full truncate py-basalt-space-xs text-left text-basalt-base leading-basalt-body no-underline transition-colors basalt-motion duration-basalt-normal",
+				"basalt-focus basalt-focus-inset basalt-choice rounded-basalt-sm block w-full truncate py-basalt-space-xs text-left text-basalt-base leading-basalt-body no-underline transition-colors basalt-motion duration-basalt-normal",
 				nested ? "pl-basalt-layout" : "pl-basalt-space-lg",
 				active
 					? "font-medium text-basalt-foreground"
@@ -137,61 +138,63 @@ export function DocToc({
 							</SelectContent>
 						</Select>
 					</div>
-					<div className={compact ? "hidden" : "hidden xl:block"}>
-						<p className="mb-basalt-space-lg text-basalt-sm font-semibold tracking-wider text-basalt-muted-foreground uppercase">
-							On this page
-						</p>
-						<ul
-							ref={listRef}
-							className="relative flex flex-col gap-basalt-space-lg border-l-2 border-basalt-border"
-						>
-							<li
-								aria-hidden="true"
-								className={cn(
-									"absolute top-0 left-[-0.125rem] w-0.5 rounded-basalt-full bg-basalt-primary",
-									motionClassName,
-								)}
-								style={{
-									height: marker.visible ? marker.height : 0,
-									transform: `translateY(${marker.top}px)`,
-								}}
-							/>
-							{groups.map((group) => {
-								if (group.h3s.length === 0) {
+					{!compact ? (
+						<div className="hidden xl:block">
+							<p className="mb-basalt-space-lg text-basalt-sm font-semibold tracking-wider text-basalt-muted-foreground uppercase">
+								On this page
+							</p>
+							<ul
+								ref={listRef}
+								className="relative flex flex-col gap-basalt-space-lg border-l-2 border-basalt-border"
+							>
+								<li
+									aria-hidden="true"
+									className={cn(
+										"absolute top-0 left-[-0.125rem] w-0.5 rounded-basalt-full bg-basalt-primary",
+										motionClassName,
+									)}
+									style={{
+										height: marker.visible ? marker.height : 0,
+										transform: `translateY(${marker.top}px)`,
+									}}
+								/>
+								{groups.map((group) => {
+									if (group.h3s.length === 0) {
+										return (
+											<li key={group.h2.id}>
+												<TocLink
+													heading={group.h2}
+													active={activeId === group.h2.id}
+													onSelect={selectSection}
+												/>
+											</li>
+										);
+									}
 									return (
-										<li key={group.h2.id}>
+										<li key={group.h2.id} className="flex flex-col gap-basalt-space-lg">
 											<TocLink
 												heading={group.h2}
 												active={activeId === group.h2.id}
 												onSelect={selectSection}
 											/>
+											<ul className="flex flex-col gap-basalt-space-lg">
+												{group.h3s.map((h3) => (
+													<li key={h3.id}>
+														<TocLink
+															heading={h3}
+															active={activeId === h3.id}
+															nested
+															onSelect={selectSection}
+														/>
+													</li>
+												))}
+											</ul>
 										</li>
 									);
-								}
-								return (
-									<li key={group.h2.id} className="flex flex-col gap-basalt-space-lg">
-										<TocLink
-											heading={group.h2}
-											active={activeId === group.h2.id}
-											onSelect={selectSection}
-										/>
-										<ul className="flex flex-col gap-basalt-space-lg">
-											{group.h3s.map((h3) => (
-												<li key={h3.id}>
-													<TocLink
-														heading={h3}
-														active={activeId === h3.id}
-														nested
-														onSelect={selectSection}
-													/>
-												</li>
-											))}
-										</ul>
-									</li>
-								);
-							})}
-						</ul>
-					</div>
+								})}
+							</ul>
+						</div>
+					) : null}
 				</nav>
 			</LayerCard.Body>
 		</LayerCard>
