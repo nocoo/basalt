@@ -131,7 +131,9 @@ describe("Table", () => {
 				</TableBody>
 			</Table>,
 		);
-		expect(screen.getByText("Selected").closest("tr")).toHaveAttribute("aria-selected", "true");
+		const row = screen.getByText("Selected").closest("tr");
+		expect(row).toHaveAttribute("data-selected", "true");
+		expect(row).not.toHaveAttribute("aria-selected");
 	});
 
 	it("keeps default cells on table-x without inferring card rails", () => {

@@ -42,7 +42,7 @@ export type StatCardProps = {
 	trend?: { value: number; label?: string };
 	/**
 	 * Optional header action or interactive element (e.g. tooltip trigger or button).
-	 * Renders alongside the title/icon. Switches card role to group for accessible descendants.
+	 * Renders alongside the title/icon.
 	 */
 	action?: ReactNode;
 	/**
@@ -99,7 +99,6 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
 		const hasTrendContent = hasSlotContent(trendContent);
 		const hasAction = hasSlotContent(action);
 		const hasChildren = hasSlotContent(children);
-		const isInteractive = hasAction || hasStatus || hasTrendContent || hasChildren;
 
 		const display = typeof value === "number" ? value.toLocaleString() : value;
 		const isPositiveTrend = trend && trend.value > 0;
@@ -127,10 +126,10 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
 				data-slot="stat-card"
 				aria-busy={loading || undefined}
 				className={cn(
-					"flex min-w-0 flex-col gap-basalt-card-sm overflow-visible [overflow-wrap:anywhere]",
+					"flex min-w-0 flex-col gap-basalt-card-sm overflow-x-clip [overflow-wrap:anywhere]",
 					className,
 				)}
-				role={isInteractive ? "group" : "img"}
+				role="group"
 				aria-label={named}
 			>
 				{heading || hasSlotContent(icon) || hasAction ? (
@@ -189,7 +188,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
 								className={cn(
 									"font-medium tabular-nums",
 									isPositiveTrend && "text-basalt-success",
-									isNegativeTrend && "text-basalt-danger-solid",
+									isNegativeTrend && "text-basalt-danger",
 									!isPositiveTrend && !isNegativeTrend && "text-basalt-muted-foreground",
 								)}
 							>

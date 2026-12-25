@@ -1074,7 +1074,9 @@ describe("DataTable", () => {
 		);
 		fireEvent.click(screen.getByRole("checkbox", { name: "Select Amy" }));
 		expect(onSelectedChange).toHaveBeenCalledWith(["Amy"]);
-		expect(screen.getByText("Amy").closest("tr")).toHaveAttribute("aria-selected", "true");
+		const row = screen.getByText("Amy").closest("tr");
+		expect(row).toHaveAttribute("data-selected", "true");
+		expect(row).not.toHaveAttribute("aria-selected");
 	});
 
 	it("selects multiple rows and can clear one", () => {

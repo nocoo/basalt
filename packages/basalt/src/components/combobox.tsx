@@ -234,7 +234,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 	}
 
 	const hasValue = selectedValues.length > 0;
-	const accessibleName = label ?? placeholder;
+	const triggerAriaLabel = label ? (hasValue ? `${label}: ${triggerText}` : label) : undefined;
+	const commandLabel = label ?? placeholder;
 
 	return (
 		<div
@@ -253,7 +254,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 						id={id}
 						type="button"
 						role="combobox"
-						aria-label={accessibleName}
+						aria-label={triggerAriaLabel}
 						aria-expanded={expanded}
 						aria-controls={expanded ? listId : undefined}
 						aria-invalid={ariaInvalid}
@@ -272,8 +273,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 					align="start"
 					className="w-[var(--radix-popover-trigger-width)] min-w-basalt-56 p-0"
 				>
-					<CommandPrimitive shouldFilter={shouldFilter} label={`${accessibleName}: search`}>
-						<div className="flex items-center gap-basalt-space-md border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm">
+					<CommandPrimitive shouldFilter={shouldFilter} label={`${commandLabel}: search`}>
+						<div className="basalt-focus-group basalt-focus-inset flex items-center gap-basalt-space-md border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm">
 							<Search
 								aria-hidden="true"
 								className="size-basalt-icon-sm shrink-0 text-basalt-muted-foreground"
@@ -318,7 +319,10 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 													className="relative flex cursor-pointer select-none items-center gap-basalt-row-gap rounded-basalt-sm px-basalt-menu-x py-basalt-menu-y text-basalt-base text-basalt-popover-foreground outline-none data-[selected=true]:bg-basalt-hover data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50"
 												>
 													{option.leading ? (
-														<span className="flex shrink-0 items-center text-basalt-muted-foreground">
+														<span
+															aria-hidden="true"
+															className="flex shrink-0 items-center text-basalt-muted-foreground"
+														>
 															{option.leading}
 														</span>
 													) : null}

@@ -224,11 +224,11 @@ describe("CommandPalette", () => {
 				</CommandList>
 			</CommandPalette>,
 		);
-		expect(screen.getByText("⌘S")).toHaveClass("kbd");
+		expect(screen.getByText("⌘S")).toHaveClass("ms-auto", "kbd");
 		expect(screen.getByText("⌘S").parentElement?.nextElementSibling).toHaveClass("rule");
 	});
 
-	it("omits focus-ring wrappers on the search header and supports leading/trailing slots", () => {
+	it("applies focus-group ring on the search header and supports leading/trailing slots", () => {
 		render(
 			<CommandPalette open size="xl" className="custom-panel">
 				<CommandInput
@@ -262,11 +262,11 @@ describe("CommandPalette", () => {
 		expect(input).not.toHaveClass("basalt-action");
 		expect(input).toHaveClass("outline-none", "focus-visible:outline-none");
 		const wrapper = input.closest("[cmdk-input-wrapper]");
-		expect(wrapper).not.toHaveClass("basalt-focus-group", "basalt-focus-inset");
+		expect(wrapper).toHaveClass("basalt-focus-group", "basalt-focus-inset");
 		expect(screen.getByRole("button", { name: "Conversations" })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Filter" })).toBeInTheDocument();
 		expect(screen.getByText("system")).toHaveClass("text-basalt-muted-foreground");
-		expect(screen.getByText("now")).toHaveClass("ml-auto", "tabular-nums");
+		expect(screen.getByText("now")).toHaveClass("ms-auto", "tabular-nums");
 	});
 
 	it("omits default search icon when leading is null", () => {

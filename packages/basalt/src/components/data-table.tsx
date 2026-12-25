@@ -678,7 +678,7 @@ export function DataTable<T>({
 										<TableRow
 											key={key}
 											variant={isSelected ? "selected" : "default"}
-											aria-selected={selectable ? isSelected : undefined}
+											data-selected={isSelected ? "true" : undefined}
 										>
 											{rowNumbers && (
 												<TableCell

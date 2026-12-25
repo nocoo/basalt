@@ -27,7 +27,22 @@ describe("Autocomplete", () => {
 		fireEvent.focus(input);
 		expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
 		fireEvent.change(input, { target: { value: "a" } });
+		expect(screen.getByRole("listbox", { name: "Fruit" })).toBeInTheDocument();
 		expect(screen.getByRole("option", { name: "Apple" })).toBeInTheDocument();
+	});
+
+	it("names the suggestion listbox from aria-label, placeholder, or fallback", () => {
+		const { rerender } = render(
+			<Autocomplete items={[APPLE]} aria-label="Fruit picker" placeholder="Search fruits" />,
+		);
+		const input = screen.getByRole("combobox", { name: "Fruit picker" });
+		fireEvent.change(input, { target: { value: "a" } });
+		expect(screen.getByRole("listbox", { name: "Fruit picker" })).toBeInTheDocument();
+
+		rerender(<Autocomplete items={[APPLE]} placeholder="" />);
+		const unnamedInput = screen.getByRole("combobox");
+		fireEvent.change(unnamedInput, { target: { value: "a" } });
+		expect(screen.getByRole("listbox", { name: "Suggestions" })).toBeInTheDocument();
 	});
 
 	it("commits freeform text that is not in the list", () => {

@@ -309,6 +309,7 @@ export function AppHeader({
 	breadcrumbs,
 	breadcrumbsLabel,
 	title,
+	titleAs = "h1",
 	actions,
 	sticky = false,
 	density = "default",
@@ -320,12 +321,15 @@ export function AppHeader({
 	/** Accessible name of the breadcrumb landmark; defaults to Breadcrumbs' "Breadcrumb". */
 	breadcrumbsLabel?: string;
 	title?: ReactNode;
+	/** Element rendered for the header title; defaults to `"h1"` for standalone views. @default "h1" */
+	titleAs?: "h1" | "span" | "p";
 	actions?: ReactNode;
 	/** Keep this row visible in its current scroll owner, including the shell safe area. */
 	sticky?: boolean;
 	/** Compact is a 52px row; default is 56px. @default "default" */
 	density?: "default" | "compact";
 }) {
+	const TitleTag = titleAs;
 	return (
 		<header
 			data-basalt-header=""
@@ -361,9 +365,9 @@ export function AppHeader({
 						</>
 					) : null}
 					{title ? (
-						<h1 className="truncate text-basalt-base font-normal text-basalt-foreground">
+						<TitleTag className="truncate text-basalt-base font-normal text-basalt-foreground">
 							{title}
-						</h1>
+						</TitleTag>
 					) : null}
 				</div>
 			</div>

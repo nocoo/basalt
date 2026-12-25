@@ -37,15 +37,11 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
 		{ actions, breadcrumbs, className, description, filters, size = "lg", title, ...props },
 		ref,
 	) => {
-		const titleId = React.useId();
-
 		return (
-			// biome-ignore lint/a11y/useAriaPropsSupportedByRole: the title heading names this header
 			<header
 				ref={ref}
 				data-slot="page-header"
 				data-size={size}
-				aria-labelledby={titleId}
 				className={cn(BASALT_UI_CLASS, "min-w-0 shrink-0 space-y-basalt-layout", className)}
 				{...props}
 			>
@@ -53,7 +49,6 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
 				<div className="flex flex-col gap-basalt-layout md:flex-row md:items-start md:justify-between">
 					<div className="min-w-0 flex-1 space-y-basalt-space-lg">
 						<h1
-							id={titleId}
 							className={cn(
 								"font-basalt-display font-semibold leading-basalt-tight text-balance text-basalt-foreground [overflow-wrap:anywhere]",
 								size === "md" ? "text-basalt-xl" : "text-basalt-3xl",
@@ -68,7 +63,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
 						) : null}
 					</div>
 					{actions ? (
-						<div className="flex flex-wrap items-center justify-end gap-basalt-space-lg">
+						<div className="flex flex-wrap items-center justify-start gap-basalt-space-lg md:justify-end">
 							{actions}
 						</div>
 					) : null}

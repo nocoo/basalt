@@ -12,25 +12,25 @@ describe("StatCard", () => {
 		render(<StatCard label="Requests" value="12.4k" />);
 		expect(screen.getByText("Requests")).toBeInTheDocument();
 		expect(screen.getByText("12.4k")).toBeInTheDocument();
-		expect(screen.getByRole("img", { name: "Requests 12.4k" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Requests 12.4k" })).toBeInTheDocument();
 	});
 
 	it("lets title override label", () => {
 		render(<StatCard label="Requests" title="CPU" value="8%" />);
 		expect(screen.getByText("CPU")).toBeInTheDocument();
 		expect(screen.queryByText("Requests")).toBeNull();
-		expect(screen.getByRole("img", { name: "CPU 8%" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "CPU 8%" })).toBeInTheDocument();
 	});
 
 	it("renders string values and locale-formats number values", () => {
 		const { rerender } = render(<StatCard label="Requests" value="8%" />);
 		expect(screen.getByText("8%")).toBeInTheDocument();
-		expect(screen.getByRole("img", { name: "Requests 8%" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Requests 8%" })).toBeInTheDocument();
 		const numeric = 12400;
 		rerender(<StatCard label="Requests" value={numeric} />);
 		const formatted = numeric.toLocaleString();
 		expect(screen.getByText(formatted)).toBeInTheDocument();
-		expect(screen.getByRole("img", { name: `Requests ${formatted}` })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: `Requests ${formatted}` })).toBeInTheDocument();
 	});
 
 	it("builds the automatic aria-label from heading, value, subtitle, and trend", () => {
@@ -43,12 +43,12 @@ describe("StatCard", () => {
 			/>,
 		);
 		expect(
-			screen.getByRole("img", { name: "Requests 12.4k this week +12% wow" }),
+			screen.getByRole("group", { name: "Requests 12.4k this week +12% wow" }),
 		).toBeInTheDocument();
 		rerender(<StatCard label="Requests" value="12.4k" trend={{ value: -5 }} />);
-		expect(screen.getByRole("img", { name: "Requests 12.4k -5%" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Requests 12.4k -5%" })).toBeInTheDocument();
 		rerender(<StatCard label="Requests" value="12.4k" trend={{ value: 0 }} />);
-		expect(screen.getByRole("img", { name: "Requests 12.4k 0%" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Requests 12.4k 0%" })).toBeInTheDocument();
 	});
 
 	it("lets an explicit ariaLabel replace the automatic name", () => {
@@ -61,8 +61,8 @@ describe("StatCard", () => {
 				ariaLabel="Exact"
 			/>,
 		);
-		expect(screen.getByRole("img", { name: "Exact" })).toBeInTheDocument();
-		expect(screen.queryByRole("img", { name: "Requests 12.4k this week +12%" })).toBeNull();
+		expect(screen.getByRole("group", { name: "Exact" })).toBeInTheDocument();
+		expect(screen.queryByRole("group", { name: "Requests 12.4k this week +12%" })).toBeNull();
 	});
 
 	it("shows subtitle only when provided", () => {
@@ -94,7 +94,7 @@ describe("StatCard", () => {
 		expect(positive).toHaveClass("text-basalt-success");
 		expect(screen.getByText("wow")).toBeInTheDocument();
 		rerender(<StatCard value="12.4k" trend={{ value: -5 }} />);
-		expect(screen.getByText("-5%")).toHaveClass("text-basalt-danger-solid");
+		expect(screen.getByText("-5%")).toHaveClass("text-basalt-danger");
 		expect(screen.queryByText("wow")).toBeNull();
 		rerender(<StatCard value="12.4k" trend={{ value: 0 }} />);
 		expect(screen.getByText("0%")).toHaveClass("text-basalt-muted-foreground");
@@ -152,7 +152,7 @@ describe("StatCard", () => {
 		expect(zeroes.length).toBeGreaterThanOrEqual(4);
 		expect(screen.getByRole("group", { name: "Zero Case" })).toBeInTheDocument();
 
-		// null/false/undefined slots fallback cleanly without rendering empty wrappers or breaking role="img"
+		// null/false/undefined slots fallback cleanly without rendering empty wrappers
 		const { container: fallbackContainer } = render(
 			<StatCard
 				title="Pure Metric"
@@ -164,7 +164,7 @@ describe("StatCard", () => {
 				{null}
 			</StatCard>,
 		);
-		expect(screen.getByRole("img", { name: "Pure Metric 100" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Pure Metric 100" })).toBeInTheDocument();
 		expect(fallbackContainer.querySelector(".flex.items-center.gap-2.shrink-0")).toBeNull();
 		expect(fallbackContainer.querySelector(".mt-basalt-space-lg")).toBeNull();
 	});
@@ -185,7 +185,7 @@ describe("StatCard", () => {
 		expect(card).toHaveClass(
 			"p-basalt-card",
 			"gap-basalt-card-sm",
-			"overflow-visible",
+			"overflow-x-clip",
 			"[overflow-wrap:anywhere]",
 		);
 		expect(card).not.toHaveClass("border", "bg-basalt-secondary");
@@ -205,13 +205,13 @@ describe("StatCard", () => {
 	it("omits an empty heading when only a value is provided", () => {
 		const { container } = render(<StatCard value={0} />);
 		expect(container.querySelector('[data-slot="stat-card-heading"]')).toBeNull();
-		expect(screen.getByRole("img", { name: "0" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "0" })).toBeInTheDocument();
 	});
 
 	it("renders a loading skeleton placeholder, marks aria-busy, and forwards ref", () => {
 		const ref = createRef<HTMLDivElement>();
 		const { container } = render(<StatCard ref={ref} title="Latency" value="14ms" loading />);
-		const card = screen.getByRole("img", { name: "Latency" });
+		const card = screen.getByRole("group", { name: "Latency" });
 		expect(ref.current).toBe(card);
 		expect(card).toHaveAttribute("aria-busy", "true");
 		expect(screen.queryByText("14ms")).toBeNull();

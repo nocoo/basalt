@@ -166,6 +166,19 @@ describe("AppHeader breadcrumbs label", () => {
 		rerender(<AppHeader breadcrumbs={[{ href: "/", label: "Home" }]} />);
 		expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
 	});
+
+	it("renders title as h1 by default and supports span or p via titleAs", () => {
+		const { rerender } = render(<AppHeader title="Overview" />);
+		expect(screen.getByRole("heading", { level: 1, name: "Overview" }).tagName).toBe("H1");
+
+		rerender(<AppHeader title="Overview" titleAs="span" />);
+		expect(screen.queryByRole("heading")).toBeNull();
+		expect(screen.getByText("Overview").tagName).toBe("SPAN");
+
+		rerender(<AppHeader title="Overview" titleAs="p" />);
+		expect(screen.queryByRole("heading")).toBeNull();
+		expect(screen.getByText("Overview").tagName).toBe("P");
+	});
 });
 
 describe("AppHeaderMenuButton", () => {

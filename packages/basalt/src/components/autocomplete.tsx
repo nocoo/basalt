@@ -361,6 +361,7 @@ export function Autocomplete({
 						}}
 						id={listId}
 						role="listbox"
+						aria-label={ariaLabel || placeholder || "Suggestions"}
 						className={overlayPanelClass(
 							"basalt-hover-list w-[var(--radix-popover-trigger-width)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto",
 						)}

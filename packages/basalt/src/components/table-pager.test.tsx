@@ -106,4 +106,17 @@ describe("TablePager", () => {
 		expect(screen.getByText("Showing 21–30 of 50")).toBeInTheDocument();
 		expect(onPageChange).toHaveBeenCalledWith(3);
 	});
+
+	it("forwards an optional aria-label to the pagination landmark", () => {
+		render(
+			<TablePager
+				aria-label="Invoice pages"
+				page={1}
+				pageSize={10}
+				totalCount={30}
+				onPageChange={() => {}}
+			/>,
+		);
+		expect(screen.getByRole("navigation", { name: "Invoice pages" })).toBeInTheDocument();
+	});
 });

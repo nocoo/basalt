@@ -158,7 +158,7 @@ export const CommandInput = React.forwardRef<
 	CommandInputProps
 >(({ className, leading, trailing, ...props }, ref) => (
 	<div
-		className="flex shrink-0 items-center gap-basalt-space-lg border-b border-basalt-border px-basalt-space-lg py-basalt-space-md"
+		className="basalt-focus-group basalt-focus-inset flex shrink-0 items-center gap-basalt-space-lg border-b border-basalt-border px-basalt-space-lg py-basalt-space-md"
 		cmdk-input-wrapper=""
 	>
 		{leading === undefined ? (
@@ -424,7 +424,7 @@ export function CommandItemTrailing({ className, ...props }: CommandItemTrailing
 	return (
 		<span
 			className={cn(
-				"ml-auto flex shrink-0 items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground tabular-nums",
+				"ms-auto flex shrink-0 items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground tabular-nums",
 				className,
 			)}
 			{...props}
@@ -439,7 +439,7 @@ export function CommandShortcut({ className, ...props }: CommandShortcutProps) {
 	return (
 		<span
 			className={cn(
-				"ml-auto text-basalt-sm tracking-widest text-basalt-muted-foreground",
+				"ms-auto text-basalt-sm tracking-widest text-basalt-muted-foreground",
 				className,
 			)}
 			{...props}

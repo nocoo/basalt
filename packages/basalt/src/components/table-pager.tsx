@@ -30,6 +30,8 @@ export interface TablePagerProps {
 	disabled?: boolean;
 	/** Replace the default range copy with a custom node. */
 	formatRange?: (range: TablePagerRange) => React.ReactNode;
+	/** Accessible name forwarded to the inner pagination nav landmark. */
+	"aria-label"?: string;
 	/** Additional classes for the pager bar. */
 	className?: string;
 }
@@ -44,6 +46,7 @@ function defaultRangeText({ start, end, totalCount }: TablePagerRange) {
 export const TablePager = React.forwardRef<HTMLDivElement, TablePagerProps>(
 	(
 		{
+			"aria-label": ariaLabel,
 			className,
 			defaultPage = 1,
 			disabled = false,
@@ -81,6 +84,7 @@ export const TablePager = React.forwardRef<HTMLDivElement, TablePagerProps>(
 					{formatRange ? formatRange(range) : defaultRangeText(range)}
 				</p>
 				<Pagination
+					aria-label={ariaLabel}
 					page={current}
 					pageCount={pageCount}
 					disabled={disabled}

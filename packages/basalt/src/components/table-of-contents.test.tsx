@@ -13,8 +13,8 @@ describe("TableOfContents", () => {
 		expect(screen.getByText("Intro")).toHaveAttribute("aria-current", "location");
 	});
 
-	it("renders a current section link", () => {
-		render(
+	it("renders a current section link with logical border and focus ring", () => {
+		const { container } = render(
 			<TableOfContents>
 				<TableOfContentsItem href="#intro" active>
 					Intro
@@ -24,6 +24,15 @@ describe("TableOfContents", () => {
 		const link = screen.getByRole("link", { name: "Intro" });
 		expect(link).toHaveAttribute("href", "#intro");
 		expect(link).toHaveAttribute("aria-current", "location");
+		expect(link).toHaveClass(
+			"basalt-focus",
+			"basalt-focus-inset",
+			"border-s-2",
+			"ps-basalt-space-lg",
+			"border-basalt-link",
+		);
+		expect(container.querySelector("ul")).toHaveClass("border-s-2");
+		expect(link.parentElement).toHaveClass("-ms-basalt-space-xs");
 	});
 
 	it("renders inactive items", () => {

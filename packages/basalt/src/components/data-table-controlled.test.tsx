@@ -411,7 +411,9 @@ describe("row numbers", () => {
 			screen.getByText("Zed").closest("tr")?.querySelector("[data-row-number]"),
 		).toHaveTextContent("3");
 		fireEvent.click(screen.getByRole("checkbox", { name: "Select z" }));
-		expect(screen.getByText("Zed").closest("tr")).toHaveAttribute("aria-selected", "true");
+		const row = screen.getByText("Zed").closest("tr");
+		expect(row).toHaveAttribute("data-selected", "true");
+		expect(row).not.toHaveAttribute("aria-selected");
 	});
 	it("numbers server pages and accounts for empty colspan", () => {
 		const { rerender } = render(

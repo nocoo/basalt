@@ -33,7 +33,7 @@ export function TableOfContents({
 					{title}
 				</p>
 			) : null}
-			<ul className="flex flex-col gap-basalt-space-lg border-l-2 border-basalt-border">
+			<ul className="flex flex-col gap-basalt-space-lg border-s-2 border-basalt-border">
 				{children}
 			</ul>
 		</nav>
@@ -58,15 +58,19 @@ export type TableOfContentsItemProps = {
 
 export function TableOfContentsItem({ active, href, children }: TableOfContentsItemProps) {
 	const className = cn(
-		"block border-l-2 py-basalt-space-xs pl-basalt-space-lg",
+		"block border-s-2 py-basalt-space-xs ps-basalt-space-lg",
 		active
-			? "border-basalt-primary font-medium text-basalt-foreground"
+			? "border-basalt-link font-medium text-basalt-foreground"
 			: "border-transparent text-basalt-muted-foreground",
 	);
 	return (
-		<li className="-ml-basalt-space-xs">
+		<li className="-ms-basalt-space-xs">
 			{href ? (
-				<a href={href} aria-current={active ? "location" : undefined} className={className}>
+				<a
+					href={href}
+					aria-current={active ? "location" : undefined}
+					className={cn(className, "basalt-focus basalt-focus-inset rounded-basalt-xs")}
+				>
 					{children}
 				</a>
 			) : (

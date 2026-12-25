@@ -80,8 +80,8 @@ export const TableRow = React.forwardRef<
 	<tr
 		ref={ref}
 		data-slot="table-row"
+		data-selected={variant === "selected" ? "true" : undefined}
 		{...props}
-		aria-selected={variant === "selected" ? true : props["aria-selected"]}
 		className={className}
 	/>
 ));

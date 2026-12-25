@@ -26,13 +26,13 @@ describe("PageHeader", () => {
 			"max-w-[65ch]",
 		);
 	});
-	it("renders a labelled header with a single title heading", () => {
+	it("renders a header with a single title heading and no redundant aria-labelledby", () => {
 		render(<PageHeader title="Dashboard" />);
 
-		const banner = screen.getByRole("banner", { name: "Dashboard" });
+		const banner = screen.getByRole("banner");
 		const heading = within(banner).getByRole("heading", { level: 1, name: "Dashboard" });
 		expect(heading.tagName).toBe("H1");
-		expect(banner).toHaveAttribute("aria-labelledby", heading.id);
+		expect(banner).not.toHaveAttribute("aria-labelledby");
 		expect(within(banner).getAllByRole("heading")).toHaveLength(1);
 		expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
 	});
@@ -55,7 +55,7 @@ describe("PageHeader", () => {
 			/>,
 		);
 
-		const banner = screen.getByRole("banner", { name: "Dashboard" });
+		const banner = screen.getByRole("banner");
 		expect(within(banner).getByText("Overview of recent project activity.").tagName).toBe("P");
 		expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "*Home" })).toHaveAttribute("href", "/");
@@ -68,9 +68,10 @@ describe("PageHeader", () => {
 		expect(banner.className).not.toContain("rounded-");
 		expect(banner.className).not.toContain("bg-basalt-");
 		expect(banner.className).not.toContain("ring-1");
-		expect(
-			within(banner).getByRole("button", { name: "Export" }).parentElement?.className,
-		).toContain("justify-end");
+		expect(within(banner).getByRole("button", { name: "Export" }).parentElement).toHaveClass(
+			"justify-start",
+			"md:justify-end",
+		);
 	});
 
 	it("puts complex filters on their own row", () => {
@@ -81,7 +82,7 @@ describe("PageHeader", () => {
 				filters={<input aria-label="Owner" />}
 			/>,
 		);
-		const banner = screen.getByRole("banner", { name: "Projects" });
+		const banner = screen.getByRole("banner");
 		const heading = within(banner).getByRole("heading", { level: 1 });
 		const titleRow = heading.parentElement?.parentElement;
 		const filter = within(banner).getByLabelText("Owner");
@@ -115,7 +116,7 @@ describe("PageHeader", () => {
 	it("forwards ref, stamps data-slot, and switches between md and lg title scales", () => {
 		const ref = createRef<HTMLElement>();
 		const { rerender } = render(<PageHeader ref={ref} title="Overview" />);
-		const banner = screen.getByRole("banner", { name: "Overview" });
+		const banner = screen.getByRole("banner");
 		expect(ref.current).toBe(banner);
 		expect(banner).toHaveAttribute("data-slot", "page-header");
 		expect(banner).toHaveAttribute("data-size", "lg");
