@@ -1,6 +1,6 @@
 # Basalt Agent Prompts
 
-Canonical copy-and-paste prompts for `@nocoo/basalt` (v3.8.0).
+Canonical copy-and-paste prompts for `@nocoo/basalt` (v3.9.0).
 Byte-identical between `https://basaltui.com/prompts.md` and `node_modules/@nocoo/basalt/ai/PROMPTS.md`, and rendered verbatim on `https://basaltui.com/prompts`.
 
 ## Agent Situation Triage (Read This First)
@@ -10,8 +10,8 @@ Before editing code, inspect the consuming app and pick **exactly one** track be
 | Case | When this applies | Follow section | Goal |
 | ---- | ----------------- | -------------- | ---- |
 | Case A | `@nocoo/basalt` is NOT declared in the consuming app's `package.json` (`dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`) | `## Onboard a Project` | Install `@nocoo/basalt`, read local `ai/` docs, wire styles/providers, and sync `AGENTS.md`. |
-| Case B | `@nocoo/basalt` is declared and (after resolving/installing) the installed version is `< v3.8.0` (semver) OR owned app UI has confirmed legacy/bare HTML migration work | `## Upgrade & Self-Audit` | Upgrade if installed is below target (reconcile local `ai/` docs if newer), migrate bare controls safely, and strip overrides. |
-| Case C | `@nocoo/basalt` is declared and the installed version is `>= v3.8.0` with no legacy widget migration needed | `## Audit & Strip Overrides` | Run the 5-zone override, corner, spacing, anti-clipping, and ink audit (or report a clean pass). |
+| Case B | `@nocoo/basalt` is declared and (after resolving/installing) the installed version is `< v3.9.0` (semver) OR owned app UI has confirmed legacy/bare HTML migration work | `## Upgrade & Self-Audit` | Upgrade if installed is below target (reconcile local `ai/` docs if newer), migrate bare controls safely, and strip overrides. |
+| Case C | `@nocoo/basalt` is declared and the installed version is `>= v3.9.0` with no legacy widget migration needed | `## Audit & Strip Overrides` | Run the 5-zone override, corner, spacing, anti-clipping, and ink audit (or report a clean pass). |
 
 ### Triage Detection Script (Monorepo & Hoisting Safe)
 
@@ -23,11 +23,11 @@ node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.r
 # 2. If declared, resolve the installed ESM package directory (works with ESM-only exports, hoisting, workspaces & pnpm):
 node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; let entryDir = ""; try { entryDir = path.dirname(fileURLToPath(import.meta.resolve("@nocoo/basalt"))); } catch {} for (const start of entryDir ? [entryDir, process.cwd()] : [process.cwd()]) { let cur = start; while (true) { for (const f of start === entryDir ? [path.join(cur, "package.json")] : [path.join(cur, "node_modules/@nocoo/basalt/package.json")]) { if (fs.existsSync(f)) { const pkg = JSON.parse(fs.readFileSync(f, "utf8")); if (pkg.name === "@nocoo/basalt") { console.log("installed:", pkg.version, "dir:", path.dirname(f)); process.exit(0); } } } const parent = path.dirname(cur); if (parent === cur) break; cur = parent; } } console.log("installed: NOT_INSTALLED");'
 
-# 3. Select the track using declaration presence for A, then INSTALLED semver vs v3.8.0 for B/C (independently of code scans):
+# 3. Select the track using declaration presence for A, then INSTALLED semver vs v3.9.0 for B/C (independently of code scans):
 #    - declared: NONE -> Case A (Onboard a Project), even if native HTML controls exist.
 #    - declared present but installed: NOT_INSTALLED -> install/resolve workspace dependencies first (preserve optionalDependencies intent if declaredIn is optionalDependencies), then re-run step 2 to get installed semver.
-#    - installed < v3.8.0, OR owned app UI has confirmed bare controls / legacy widgets -> Case B (Upgrade & Self-Audit; skip version bump if installed >= v3.8.0; if installed > v3.8.0, reconcile with the installed package's ai/ docs before editing).
-#    - installed >= v3.8.0 with no legacy widget migration -> Case C (Audit & Strip Overrides).
+#    - installed < v3.9.0, OR owned app UI has confirmed bare controls / legacy widgets -> Case B (Upgrade & Self-Audit; skip version bump if installed >= v3.9.0; if installed > v3.9.0, reconcile with the installed package's ai/ docs before editing).
+#    - installed >= v3.9.0 with no legacy widget migration -> Case C (Audit & Strip Overrides).
 ```
 
 - **Always (all cases)**: Keep `AGENTS.md` / `CLAUDE.md` synced idempotently with `https://basaltui.com/agents.md` (or note deferred sync when offline).
@@ -36,11 +36,11 @@ node --input-type=module -e 'import fs from "node:fs"; import path from "node:pa
 ### Universal One-Click Router Prompt (For Humans)
 
 <!-- prompt:router:start -->
-Retrieve Basalt prompts: prefer the consuming app's installed `<basaltDir>/ai/PROMPTS.md` if already on `@nocoo/basalt` v3.8.0, otherwise fetch `https://basaltui.com/prompts.md` (if offline and unavailable locally, ask the user to paste `Copy prompts.md`).
+Retrieve Basalt prompts: prefer the consuming app's installed `<basaltDir>/ai/PROMPTS.md` if already on `@nocoo/basalt` v3.9.0, otherwise fetch `https://basaltui.com/prompts.md` (if offline and unavailable locally, ask the user to paste `Copy prompts.md`).
 First run '## Agent Situation Triage (Read This First)' from the consuming app directory (supporting monorepos) and select exactly one track in order:
 - Case A: `@nocoo/basalt` is NOT declared in the consuming app's `package.json` (`dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`) -> follow ONLY '## Onboard a Project'.
-- Case B: `@nocoo/basalt` is declared and (after resolving/installing) the installed version is `< v3.8.0` (semver) OR owned app UI has confirmed legacy/bare HTML migration work -> follow ONLY '## Upgrade & Self-Audit'.
-- Case C: `@nocoo/basalt` is declared and the installed version is `>= v3.8.0` with no legacy widget migration needed -> follow ONLY '## Audit & Strip Overrides'.
+- Case B: `@nocoo/basalt` is declared and (after resolving/installing) the installed version is `< v3.9.0` (semver) OR owned app UI has confirmed legacy/bare HTML migration work -> follow ONLY '## Upgrade & Self-Audit'.
+- Case C: `@nocoo/basalt` is declared and the installed version is `>= v3.9.0` with no legacy widget migration needed -> follow ONLY '## Audit & Strip Overrides'.
 Report which workspace, installed version, and case matched, execute that track end-to-end (preserving explicit button types, form submit/reset, refs, and third-party controls), verify typecheck + build, and summarize changes.
 <!-- prompt:router:end -->
 
@@ -51,7 +51,7 @@ Report which workspace, installed version, and case matched, execute that track 
 > **First-time setup** — Installs `@nocoo/basalt`, wires the stylesheet and root provider contracts, enforces retrieval-over-memory from installed `ai/` docs, and syncs `AGENTS.md` idempotently.
 
 <!-- prompt:onboard:start -->
-Onboard this consuming application to @nocoo/basalt (v3.8.0) and follow the official Basalt design contract end-to-end.
+Onboard this consuming application to @nocoo/basalt (v3.9.0) and follow the official Basalt design contract end-to-end.
 
 ## 1. Verify Prerequisites & Install First
 - Identify the consuming app directory (repo root or monorepo workspace such as `apps/web`) and its package manager (`bun`, `pnpm`, `npm`, or `yarn`).
@@ -105,10 +105,10 @@ import "@nocoo/basalt/styles/standalone";
 > **Migration & hygiene** — Upgrades `@nocoo/basalt` when below target, runs root-discovering `rg` scans to replace bare controls (like `<select>` and `<button>`) with exact subpaths, prunes redundant CSS/slot overrides, and preserves form behavior.
 
 <!-- prompt:upgrade:start -->
-Upgrade this consuming application to @nocoo/basalt (v3.8.0) when below target and run a complete Basalt compliance self-audit to eliminate bare/hand-rolled controls, redundant CSS overrides, and corner/spacing/contrast drift.
+Upgrade this consuming application to @nocoo/basalt (v3.9.0) when below target and run a complete Basalt compliance self-audit to eliminate bare/hand-rolled controls, redundant CSS overrides, and corner/spacing/contrast drift.
 
 ## Phase 1 — Upgrade Package & Refresh Ground Truth
-- Operate from the consuming app directory (handle monorepos). If installed `@nocoo/basalt` is below `v3.8.0`, upgrade it first; if already at `v3.8.0`, skip the version bump; if newer than `v3.8.0`, reconcile with the installed package's `ai/` docs before editing.
+- Operate from the consuming app directory (handle monorepos). If installed `@nocoo/basalt` is below `v3.9.0`, upgrade it first; if already at `v3.9.0`, skip the version bump; if newer than `v3.9.0`, reconcile with the installed package's `ai/` docs before editing.
 - Read installed `ai/COMPATIBILITY.md`, `ai/DESIGN.md`, `ai/INTEGRATION.md`, and `ai/registry.json` (or fetch `https://basaltui.com/ui/<slug>.md` when online).
 - Verify root setup invariants:
   - Tailwind v4 imports `@nocoo/basalt/styles` BEFORE `@import "tailwindcss"` (or uses `@nocoo/basalt/styles/standalone` exclusively).
@@ -190,7 +190,7 @@ Audit every `className` passed to a Basalt component/slot and every owned styles
 > **Zero-override cleanup** — Focused 5-zone self-audit covering corners, 4px spacing & slot padding, card anti-clipping, matte ink contrast, and zero-override primitive usage across all source roots.
 
 <!-- prompt:clean-usage:start -->
-Self-audit and clean up this @nocoo/basalt (v3.8.0) consumer codebase. Core principle: use official @nocoo/basalt primitives out of the box and remove all unnecessary visual overrides, slot-padding hacks, redundant classes, and hand-rolled controls.
+Self-audit and clean up this @nocoo/basalt (v3.9.0) consumer codebase. Core principle: use official @nocoo/basalt primitives out of the box and remove all unnecessary visual overrides, slot-padding hacks, redundant classes, and hand-rolled controls.
 
 Reference contract: installed `ai/DESIGN.md` + `ai/registry.json` and `https://basaltui.com/prompts`.
 

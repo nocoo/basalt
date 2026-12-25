@@ -11,6 +11,8 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-26
+
 ### Added
 
 - Add `/prompts` page, `/prompts.md`, and `packages/basalt/ai/PROMPTS.md` with a one-click auto-triage router, five visual Do / Don't design-contract zones, and synced prompts for onboarding, upgrade self-audits, and stripping redundant CSS/class overrides.
