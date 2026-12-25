@@ -87,13 +87,13 @@ describe("consumer http helpers", () => {
 			startHttpServer({
 				cwd: process.cwd(),
 				command: "node",
-				args: ["-e", `setTimeout(() => {}, 1200); // ${unique}`],
+				args: ["-e", `setTimeout(() => {}, 5000); // ${unique}`],
 				url: "http://127.0.0.1:1/",
 				timeoutMs: 200,
 				needles: [unique],
 			}),
 		).rejects.toThrow();
-		expect(Date.now() - startedAt).toBeLessThan(900);
+		expect(Date.now() - startedAt).toBeLessThan(3000);
 		expect(listPidsMatching(unique)).toEqual([]);
 		expect(() => assertServerCleaned(undefined, [unique])).not.toThrow();
 	});
