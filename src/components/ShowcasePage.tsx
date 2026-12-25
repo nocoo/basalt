@@ -25,7 +25,10 @@ export function ShowcasePage({
 		<div
 			data-showcase-page=""
 			data-page-variant={variant}
-			className={cn("min-w-0 flex w-full flex-col gap-basalt-layout-lg", className)}
+			className={cn(
+				"min-w-0 flex w-full flex-col gap-basalt-layout md:gap-basalt-layout-lg",
+				className,
+			)}
 			{...props}
 		>
 			<PageHeader {...{ title, description, actions, filters, breadcrumbs }} />

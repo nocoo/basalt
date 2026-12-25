@@ -399,7 +399,7 @@ function TemplateWorkbench({
 								</LayerCard.Header>
 								<LayerCard.Body className="space-y-basalt-card-sm">
 									<p className="text-basalt-sm text-basalt-muted-foreground">{part.summary}</p>
-									<div className="flex flex-wrap items-center gap-basalt-space-md">
+									<div className="flex flex-wrap items-center gap-basalt-space-lg">
 										{part.components.map((componentSlug) => {
 											const catalogEntry = CATALOG_BY_SLUG.get(componentSlug);
 											if (!catalogEntry) return null;
@@ -431,11 +431,11 @@ function TemplateWorkbench({
 						<LayerCard.Body className="space-y-basalt-card">
 							{entry.customizeSteps.map((step, index) => (
 								<div key={step.title} className="space-y-basalt-space-sm">
-									<div className="flex flex-wrap items-center justify-between gap-basalt-space-md">
+									<div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
 										<p className="text-basalt-base font-medium text-basalt-foreground">
 											{index + 1}. {step.title}
 										</p>
-										<div className="flex items-center gap-basalt-space-md">
+										<div className="flex items-center gap-basalt-space-lg">
 											{step.symbol && <Badge variant="outline">{step.symbol}</Badge>}
 											{step.anchor && (
 												<Button

@@ -27,7 +27,7 @@ describe("AccentPicker and SitePaletteProvider", () => {
 		expect(pink).toHaveAttribute("title", "Pink");
 		expect(pink.className).toContain("[@media(pointer:coarse)]:size-basalt-touch");
 		expect(pink.parentElement?.className).toContain("[@media(pointer:coarse)]:grid-cols-4");
-		expect(pink.parentElement?.className).toContain("[@media(pointer:coarse)]:gap-basalt-space-lg");
+		expect(pink.parentElement?.className).toContain("gap-basalt-space-lg");
 
 		fireEvent.click(pink);
 		await waitFor(() => expect(activeLabel).toHaveTextContent("Pink"));

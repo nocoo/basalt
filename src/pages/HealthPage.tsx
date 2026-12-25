@@ -208,275 +208,299 @@ export default function HealthPage() {
 						{new Intl.DateTimeFormat("en-US", { dateStyle: "full" }).format(new Date(2026, 1, 13))}
 					</span>
 				}
-			/>
+			>
+				<div className="space-y-basalt-layout">
+					<StatGrid
+						columns={4}
+						className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]"
+					>
+						{statCards.map((stat) => (
+							<StatCard
+								key={stat.title}
+								title={stat.title}
+								value={stat.value}
+								subtitle={stat.subtitle}
+								icon={stat.icon}
+								trend={stat.trend}
+							/>
+						))}
+					</StatGrid>
 
-			<StatGrid columns={4} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
-				{statCards.map((stat) => (
-					<StatCard
-						key={stat.title}
-						title={stat.title}
-						value={stat.value}
-						subtitle={stat.subtitle}
-						icon={stat.icon}
-						trend={stat.trend}
-					/>
-				))}
-			</StatGrid>
+					<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<Moon className="size-basalt-icon-lg text-basalt-link" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Sleep stages
+								</h2>
+								<span className="ml-auto text-basalt-base font-semibold text-basalt-link">
+									7h 24m
+								</span>
+							</LayerCard.Header>
+							<LayerCard.Body className="space-y-basalt-card-sm">
+								<SlotBarChart
+									items={sleepSlots.map((item, index) => ({
+										...item,
+										label: `Sample slot ${index + 1}`,
+									}))}
+									ariaLabel="Illustrative sleep stages, not actual measurements"
+								/>
+								<p className="text-basalt-sm text-basalt-muted-foreground">
+									Illustrative colors, not actual measurements
+								</p>
+							</LayerCard.Body>
+						</LayerCard>
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<Heart className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Heart rate zones
+								</h2>
+								<span className="ml-auto text-basalt-base font-semibold text-basalt-foreground">
+									72 bpm
+								</span>
+							</LayerCard.Header>
+							<LayerCard.Body className="space-y-basalt-card-sm">
+								<SlotBarChart
+									items={heartRateSlots.map((item, index) => ({
+										...item,
+										label: `Sample slot ${index + 1}`,
+									}))}
+									ariaLabel="Illustrative heart rate zones, not actual measurements"
+								/>
+								<p className="text-basalt-sm text-basalt-muted-foreground">
+									Illustrative colors, not actual measurements
+								</p>
+							</LayerCard.Body>
+						</LayerCard>
+					</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
-				<LayerCard>
-					<LayerCard.Header className="items-center justify-start">
-						<Moon className="size-basalt-icon-lg text-basalt-link" />
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">Sleep stages</h2>
-						<span className="ml-auto text-basalt-base font-semibold text-basalt-link">7h 24m</span>
-					</LayerCard.Header>
-					<LayerCard.Body className="space-y-basalt-card-sm">
-						<SlotBarChart
-							items={sleepSlots.map((item, index) => ({
-								...item,
-								label: `Sample slot ${index + 1}`,
-							}))}
-							ariaLabel="Illustrative sleep stages, not actual measurements"
-						/>
-						<p className="text-basalt-sm text-basalt-muted-foreground">
-							Illustrative colors, not actual measurements
-						</p>
-					</LayerCard.Body>
-				</LayerCard>
-				<LayerCard>
-					<LayerCard.Header className="items-center justify-start">
-						<Heart className="size-basalt-icon-lg text-basalt-muted-foreground" />
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-							Heart rate zones
-						</h2>
-						<span className="ml-auto text-basalt-base font-semibold text-basalt-foreground">
-							72 bpm
-						</span>
-					</LayerCard.Header>
-					<LayerCard.Body className="space-y-basalt-card-sm">
-						<SlotBarChart
-							items={heartRateSlots.map((item, index) => ({
-								...item,
-								label: `Sample slot ${index + 1}`,
-							}))}
-							ariaLabel="Illustrative heart rate zones, not actual measurements"
-						/>
-						<p className="text-basalt-sm text-basalt-muted-foreground">
-							Illustrative colors, not actual measurements
-						</p>
-					</LayerCard.Body>
-				</LayerCard>
-			</div>
+					<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<Footprints className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Weekly steps
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body>
+								<BarChartWidget
+									data={weeklySteps}
+									ariaLabel="Weekly steps"
+									height={200}
+									color={chart.green}
+								/>
+							</LayerCard.Body>
+						</LayerCard>
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<Sparkles className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Monthly sleep trend
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body>
+								<LineChartWidget
+									data={monthlySleep}
+									ariaLabel="Monthly sleep trend"
+									height={200}
+									color={chart.indigo}
+									valueFormatter={(v) => `${v}h`}
+								/>
+							</LayerCard.Body>
+						</LayerCard>
+					</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
-				<LayerCard>
-					<LayerCard.Header className="items-center justify-start">
-						<Footprints className="size-basalt-icon-lg text-basalt-muted-foreground" />
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">Weekly steps</h2>
-					</LayerCard.Header>
-					<LayerCard.Body>
-						<BarChartWidget
-							data={weeklySteps}
-							ariaLabel="Weekly steps"
-							height={200}
-							color={chart.green}
-						/>
-					</LayerCard.Body>
-				</LayerCard>
-				<LayerCard>
-					<LayerCard.Header className="items-center justify-start">
-						<Sparkles className="size-basalt-icon-lg text-basalt-muted-foreground" />
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-							Monthly sleep trend
-						</h2>
-					</LayerCard.Header>
-					<LayerCard.Body>
-						<LineChartWidget
-							data={monthlySleep}
-							ariaLabel="Monthly sleep trend"
-							height={200}
-							color={chart.indigo}
-							valueFormatter={(v) => `${v}h`}
-						/>
-					</LayerCard.Body>
-				</LayerCard>
-			</div>
+					<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<Activity className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Activity breakdown
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body>
+								<DonutChartWidget
+									data={activityBreakdown}
+									ariaLabel="Activity breakdown"
+									height={220}
+									showLegend
+									valueFormatter={formatPercent}
+								/>
+							</LayerCard.Body>
+						</LayerCard>
+						<LayerCard className="lg:col-span-2">
+							<LayerCard.Header className="items-center justify-start">
+								<Activity className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Daily timeline
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body>
+								<Timeline
+									ariaLabel="Daily timeline"
+									items={timelineEvents.map((event) => ({
+										id: event.id,
+										at: event.time,
+										title: `${event.title} · ${event.subtitle}`,
+									}))}
+								/>
+							</LayerCard.Body>
+						</LayerCard>
+					</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
-				<LayerCard>
-					<LayerCard.Header className="items-center justify-start">
-						<Activity className="size-basalt-icon-lg text-basalt-muted-foreground" />
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-							Activity breakdown
-						</h2>
-					</LayerCard.Header>
-					<LayerCard.Body>
-						<DonutChartWidget
-							data={activityBreakdown}
-							ariaLabel="Activity breakdown"
-							height={220}
-							showLegend
-							valueFormatter={formatPercent}
-						/>
-					</LayerCard.Body>
-				</LayerCard>
-				<LayerCard className="lg:col-span-2">
-					<LayerCard.Header className="items-center justify-start">
-						<Activity className="size-basalt-icon-lg text-basalt-muted-foreground" />
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">Daily timeline</h2>
-					</LayerCard.Header>
-					<LayerCard.Body>
-						<Timeline
-							ariaLabel="Daily timeline"
-							items={timelineEvents.map((event) => ({
-								id: event.id,
-								at: event.time,
-								title: `${event.title} · ${event.subtitle}`,
-							}))}
-						/>
-					</LayerCard.Body>
-				</LayerCard>
-			</div>
-
-			<LayerCard>
-				<LayerCard.Header className="items-center justify-start">
-					<Activity className="size-basalt-icon-lg text-basalt-muted-foreground" />
-					<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-						Activity heatmap — 2026
-					</h2>
-				</LayerCard.Header>
-				<LayerCard.Body>
-					<HeatmapCalendar
-						ariaLabel="Activity heatmap — 2026"
-						data={heatmapData}
-						year={2026}
-						colorScale={heatmapColorScales.green}
-						metricLabel="Activities"
-						locale="en-US"
-						lessLabel="Less"
-						moreLabel="More"
-					/>
-				</LayerCard.Body>
-			</LayerCard>
+					<LayerCard>
+						<LayerCard.Header className="items-center justify-start">
+							<Activity className="size-basalt-icon-lg text-basalt-muted-foreground" />
+							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+								Activity heatmap — 2026
+							</h2>
+						</LayerCard.Header>
+						<LayerCard.Body>
+							<HeatmapCalendar
+								ariaLabel="Activity heatmap — 2026"
+								data={heatmapData}
+								year={2026}
+								colorScale={heatmapColorScales.green}
+								metricLabel="Activities"
+								locale="en-US"
+								lessLabel="Less"
+								moreLabel="More"
+							/>
+						</LayerCard.Body>
+					</LayerCard>
+				</div>
+			</SectionRule>
 
 			<SectionRule title="Life.ai Insights">
 				<p className="text-basalt-base text-basalt-muted-foreground">
 					Example insights, not medical advice.
 				</p>
-				<StatGrid columns={3} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
-					{aiStatCards.map((stat) => (
-						<StatCard
-							key={stat.title}
-							title={stat.title}
-							value={stat.value}
-							subtitle={stat.subtitle}
-							icon={stat.icon}
-							trend={stat.trend}
-						/>
-					))}
-				</StatGrid>
-
-				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
-					<LayerCard>
-						<LayerCard.Header className="items-center justify-start">
-							<ShieldCheck className="size-basalt-icon-lg text-basalt-muted-foreground" />
-							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-								AI readiness trend
-							</h2>
-						</LayerCard.Header>
-						<LayerCard.Body>
-							<LineChartWidget
-								data={readinessTrend}
-								ariaLabel="AI readiness trend"
-								height={200}
-								color={chart.primary}
-								valueFormatter={formatPercent}
+				<div className="space-y-basalt-layout">
+					<StatGrid
+						columns={3}
+						className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]"
+					>
+						{aiStatCards.map((stat) => (
+							<StatCard
+								key={stat.title}
+								title={stat.title}
+								value={stat.value}
+								subtitle={stat.subtitle}
+								icon={stat.icon}
+								trend={stat.trend}
 							/>
-						</LayerCard.Body>
-					</LayerCard>
-					<LayerCard>
-						<LayerCard.Header className="items-center justify-start">
-							<Zap className="size-basalt-icon-lg text-basalt-muted-foreground" />
-							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-								Recommendation impact
-							</h2>
-						</LayerCard.Header>
-						<LayerCard.Body>
-							<BarChartWidget
-								data={recommendationImpact}
-								ariaLabel="Recommendation impact"
-								height={200}
-								color={chart.teal}
-							/>
-						</LayerCard.Body>
-					</LayerCard>
-				</div>
+						))}
+					</StatGrid>
 
-				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
-					<LayerCard>
-						<LayerCard.Header className="items-center justify-start">
-							<MessageSquare className="size-basalt-icon-lg text-basalt-muted-foreground" />
-							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">Prompt studio</h2>
-						</LayerCard.Header>
-						<LayerCard.Body className="space-y-basalt-card">
-							<p className="text-basalt-sm text-basalt-muted-foreground">
-								Demo only. Insight generation is unavailable.
-							</p>
-							<Textarea rows={5} placeholder="Enter a sample prompt" aria-label="Prompt studio" />
-							<div className="flex flex-wrap gap-basalt-space-lg">
-								{["Summarize week", "Improve sleep", "Boost focus", "Plan recovery"].map((chip) => (
-									<Button
-										variant="ghost"
-										type="button"
-										key={chip}
-										className="text-basalt-muted-foreground"
-										disabled
-									>
-										{chip}
-									</Button>
-								))}
-							</div>
-							<Button className="w-full" disabled>
-								Generate insight
-							</Button>
-						</LayerCard.Body>
-					</LayerCard>
+					<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<ShieldCheck className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									AI readiness trend
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body>
+								<LineChartWidget
+									data={readinessTrend}
+									ariaLabel="AI readiness trend"
+									height={200}
+									color={chart.primary}
+									valueFormatter={formatPercent}
+								/>
+							</LayerCard.Body>
+						</LayerCard>
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<Zap className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Recommendation impact
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body>
+								<BarChartWidget
+									data={recommendationImpact}
+									ariaLabel="Recommendation impact"
+									height={200}
+									color={chart.teal}
+								/>
+							</LayerCard.Body>
+						</LayerCard>
+					</div>
 
-					<LayerCard>
-						<LayerCard.Header className="items-center justify-start">
-							<CheckCircle2 className="size-basalt-icon-lg text-basalt-muted-foreground" />
-							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-								Recommended actions
-							</h2>
-						</LayerCard.Header>
-						<LayerCard.Body className="divide-y divide-basalt-border/60">
-							{recommendations.map((item) => (
-								<div key={item.title} className="py-basalt-card-sm first:pt-0 last:pb-0">
-									<p className="text-basalt-base text-basalt-foreground">{item.title}</p>
-									<span className="text-basalt-sm text-basalt-muted-foreground">{item.status}</span>
+					<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<MessageSquare className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Prompt studio
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body className="space-y-basalt-card">
+								<p className="text-basalt-sm text-basalt-muted-foreground">
+									Demo only. Insight generation is unavailable.
+								</p>
+								<Textarea rows={5} placeholder="Enter a sample prompt" aria-label="Prompt studio" />
+								<div className="flex flex-wrap gap-basalt-space-lg">
+									{["Summarize week", "Improve sleep", "Boost focus", "Plan recovery"].map(
+										(chip) => (
+											<Button
+												variant="ghost"
+												type="button"
+												key={chip}
+												className="text-basalt-muted-foreground"
+												disabled
+											>
+												{chip}
+											</Button>
+										),
+									)}
 								</div>
-							))}
-						</LayerCard.Body>
-					</LayerCard>
+								<Button className="w-full" disabled>
+									Generate insight
+								</Button>
+							</LayerCard.Body>
+						</LayerCard>
 
-					<LayerCard>
-						<LayerCard.Header className="items-center justify-start">
-							<Brain className="size-basalt-icon-lg text-basalt-muted-foreground" />
-							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-								Insight timeline
-							</h2>
-						</LayerCard.Header>
-						<LayerCard.Body>
-							<Timeline
-								ariaLabel="Insight timeline"
-								items={insightTimeline.map((event) => ({
-									id: event.id,
-									at: event.time,
-									title: `${event.title} · ${event.subtitle}`,
-								}))}
-							/>
-						</LayerCard.Body>
-					</LayerCard>
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<CheckCircle2 className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Recommended actions
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body className="divide-y divide-basalt-border/60">
+								{recommendations.map((item) => (
+									<div key={item.title} className="py-basalt-card-sm first:pt-0 last:pb-0">
+										<p className="text-basalt-base text-basalt-foreground">{item.title}</p>
+										<span className="text-basalt-sm text-basalt-muted-foreground">
+											{item.status}
+										</span>
+									</div>
+								))}
+							</LayerCard.Body>
+						</LayerCard>
+
+						<LayerCard>
+							<LayerCard.Header className="items-center justify-start">
+								<Brain className="size-basalt-icon-lg text-basalt-muted-foreground" />
+								<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+									Insight timeline
+								</h2>
+							</LayerCard.Header>
+							<LayerCard.Body>
+								<Timeline
+									ariaLabel="Insight timeline"
+									items={insightTimeline.map((event) => ({
+										id: event.id,
+										at: event.time,
+										title: `${event.title} · ${event.subtitle}`,
+									}))}
+								/>
+							</LayerCard.Body>
+						</LayerCard>
+					</div>
 				</div>
 			</SectionRule>
 			<DashboardTemplateAnatomy

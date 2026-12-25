@@ -77,68 +77,70 @@ export default function BankingDashboardPage() {
 				</LinkButton>
 			}
 		>
-			<StatGrid columns={4} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
-				{statCards.map((stat) => (
-					<StatCard key={stat.title} {...stat} />
-				))}
-			</StatGrid>
+			<div className="space-y-basalt-layout">
+				<StatGrid columns={4} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
+					{statCards.map((stat) => (
+						<StatCard key={stat.title} {...stat} />
+					))}
+				</StatGrid>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
-				<StackedAreaCard />
-				<MiniDonutCard />
-				<BulletChartCard />
-			</div>
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
+					<StackedAreaCard />
+					<MiniDonutCard />
+					<BulletChartCard />
+				</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
-				<SankeyCard />
-				<GroupedBarCard />
-				<RadialProgressCard />
-			</div>
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
+					<SankeyCard />
+					<GroupedBarCard />
+					<RadialProgressCard />
+				</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
-				<ItemListCard />
-				<RecentListCard />
-				<LayerCard>
-					<LayerCard.Header className="items-center justify-start">
-						<CreditCard
-							className="size-basalt-icon-lg text-basalt-muted-foreground"
-							aria-hidden="true"
-						/>
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-							Recent transfers
-						</h2>
-					</LayerCard.Header>
-					<LayerCard.Body className="divide-y divide-basalt-border/60">
-						{transfers.map((item) => (
-							<div
-								key={item.name}
-								className="flex items-center justify-between gap-basalt-card py-basalt-card-sm first:pt-0 last:pb-0"
-							>
-								<div className="flex min-w-0 items-center gap-basalt-space-lg">
-									<div
-										className={`flex h-8 w-8 items-center justify-center rounded-basalt-md ${item.direction === "in" ? "bg-basalt-success/10" : "bg-basalt-danger-tint"}`}
-									>
-										{item.direction === "in" ? (
-											<ArrowDownLeft
-												className="size-basalt-icon text-basalt-success"
-												aria-hidden="true"
-											/>
-										) : (
-											<ArrowUpRight
-												className="size-basalt-icon text-basalt-danger"
-												aria-hidden="true"
-											/>
-										)}
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
+					<ItemListCard />
+					<RecentListCard />
+					<LayerCard>
+						<LayerCard.Header className="items-center justify-start">
+							<CreditCard
+								className="size-basalt-icon-lg text-basalt-muted-foreground"
+								aria-hidden="true"
+							/>
+							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+								Recent transfers
+							</h2>
+						</LayerCard.Header>
+						<LayerCard.Body className="divide-y divide-basalt-border/60">
+							{transfers.map((item) => (
+								<div
+									key={item.name}
+									className="flex items-center justify-between gap-basalt-card py-basalt-card-sm first:pt-0 last:pb-0"
+								>
+									<div className="flex min-w-0 items-center gap-basalt-space-lg">
+										<div
+											className={`flex h-8 w-8 items-center justify-center rounded-basalt-md ${item.direction === "in" ? "bg-basalt-success/10" : "bg-basalt-danger-tint"}`}
+										>
+											{item.direction === "in" ? (
+												<ArrowDownLeft
+													className="size-basalt-icon text-basalt-success"
+													aria-hidden="true"
+												/>
+											) : (
+												<ArrowUpRight
+													className="size-basalt-icon text-basalt-danger"
+													aria-hidden="true"
+												/>
+											)}
+										</div>
+										<span className="text-basalt-base text-basalt-foreground">{item.name}</span>
 									</div>
-									<span className="text-basalt-base text-basalt-foreground">{item.name}</span>
+									<span className="text-basalt-base font-medium text-basalt-foreground">
+										{item.amount}
+									</span>
 								</div>
-								<span className="text-basalt-base font-medium text-basalt-foreground">
-									{item.amount}
-								</span>
-							</div>
-						))}
-					</LayerCard.Body>
-				</LayerCard>
+							))}
+						</LayerCard.Body>
+					</LayerCard>
+				</div>
 			</div>
 
 			<DashboardTemplateAnatomy

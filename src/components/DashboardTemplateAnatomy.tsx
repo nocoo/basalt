@@ -25,7 +25,7 @@ export function DashboardTemplateAnatomy({
 				<LayerCard.Body className="space-y-basalt-card-sm">
 					<p className="text-basalt-sm text-basalt-foreground">{patternSummary}</p>
 					<p className="text-basalt-sm text-basalt-muted-foreground">{layoutNote}</p>
-					<div className="flex flex-wrap items-center gap-basalt-space-md">
+					<div className="flex flex-wrap items-center gap-basalt-space-lg">
 						{components.map((slug) => {
 							const entry = CATALOG_BY_SLUG.get(slug);
 							if (!entry) return null;

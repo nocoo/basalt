@@ -52,7 +52,7 @@ function TagStack({ tags }: { tags: readonly string[] }) {
 				<TagBadge key={tag} name={tag} color={TAG_COLOR[tag]} size="sm" />
 			))}
 			{extra > 0 ? (
-				<Badge variant="outline" className="px-basalt-space-md">
+				<Badge variant="outline" className="px-basalt-space-sm">
 					+{extra}
 				</Badge>
 			) : null}

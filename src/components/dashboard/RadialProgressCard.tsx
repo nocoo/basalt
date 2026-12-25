@@ -24,19 +24,19 @@ export function RadialProgressCard() {
 						className="w-full"
 					/>
 					<div className="mt-basalt-card-sm grid w-full grid-cols-3 gap-basalt-card-sm">
-						<div className="flex flex-col items-center gap-basalt-space-xs">
+						<div className="flex flex-col items-center gap-basalt-space-sm">
 							<span className="text-basalt-base font-medium text-basalt-foreground font-basalt-display tabular-nums">
 								${saved.toLocaleString()}
 							</span>
 							<span className="text-basalt-sm text-basalt-muted-foreground">Saved</span>
 						</div>
-						<div className="flex flex-col items-center gap-basalt-space-xs">
+						<div className="flex flex-col items-center gap-basalt-space-sm">
 							<span className="text-basalt-base font-medium text-basalt-foreground font-basalt-display tabular-nums">
 								${goal.toLocaleString()}
 							</span>
 							<span className="text-basalt-sm text-basalt-muted-foreground">Target</span>
 						</div>
-						<div className="flex flex-col items-center gap-basalt-space-xs">
+						<div className="flex flex-col items-center gap-basalt-space-sm">
 							<span className="text-basalt-base font-medium text-basalt-foreground font-basalt-display tabular-nums">
 								${(goal - saved).toLocaleString()}
 							</span>

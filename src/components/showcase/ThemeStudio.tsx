@@ -139,7 +139,7 @@ export function ThemeStudio() {
 				</LayerCard.Body>
 			</LayerCard>
 			<LayerCard padding="none">
-				<LayerCard.Header className="flex-wrap items-center justify-between">
+				<LayerCard.Header divided className="flex-wrap items-center justify-between">
 					<div className="flex items-center gap-basalt-space-lg">
 						<span>Live stage</span>
 						<Badge variant="outline">{vm.mode === "dark" ? "Dark" : "Light"}</Badge>
@@ -159,7 +159,7 @@ export function ThemeStudio() {
 						</Button>
 					</div>
 				</LayerCard.Header>
-				{vm.stageTab === "code" && (
+				{vm.stageTab === "code" ? (
 					<CodeHighlighted
 						attached
 						title="basalt-theme-overrides.css"
@@ -167,47 +167,50 @@ export function ThemeStudio() {
 						lineNumbers
 						copyable={false}
 					/>
-				)}
-			</LayerCard>
-			{vm.stageTab === "preview" && (
-				<div
-					data-theme-studio-stage=""
-					style={vm.scopedVars as CSSProperties}
-					className="space-y-basalt-layout bg-basalt-background p-basalt-card"
-				>
-					<div className="flex flex-wrap items-center justify-between gap-basalt-layout">
-						<p className="font-basalt-display text-basalt-lg font-semibold text-basalt-foreground">
-							Workspace overview
-						</p>
-						<div role="img" aria-label="Chart colors preview" className="flex gap-basalt-space-sm">
-							{[1, 2, 3, 4, 5].map((index) => (
+				) : (
+					<div
+						data-theme-studio-stage=""
+						style={vm.scopedVars as CSSProperties}
+						className="space-y-basalt-layout bg-basalt-background p-basalt-card"
+					>
+						<div className="flex flex-wrap items-center justify-between gap-basalt-layout">
+							<p className="font-basalt-display text-basalt-lg font-semibold text-basalt-foreground">
+								Workspace overview
+							</p>
+							<div
+								role="img"
+								aria-label="Chart colors preview"
+								className="flex gap-basalt-space-sm"
+							>
+								{[1, 2, 3, 4, 5].map((index) => (
+									<span
+										key={index}
+										aria-hidden="true"
+										className="h-basalt-4 w-basalt-4 rounded-basalt-xs"
+										style={{ backgroundColor: `hsl(var(--basalt-chart-${index}))` }}
+									/>
+								))}
+							</div>
+						</div>
+						<div
+							role="img"
+							aria-label="Surface hierarchy preview"
+							className="grid grid-cols-4 gap-basalt-space-sm"
+						>
+							{["background", "card", "secondary", "bright"].map((token, index) => (
 								<span
-									key={index}
-									aria-hidden="true"
-									className="h-basalt-4 w-basalt-4 rounded-basalt-xs"
-									style={{ backgroundColor: `hsl(var(--basalt-chart-${index}))` }}
-								/>
+									key={token}
+									className="rounded-basalt-sm border border-basalt-border p-basalt-space-sm text-center text-basalt-xs text-basalt-foreground"
+									style={{ backgroundColor: `hsl(var(--basalt-${token}))` }}
+								>
+									L{index}
+								</span>
 							))}
 						</div>
+						<MicroSceneWall />
 					</div>
-					<div
-						role="img"
-						aria-label="Surface hierarchy preview"
-						className="grid grid-cols-4 gap-basalt-space-sm"
-					>
-						{["background", "card", "secondary", "bright"].map((token, index) => (
-							<span
-								key={token}
-								className="rounded-basalt-sm border border-basalt-border p-basalt-space-sm text-center text-basalt-xs text-basalt-foreground"
-								style={{ backgroundColor: `hsl(var(--basalt-${token}))` }}
-							>
-								L{index}
-							</span>
-						))}
-					</div>
-					<MicroSceneWall />
-				</div>
-			)}
+				)}
+			</LayerCard>
 		</div>
 	);
 }

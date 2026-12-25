@@ -26,9 +26,9 @@ export default function FormsPage() {
 			title="Forms"
 			description="Structured input groups, inline validation, password controls, and file uploads."
 		>
-			<div className="grid grid-cols-1 gap-basalt-layout @[48rem]/island:grid-cols-2">
+			<div className="grid grid-cols-1 gap-x-basalt-layout gap-y-basalt-layout-lg @[48rem]/island:grid-cols-2">
 				<SectionRule title="Profile Form" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard padding="lg" className="flex-1">
+					<LayerCard className="flex-1">
 						<form
 							noValidate
 							aria-label="Profile Form"
@@ -108,7 +108,7 @@ export default function FormsPage() {
 				</SectionRule>
 
 				<SectionRule title="Security" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard padding="lg" className="flex-1">
+					<LayerCard className="flex-1">
 						<form
 							noValidate
 							aria-label="Security"
@@ -162,7 +162,7 @@ export default function FormsPage() {
 								/>
 							</Field>
 							<div className="flex items-center justify-between gap-basalt-card rounded-basalt-md border border-basalt-border/60 p-basalt-card-sm">
-								<div className="space-y-basalt-space-xs">
+								<div className="space-y-basalt-space-sm">
 									<Label htmlFor="security-2fa" className="cursor-pointer">
 										Two-factor authentication
 									</Label>
@@ -187,9 +187,9 @@ export default function FormsPage() {
 				</SectionRule>
 			</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout @[60rem]/island:grid-cols-3">
+			<div className="grid grid-cols-1 gap-x-basalt-layout gap-y-basalt-layout-lg @[60rem]/island:grid-cols-3">
 				<SectionRule title="Newsletter" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard padding="lg" className="flex-1">
+					<LayerCard className="flex-1">
 						<form
 							noValidate
 							aria-label="Newsletter"
@@ -253,7 +253,7 @@ export default function FormsPage() {
 				</SectionRule>
 
 				<SectionRule title="File Upload" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard padding="lg" className="flex-1">
+					<LayerCard className="flex-1">
 						<div className="space-y-basalt-card">
 							<FileDropzone
 								label="File Upload"
@@ -274,7 +274,7 @@ export default function FormsPage() {
 				</SectionRule>
 
 				<SectionRule title="Success State" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard padding="lg" className="flex-1">
+					<LayerCard className="flex-1">
 						<p className="text-basalt-base font-medium text-basalt-foreground">
 							{vm.hasSubmissions ? "Form submitted" : "No submissions yet"}
 						</p>

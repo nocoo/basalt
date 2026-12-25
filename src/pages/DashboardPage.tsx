@@ -44,65 +44,67 @@ export default function DashboardPage() {
 				</LinkButton>
 			}
 		>
-			{/* Row 0: analytics stat cards */}
-			<StatGrid>
-				{stats.map((s) => (
-					<StatCard
-						key={s.label}
-						label={s.label}
-						value={s.value}
-						trendContent={
-							<>
-								<span className={`font-medium tabular-nums ${DIRECTION_CLASSES[s.direction]}`}>
-									{s.change}
-								</span>
-								{(s.change.startsWith("+") || s.change.startsWith("-")) && (
-									<span className="text-basalt-muted-foreground">vs. prior 30 days</span>
-								)}
-							</>
-						}
-					/>
-				))}
-			</StatGrid>
+			<div className="space-y-basalt-layout">
+				{/* Row 0: analytics stat cards */}
+				<StatGrid>
+					{stats.map((s) => (
+						<StatCard
+							key={s.label}
+							label={s.label}
+							value={s.value}
+							trendContent={
+								<>
+									<span className={`font-medium tabular-nums ${DIRECTION_CLASSES[s.direction]}`}>
+										{s.change}
+									</span>
+									{(s.change.startsWith("+") || s.change.startsWith("-")) && (
+										<span className="text-basalt-muted-foreground">vs. prior 30 days</span>
+									)}
+								</>
+							}
+						/>
+					))}
+				</StatGrid>
 
-			{/* Row 1: 3 summary cards */}
-			<div className="grid grid-cols-1 gap-basalt-layout @[38rem]/island:grid-cols-2 @[60rem]/island:grid-cols-3">
-				<SummaryMetricCard />
-				<SecondaryMetricCard />
-				<TrendLineCard />
-			</div>
-
-			{/* Row 2: wide bar chart + donut */}
-			<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
-				<div className="min-w-0 @[56rem]/island:col-span-2">
-					<BarChartCard />
+				{/* Row 1: 3 summary cards */}
+				<div className="grid grid-cols-1 gap-basalt-layout @[38rem]/island:grid-cols-2 @[60rem]/island:grid-cols-3">
+					<SummaryMetricCard />
+					<SecondaryMetricCard />
+					<TrendLineCard />
 				</div>
-				<DonutChartCard />
-			</div>
 
-			{/* Row 3: wide area chart + 2 radial cards */}
-			<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
-				<div className="min-w-0 @[56rem]/island:col-span-2">
-					<AreaChartCard />
+				{/* Row 2: wide bar chart + donut */}
+				<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
+					<div className="min-w-0 @[56rem]/island:col-span-2">
+						<BarChartCard />
+					</div>
+					<DonutChartCard />
 				</div>
-				<div className="flex min-w-0 flex-col gap-basalt-layout">
-					<RadialProgressCard />
-					<GaugeCard />
-				</div>
-			</div>
 
-			{/* Row 4: wide grouped bar chart + transactions */}
-			<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
-				<div className="min-w-0 @[56rem]/island:col-span-2">
-					<GroupedBarCard />
+				{/* Row 3: wide area chart + 2 radial cards */}
+				<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
+					<div className="min-w-0 @[56rem]/island:col-span-2">
+						<AreaChartCard />
+					</div>
+					<div className="flex min-w-0 flex-col gap-basalt-layout">
+						<RadialProgressCard />
+						<GaugeCard />
+					</div>
 				</div>
-				<RecentListCard />
-			</div>
 
-			{/* Row 5: quick actions + accounts */}
-			<div className="grid grid-cols-1 gap-basalt-layout @[44rem]/island:grid-cols-2">
-				<ActionGridCard />
-				<ItemListCard />
+				{/* Row 4: wide grouped bar chart + transactions */}
+				<div className="grid grid-cols-1 gap-basalt-layout @[56rem]/island:grid-cols-3">
+					<div className="min-w-0 @[56rem]/island:col-span-2">
+						<GroupedBarCard />
+					</div>
+					<RecentListCard />
+				</div>
+
+				{/* Row 5: quick actions + accounts */}
+				<div className="grid grid-cols-1 gap-basalt-layout @[44rem]/island:grid-cols-2">
+					<ActionGridCard />
+					<ItemListCard />
+				</div>
 			</div>
 
 			<DashboardTemplateAnatomy

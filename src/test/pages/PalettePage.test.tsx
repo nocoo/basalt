@@ -49,7 +49,9 @@ describe("PalettePage", () => {
 		expect(container.querySelector("[data-palette-rings]")).toBeInTheDocument();
 		expect(screen.getByRole("heading", { name: "Theme Studio" })).toBeInTheDocument();
 		const stage = container.querySelector<HTMLElement>("[data-theme-studio-stage]");
-		expect(stage?.parentElement?.closest("[data-basalt-surface]")).toBeNull();
+		const liveStageCard = screen.getByText("Live stage").closest("[data-basalt-surface]");
+		expect(liveStageCard).not.toBeNull();
+		expect(stage?.parentElement?.closest("[data-basalt-surface]")).toBe(liveStageCard);
 		expect(stage?.closest("[data-basalt-surface-root]")).toBeInTheDocument();
 		expect(stage?.style.getPropertyValue("--basalt-background")).toBe("");
 		fireEvent.click(screen.getByRole("button", { name: "Signal Ops" }));

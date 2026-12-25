@@ -265,7 +265,7 @@ function ValuesHeatmap({
 				}
 			}}
 			className={cn(
-				"basalt-focus basalt-focus-inset grid grid-cols-7 gap-basalt-space-sm p-basalt-space-xs",
+				"basalt-focus basalt-focus-inset grid grid-cols-7 gap-basalt-space-sm p-basalt-space-sm",
 				className,
 			)}
 		>

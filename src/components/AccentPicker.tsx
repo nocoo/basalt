@@ -29,7 +29,7 @@ export function AccentPicker() {
 						{activeSwatch?.label}
 					</span>
 				</div>
-				<div className="grid grid-cols-6 justify-items-center gap-basalt-space-md [@media(pointer:coarse)]:grid-cols-4 [@media(pointer:coarse)]:gap-basalt-space-lg">
+				<div className="grid grid-cols-6 justify-items-center gap-basalt-space-lg [@media(pointer:coarse)]:grid-cols-4">
 					{swatches.map((swatch) => {
 						const selected = swatch.id === accent;
 						return (

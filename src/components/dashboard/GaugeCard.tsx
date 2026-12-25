@@ -34,19 +34,19 @@ export function GaugeCard() {
 						className="w-full"
 					/>
 					<div className="mt-basalt-card-sm grid w-full grid-cols-3 gap-basalt-card-sm">
-						<div className="flex flex-col items-center gap-basalt-space-xs">
+						<div className="flex flex-col items-center gap-basalt-space-sm">
 							<span className="text-basalt-base font-medium text-basalt-foreground font-basalt-display tabular-nums">
 								{score}
 							</span>
 							<span className="text-basalt-sm text-basalt-muted-foreground">Score</span>
 						</div>
-						<div className="flex flex-col items-center gap-basalt-space-xs">
+						<div className="flex flex-col items-center gap-basalt-space-sm">
 							<span className="text-basalt-base font-medium text-basalt-foreground font-basalt-display tabular-nums">
 								{max}
 							</span>
 							<span className="text-basalt-sm text-basalt-muted-foreground">Max</span>
 						</div>
-						<div className="flex flex-col items-center gap-basalt-space-xs">
+						<div className="flex flex-col items-center gap-basalt-space-sm">
 							<span
 								className={`text-basalt-base font-medium font-basalt-display tabular-nums ${color}`}
 							>

@@ -34,11 +34,11 @@ export function DonutChartCard() {
 					</div>
 					<div className="mt-basalt-card-sm grid w-full grid-cols-2 gap-basalt-card-sm">
 						{data.map((item, i) => (
-							<div key={item.name} className="flex flex-col items-center gap-basalt-space-xs">
+							<div key={item.name} className="flex flex-col items-center gap-basalt-space-sm">
 								<span className="text-basalt-base font-medium tabular-nums text-basalt-foreground font-basalt-display">
 									{item.value}%
 								</span>
-								<div className="flex items-center gap-basalt-space-md">
+								<div className="flex items-center gap-basalt-space-lg">
 									<div
 										className="h-2 w-2 rounded-basalt-full"
 										style={{ background: CHART_COLORS[i] }}

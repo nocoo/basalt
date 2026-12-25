@@ -110,7 +110,7 @@ function Swatch({ token, label, tier }: TokenSwatch) {
 			<p className="flex items-center justify-center gap-basalt-space-sm text-center text-basalt-sm font-medium text-basalt-foreground">
 				<span>{label}</span>
 				{tier && (
-					<span className="rounded-basalt-xs bg-basalt-well px-basalt-space-sm py-basalt-space-xs font-basalt-mono text-basalt-sm text-basalt-muted-foreground">
+					<span className="rounded-basalt-xs bg-basalt-well px-basalt-space-sm py-basalt-space-sm font-basalt-mono text-basalt-sm text-basalt-muted-foreground">
 						{tier}
 					</span>
 				)}
@@ -159,7 +159,7 @@ export default function PalettePage() {
 										className="basalt-media-frame block h-16 rounded-basalt-sm sm:h-20"
 										style={{ background: `hsl(var(${color.token}))` }}
 									/>
-									<span className="mt-basalt-card-sm flex items-center justify-between gap-basalt-space-sm px-basalt-space-xs text-basalt-sm font-medium text-basalt-foreground">
+									<span className="mt-basalt-card-sm flex items-center justify-between gap-basalt-space-sm px-basalt-space-sm text-basalt-sm font-medium text-basalt-foreground">
 										{color.label}
 										{color.id === accent && (
 											<Check
@@ -228,7 +228,7 @@ export default function PalettePage() {
 				</LayerCard>
 			</SectionRule>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
+			<div className="grid grid-cols-1 gap-x-basalt-layout gap-y-basalt-layout-lg lg:grid-cols-2">
 				{/* Line Chart */}
 				<SectionRule title="Line Chart">
 					<LayerCard>
@@ -258,11 +258,11 @@ export default function PalettePage() {
 							/>
 							<div className="mt-basalt-card grid w-full grid-cols-3 gap-x-basalt-card-sm gap-y-basalt-card-sm">
 								{pieData.map((item, i) => (
-									<div key={item.name} className="flex flex-col items-center gap-basalt-space-xs">
+									<div key={item.name} className="flex flex-col items-center gap-basalt-space-sm">
 										<span className="font-basalt-display text-basalt-base font-medium text-basalt-foreground">
 											{item.value}%
 										</span>
-										<div className="flex items-center gap-basalt-space-md">
+										<div className="flex items-center gap-basalt-space-lg">
 											<div
 												className="h-2 w-2 rounded-basalt-full"
 												style={{ background: CHART_COLORS[i] }}

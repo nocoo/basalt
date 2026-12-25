@@ -600,25 +600,17 @@ export function AppSidebar({
 					{vm.templateNavGroups.map((group) => (
 						<NavGroupSection key={group.id} group={group} currentPath={normalizedPath} />
 					))}
-					{!collapsed ? (
-						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
-					) : null}
-					<SidebarPartition>Showcases</SidebarPartition>
+					{!collapsed ? <Separator className="mx-basalt-row-x my-basalt-layout-sm w-auto" /> : null}
+					<SidebarPartition className="pt-0">Showcases</SidebarPartition>
 					<NavFlatList items={vm.showcaseNavItems} currentPath={normalizedPath} />
-					{!collapsed ? (
-						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
-					) : null}
-					<SidebarPartition>Patterns</SidebarPartition>
+					{!collapsed ? <Separator className="mx-basalt-row-x my-basalt-layout-sm w-auto" /> : null}
+					<SidebarPartition className="pt-0">Patterns</SidebarPartition>
 					<NavFlatList items={vm.patternNavItems} currentPath={normalizedPath} />
-					{!collapsed ? (
-						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
-					) : null}
-					<SidebarPartition>Foundations</SidebarPartition>
+					{!collapsed ? <Separator className="mx-basalt-row-x my-basalt-layout-sm w-auto" /> : null}
+					<SidebarPartition className="pt-0">Foundations</SidebarPartition>
 					<NavFlatList items={vm.foundationNavItems} currentPath={normalizedPath} />
-					{!collapsed ? (
-						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
-					) : null}
-					<SidebarPartition>Library</SidebarPartition>
+					{!collapsed ? <Separator className="mx-basalt-row-x my-basalt-layout-sm w-auto" /> : null}
+					<SidebarPartition className="pt-0">Library</SidebarPartition>
 					<LibraryNav
 						indexItem={vm.libraryIndexItem}
 						categoryGroups={vm.libraryCategoryGroups}
@@ -628,13 +620,13 @@ export function AppSidebar({
 				</SidebarNav>
 				<SidebarFooter className="gap-basalt-nav-gap">
 					{!collapsed ? (
-						<div className="flex items-center justify-between gap-basalt-space-md px-basalt-row-x pb-basalt-space-sm text-basalt-xs text-basalt-muted-foreground">
+						<div className="flex items-center justify-between gap-basalt-space-lg px-basalt-row-x pb-basalt-space-sm text-basalt-xs text-basalt-muted-foreground">
 							<span className="tabular-nums">@nocoo/basalt v{APP_VERSION}</span>
 							<a
 								href="https://github.com/nocoo/basalt"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="basalt-focus inline-flex items-center gap-basalt-space-xs rounded-basalt-xs text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:text-basalt-foreground"
+								className="basalt-focus inline-flex items-center gap-basalt-space-sm rounded-basalt-xs text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:text-basalt-foreground"
 							>
 								<span>GitHub</span>
 								<ExternalLink className="size-basalt-icon-sm" aria-hidden="true" />

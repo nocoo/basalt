@@ -93,60 +93,65 @@ export default function NetworkOpsDashboardPage() {
 				</LinkButton>
 			}
 		>
-			<StatGrid columns={4} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
-				{statCards.map((stat) => (
-					<StatCard key={stat.title} {...stat} />
-				))}
-			</StatGrid>
+			<div className="space-y-basalt-layout">
+				<StatGrid columns={4} className="grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
+					{statCards.map((stat) => (
+						<StatCard key={stat.title} {...stat} />
+					))}
+				</StatGrid>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
-				<LayerCard>
-					<LayerCard.Header className="items-center justify-start">
-						<Wifi className="size-basalt-icon-lg text-basalt-muted-foreground" aria-hidden="true" />
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">Latency trend</h2>
-					</LayerCard.Header>
-					<LayerCard.Body>
-						<LineChartWidget
-							data={latencyTrend}
-							ariaLabel="Latency trend"
-							height={220}
-							color={chart.teal}
-							valueFormatter={(v) => `${v}ms`}
-						/>
-					</LayerCard.Body>
-				</LayerCard>
-				<StackedAreaCard />
-			</div>
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
+					<LayerCard>
+						<LayerCard.Header className="items-center justify-start">
+							<Wifi
+								className="size-basalt-icon-lg text-basalt-muted-foreground"
+								aria-hidden="true"
+							/>
+							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">Latency trend</h2>
+						</LayerCard.Header>
+						<LayerCard.Body>
+							<LineChartWidget
+								data={latencyTrend}
+								ariaLabel="Latency trend"
+								height={220}
+								color={chart.teal}
+								valueFormatter={(v) => `${v}ms`}
+							/>
+						</LayerCard.Body>
+					</LayerCard>
+					<StackedAreaCard />
+				</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
-				<StackedBarCard />
-				<SankeyCard />
-				<RadarChartCard />
-			</div>
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
+					<StackedBarCard />
+					<SankeyCard />
+					<RadarChartCard />
+				</div>
 
-			<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
-				<HeatmapCard />
-				<LayerCard className="lg:col-span-2">
-					<LayerCard.Header className="items-center justify-start">
-						<Clock
-							className="size-basalt-icon-lg text-basalt-muted-foreground"
-							aria-hidden="true"
-						/>
-						<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
-							Incident timeline
-						</h2>
-					</LayerCard.Header>
-					<LayerCard.Body>
-						<Timeline
-							ariaLabel="Incident timeline"
-							items={incidents.map((event) => ({
-								id: event.id,
-								at: event.time,
-								title: `${event.title} · ${event.subtitle}`,
-							}))}
-						/>
-					</LayerCard.Body>
-				</LayerCard>
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-3">
+					<HeatmapCard />
+					<LayerCard className="lg:col-span-2">
+						<LayerCard.Header className="items-center justify-start">
+							<Clock
+								className="size-basalt-icon-lg text-basalt-muted-foreground"
+								aria-hidden="true"
+							/>
+							<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
+								Incident timeline
+							</h2>
+						</LayerCard.Header>
+						<LayerCard.Body>
+							<Timeline
+								ariaLabel="Incident timeline"
+								items={incidents.map((event) => ({
+									id: event.id,
+									at: event.time,
+									title: `${event.title} · ${event.subtitle}`,
+								}))}
+							/>
+						</LayerCard.Body>
+					</LayerCard>
+				</div>
 			</div>
 
 			<DashboardTemplateAnatomy

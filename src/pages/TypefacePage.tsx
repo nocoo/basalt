@@ -230,7 +230,7 @@ export default function TypefacePage() {
 											</div>
 										</TableCell>
 										<TableCell className="whitespace-nowrap">
-											<div className="space-y-basalt-space-xs">
+											<div className="space-y-basalt-space-sm">
 												<div>
 													<Code>{row.utility}</Code>
 												</div>
@@ -347,7 +347,7 @@ export default function TypefacePage() {
 							</h3>
 						</LayerCard.Header>
 						<LayerCard.Body className="space-y-basalt-card">
-							<div className="space-y-basalt-space-xs">
+							<div className="space-y-basalt-space-sm">
 								<p className="font-basalt-mono text-basalt-sm text-basalt-muted-foreground">
 									Tight · 1.25 (30px on 24px headings & KPIs)
 								</p>
@@ -355,7 +355,7 @@ export default function TypefacePage() {
 									Q4 Clinical Network Utilization — +18.4%
 								</p>
 							</div>
-							<div className="space-y-basalt-space-xs">
+							<div className="space-y-basalt-space-sm">
 								<p className="font-basalt-mono text-basalt-sm text-basalt-muted-foreground">
 									Body · 1.43 (20px on 14px UI copy)
 								</p>
@@ -363,7 +363,7 @@ export default function TypefacePage() {
 									Controls, labels, and form help align on crisp 20px body line boxes.
 								</p>
 							</div>
-							<div className="space-y-basalt-space-xs">
+							<div className="space-y-basalt-space-sm">
 								<p className="font-basalt-mono text-basalt-sm text-basalt-muted-foreground">
 									Relaxed · 1.5 (65ch reading prose)
 								</p>
@@ -372,7 +372,7 @@ export default function TypefacePage() {
 									leading so dense technical pages remain comfortable during extended sessions.
 								</Text>
 							</div>
-							<div className="space-y-basalt-space-xs">
+							<div className="space-y-basalt-space-sm">
 								<p className="font-basalt-mono text-basalt-sm text-basalt-muted-foreground">
 									Mono · 13px (--basalt-font-mono)
 								</p>
@@ -477,7 +477,7 @@ export default function TypefacePage() {
 								<h3 className="text-basalt-lg font-semibold text-basalt-foreground">
 									Runtime typography anatomy (15px Card Header)
 								</h3>
-								<p className="mt-basalt-space-xs text-basalt-base font-normal text-basalt-muted-foreground">
+								<p className="mt-basalt-space-sm text-basalt-base font-normal text-basalt-muted-foreground">
 									Subtitle description · 14px muted foreground
 								</p>
 							</div>
