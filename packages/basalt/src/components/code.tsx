@@ -123,7 +123,7 @@ function CodePanel({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="-my-basalt-space-sm shrink-0 border-0 px-basalt-space-md font-normal text-basalt-muted-foreground [&_svg]:size-basalt-icon-sm"
+							className="-my-basalt-space-sm -me-basalt-space-lg shrink-0 border-0 px-basalt-space-lg font-normal text-basalt-muted-foreground [&_svg]:size-basalt-icon-sm"
 							aria-label={copyLabel}
 							disabled={vm.status === "pending"}
 							onClick={() => void vm.copy((text) => navigator.clipboard.writeText(text))}

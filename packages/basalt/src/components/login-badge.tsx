@@ -207,7 +207,7 @@ export const LoginScreen = forwardRef<HTMLElement, LoginScreenProps>(
 				{actions ? (
 					<div
 						data-slot="login-screen-actions"
-						className="absolute top-4 right-4 z-10 flex items-center gap-basalt-space-xs"
+						className="absolute top-basalt-layout end-basalt-layout z-10 flex items-center gap-basalt-space-sm"
 					>
 						{actions}
 					</div>
@@ -372,7 +372,7 @@ export const LoginBadge = forwardRef<HTMLDivElement, LoginBadgeProps>(
 
 				<div
 					data-slot="login-badge-body"
-					className="basalt-login-badge-stage flex flex-1 flex-col items-center px-basalt-card pt-basalt-card-lg pb-basalt-card"
+					className="basalt-login-badge-stage flex flex-1 flex-col items-center px-basalt-card py-basalt-card-lg"
 				>
 					<div className="flex w-full flex-1 flex-col items-center justify-center">
 						{hasMark ? (

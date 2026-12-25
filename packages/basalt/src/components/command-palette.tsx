@@ -103,7 +103,7 @@ export function CommandPalette({
 				showCloseButton={false}
 				aria-describedby={undefined}
 				className={cn(
-					"flex h-[min(28rem,calc(100dvh-2rem))] flex-col overflow-hidden p-0 sm:p-0",
+					"flex h-[min(28rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:p-0",
 					className,
 				)}
 			>
@@ -158,7 +158,7 @@ export const CommandInput = React.forwardRef<
 	CommandInputProps
 >(({ className, leading, trailing, ...props }, ref) => (
 	<div
-		className="basalt-focus-group basalt-focus-inset flex shrink-0 items-center gap-basalt-space-lg border-b border-basalt-border px-basalt-space-lg py-basalt-space-md"
+		className="basalt-focus-group basalt-focus-inset flex shrink-0 items-center gap-basalt-space-lg border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm"
 		cmdk-input-wrapper=""
 	>
 		{leading === undefined ? (
@@ -310,7 +310,7 @@ export const CommandGroup = React.forwardRef<
 	<CommandPrimitive.Group
 		ref={ref}
 		className={cn(
-			"overflow-hidden py-basalt-space-sm text-basalt-foreground [&_[cmdk-group-heading]]:px-basalt-space-lg [&_[cmdk-group-heading]]:py-basalt-space-md [&_[cmdk-group-heading]]:text-basalt-sm [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-basalt-muted-foreground",
+			"overflow-hidden py-basalt-space-sm text-basalt-foreground [&_[cmdk-group-heading]]:px-basalt-space-lg [&_[cmdk-group-heading]]:py-basalt-space-sm [&_[cmdk-group-heading]]:text-basalt-sm [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-basalt-muted-foreground",
 			className,
 		)}
 		{...props}
@@ -343,7 +343,7 @@ export const CommandSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
 	<CommandPrimitive.Separator
 		ref={ref}
-		className={cn("-mx-basalt-space-sm h-px bg-basalt-border", className)}
+		className={cn("-mx-basalt-menu-inset my-basalt-space-sm h-px bg-basalt-border", className)}
 		{...props}
 	/>
 ));
