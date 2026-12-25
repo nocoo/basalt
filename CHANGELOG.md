@@ -11,6 +11,26 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+### Added
+
+- Add `/prompts` page, `/prompts.md`, and `packages/basalt/ai/PROMPTS.md` with a one-click auto-triage router, five visual Do / Don't design-contract zones, and synced prompts for onboarding, upgrade self-audits, and stripping redundant CSS/class overrides.
+- Wire `LinkButton` through `LinkProvider`, add logical RTL direction utilities across 11 components, and expand `.basalt-touch-target` coverage across small interactive primitives and default-density `AppHeader` actions.
+- Add `useClipboardFeedback` hook, lazy `/ui` catalog grid with default-open search/filters, and orthogonal Basalt craft/quality/delivery skills.
+
+### Changed
+
+- Unify 4px spacing ladder, proximity cadence (within-group < between-group), and single-owner visible-edge boundaries across Dialog, Sheet, Empty, DataTable, ResourceList, Tabs, Accordion, Toast, Banner, DescriptionList, Meter, SectionRule, Sidebar, catalog docs, templates, and landing page.
+- Add four-layer zero-layout-shift anti-clipping protection for cards: inward `ring-1 ring-inset` perimeter on `LayerCard` and `LayerCard.Well`, inset structured-card hairlines, suppressed nested drop shadows, and disclosure horizontal clearance.
+- Optimize runtime and edge delivery: memoized provider contexts, rAF-throttled `SidebarResize` without transition lag, shared `TooltipProvider`, `DataTable` `Set` selection and cached `Intl.NumberFormat`, tiered `Cache-Control` headers, scoped landing CSS, and updated v3.8+ template previews.
+- Remove unused loading lab prototypes and unreferenced `i18next` dependencies.
+
+### Fixed
+
+- Calibrate WCAG AA/SC 1.4.11 contrast across syntax highlighting (`CodeHighlighted`), `LoginBadge` headers, dark-mode semantic danger ink (`text-basalt-danger`), form control borders, dark `Meter`/`Progress` fills, and `AccentProvider` dark-mode derivation (`[data-mode="dark"]` support and managed `<style>` injection).
+- Fix `ChartFrame` `display: contents` stripping `<figure>` semantics, single-`<h1>` `AppHeader` (`titleAs`), ARIA 1.2 roles, Label-in-Name mismatches, `prefers-reduced-motion` on Toast/Slider/Fab, and `forced-colors` visibility on `.basalt-shimmer-label` and command menus.
+- Fix mobile `Breadcrumbs` overflow truncation, `DashboardPage` chart SVG overflow, `SidebarResize` touch/blur cleanup, overlay viewport clamping, `Dock` `h-dvh`, `theme-color` sync, and `ThemeStudio` CSS export selectors.
+- Dogfood Basalt form primitives (`Field`, `SensitiveInput`, `UploadQueue`) on `/forms`, wire interactive `/tables` and `/dashboard` actions, and clean up `AppSidebar` navigation and `CommandPalette`.
+
 ## [3.8.0] - 2026-12-24
 
 ### Added
