@@ -275,7 +275,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 					className="w-[var(--radix-popover-trigger-width)] min-w-basalt-56 max-w-[calc(100vw-2rem)] p-0"
 				>
 					<CommandPrimitive shouldFilter={shouldFilter} label={`${commandLabel}: search`}>
-						<div className="basalt-focus-group basalt-focus-inset flex items-center gap-basalt-space-md border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm">
+						<div className="basalt-focus-group basalt-focus-inset flex items-center gap-basalt-space-lg border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm">
 							<Search
 								aria-hidden="true"
 								className="size-basalt-icon-sm shrink-0 text-basalt-muted-foreground"

@@ -44,7 +44,7 @@ function DescriptionListItem({ term, className, children, ...props }: Descriptio
 	return (
 		<div className={cn("min-w-0", className)} {...props}>
 			<dt className="text-basalt-sm text-basalt-muted-foreground">{term}</dt>
-			<dd className="mt-basalt-space-xs wrap-break-word text-basalt-foreground">{children}</dd>
+			<dd className="mt-basalt-space-sm wrap-break-word text-basalt-foreground">{children}</dd>
 		</div>
 	);
 }

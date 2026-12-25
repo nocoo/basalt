@@ -40,7 +40,7 @@ export function SectionRule({
 			{...props}
 		>
 			<div className="flex flex-wrap items-center gap-basalt-layout-sm">
-				<div className="flex min-w-0 max-w-full items-center gap-basalt-space-md">
+				<div className="flex min-w-0 max-w-full items-center gap-basalt-space-sm">
 					<h2
 						className={
 							variant === "heading"

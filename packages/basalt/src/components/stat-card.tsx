@@ -175,14 +175,14 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
 					{hasTrendContent ? (
 						<div
 							data-slot="stat-card-trend"
-							className="flex flex-wrap items-baseline gap-x-basalt-space-md gap-y-basalt-space-xs text-basalt-sm"
+							className="flex flex-wrap items-baseline gap-x-basalt-space-sm gap-y-basalt-space-sm text-basalt-sm"
 						>
 							{trendContent}
 						</div>
 					) : trend ? (
 						<div
 							data-slot="stat-card-trend"
-							className="flex flex-wrap items-baseline gap-x-basalt-space-md gap-y-basalt-space-xs text-basalt-sm"
+							className="flex flex-wrap items-baseline gap-x-basalt-space-sm gap-y-basalt-space-sm text-basalt-sm"
 						>
 							<span
 								className={cn(

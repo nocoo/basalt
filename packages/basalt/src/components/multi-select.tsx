@@ -188,7 +188,7 @@ export function MultiSelect({
 			{showChips && selected.length > 0 && (
 				<div
 					role="group"
-					className="flex flex-wrap gap-basalt-space-md"
+					className="flex flex-wrap gap-basalt-space-lg"
 					aria-label={`${label}: ${countText}`}
 				>
 					{selected.map((item) => {

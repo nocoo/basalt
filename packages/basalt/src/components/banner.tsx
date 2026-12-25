@@ -191,7 +191,7 @@ function BannerRoot({
 						{icon}
 					</span>
 				) : null}
-				<div className="min-w-0 flex-1 space-y-basalt-space-xs">
+				<div className="min-w-0 flex-1 space-y-basalt-space-sm">
 					{title ? <p className="font-medium">{title}</p> : null}
 					{description ? (
 						<div

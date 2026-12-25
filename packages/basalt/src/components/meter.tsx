@@ -155,7 +155,7 @@ export function Meter({
 
 	if (label) {
 		return (
-			<div className={cn(BASALT_UI_CLASS, "w-full space-y-basalt-space-md", className)}>
+			<div className={cn(BASALT_UI_CLASS, "w-full space-y-basalt-space-sm", className)}>
 				<div className="flex items-baseline justify-between gap-basalt-space-lg">
 					<span
 						data-slot="meter-label"

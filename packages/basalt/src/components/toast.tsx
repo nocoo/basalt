@@ -259,7 +259,7 @@ export interface ToasterProps extends Omit<
 	duration?: SonnerComponentProps["duration"];
 	/**
 	 * Pixel gap between stacked toasts.
-	 * @default 14
+	 * @default 12
 	 */
 	gap?: SonnerComponentProps["gap"];
 	/**
@@ -318,10 +318,11 @@ export interface ToasterProps extends Omit<
 	customAriaLabel?: SonnerComponentProps["customAriaLabel"];
 }
 
-export function Toaster({ closeButton = true, ...props }: ToasterProps) {
+export function Toaster({ closeButton = true, gap = 12, ...props }: ToasterProps) {
 	return (
 		<Sonner
 			closeButton={closeButton}
+			gap={gap}
 			icons={{
 				success: <Check className="size-basalt-icon-lg" />,
 				error: <CircleAlert className="size-basalt-icon-lg" />,
@@ -336,7 +337,7 @@ export function Toaster({ closeButton = true, ...props }: ToasterProps) {
 				unstyled: true,
 				classNames: {
 					toast:
-						"basalt-ui basalt-toast flex w-full items-center gap-basalt-space-lg rounded-basalt-lg border border-basalt-border bg-basalt-popover px-basalt-card py-basalt-card-sm text-basalt-base leading-[var(--basalt-leading-banner)] text-basalt-foreground shadow-basalt-floating [&_[data-content]]:min-w-0 [&_[data-content]]:flex-1",
+						"basalt-ui basalt-toast flex w-full items-center gap-basalt-space-lg rounded-basalt-lg border border-basalt-border bg-basalt-popover px-basalt-card py-basalt-card-sm text-basalt-base leading-[var(--basalt-leading-banner)] text-basalt-foreground shadow-basalt-floating [&_[data-content]]:min-w-0 [&_[data-content]]:flex-1 [&_[data-content]]:space-y-basalt-space-sm",
 					title: "font-medium",
 					description:
 						"text-basalt-base leading-[var(--basalt-line-relaxed)] text-basalt-muted-foreground",
