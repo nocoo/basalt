@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+	DOCUMENT_CACHE_CONTROL,
+	IMMUTABLE_ASSET_CACHE_CONTROL,
 	isMachineDocPath,
 	isMarkdownPath,
 	LEGACY_PATH_REDIRECTS,
+	STATIC_MEDIA_CACHE_CONTROL,
 	withSecurityHeaders,
 } from "../src/lib/edge";
 import { isKnownAppPath, normalizeAppPath } from "../src/lib/routes";
@@ -87,6 +90,77 @@ describe("edge worker", () => {
 			env,
 		);
 		expect(ogImage.headers.get("Cross-Origin-Resource-Policy")).toBe("cross-origin");
+		expect(ogImage.headers.get("Cache-Control")).toBe(STATIC_MEDIA_CACHE_CONTROL);
+	});
+
+	it("applies all three static asset Cache-Control tiers while keeping /api/live no-store", async () => {
+		const env = {
+			ASSETS: {
+				fetch: async () => new Response("asset", { headers: { "Content-Type": "text/plain" } }),
+			},
+		};
+		for (const path of ["/assets/index-1234abcd.js", "/assets/index-1234abcd.css"]) {
+			const res = await handleEdgeRequest(request(`https://basaltui.com${path}`), env);
+			expect(res.headers.get("Cache-Control"), path).toBe(IMMUTABLE_ASSET_CACHE_CONTROL);
+		}
+		for (const path of [
+			"/fonts/inter-latin.woff2",
+			"/landing/scene-hero-1600.avif",
+			"/logo-128.png",
+			"/logo-96.webp",
+			"/favicon.ico",
+			"/favicon.png",
+			"/apple-touch-icon.png",
+			"/opengraph-image.png",
+		]) {
+			const res = await handleEdgeRequest(request(`https://basaltui.com${path}`), env);
+			expect(res.headers.get("Cache-Control"), path).toBe(STATIC_MEDIA_CACHE_CONTROL);
+			expect(res.headers.get("Cache-Control"), path).not.toContain("immutable");
+		}
+		for (const path of ["/", "/ui", "/llms.txt", "/ui/button.md", "/agents.md"]) {
+			const res = await handleEdgeRequest(request(`https://basaltui.com${path}`), env);
+			expect(res.headers.get("Cache-Control"), path).toBe(DOCUMENT_CACHE_CONTROL);
+		}
+		const live = await handleEdgeRequest(request("https://basaltui.com/api/live"), env);
+		expect(live.headers.get("Cache-Control")).toBe("no-store");
+	});
+
+	it("strips landing preloads and SEO body when falling back to the app shell", async () => {
+		const landingShell =
+			'<!doctype html><html><head><!--landing:preload--><link rel="preload" href="/landing/scene-hero-1600.avif" /><link rel="preload" href="/fonts/dm-sans-latin.woff2" /><!--/landing:preload--><link rel="preload" href="/fonts/inter-latin.woff2" /></head><body><div id="root"><!--seo:body--><div data-landing-page="true">hero</div><!--/seo:body--></div></body></html>';
+		const env = {
+			ASSETS: {
+				fetch: async (input: Request) =>
+					new URL(input.url).pathname === "/"
+						? new Response(input.method === "HEAD" ? null : landingShell, {
+								headers: {
+									"Content-Type": "text/html",
+									ETag: '"home-etag"',
+									"Content-Length": String(landingShell.length),
+								},
+							})
+						: new Response(null, { status: 404 }),
+			},
+		};
+		const res = await handleEdgeRequest(request("https://basaltui.com/ui/button/source"), env);
+		expect(res.status).toBe(200);
+		expect(res.headers.get("Cache-Control")).toBe(DOCUMENT_CACHE_CONTROL);
+		expect(res.headers.get("ETag")).toBeNull();
+		expect(res.headers.get("Content-Length")).toBeNull();
+		const body = await res.text();
+		expect(body).not.toContain("scene-hero");
+		expect(body).not.toContain("dm-sans-latin.woff2");
+		expect(body).not.toContain("data-landing-page");
+		expect(body).toContain("inter-latin.woff2");
+		expect(body).toContain("<!--seo:body--><!--/seo:body-->");
+
+		const head = await handleEdgeRequest(
+			new Request("https://basaltui.com/ui/button/source", { method: "HEAD" }),
+			env,
+		);
+		expect(head.status).toBe(200);
+		expect(await head.text()).toBe("");
+		expect(head.headers.get("Cache-Control")).toBe(DOCUMENT_CACHE_CONTROL);
 	});
 
 	describe("unknown paths", () => {

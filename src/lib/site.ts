@@ -7,7 +7,12 @@ import {
 	catalogCategoryPath,
 } from "../pages/ui/catalog-categories";
 import { getCatalogComponentGuide } from "../pages/ui/catalog-guides";
-import { SECURITY_HEADERS } from "./edge";
+import {
+	DOCUMENT_CACHE_CONTROL,
+	IMMUTABLE_ASSET_CACHE_CONTROL,
+	SECURITY_HEADERS,
+	STATIC_MEDIA_CACHE_CONTROL,
+} from "./edge";
 
 export const SITE_ORIGIN = "https://basaltui.com";
 
@@ -472,6 +477,22 @@ export function renderHeaders(): string {
 		"  Access-Control-Allow-Origin: *",
 		"",
 	]);
+	const staticMediaPaths = [
+		"/opengraph-image.png",
+		"/favicon.ico",
+		"/favicon.png",
+		"/apple-touch-icon.png",
+		"/logo-*.png",
+		"/logo-*.webp",
+		"/landing/*",
+		"/fonts/*",
+	];
+	const staticMediaBlocks = staticMediaPaths.flatMap((path) => [
+		path,
+		"  Cross-Origin-Resource-Policy: cross-origin",
+		`  Cache-Control: ${STATIC_MEDIA_CACHE_CONTROL}`,
+		"",
+	]);
 	return [
 		"# Production discovery headers. The Vite preview server is the only place that opts out of indexing.",
 		"",
@@ -505,26 +526,13 @@ export function renderHeaders(): string {
 		"",
 		"/*",
 		`  Link: <${llms}>; rel="service-doc"; type="text/plain"`,
+		`  Cache-Control: ${DOCUMENT_CACHE_CONTROL}`,
 		...Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`),
 		"",
-		"/opengraph-image.png",
-		"  Cross-Origin-Resource-Policy: cross-origin",
+		"/assets/*",
+		`  Cache-Control: ${IMMUTABLE_ASSET_CACHE_CONTROL}`,
 		"",
-		"/favicon.ico",
-		"  Cross-Origin-Resource-Policy: cross-origin",
-		"",
-		"/favicon.png",
-		"  Cross-Origin-Resource-Policy: cross-origin",
-		"",
-		"/apple-touch-icon.png",
-		"  Cross-Origin-Resource-Policy: cross-origin",
-		"",
-		"/landing/*",
-		"  Cross-Origin-Resource-Policy: cross-origin",
-		"",
-		"/fonts/*",
-		"  Cross-Origin-Resource-Policy: cross-origin",
-		"",
+		...staticMediaBlocks,
 	].join("\n");
 }
 

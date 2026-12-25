@@ -184,7 +184,20 @@ describe("site metadata", () => {
 		expect(headers).toContain("Permissions-Policy:");
 		expect(headers).toContain("Cross-Origin-Opener-Policy: same-origin-allow-popups");
 		expect(headers).toContain("Cross-Origin-Resource-Policy: same-origin");
-		expect(headers).toContain("/opengraph-image.png\n  Cross-Origin-Resource-Policy: cross-origin");
+		expect(headers).toContain("Cache-Control: public, max-age=0, must-revalidate");
+		expect(headers).toContain("/assets/*\n  Cache-Control: public, max-age=31536000, immutable");
+		expect(headers).toContain(
+			"/opengraph-image.png\n  Cross-Origin-Resource-Policy: cross-origin\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400",
+		);
+		expect(headers).toContain(
+			"/logo-*.png\n  Cross-Origin-Resource-Policy: cross-origin\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400",
+		);
+		expect(headers).toContain(
+			"/logo-*.webp\n  Cross-Origin-Resource-Policy: cross-origin\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400",
+		);
+		expect(headers).toContain(
+			"/fonts/*\n  Cross-Origin-Resource-Policy: cross-origin\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400",
+		);
 		expect(headers).toContain(
 			"/llms.txt\n  Content-Type: text/plain; charset=utf-8\n  X-Content-Type-Options: nosniff\n  Access-Control-Allow-Origin: *",
 		);

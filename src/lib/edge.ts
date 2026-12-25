@@ -30,6 +30,10 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 	"Cross-Origin-Resource-Policy": "same-origin",
 };
 
+export const IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
+export const STATIC_MEDIA_CACHE_CONTROL = "public, max-age=604800, stale-while-revalidate=86400";
+export const DOCUMENT_CACHE_CONTROL = "public, max-age=0, must-revalidate";
+
 const CROSS_ORIGIN_PUBLIC_ASSETS = new Set([
 	"/opengraph-image.png",
 	"/favicon.ico",
@@ -46,6 +50,33 @@ export function isCrossOriginAssetPath(pathname: string): boolean {
 		pathname.startsWith("/landing/") ||
 		pathname.startsWith("/fonts/")
 	);
+}
+
+export function isImmutableAssetPath(pathname: string): boolean {
+	return pathname.startsWith("/assets/");
+}
+
+export function isStaticMediaPath(pathname: string): boolean {
+	return isCrossOriginAssetPath(pathname) || /^\/favicon\.[^/]+$/.test(pathname);
+}
+
+export function cacheControlForPath(pathname: string): string {
+	if (pathname === "/api/live") {
+		return "no-store";
+	}
+	if (isImmutableAssetPath(pathname)) {
+		return IMMUTABLE_ASSET_CACHE_CONTROL;
+	}
+	if (isStaticMediaPath(pathname)) {
+		return STATIC_MEDIA_CACHE_CONTROL;
+	}
+	return DOCUMENT_CACHE_CONTROL;
+}
+
+export function stripLandingShell(html: string): string {
+	return html
+		.replace(/\s*<!--landing:preload-->[\s\S]*?<!--\/landing:preload-->/g, "")
+		.replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, "<!--seo:body--><!--/seo:body-->");
 }
 
 export function isMarkdownPath(pathname: string): boolean {
@@ -128,6 +159,9 @@ export function withSecurityHeaders(
 			continue;
 		}
 		next.set(name, value);
+	}
+	if (pathname) {
+		next.set("Cache-Control", cacheControlForPath(pathname));
 	}
 	if (pathname && isCrossOriginAssetPath(pathname)) {
 		next.set("Cross-Origin-Resource-Policy", "cross-origin");

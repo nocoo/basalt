@@ -1,4 +1,9 @@
-import { canonicalRedirect, isPreviewHost, withSecurityHeaders } from "../src/lib/edge";
+import {
+	canonicalRedirect,
+	isPreviewHost,
+	stripLandingShell,
+	withSecurityHeaders,
+} from "../src/lib/edge";
 import { isKnownAppPath, NOT_FOUND_PATH } from "../src/lib/routes";
 import { APP_VERSION } from "../src/lib/version";
 
@@ -40,11 +45,22 @@ export async function handleEdgeRequest(request: Request, env: AssetEnv): Promis
 	}
 	// No static file: client routes get the app shell, everything else a real 404 document.
 	if (isKnownAppPath(url.pathname)) {
-		return stamp(
-			await env.ASSETS.fetch(documentRequest(request, url, "/", true)),
-			preview,
-			url.pathname,
-		);
+		const shell = await env.ASSETS.fetch(documentRequest(request, url, "/", true));
+		if (request.method === "HEAD" || !shell.ok || shell.status === 304) {
+			return stamp(shell, preview, url.pathname);
+		}
+		const raw = await shell.text();
+		const html = stripLandingShell(raw);
+		const headers = withSecurityHeaders(shell.headers, preview, url.pathname);
+		if (html !== raw) {
+			headers.delete("Content-Length");
+			headers.delete("ETag");
+		}
+		return new Response(html, {
+			status: shell.status,
+			statusText: shell.statusText,
+			headers,
+		});
 	}
 	const page = await env.ASSETS.fetch(documentRequest(request, url, NOT_FOUND_PATH, false));
 	const headers = withSecurityHeaders(page.headers, preview);
@@ -56,7 +72,7 @@ function stamp(asset: Response, preview: boolean, pathname?: string): Response {
 	return new Response(asset.body, {
 		status: asset.status,
 		statusText: asset.statusText,
-		headers: withSecurityHeaders(asset.headers, preview, pathname),
+		headers: withSecurityHeaders(asset.headers, preview, asset.status < 400 ? pathname : undefined),
 	});
 }
 

@@ -3,13 +3,20 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
 	CONTENT_SECURITY_POLICY,
+	cacheControlForPath,
 	canonicalRedirect,
+	DOCUMENT_CACHE_CONTROL,
+	IMMUTABLE_ASSET_CACHE_CONTROL,
 	isCrossOriginAssetPath,
+	isImmutableAssetPath,
 	isPreviewHost,
 	isSourceViewerPath,
+	isStaticMediaPath,
 	LEGACY_PATH_REDIRECTS,
 	legacyRedirectPath,
 	SECURITY_HEADERS,
+	STATIC_MEDIA_CACHE_CONTROL,
+	stripLandingShell,
 	withSecurityHeaders,
 } from "./edge";
 
@@ -120,5 +127,53 @@ describe("edge canonicalization", () => {
 				withSecurityHeaders(new Headers(), false, path).get("Cross-Origin-Resource-Policy"),
 			).toBe("same-origin");
 		}
+	});
+
+	it("assigns tiered Cache-Control headers for hashed bundles, static media, documents, and /api/live", () => {
+		for (const path of ["/assets/index-abc123.js", "/assets/react-runtime-xyz.js"]) {
+			expect(isImmutableAssetPath(path), path).toBe(true);
+			expect(cacheControlForPath(path), path).toBe(IMMUTABLE_ASSET_CACHE_CONTROL);
+			expect(withSecurityHeaders(new Headers(), false, path).get("Cache-Control"), path).toBe(
+				"public, max-age=31536000, immutable",
+			);
+		}
+		for (const path of [
+			"/fonts/inter-latin.woff2",
+			"/landing/scene-hero-1600.avif",
+			"/logo-128.png",
+			"/logo-64.webp",
+			"/favicon.ico",
+			"/favicon.png",
+			"/favicon.svg",
+			"/apple-touch-icon.png",
+			"/opengraph-image.png",
+		]) {
+			expect(isStaticMediaPath(path), path).toBe(true);
+			expect(cacheControlForPath(path), path).toBe(STATIC_MEDIA_CACHE_CONTROL);
+			const value = withSecurityHeaders(new Headers(), false, path).get("Cache-Control");
+			expect(value, path).toBe("public, max-age=604800, stale-while-revalidate=86400");
+			expect(value, path).not.toContain("immutable");
+		}
+		for (const path of ["/", "/ui", "/ui/button", "/llms.txt", "/ui/button.md", "/robots.txt"]) {
+			expect(cacheControlForPath(path), path).toBe(DOCUMENT_CACHE_CONTROL);
+			expect(withSecurityHeaders(new Headers(), false, path).get("Cache-Control"), path).toBe(
+				"public, max-age=0, must-revalidate",
+			);
+		}
+		expect(cacheControlForPath("/api/live")).toBe("no-store");
+		expect(withSecurityHeaders(new Headers(), false, "/api/live").get("Cache-Control")).toBe(
+			"no-store",
+		);
+	});
+
+	it("strips landing preload hints and SEO body from fallback HTML shells", () => {
+		const html =
+			'<html><head><!--landing:preload--><link rel="preload" href="/landing/scene-hero-1600.avif" /><!--/landing:preload--><link rel="preload" href="/fonts/inter-latin.woff2" /></head><body><div id="root"><!--seo:body--><div>landing</div><!--/seo:body--></div></body></html>';
+		const stripped = stripLandingShell(html);
+		expect(stripped).not.toContain("landing:preload");
+		expect(stripped).not.toContain("scene-hero");
+		expect(stripped).toContain("inter-latin.woff2");
+		expect(stripped).toContain("<!--seo:body--><!--/seo:body-->");
+		expect(stripped).not.toContain("<div>landing</div>");
 	});
 });
