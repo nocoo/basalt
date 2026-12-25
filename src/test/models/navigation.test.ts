@@ -13,6 +13,7 @@ import {
 	resolveCatalogContext,
 	resolveRouteBreadcrumbs,
 	resolveRouteTitle,
+	SHOWCASE_NAV_ITEMS,
 	SHOWCASE_ROUTES,
 	SHOWCASE_TITLES,
 	TEMPLATE_NAV_GROUPS,
@@ -26,7 +27,7 @@ describe("navigation model", () => {
 		expect(Object.keys(CATALOG_ICON_IDS)).toHaveLength(82);
 	});
 
-	it("keeps routes, titles, and 4-partition IA coherent", () => {
+	it("keeps routes, titles, and separated Templates vs Showcases IA coherent", () => {
 		expect(SHOWCASE_TITLES["/"]).toBe("Home");
 		expect(SHOWCASE_TITLES["/dashboard"]).toBe("Analytics overview");
 		expect(SHOWCASE_TITLES["/templates"]).toBeUndefined();
@@ -40,6 +41,17 @@ describe("navigation model", () => {
 			"Dashboards",
 			"Standalone",
 		]);
+		const templateItems = TEMPLATE_NAV_GROUPS.flatMap((group) => group.items);
+		expect(templateItems).toHaveLength(7);
+		expect(templateItems.every((item) => item.path.startsWith("/templates/"))).toBe(true);
+
+		expect(SHOWCASE_NAV_ITEMS.map((item) => item.path)).toEqual([
+			"/dashboard",
+			"/banking",
+			"/network",
+			"/health",
+		]);
+
 		expect(PATTERN_NAV_ITEMS.map((item) => item.label)).toEqual([
 			"Forms",
 			"Tables",
@@ -55,7 +67,8 @@ describe("navigation model", () => {
 		]);
 		expect(LIBRARY_INDEX_ITEM.path).toBe("/ui");
 		expect(ALL_COLLAPSED_NAV_ITEMS).toHaveLength(
-			TEMPLATE_NAV_GROUPS.reduce((sum, group) => sum + group.items.length, 0) +
+			templateItems.length +
+				SHOWCASE_NAV_ITEMS.length +
 				PATTERN_NAV_ITEMS.length +
 				FOUNDATION_NAV_ITEMS.length +
 				1,
@@ -81,7 +94,7 @@ describe("navigation model", () => {
 		expect(resolveCatalogContext("/ui/unknown/extra")).toEqual({ isSource: false });
 	});
 
-	it("resolves titles and partition breadcrumb chains across templates, patterns, foundations, and library", () => {
+	it("resolves titles and linked ancestor breadcrumb chains across all partitions", () => {
 		expect(resolveRouteTitle("/dashboard")).toBe("Analytics overview");
 		expect(resolveRouteTitle("/templates/agent-workspace")).toBe("Agent workspace");
 		expect(resolveRouteTitle("/templates/not-found")).toBe("Not found template");
@@ -92,16 +105,23 @@ describe("navigation model", () => {
 		expect(resolveRouteBreadcrumbs("/unknown-route")).toEqual([{ label: "Analytics overview" }]);
 
 		expect(resolveRouteBreadcrumbs("/dashboard")).toEqual([
-			{ label: "Templates" },
+			{ href: "/dashboard", label: "Showcases" },
 			{ label: "Analytics overview" },
 		]);
+		expect(resolveRouteBreadcrumbs("/banking")).toEqual([
+			{ href: "/dashboard", label: "Showcases" },
+			{ label: "Finance & wealth" },
+		]);
 		expect(resolveRouteBreadcrumbs("/templates/agent-workspace")).toEqual([
-			{ label: "Templates" },
+			{ href: "/templates/agent-workspace", label: "Templates" },
 			{ label: "Agent workspace" },
 		]);
-		expect(resolveRouteBreadcrumbs("/forms")).toEqual([{ label: "Patterns" }, { label: "Forms" }]);
+		expect(resolveRouteBreadcrumbs("/forms")).toEqual([
+			{ href: "/forms", label: "Patterns" },
+			{ label: "Forms" },
+		]);
 		expect(resolveRouteBreadcrumbs("/palette")).toEqual([
-			{ label: "Foundations" },
+			{ href: "/palette", label: "Foundations" },
 			{ label: "Color Palette" },
 		]);
 		expect(resolveRouteBreadcrumbs("/ui")).toEqual([{ label: "Component library" }]);
@@ -122,18 +142,23 @@ describe("navigation model", () => {
 		]);
 	});
 
-	it("filters command palette entries across all four partitions", () => {
+	it("filters command palette entries by name, category label, and guidance keywords", () => {
 		expect(matchesSearchQuery("Actions overview", "  overview   actions ")).toBe(true);
 		expect(matchesSearchQuery("Actions overview", "missing")).toBe(false);
 
 		const all = buildCommandPaletteResults("");
 		expect(all.templateGroups).toHaveLength(TEMPLATE_NAV_GROUPS.length);
+		expect(all.showcases).toHaveLength(SHOWCASE_NAV_ITEMS.length);
 		expect(all.patterns).toHaveLength(PATTERN_NAV_ITEMS.length);
 		expect(all.foundations).toHaveLength(FOUNDATION_NAV_ITEMS.length);
 		expect(all.catalogEntries).toHaveLength(82);
+		expect(all.catalogEntries.every((entry) => Boolean(entry.iconId && entry.categoryLabel))).toBe(
+			true,
+		);
 
 		const filtered = buildCommandPaletteResults("actions overview");
 		expect(filtered.templateGroups).toEqual([]);
+		expect(filtered.showcases).toEqual([]);
 		expect(filtered.patterns).toEqual([]);
 		expect(filtered.foundations).toEqual([]);
 		expect(filtered.libraryEntries.map((item) => item.path)).toEqual(["/ui/overview/action"]);
@@ -143,5 +168,18 @@ describe("navigation model", () => {
 		expect(agent.templateGroups.flatMap((group) => group.items).map((item) => item.path)).toEqual([
 			"/templates/agent-workspace",
 		]);
+
+		const overlays = buildCommandPaletteResults("overlays");
+		expect(overlays.catalogEntries.some((entry) => entry.slug === "dialog")).toBe(true);
+		expect(overlays.catalogEntries.find((entry) => entry.slug === "dialog")).toMatchObject({
+			iconId: CATALOG_ICON_IDS.dialog,
+			categoryLabel: "Overlays",
+		});
+
+		const shortcuts = buildCommandPaletteResults("keyboard shortcuts");
+		expect(shortcuts.catalogEntries.some((entry) => entry.slug === "kbd")).toBe(true);
+
+		const showcases = buildCommandPaletteResults("showcases finance");
+		expect(showcases.showcases.map((item) => item.path)).toEqual(["/banking"]);
 	});
 });

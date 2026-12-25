@@ -8,6 +8,7 @@ import {
 	libraryNavEntries,
 } from "../pages/ui/catalog";
 import { catalogCategory, catalogCategoryPath } from "../pages/ui/catalog-categories";
+import { getCatalogComponentGuide } from "../pages/ui/catalog-guides";
 import { getTemplateByManifestSlug } from "./templates";
 
 export type NavIconId =
@@ -157,7 +158,7 @@ export const TEMPLATE_NAV_GROUPS: readonly ShellNavGroup[] = [
 	{
 		id: "workspaces",
 		label: "Workspaces",
-		defaultOpen: true,
+		defaultOpen: false,
 		items: [
 			{ label: "Agent workspace", iconId: "bot", path: "/templates/agent-workspace" },
 			{ label: "Ops inbox", iconId: "inbox", path: "/templates/ops-inbox" },
@@ -167,29 +168,32 @@ export const TEMPLATE_NAV_GROUPS: readonly ShellNavGroup[] = [
 	{
 		id: "dashboards",
 		label: "Dashboards",
-		defaultOpen: true,
+		defaultOpen: false,
 		items: [
 			{
 				label: "Executive dashboard",
 				iconId: "layout-template",
 				path: "/templates/executive-dashboard",
 			},
-			{ label: "Analytics overview", iconId: "layout-dashboard", path: "/dashboard" },
-			{ label: "Finance & wealth", iconId: "wallet", path: "/banking" },
-			{ label: "Network operations", iconId: "line-chart", path: "/network" },
-			{ label: "Health telemetry", iconId: "heart-pulse", path: "/health" },
 		],
 	},
 	{
 		id: "standalone",
 		label: "Standalone",
-		defaultOpen: true,
+		defaultOpen: false,
 		items: [
 			{ label: "Visitor login", iconId: "log-in", path: "/templates/visitor-login" },
 			{ label: "Document page", iconId: "file-text", path: "/templates/document-page" },
 			{ label: "Not found template", iconId: "file-question", path: "/templates/not-found" },
 		],
 	},
+];
+
+export const SHOWCASE_NAV_ITEMS: readonly ShellNavItem[] = [
+	{ label: "Analytics overview", iconId: "layout-dashboard", path: "/dashboard" },
+	{ label: "Finance & wealth", iconId: "wallet", path: "/banking" },
+	{ label: "Network operations", iconId: "line-chart", path: "/network" },
+	{ label: "Health telemetry", iconId: "heart-pulse", path: "/health" },
 ];
 
 export const PATTERN_NAV_ITEMS: readonly ShellNavItem[] = [
@@ -215,17 +219,13 @@ export const LIBRARY_INDEX_ITEM: ShellNavItem = {
 
 export const ALL_COLLAPSED_NAV_ITEMS: readonly ShellNavItem[] = [
 	...TEMPLATE_NAV_GROUPS.flatMap((group) => group.items),
+	...SHOWCASE_NAV_ITEMS,
 	...PATTERN_NAV_ITEMS,
 	...FOUNDATION_NAV_ITEMS,
 	LIBRARY_INDEX_ITEM,
 ];
 
-const TEMPLATE_DASHBOARD_PATHS: ReadonlySet<string> = new Set([
-	"/dashboard",
-	"/banking",
-	"/network",
-	"/health",
-]);
+const SHOWCASE_PATHS: ReadonlySet<string> = new Set(SHOWCASE_NAV_ITEMS.map((item) => item.path));
 const PATTERN_PATHS: ReadonlySet<string> = new Set(PATTERN_NAV_ITEMS.map((item) => item.path));
 const FOUNDATION_PATHS: ReadonlySet<string> = new Set(
 	FOUNDATION_NAV_ITEMS.map((item) => item.path),
@@ -427,19 +427,20 @@ export function resolveRouteBreadcrumbs(pathname: string): readonly BreadcrumbSe
 	}
 
 	const templateSlug = resolveTemplateSlugFromPath(normalized);
-	if (
-		(templateSlug && getTemplateByManifestSlug(templateSlug)) ||
-		TEMPLATE_DASHBOARD_PATHS.has(normalized)
-	) {
-		return [{ label: "Templates" }, { label: title }];
+	if (templateSlug && getTemplateByManifestSlug(templateSlug)) {
+		return [{ href: "/templates/agent-workspace", label: "Templates" }, { label: title }];
+	}
+
+	if (SHOWCASE_PATHS.has(normalized)) {
+		return [{ href: "/dashboard", label: "Showcases" }, { label: title }];
 	}
 
 	if (PATTERN_PATHS.has(normalized)) {
-		return [{ label: "Patterns" }, { label: title }];
+		return [{ href: "/forms", label: "Patterns" }, { label: title }];
 	}
 
 	if (FOUNDATION_PATHS.has(normalized)) {
-		return [{ label: "Foundations" }, { label: title }];
+		return [{ href: "/palette", label: "Foundations" }, { label: title }];
 	}
 
 	return [{ label: title }];
@@ -455,41 +456,154 @@ export interface CommandPaletteCatalogItem {
 	slug: string;
 	name: string;
 	path: string;
+	iconId: NavIconId;
+	category: CatalogCategory;
+	categoryLabel: string;
 	searchValue: string;
 }
 
 export interface CommandPaletteResults {
 	templateGroups: readonly ShellNavGroup[];
+	showcases: readonly ShellNavItem[];
 	patterns: readonly ShellNavItem[];
 	foundations: readonly ShellNavItem[];
 	libraryEntries: readonly ShellNavItem[];
 	catalogEntries: readonly CommandPaletteCatalogItem[];
 }
 
+const SHOWCASE_SEARCH_KEYWORDS: Readonly<Record<string, string>> = {
+	"/dashboard": "showcases dashboards charts analytics metrics",
+	"/banking": "showcases dashboards finance banking wealth accounts",
+	"/network": "showcases dashboards network operations latency telemetry",
+	"/health": "showcases dashboards health wellness vitals telemetry",
+};
+
+const PATTERN_SEARCH_KEYWORDS: Readonly<Record<string, string>> = {
+	"/forms": "patterns inputs validation controls fields",
+	"/tables": "patterns data grids sorting filtering pagination",
+	"/navigation": "patterns sidebar tabs breadcrumbs menus",
+	"/dialogs": "patterns modals sheets alerts confirmations",
+};
+
+const FOUNDATION_SEARCH_KEYWORDS: Readonly<Record<string, string>> = {
+	"/palette": "foundations colors tokens theme accent studio",
+	"/typeface": "foundations typography fonts scale sizes",
+	"/layout": "foundations spacing grid surfaces cards islands",
+	"/animation": "foundations motion transitions reduced motion",
+	"/loading-states": "foundations skeleton spinner loader progress",
+};
+
+const SEARCHABLE_TEMPLATE_GROUPS = TEMPLATE_NAV_GROUPS.map((group) => ({
+	group,
+	items: group.items.map((item) => {
+		const slug = resolveTemplateSlugFromPath(item.path);
+		const manifest = slug ? getTemplateByManifestSlug(slug) : undefined;
+		return {
+			item,
+			searchText: [item.label, item.path, group.label, "templates", manifest?.description ?? ""]
+				.filter(Boolean)
+				.join(" "),
+		};
+	}),
+}));
+
+const SEARCHABLE_SHOWCASES = SHOWCASE_NAV_ITEMS.map((item) => ({
+	item,
+	searchText: `${item.label} ${item.path} ${SHOWCASE_SEARCH_KEYWORDS[item.path] ?? ""}`,
+}));
+
+const SEARCHABLE_PATTERNS = PATTERN_NAV_ITEMS.map((item) => ({
+	item,
+	searchText: `${item.label} ${item.path} ${PATTERN_SEARCH_KEYWORDS[item.path] ?? ""}`,
+}));
+
+const SEARCHABLE_FOUNDATIONS = FOUNDATION_NAV_ITEMS.map((item) => ({
+	item,
+	searchText: `${item.label} ${item.path} ${FOUNDATION_SEARCH_KEYWORDS[item.path] ?? ""}`,
+}));
+
+const SEARCHABLE_LIBRARY_ENTRIES = [
+	{
+		item: LIBRARY_INDEX_ITEM,
+		searchText: `${LIBRARY_INDEX_ITEM.label} ${LIBRARY_INDEX_ITEM.path} catalog components ui`,
+	},
+	...LIBRARY_CATEGORY_GROUPS.map((group) => {
+		const category = catalogCategory(group.category);
+		return {
+			item: {
+				label: group.overviewTitle,
+				iconId: "book-open" as const,
+				path: group.overviewPath,
+			},
+			searchText: [group.overviewTitle, group.label, group.category, category?.description ?? ""]
+				.filter(Boolean)
+				.join(" "),
+		};
+	}),
+];
+
+const SEARCHABLE_CATALOG_ENTRIES: readonly (CommandPaletteCatalogItem & {
+	searchText: string;
+})[] = CATALOG.map((entry) => {
+	const name = catalogNavName(entry);
+	const category = catalogCategory(entry.category);
+	const categoryLabel = category?.label ?? entry.category;
+	const guide = getCatalogComponentGuide(entry.slug);
+	const searchValue = `${name} ${entry.name} ${entry.slug} ${categoryLabel}`;
+	const searchText = [
+		name,
+		entry.name,
+		entry.slug,
+		entry.exportName,
+		categoryLabel,
+		entry.category,
+		guide?.useWhen ?? "",
+	]
+		.filter(Boolean)
+		.join(" ");
+	return {
+		slug: entry.slug,
+		name,
+		path: `/ui/${entry.slug}`,
+		iconId: CATALOG_ICON_IDS[entry.slug] ?? "rectangle-ellipsis",
+		category: entry.category,
+		categoryLabel,
+		searchValue,
+		searchText,
+	};
+});
+
 export function buildCommandPaletteResults(query: string): CommandPaletteResults {
-	const templateGroups = TEMPLATE_NAV_GROUPS.map((group) => ({
+	const templateGroups = SEARCHABLE_TEMPLATE_GROUPS.map(({ group, items }) => ({
 		...group,
-		items: group.items.filter((item) => matchesSearchQuery(`${item.label} ${item.path}`, query)),
+		items: items
+			.filter(({ searchText }) => matchesSearchQuery(searchText, query))
+			.map(({ item }) => item),
 	})).filter((group) => group.items.length > 0);
 
-	const patterns = PATTERN_NAV_ITEMS.filter((item) => matchesSearchQuery(item.label, query));
-	const foundations = FOUNDATION_NAV_ITEMS.filter((item) => matchesSearchQuery(item.label, query));
+	const showcases = SEARCHABLE_SHOWCASES.filter(({ searchText }) =>
+		matchesSearchQuery(searchText, query),
+	).map(({ item }) => item);
 
-	const libraryEntries = [LIBRARY_INDEX_ITEM, ...CATEGORY_OVERVIEW_ITEMS].filter((item) =>
-		matchesSearchQuery(item.label, query),
-	);
+	const patterns = SEARCHABLE_PATTERNS.filter(({ searchText }) =>
+		matchesSearchQuery(searchText, query),
+	).map(({ item }) => item);
 
-	const catalogEntries = CATALOG.filter((entry) =>
-		matchesSearchQuery(`${catalogNavName(entry)} ${entry.name} ${entry.slug}`, query),
-	).map((entry) => ({
-		slug: entry.slug,
-		name: catalogNavName(entry),
-		path: `/ui/${entry.slug}`,
-		searchValue: `${catalogNavName(entry)} ${entry.name} ${entry.slug}`,
-	}));
+	const foundations = SEARCHABLE_FOUNDATIONS.filter(({ searchText }) =>
+		matchesSearchQuery(searchText, query),
+	).map(({ item }) => item);
+
+	const libraryEntries = SEARCHABLE_LIBRARY_ENTRIES.filter(({ searchText }) =>
+		matchesSearchQuery(searchText, query),
+	).map(({ item }) => item);
+
+	const catalogEntries = SEARCHABLE_CATALOG_ENTRIES.filter(({ searchText }) =>
+		matchesSearchQuery(searchText, query),
+	).map(({ searchText: _searchText, ...item }) => item);
 
 	return {
 		templateGroups,
+		showcases,
 		patterns,
 		foundations,
 		libraryEntries,

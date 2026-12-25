@@ -1,17 +1,12 @@
-import { AvatarInitials } from "@nocoo/basalt/components/avatar";
 import {
 	CommandEmpty,
 	CommandGroup,
 	CommandInput,
 	CommandItem,
+	CommandItemMeta,
 	CommandList,
 	CommandPalette,
 } from "@nocoo/basalt/components/command-palette";
-import {
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-} from "@nocoo/basalt/components/dropdown-menu";
 import { Link } from "@nocoo/basalt/components/link";
 import { Separator } from "@nocoo/basalt/components/separator";
 import {
@@ -26,7 +21,6 @@ import {
 	SidebarProvider,
 	SidebarSearch,
 	SidebarToggle,
-	SidebarUser,
 } from "@nocoo/basalt/components/sidebar";
 import {
 	Activity,
@@ -73,7 +67,6 @@ import {
 	Loader,
 	Loader2,
 	LogIn,
-	LogOut,
 	type LucideIcon,
 	Megaphone,
 	Menu,
@@ -109,11 +102,16 @@ import {
 	Wallet,
 	Wrench,
 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { BasaltLogo } from "@/components/BasaltLogo";
 import { APP_VERSION } from "@/lib/version";
-import type { NavIconId, ShellNavGroup, ShellNavItem } from "@/models/navigation";
+import {
+	type NavIconId,
+	normalizePathname,
+	type ShellNavGroup,
+	type ShellNavItem,
+} from "@/models/navigation";
 import { useShellNavigationViewModel } from "@/viewmodels/useShellNavigationViewModel";
 
 const NAV_ICONS: Record<NavIconId, LucideIcon> = {
@@ -212,10 +210,20 @@ function NavItemButton({
 	currentPath: string;
 }) {
 	const Icon = NAV_ICONS[iconId];
+	const itemRef = useRef<HTMLAnchorElement>(null);
+	const active = !external && currentPath === path;
+
+	useEffect(() => {
+		if (active && typeof itemRef.current?.scrollIntoView === "function") {
+			itemRef.current.scrollIntoView({ block: "nearest" });
+		}
+	}, [active, currentPath]);
+
 	return (
 		<SidebarItem
+			ref={itemRef}
 			href={path}
-			active={!external && currentPath === path}
+			active={active}
 			icon={<Icon aria-hidden="true" />}
 			label={label}
 			external={external}
@@ -226,9 +234,40 @@ function NavItemButton({
 	);
 }
 
-function NavGroupSection({ group, currentPath }: { group: ShellNavGroup; currentPath: string }) {
+function RouteAwareSidebarGroup({
+	label,
+	count,
+	containsActive,
+	children,
+}: {
+	label: string;
+	count: number;
+	containsActive: boolean;
+	children: ReactNode;
+}) {
+	const [open, setOpen] = useState(containsActive);
+
+	useEffect(() => {
+		if (containsActive) {
+			setOpen(true);
+		}
+	}, [containsActive]);
+
 	return (
-		<SidebarGroup label={group.label} count={group.items.length} defaultOpen={group.defaultOpen}>
+		<SidebarGroup label={label} count={count} open={open} onOpenChange={setOpen}>
+			{children}
+		</SidebarGroup>
+	);
+}
+
+function NavGroupSection({ group, currentPath }: { group: ShellNavGroup; currentPath: string }) {
+	const containsActive = group.items.some((item) => !item.external && item.path === currentPath);
+	return (
+		<RouteAwareSidebarGroup
+			label={group.label}
+			count={group.items.length}
+			containsActive={containsActive}
+		>
 			{group.items.map((item) => (
 				<NavItemButton
 					key={item.path}
@@ -239,7 +278,7 @@ function NavGroupSection({ group, currentPath }: { group: ShellNavGroup; current
 					currentPath={currentPath}
 				/>
 			))}
-		</SidebarGroup>
+		</RouteAwareSidebarGroup>
 	);
 }
 
@@ -283,26 +322,207 @@ function LibraryNav({
 	return (
 		<div>
 			<NavFlatList items={[indexItem]} currentPath={currentPath} />
-			{categoryGroups.map((group) => (
-				<SidebarGroup
-					key={group.category}
-					label={group.label}
-					count={group.items.length}
-					defaultOpen
-				>
-					{group.items.map((item) => (
-						<NavItemButton
-							key={item.path}
-							path={item.path}
-							label={item.label}
-							iconId={item.iconId}
-							catalogSlug={item.slug}
-							currentPath={currentPath}
-						/>
-					))}
-				</SidebarGroup>
-			))}
+			{categoryGroups.map((group) => {
+				const containsActive =
+					group.overviewPath === currentPath ||
+					group.items.some(
+						(item) => currentPath === item.path || currentPath === `${item.path}/source`,
+					);
+				return (
+					<RouteAwareSidebarGroup
+						key={group.category}
+						label={group.label}
+						count={group.items.length}
+						containsActive={containsActive}
+					>
+						{group.items.map((item) => (
+							<NavItemButton
+								key={item.path}
+								path={item.path}
+								label={item.label}
+								iconId={item.iconId}
+								catalogSlug={item.slug}
+								currentPath={currentPath}
+							/>
+						))}
+					</RouteAwareSidebarGroup>
+				);
+			})}
 		</div>
+	);
+}
+
+export interface ShellCommandPaletteProps {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}
+
+export function ShellCommandPalette({ open, onOpenChange }: ShellCommandPaletteProps) {
+	const navigate = useNavigate();
+	const [searchQuery, setSearchQuery] = useState("");
+	const vm = useShellNavigationViewModel(searchQuery, open);
+
+	const handleOpenChange = useCallback(
+		(nextOpen: boolean) => {
+			onOpenChange(nextOpen);
+			if (!nextOpen) {
+				setSearchQuery("");
+			}
+		},
+		[onOpenChange],
+	);
+
+	const handleSelect = useCallback(
+		(path: string) => {
+			onOpenChange(false);
+			setSearchQuery("");
+			navigate(path);
+		},
+		[navigate, onOpenChange],
+	);
+
+	return (
+		<CommandPalette open={open} onOpenChange={handleOpenChange} shouldFilter={false}>
+			{open ? (
+				<>
+					<CommandInput
+						placeholder="Search pages and components..."
+						value={searchQuery}
+						onValueChange={setSearchQuery}
+					/>
+					<CommandList>
+						<CommandEmpty>No results found.</CommandEmpty>
+						{vm.commandResults.templateGroups.map((group) => (
+							<CommandGroup key={group.id} heading={group.label}>
+								{group.items.map((item) => {
+									const Icon = NAV_ICONS[item.iconId];
+									return (
+										<CommandItem
+											key={item.path}
+											value={`${item.label} ${item.path}`}
+											onSelect={() => handleSelect(item.path)}
+											className="cursor-pointer gap-basalt-space-lg"
+										>
+											<Icon
+												className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span className="truncate">{item.label}</span>
+										</CommandItem>
+									);
+								})}
+							</CommandGroup>
+						))}
+						{vm.commandResults.showcases.length > 0 && (
+							<CommandGroup heading="Showcases">
+								{vm.commandResults.showcases.map((item) => {
+									const Icon = NAV_ICONS[item.iconId];
+									return (
+										<CommandItem
+											key={item.path}
+											value={`${item.label} ${item.path}`}
+											onSelect={() => handleSelect(item.path)}
+											className="cursor-pointer gap-basalt-space-lg"
+										>
+											<Icon
+												className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span className="truncate">{item.label}</span>
+										</CommandItem>
+									);
+								})}
+							</CommandGroup>
+						)}
+						{vm.commandResults.patterns.length > 0 && (
+							<CommandGroup heading="Patterns">
+								{vm.commandResults.patterns.map((item) => {
+									const Icon = NAV_ICONS[item.iconId];
+									return (
+										<CommandItem
+											key={item.path}
+											value={item.label}
+											onSelect={() => handleSelect(item.path)}
+											className="cursor-pointer gap-basalt-space-lg"
+										>
+											<Icon
+												className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span className="truncate">{item.label}</span>
+										</CommandItem>
+									);
+								})}
+							</CommandGroup>
+						)}
+						{vm.commandResults.foundations.length > 0 && (
+							<CommandGroup heading="Foundations">
+								{vm.commandResults.foundations.map((item) => {
+									const Icon = NAV_ICONS[item.iconId];
+									return (
+										<CommandItem
+											key={item.path}
+											value={item.label}
+											onSelect={() => handleSelect(item.path)}
+											className="cursor-pointer gap-basalt-space-lg"
+										>
+											<Icon
+												className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span className="truncate">{item.label}</span>
+										</CommandItem>
+									);
+								})}
+							</CommandGroup>
+						)}
+						{vm.commandResults.libraryEntries.length > 0 ||
+						vm.commandResults.catalogEntries.length > 0 ? (
+							<CommandGroup heading="Library">
+								{vm.commandResults.libraryEntries.map((item) => {
+									const Icon = NAV_ICONS[item.iconId];
+									return (
+										<CommandItem
+											key={item.path}
+											value={`${item.label} ${item.path}`}
+											onSelect={() => handleSelect(item.path)}
+											className="cursor-pointer gap-basalt-space-lg"
+										>
+											<Icon
+												className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span className="truncate">{item.label}</span>
+										</CommandItem>
+									);
+								})}
+								{vm.commandResults.catalogEntries.map((entry) => {
+									const Icon = NAV_ICONS[entry.iconId];
+									return (
+										<CommandItem
+											key={entry.slug}
+											value={entry.searchValue}
+											data-catalog-slug={entry.slug}
+											onSelect={() => handleSelect(entry.path)}
+											className="cursor-pointer gap-basalt-space-lg"
+										>
+											<Icon
+												className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span className="truncate">{entry.name}</span>
+											<CommandItemMeta className="ms-auto shrink-0">
+												{entry.categoryLabel}
+											</CommandItemMeta>
+										</CommandItem>
+									);
+								})}
+							</CommandGroup>
+						) : null}
+					</CommandList>
+				</>
+			) : null}
+		</CommandPalette>
 	);
 }
 
@@ -312,6 +532,9 @@ interface AppSidebarProps {
 	resizable?: boolean;
 	/** Rendered inside the mobile Sheet: the brand action closes the drawer instead of collapsing. */
 	drawer?: boolean;
+	/** Controlled command palette state lifted to DashboardLayout so mobile header can trigger search. */
+	searchOpen?: boolean;
+	onSearchOpenChange?: (open: boolean) => void;
 }
 
 export function AppSidebar({
@@ -319,31 +542,29 @@ export function AppSidebar({
 	onToggle,
 	resizable = true,
 	drawer = false,
+	searchOpen: controlledSearchOpen,
+	onSearchOpenChange,
 }: AppSidebarProps) {
-	const navigate = useNavigate();
-	const [searchOpen, setSearchOpen] = useState(false);
-	const [searchQuery, setSearchQuery] = useState("");
-	const vm = useShellNavigationViewModel(searchQuery);
+	const [uncontrolledSearchOpen, setUncontrolledSearchOpen] = useState(false);
+	const isSearchControlled = onSearchOpenChange !== undefined;
+	const searchOpen = isSearchControlled ? Boolean(controlledSearchOpen) : uncontrolledSearchOpen;
+	const vm = useShellNavigationViewModel("", false);
+	const normalizedPath = normalizePathname(vm.pathname);
 
-	const handleSearchOpenChange = useCallback((open: boolean) => {
-		setSearchOpen(open);
-		if (!open) {
-			setSearchQuery("");
+	const handleSearchTrigger = useCallback(() => {
+		if (drawer) {
+			onToggle();
 		}
-	}, []);
-
-	const handleSelect = useCallback(
-		(path: string) => {
-			setSearchOpen(false);
-			setSearchQuery("");
-			navigate(path);
-		},
-		[navigate],
-	);
+		if (isSearchControlled) {
+			onSearchOpenChange(drawer ? true : !searchOpen);
+		} else {
+			setUncontrolledSearchOpen((prev) => (drawer ? true : !prev));
+		}
+	}, [drawer, isSearchControlled, onSearchOpenChange, onToggle, searchOpen]);
 
 	return (
 		<SidebarProvider collapsed={collapsed} onCollapsedChange={onToggle}>
-			<Sidebar resizable={resizable}>
+			<Sidebar aria-label="Catalog sidebar" resizable={resizable}>
 				<SidebarHeader>
 					<SidebarBrand
 						logo={
@@ -371,24 +592,29 @@ export function AppSidebar({
 						}
 					/>
 				</SidebarHeader>
-				<SidebarNav>
-					<SidebarSearch registerShortcut onClick={() => handleSearchOpenChange(!searchOpen)}>
+				<SidebarNav aria-label="Catalog navigation">
+					<SidebarSearch registerShortcut={!drawer} onClick={handleSearchTrigger}>
 						Search
 					</SidebarSearch>
 					<SidebarPartition>Templates</SidebarPartition>
 					{vm.templateNavGroups.map((group) => (
-						<NavGroupSection key={group.id} group={group} currentPath={vm.pathname} />
+						<NavGroupSection key={group.id} group={group} currentPath={normalizedPath} />
 					))}
 					{!collapsed ? (
 						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
 					) : null}
+					<SidebarPartition>Showcases</SidebarPartition>
+					<NavFlatList items={vm.showcaseNavItems} currentPath={normalizedPath} />
+					{!collapsed ? (
+						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
+					) : null}
 					<SidebarPartition>Patterns</SidebarPartition>
-					<NavFlatList items={vm.patternNavItems} currentPath={vm.pathname} />
+					<NavFlatList items={vm.patternNavItems} currentPath={normalizedPath} />
 					{!collapsed ? (
 						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
 					) : null}
 					<SidebarPartition>Foundations</SidebarPartition>
-					<NavFlatList items={vm.foundationNavItems} currentPath={vm.pathname} />
+					<NavFlatList items={vm.foundationNavItems} currentPath={normalizedPath} />
 					{!collapsed ? (
 						<Separator className="mx-basalt-row-x my-basalt-content-gap w-auto" />
 					) : null}
@@ -396,141 +622,46 @@ export function AppSidebar({
 					<LibraryNav
 						indexItem={vm.libraryIndexItem}
 						categoryGroups={vm.libraryCategoryGroups}
-						currentPath={vm.pathname}
+						currentPath={normalizedPath}
 						collapsed={collapsed}
 					/>
 				</SidebarNav>
-				<SidebarFooter>
-					<SidebarUser
-						name="Zheng Li"
-						subtitle="Design system team"
-						avatar={<AvatarInitials name="Zheng Li" initials="ZL" />}
-						menu={
-							<>
-								<DropdownMenuLabel className="font-normal">
-									<div className="flex flex-col gap-basalt-space-xs">
-										<p className="text-basalt-md font-medium text-basalt-foreground">Zheng Li</p>
-										<p className="text-basalt-xs text-basalt-muted-foreground">
-											zhengli@example.com
-										</p>
-									</div>
-								</DropdownMenuLabel>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem onSelect={() => navigate("/templates/workspace-settings")}>
-									<Settings className="size-basalt-icon" aria-hidden="true" />
-									Workspace settings
-								</DropdownMenuItem>
-								<DropdownMenuItem onSelect={() => navigate("/ui")}>
-									<BookOpen className="size-basalt-icon" aria-hidden="true" />
-									Component library
-								</DropdownMenuItem>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem onSelect={() => navigate("/templates/visitor-login")}>
-									<LogOut className="size-basalt-icon" aria-hidden="true" />
-									Log out
-								</DropdownMenuItem>
-							</>
-						}
+				<SidebarFooter className="gap-basalt-nav-gap">
+					<SidebarItem
+						href="/llms.txt"
+						icon={<FileText aria-hidden="true" />}
+						label="llms.txt"
+						external
+						target="_blank"
+						rel="noopener noreferrer"
 					/>
+					<SidebarItem
+						href="/palette"
+						active={normalizedPath === "/palette"}
+						icon={<Palette aria-hidden="true" />}
+						label="Theme studio"
+					/>
+					{!collapsed ? (
+						<div className="flex items-center justify-between gap-basalt-space-md px-basalt-row-x pt-basalt-space-sm text-basalt-xs text-basalt-muted-foreground">
+							<span className="tabular-nums">@nocoo/basalt v{APP_VERSION}</span>
+							<a
+								href="https://github.com/nocoo/basalt"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="basalt-focus inline-flex items-center gap-basalt-space-xs rounded-basalt-xs text-basalt-muted-foreground no-underline transition-colors basalt-motion hover:text-basalt-foreground"
+							>
+								<span>GitHub</span>
+								<ExternalLink className="size-basalt-icon-sm" aria-hidden="true" />
+							</a>
+						</div>
+					) : null}
 				</SidebarFooter>
-				<CommandPalette
-					open={searchOpen}
-					onOpenChange={handleSearchOpenChange}
-					shouldFilter={false}
-				>
-					<CommandInput
-						placeholder="Search pages..."
-						value={searchQuery}
-						onValueChange={setSearchQuery}
+				{!isSearchControlled ? (
+					<ShellCommandPalette
+						open={uncontrolledSearchOpen}
+						onOpenChange={setUncontrolledSearchOpen}
 					/>
-					<CommandList>
-						<CommandEmpty>No results found.</CommandEmpty>
-						{vm.commandResults.templateGroups.map((group) => (
-							<CommandGroup key={group.id} heading={group.label}>
-								{group.items.map((item) => {
-									const Icon = NAV_ICONS[item.iconId];
-									return (
-										<CommandItem
-											key={item.path}
-											value={`${item.label} ${item.path}`}
-											onSelect={() => handleSelect(item.path)}
-											className="cursor-pointer gap-basalt-space-lg"
-										>
-											<Icon className="size-basalt-icon-lg text-basalt-muted-foreground" />
-											<span>{item.label}</span>
-										</CommandItem>
-									);
-								})}
-							</CommandGroup>
-						))}
-						{vm.commandResults.patterns.length > 0 && (
-							<CommandGroup heading="Patterns">
-								{vm.commandResults.patterns.map((item) => {
-									const Icon = NAV_ICONS[item.iconId];
-									return (
-										<CommandItem
-											key={item.path}
-											value={item.label}
-											onSelect={() => handleSelect(item.path)}
-											className="cursor-pointer gap-basalt-space-lg"
-										>
-											<Icon className="size-basalt-icon-lg text-basalt-muted-foreground" />
-											<span>{item.label}</span>
-										</CommandItem>
-									);
-								})}
-							</CommandGroup>
-						)}
-						{vm.commandResults.foundations.length > 0 && (
-							<CommandGroup heading="Foundations">
-								{vm.commandResults.foundations.map((item) => {
-									const Icon = NAV_ICONS[item.iconId];
-									return (
-										<CommandItem
-											key={item.path}
-											value={item.label}
-											onSelect={() => handleSelect(item.path)}
-											className="cursor-pointer gap-basalt-space-lg"
-										>
-											<Icon className="size-basalt-icon-lg text-basalt-muted-foreground" />
-											<span>{item.label}</span>
-										</CommandItem>
-									);
-								})}
-							</CommandGroup>
-						)}
-						{vm.commandResults.libraryEntries.length > 0 ||
-						vm.commandResults.catalogEntries.length > 0 ? (
-							<CommandGroup heading="Library">
-								{vm.commandResults.libraryEntries.map((item) => {
-									const Icon = NAV_ICONS[item.iconId];
-									return (
-										<CommandItem
-											key={item.path}
-											value={`${item.label} ${item.path}`}
-											onSelect={() => handleSelect(item.path)}
-											className="cursor-pointer gap-basalt-space-lg"
-										>
-											<Icon className="size-basalt-icon-lg text-basalt-muted-foreground" />
-											<span>{item.label}</span>
-										</CommandItem>
-									);
-								})}
-								{vm.commandResults.catalogEntries.map((entry) => (
-									<CommandItem
-										key={entry.slug}
-										value={entry.searchValue}
-										data-catalog-slug={entry.slug}
-										onSelect={() => handleSelect(entry.path)}
-										className="cursor-pointer gap-basalt-space-lg"
-									>
-										<span>{entry.name}</span>
-									</CommandItem>
-								))}
-							</CommandGroup>
-						) : null}
-					</CommandList>
-				</CommandPalette>
+				) : null}
 			</Sidebar>
 		</SidebarProvider>
 	);

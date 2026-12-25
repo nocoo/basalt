@@ -29,6 +29,12 @@ describe("useShellNavigationViewModel", () => {
 			"dashboards",
 			"standalone",
 		]);
+		expect(result.current.showcaseNavItems.map((item) => item.path)).toEqual([
+			"/dashboard",
+			"/banking",
+			"/network",
+			"/health",
+		]);
 		expect(
 			result.current.commandResults.templateGroups
 				.flatMap((group) => group.items)
@@ -36,15 +42,23 @@ describe("useShellNavigationViewModel", () => {
 		).toEqual(["/templates/agent-workspace"]);
 	});
 
-	it("returns unfiltered navigation collections by default", () => {
+	it("returns unfiltered navigation collections by default and skips filtering when disabled", () => {
 		const { result } = renderHook(() => useShellNavigationViewModel(), {
 			wrapper: wrapperFor("/dashboard"),
 		});
 
 		expect(result.current.title).toBe("Analytics overview");
 		expect(result.current.commandResults.catalogEntries).toHaveLength(82);
+		expect(result.current.showcaseNavItems).toHaveLength(4);
 		expect(result.current.patternNavItems).toHaveLength(4);
 		expect(result.current.foundationNavItems).toHaveLength(5);
 		expect(result.current.libraryIndexItem.path).toBe("/ui");
+
+		const disabled = renderHook(() => useShellNavigationViewModel("button", false), {
+			wrapper: wrapperFor("/dashboard"),
+		});
+		expect(disabled.result.current.commandResults.catalogEntries).toEqual([]);
+		expect(disabled.result.current.commandResults.templateGroups).toEqual([]);
+		expect(disabled.result.current.commandResults.showcases).toEqual([]);
 	});
 });

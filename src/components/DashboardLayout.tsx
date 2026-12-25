@@ -1,12 +1,18 @@
-import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
+import {
+	AppHeader,
+	AppHeaderMenuButton,
+	HeaderAction,
+	ProjectLinks,
+} from "@nocoo/basalt/components/app-header";
 import { AppMain, AppShell, AppSkipLink } from "@nocoo/basalt/components/app-shell";
 import { Sheet, SheetContent, SheetTitle } from "@nocoo/basalt/components/sheet";
 import { ContentIsland } from "@nocoo/basalt/components/sidebar";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
-import { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Outlet } from "react-router";
 import { AccentPicker } from "@/components/AccentPicker";
-import { AppSidebar } from "@/components/AppSidebar";
+import { AppSidebar, ShellCommandPalette } from "@/components/AppSidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSiteTitle } from "@/hooks/use-site-title";
 import { useShellNavigationViewModel } from "@/viewmodels/useShellNavigationViewModel";
@@ -25,7 +31,9 @@ export function DashboardLayout() {
 	const [collapsed, setCollapsed] = useState(false);
 	const isMobile = useIsMobile();
 	const [mobileOpen, setMobileOpen] = useState(false);
-	const { pathname, title, breadcrumbs } = useShellNavigationViewModel();
+	const [searchOpen, setSearchOpen] = useState(false);
+	const mobileNavId = useId();
+	const { pathname, title, breadcrumbs } = useShellNavigationViewModel("", false);
 
 	const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
 	const mobileSheetRef = useRef<HTMLDivElement | null>(null);
@@ -43,28 +51,24 @@ export function DashboardLayout() {
 		}
 	}, [isMobile]);
 
-	useEffect(() => {
-		if (mobileOpen && isMobile) {
-			document.body.style.overflow = "hidden";
-		} else {
-			document.body.style.overflow = "";
-		}
-		return () => {
-			document.body.style.overflow = "";
-		};
-	}, [mobileOpen, isMobile]);
-
 	return (
-		<AppShell className="relative h-dvh" data-dashboard-shell>
+		<AppShell layout="responsive" className="relative" data-dashboard-shell>
 			<AppSkipLink>Skip to main content</AppSkipLink>
 			{!isMobile ? (
-				<AppSidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
+				<AppSidebar
+					collapsed={collapsed}
+					onToggle={() => setCollapsed(!collapsed)}
+					searchOpen={searchOpen}
+					onSearchOpenChange={setSearchOpen}
+				/>
 			) : (
 				<Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
 					<SheetContent
+						id={mobileNavId}
 						ref={mobileSheetRef}
 						side="left"
 						showCloseButton={false}
+						aria-describedby={undefined}
 						tabIndex={-1}
 						className="w-[var(--basalt-size-sidebar-width)] max-w-[var(--basalt-size-sidebar-width)] border-0 bg-basalt-background p-0"
 						onOpenAutoFocus={(event) => {
@@ -79,16 +83,19 @@ export function DashboardLayout() {
 							}
 						}}
 					>
-						<SheetTitle className="sr-only">Open navigation menu</SheetTitle>
+						<SheetTitle className="sr-only">Navigation menu</SheetTitle>
 						<AppSidebar
 							collapsed={false}
 							onToggle={() => setMobileOpen(false)}
 							resizable={false}
 							drawer
+							searchOpen={searchOpen}
+							onSearchOpenChange={setSearchOpen}
 						/>
 					</SheetContent>
 				</Sheet>
 			)}
+			<ShellCommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
 			<AppMain>
 				<AppHeader
 					leading={
@@ -96,6 +103,8 @@ export function DashboardLayout() {
 							<AppHeaderMenuButton
 								ref={mobileTriggerRef}
 								label="Open navigation menu"
+								aria-expanded={mobileOpen}
+								aria-controls={mobileNavId}
 								onClick={() => setMobileOpen(true)}
 							/>
 						) : null
@@ -105,6 +114,14 @@ export function DashboardLayout() {
 					title={undefined}
 					actions={
 						<>
+							{isMobile ? (
+								<HeaderAction
+									label="Search pages and components"
+									onClick={() => setSearchOpen(true)}
+								>
+									<Search aria-hidden="true" />
+								</HeaderAction>
+							) : null}
 							<AccentPicker />
 							<ProjectLinks
 								github="nocoo/basalt"
