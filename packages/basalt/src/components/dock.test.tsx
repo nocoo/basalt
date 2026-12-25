@@ -23,6 +23,7 @@ describe("Dock", () => {
 		);
 		const dock = screen.getByLabelText("Assistant");
 		expect(dock).toHaveStyle({ width: "384px" });
+		expect(dock).toHaveClass("h-dvh", "max-w-full");
 		expect(dock).toHaveAttribute("aria-hidden", "false");
 		expect(screen.getByText("Panel")).toBeInTheDocument();
 		const panel = screen.getByText("Panel");
@@ -42,9 +43,9 @@ describe("Dock", () => {
 		expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
 	});
 
-	it("covers the frame with a non-modal scrim in overlay mode", () => {
+	it("covers the frame with a non-modal scrim in overlay mode and animates via translate", () => {
 		const onDismiss = vi.fn();
-		render(
+		const { container, rerender } = render(
 			<div className="relative">
 				<main>Page</main>
 				<Dock mode="overlay" open width="24rem" aria-label="Assistant" onDismiss={onDismiss}>
@@ -54,18 +55,40 @@ describe("Dock", () => {
 		);
 		const dock = screen.getByRole("region", { name: "Assistant" });
 		expect(dock).not.toHaveAttribute("aria-modal");
-		expect(dock).toHaveClass("absolute");
+		expect(dock).toHaveClass("absolute", "end-0", "max-w-full", "transition-[translate]");
+		expect(dock).toHaveClass("translate-x-0");
 		expect(dock).toHaveAttribute("aria-hidden", "false");
 		expect(dock).toHaveStyle({ width: "384px" });
 		const panel = screen.getByText("Panel");
 		expect(panel).toHaveAttribute("data-basalt-floating");
 		expect(panel.className).toContain("shadow-basalt-modal");
-		const scrim = screen.getByRole("button", { name: "Dismiss" });
+		expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
+		const scrim = container.querySelector('[data-slot="dock-scrim"]');
+		if (!scrim) throw new Error("Missing dock scrim");
+		expect(scrim).toHaveAttribute("tabindex", "-1");
+		expect(scrim).toHaveAttribute("aria-hidden", "true");
 		expect(scrim.className).toContain("bg-basalt-scrim");
 		expect(scrim.className).not.toContain("backdrop-blur-md");
 		expect(scrim.className).not.toContain("bg-basalt-backdrop/40");
 		fireEvent.click(scrim);
 		expect(onDismiss).toHaveBeenCalled();
+
+		rerender(
+			<div className="relative">
+				<main>Page</main>
+				<Dock
+					mode="overlay"
+					open={false}
+					width="24rem"
+					aria-label="Assistant"
+					onDismiss={onDismiss}
+				>
+					Panel
+				</Dock>
+			</div>,
+		);
+		expect(screen.getByLabelText("Assistant")).toHaveClass("translate-x-full");
+		expect(screen.getByLabelText("Assistant")).toHaveStyle({ width: "384px" });
 	});
 
 	it("moves focus into the panel when opened and restores it on close", async () => {

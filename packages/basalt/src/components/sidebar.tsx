@@ -44,7 +44,7 @@ import { useHoverHighlight } from "../utils/use-hover-highlight";
 import { Badge, type BadgeTone } from "./badge";
 import { Button, type ButtonProps, LinkButton } from "./button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible";
-import { Dialog, DialogOverlay, DialogPortal } from "./dialog";
+import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "./dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdown-menu";
 import { Kbd } from "./kbd";
 import { Link } from "./link";
@@ -117,6 +117,19 @@ export interface SidebarContextValue {
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
 const SidebarNavRegistryContext = createContext<((node: HTMLElement | null) => void) | null>(null);
+const SidebarTooltipContext = createContext(false);
+
+function SidebarTooltipScope({ children }: { children: ReactNode }) {
+	const hasProvider = useContext(SidebarTooltipContext);
+	if (hasProvider) {
+		return <>{children}</>;
+	}
+	return (
+		<SidebarTooltipContext.Provider value={true}>
+			<TooltipProvider>{children}</TooltipProvider>
+		</SidebarTooltipContext.Provider>
+	);
+}
 
 function getRailCollapsed(context: SidebarContextValue | null): boolean {
 	return context?.railCollapsed ?? false;
@@ -362,25 +375,27 @@ export function SidebarProvider({
 		},
 		[collapsed, onCollapsedChange, store],
 	);
+	const contextValue = useMemo<SidebarContextValue>(
+		() => ({
+			collapsed: resolved,
+			railCollapsed,
+			setCollapsed,
+			side,
+			loading,
+			peek,
+			peeking,
+			setPeeking,
+			overlay,
+			width,
+			setWidth,
+			lastFocusRef,
+		}),
+		[resolved, railCollapsed, setCollapsed, side, loading, peek, peeking, overlay, width, setWidth],
+	);
 	return (
-		<SidebarContext.Provider
-			value={{
-				collapsed: resolved,
-				railCollapsed,
-				setCollapsed,
-				side,
-				loading,
-				peek,
-				peeking,
-				setPeeking,
-				overlay,
-				width,
-				setWidth,
-				lastFocusRef,
-			}}
-		>
-			{children}
-		</SidebarContext.Provider>
+		<SidebarTooltipScope>
+			<SidebarContext.Provider value={contextValue}>{children}</SidebarContext.Provider>
+		</SidebarTooltipScope>
 	);
 }
 
@@ -410,32 +425,73 @@ function SidebarResize({
 	side,
 	width,
 	onWidth,
+	onResizingChange,
 }: {
 	side: SidebarSide;
 	width: number;
 	onWidth: (next: number) => void;
+	onResizingChange?: (resizing: boolean) => void;
 }) {
 	const [resizing, setResizing] = useState(false);
+	const cleanupRef = useRef<(() => void) | null>(null);
+	useEffect(() => {
+		return () => {
+			cleanupRef.current?.();
+		};
+	}, []);
 	const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+		cleanupRef.current?.();
 		event.preventDefault();
-		event.currentTarget.setPointerCapture(event.pointerId);
+		const target = event.currentTarget;
+		try {
+			target.setPointerCapture(event.pointerId);
+		} catch {
+			// Ignore synthetic events without an active pointer capture target.
+		}
 		setResizing(true);
+		onResizingChange?.(true);
 		const startX = event.clientX;
 		const startWidth = width;
-		const target = event.currentTarget;
+		let frame = 0;
+		let latestWidth = startWidth;
+		let finished = false;
 		const onMove = (move: PointerEvent) => {
 			const delta = side === "right" ? startX - move.clientX : move.clientX - startX;
-			onWidth(clampSidebarWidth(startWidth + delta));
+			latestWidth = clampSidebarWidth(startWidth + delta);
+			if (!frame) {
+				frame = requestAnimationFrame(() => {
+					frame = 0;
+					onWidth(latestWidth);
+				});
+			}
 		};
-		const onUp = () => {
+		const finish = (flush: boolean) => {
+			if (finished) return;
+			finished = true;
+			if (frame) {
+				cancelAnimationFrame(frame);
+				frame = 0;
+				if (flush) {
+					onWidth(latestWidth);
+				}
+			}
 			setResizing(false);
+			onResizingChange?.(false);
 			target.removeEventListener("pointermove", onMove);
 			target.removeEventListener("pointerup", onUp);
-			target.removeEventListener("pointercancel", onUp);
+			target.removeEventListener("pointercancel", onAbort);
+			target.removeEventListener("lostpointercapture", onAbort);
+			window.removeEventListener("blur", onAbort);
+			cleanupRef.current = null;
 		};
+		const onUp = () => finish(true);
+		const onAbort = () => finish(false);
+		cleanupRef.current = onAbort;
 		target.addEventListener("pointermove", onMove);
 		target.addEventListener("pointerup", onUp);
-		target.addEventListener("pointercancel", onUp);
+		target.addEventListener("pointercancel", onAbort);
+		target.addEventListener("lostpointercapture", onAbort);
+		window.addEventListener("blur", onAbort);
 	};
 	return (
 		<div
@@ -449,7 +505,7 @@ function SidebarResize({
 			aria-label="Resize sidebar"
 			tabIndex={0}
 			className={cn(
-				"absolute top-0 h-full w-basalt-1 cursor-col-resize bg-transparent",
+				"basalt-touch-target absolute top-0 h-full w-basalt-3 touch-none cursor-col-resize bg-transparent",
 				side === "right" ? "left-0" : "right-0",
 			)}
 			onPointerDown={onPointerDown}
@@ -490,8 +546,7 @@ function useNavOverflow(rootNode: HTMLElement | null, navNode: HTMLElement | nul
 			}
 		};
 		measure();
-		const onScroll = () => measure();
-		navNode.addEventListener("scroll", onScroll, { passive: true });
+		navNode.addEventListener("scroll", schedule, { passive: true });
 		const resizeObserver =
 			typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
 		resizeObserver?.observe(navNode);
@@ -506,7 +561,7 @@ function useNavOverflow(rootNode: HTMLElement | null, navNode: HTMLElement | nul
 		});
 		return () => {
 			if (frame) cancelAnimationFrame(frame);
-			navNode.removeEventListener("scroll", onScroll);
+			navNode.removeEventListener("scroll", schedule);
 			resizeObserver?.disconnect();
 			mutationObserver?.disconnect();
 			rootNode.removeAttribute("data-nav-overflow");
@@ -522,11 +577,14 @@ export function Sidebar({
 	onMouseEnter,
 	onMouseLeave,
 	style,
+	"aria-label": ariaLabel,
+	"aria-labelledby": ariaLabelledBy,
 	...props
 }: SidebarProps) {
 	const context = useContext(SidebarContext);
 	const [rootNode, setRootNode] = useState<HTMLElement | null>(null);
 	const [navNode, setNavNode] = useState<HTMLElement | null>(null);
+	const [resizing, setResizing] = useState(false);
 	const localFocusRef = useRef<HTMLElement | null>(null);
 	const collapsed = context ? context.railCollapsed : (collapsedProp ?? false);
 	const side = context?.side ?? "left";
@@ -569,13 +627,20 @@ export function Sidebar({
 		children
 	);
 	const body = (
-		<SidebarNavRegistryContext.Provider value={setNavNode}>
-			{content}
-		</SidebarNavRegistryContext.Provider>
+		<SidebarTooltipScope>
+			<SidebarNavRegistryContext.Provider value={setNavNode}>
+				{content}
+			</SidebarNavRegistryContext.Provider>
+		</SidebarTooltipScope>
 	);
 	const resize =
 		context && resizable && !collapsed ? (
-			<SidebarResize side={side} width={context.width} onWidth={context.setWidth} />
+			<SidebarResize
+				side={side}
+				width={context.width}
+				onWidth={context.setWidth}
+				onResizingChange={setResizing}
+			/>
 		) : null;
 	const frameClass = cn(
 		BASALT_UI_CLASS,
@@ -590,9 +655,11 @@ export function Sidebar({
 					<DialogOverlay />
 					<DialogPrimitive.Content
 						data-basalt-sidebar=""
-						aria-label="Sidebar"
 						data-overlay=""
 						data-side={side}
+						data-resizing={resizing ? "" : undefined}
+						aria-describedby={undefined}
+						{...(ariaLabelledBy !== undefined ? { "aria-labelledby": ariaLabelledBy } : {})}
 						aria-busy={context.loading || undefined}
 						onMouseEnter={onMouseEnter}
 						onMouseLeave={onMouseLeave}
@@ -629,6 +696,7 @@ export function Sidebar({
 						style={{ width, ...style }}
 						{...props}
 					>
+						<DialogTitle className="sr-only">{ariaLabel ?? "Sidebar navigation"}</DialogTitle>
 						{body}
 						{resize}
 					</DialogPrimitive.Content>
@@ -642,6 +710,9 @@ export function Sidebar({
 			data-basalt-sidebar=""
 			data-collapsed={collapsed ? "" : undefined}
 			data-side={side}
+			data-resizing={resizing ? "" : undefined}
+			aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "Sidebar")}
+			aria-labelledby={ariaLabelledBy}
 			aria-busy={context?.loading || undefined}
 			onMouseEnter={(event) => {
 				if (context?.peek && context.collapsed) {
@@ -679,14 +750,19 @@ const SIDEBAR_ICON_SLOT_CLASS =
 const SIDEBAR_ICON_SLOT_EXPANDED_CLASS =
 	"mx-[calc((var(--basalt-size-sidebar-brand-slot)-var(--basalt-size-icon-lg))/2)]";
 
-export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {}
+export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
+	/** Row density aligning with `AppHeader`: `"compact"` uses `min-h-basalt-12` (48px), `"default"` uses `min-h-basalt-14` (56px). @default "default" */
+	density?: "default" | "compact";
+}
 
-export function SidebarHeader({ className, ...props }: SidebarHeaderProps) {
+export function SidebarHeader({ density = "default", className, ...props }: SidebarHeaderProps) {
 	return (
 		<div
 			data-slot="sidebar-header"
+			data-density={density === "compact" ? "compact" : undefined}
 			className={cn(
-				"flex h-basalt-14 shrink-0 items-center gap-basalt-row-gap px-basalt-layout-lg",
+				"flex shrink-0 items-center gap-basalt-row-gap px-basalt-layout-lg",
+				density === "compact" ? "min-h-basalt-12" : "min-h-basalt-14",
 				className,
 			)}
 			{...props}
@@ -836,7 +912,7 @@ function SidebarCollapseToggle({
 	const { collapsed, setCollapsed, side } = useSidebar();
 	const label = ariaLabel ?? (collapsed ? expandLabel : collapseLabel);
 	return (
-		<TooltipProvider>
+		<SidebarTooltipScope>
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<Button
@@ -856,7 +932,7 @@ function SidebarCollapseToggle({
 				</TooltipTrigger>
 				<TooltipContent side={side === "right" ? "left" : "right"}>{label}</TooltipContent>
 			</Tooltip>
-		</TooltipProvider>
+		</SidebarTooltipScope>
 	);
 }
 
@@ -1036,7 +1112,7 @@ export function SidebarSearch({
 		</button>
 	);
 	return (
-		<TooltipProvider>
+		<SidebarTooltipScope>
 			<Tooltip delayDuration={0} open={collapsed && tooltipOpen} onOpenChange={setTooltipOpen}>
 				<TooltipTrigger asChild>{button}</TooltipTrigger>
 				{collapsed ? (
@@ -1046,7 +1122,7 @@ export function SidebarSearch({
 					</TooltipContent>
 				) : null}
 			</Tooltip>
-		</TooltipProvider>
+		</SidebarTooltipScope>
 	);
 }
 
@@ -1224,7 +1300,7 @@ export const SidebarAction = forwardRef<HTMLButtonElement | HTMLAnchorElement, S
 			);
 		}
 		return (
-			<TooltipProvider>
+			<SidebarTooltipScope>
 				<Tooltip delayDuration={0} open={collapsed && tooltipOpen} onOpenChange={setTooltipOpen}>
 					<TooltipTrigger asChild>{control}</TooltipTrigger>
 					{collapsed ? (
@@ -1234,7 +1310,7 @@ export const SidebarAction = forwardRef<HTMLButtonElement | HTMLAnchorElement, S
 						</TooltipContent>
 					) : null}
 				</Tooltip>
-			</TooltipProvider>
+			</SidebarTooltipScope>
 		);
 	},
 ) as (
@@ -1331,7 +1407,7 @@ export const SidebarSwitcher = forwardRef<HTMLButtonElement, SidebarSwitcherProp
 			</button>
 		);
 		return (
-			<TooltipProvider>
+			<SidebarTooltipScope>
 				<Tooltip
 					delayDuration={0}
 					open={collapsed && !externalExpanded && tooltipOpen}
@@ -1352,14 +1428,19 @@ export const SidebarSwitcher = forwardRef<HTMLButtonElement, SidebarSwitcherProp
 						</TooltipContent>
 					) : null}
 				</Tooltip>
-			</TooltipProvider>
+			</SidebarTooltipScope>
 		);
 	},
 );
 
 export interface SidebarNavProps extends HTMLAttributes<HTMLElement> {}
 
-export function SidebarNav({ className, ...props }: SidebarNavProps) {
+export function SidebarNav({
+	className,
+	"aria-label": ariaLabel,
+	"aria-labelledby": ariaLabelledBy,
+	...props
+}: SidebarNavProps) {
 	const registerNav = useContext(SidebarNavRegistryContext);
 	const highlightRef = useHoverHighlight(registerNav ?? undefined, {
 		restoreOnPointerLeave: false,
@@ -1368,6 +1449,8 @@ export function SidebarNav({ className, ...props }: SidebarNavProps) {
 		<nav
 			ref={highlightRef}
 			data-slot="sidebar-nav"
+			aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "Primary navigation")}
+			aria-labelledby={ariaLabelledBy}
 			className={cn(
 				NAV_LIST_CLASS,
 				"basalt-sidebar-nav min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
@@ -1804,7 +1887,7 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
 
 		if (wrapWithActionsRow) {
 			const mainControl = isStructured ? (
-				<TooltipProvider>
+				<SidebarTooltipScope>
 					<Tooltip delayDuration={0} open={collapsed && tooltipOpen} onOpenChange={setTooltipOpen}>
 						<TooltipTrigger asChild>{element}</TooltipTrigger>
 						{collapsed ? (
@@ -1813,7 +1896,7 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
 							</TooltipContent>
 						) : null}
 					</Tooltip>
-				</TooltipProvider>
+				</SidebarTooltipScope>
 			) : (
 				element
 			);
@@ -1843,7 +1926,7 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
 		}
 
 		return (
-			<TooltipProvider>
+			<SidebarTooltipScope>
 				<Tooltip delayDuration={0} open={collapsed && tooltipOpen} onOpenChange={setTooltipOpen}>
 					<TooltipTrigger asChild>{element}</TooltipTrigger>
 					{collapsed ? (
@@ -1852,7 +1935,7 @@ export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
 						</TooltipContent>
 					) : null}
 				</Tooltip>
-			</TooltipProvider>
+			</SidebarTooltipScope>
 		);
 	},
 ) as (
@@ -2228,12 +2311,13 @@ export const SidebarCard = forwardRef<HTMLButtonElement | HTMLDivElement, Sideba
 			collapsed
 				? "relative flex h-basalt-control w-basalt-control shrink-0 items-center justify-center rounded-basalt-md border border-basalt-border/60 bg-basalt-secondary text-basalt-foreground [&>svg]:size-basalt-icon-lg"
 				: "rounded-basalt-md border border-basalt-border/60 bg-basalt-secondary p-basalt-card-sm text-start text-basalt-sm text-basalt-foreground",
-			props.onClick &&
-				cn(
-					FOCUS_INSET,
-					"cursor-pointer transition-colors basalt-motion hover:bg-basalt-hover disabled:pointer-events-none disabled:opacity-50",
-					!collapsed && "w-full",
-				),
+			props.onClick
+				? cn(
+						FOCUS_INSET,
+						"cursor-pointer transition-colors basalt-motion hover:bg-basalt-hover disabled:pointer-events-none disabled:opacity-50",
+						!collapsed && "w-full",
+					)
+				: collapsed && tooltip && FOCUS_INSET,
 			className,
 		);
 		const inner = collapsed ? (
@@ -2262,7 +2346,7 @@ export const SidebarCard = forwardRef<HTMLButtonElement | HTMLDivElement, Sideba
 				</button>
 			);
 			return (
-				<TooltipProvider>
+				<SidebarTooltipScope>
 					<Tooltip
 						delayDuration={0}
 						open={collapsed && Boolean(tooltip) && tooltipOpen}
@@ -2275,15 +2359,17 @@ export const SidebarCard = forwardRef<HTMLButtonElement | HTMLDivElement, Sideba
 							</TooltipContent>
 						) : null}
 					</Tooltip>
-				</TooltipProvider>
+				</SidebarTooltipScope>
 			);
 		}
+		const staticRest = rest as Omit<SidebarCardStaticProps, keyof SidebarCardCommonProps>;
 		const card = (
 			<div
-				{...(rest as Omit<SidebarCardStaticProps, keyof SidebarCardCommonProps>)}
+				{...staticRest}
 				data-slot="sidebar-card"
 				data-collapsed={collapsed ? "" : undefined}
-				tabIndex={collapsed && tooltip ? (rest.tabIndex ?? 0) : rest.tabIndex}
+				role={collapsed && tooltip ? (staticRest.role ?? "group") : staticRest.role}
+				tabIndex={collapsed && tooltip ? (staticRest.tabIndex ?? 0) : staticRest.tabIndex}
 				aria-label={ariaLabel}
 				className={interactiveClass}
 				ref={mergedRef}
@@ -2293,14 +2379,14 @@ export const SidebarCard = forwardRef<HTMLButtonElement | HTMLDivElement, Sideba
 		);
 		if (!collapsed || !tooltip) return card;
 		return (
-			<TooltipProvider>
+			<SidebarTooltipScope>
 				<Tooltip delayDuration={0}>
 					<TooltipTrigger asChild>{card}</TooltipTrigger>
 					<TooltipContent side={getTooltipSide(context)} sideOffset={8}>
 						{tooltip}
 					</TooltipContent>
 				</Tooltip>
-			</TooltipProvider>
+			</SidebarTooltipScope>
 		);
 	},
 ) as {
@@ -2411,14 +2497,14 @@ function SidebarUserSignOut({
 			</Button>
 		);
 	return (
-		<TooltipProvider delayDuration={0}>
-			<Tooltip>
+		<SidebarTooltipScope>
+			<Tooltip delayDuration={0}>
 				<TooltipTrigger asChild>{control}</TooltipTrigger>
 				<TooltipContent side="top" sideOffset={6}>
 					{label}
 				</TooltipContent>
 			</Tooltip>
-		</TooltipProvider>
+		</SidebarTooltipScope>
 	);
 }
 
@@ -2503,7 +2589,7 @@ export function SidebarUser(props: SidebarUserProps) {
 		);
 		return (
 			<DropdownMenu open={menuOpen} onOpenChange={handleMenuOpenChange}>
-				<TooltipProvider>
+				<SidebarTooltipScope>
 					<Tooltip
 						delayDuration={0}
 						open={collapsed && !menuOpen && tooltipOpen}
@@ -2534,7 +2620,7 @@ export function SidebarUser(props: SidebarUserProps) {
 							</TooltipContent>
 						) : null}
 					</Tooltip>
-				</TooltipProvider>
+				</SidebarTooltipScope>
 				<DropdownMenuContent
 					side={collapsed ? getTooltipSide(context) : "top"}
 					align={collapsed ? "end" : "start"}
@@ -2559,16 +2645,28 @@ export function SidebarUser(props: SidebarUserProps) {
 	} = props;
 	if (collapsed) {
 		if (!avatar) return null;
+		const labelText = extractNodeText(tooltip ?? name).trim() || "Account";
 		return (
 			<div
 				data-slot="sidebar-user"
 				data-collapsed=""
 				className={cn("flex items-center", className)}
 			>
-				<TooltipProvider>
+				<SidebarTooltipScope>
 					<Tooltip delayDuration={0}>
 						<TooltipTrigger asChild>
-							<span data-slot="sidebar-user-avatar" className="inline-flex shrink-0">
+							<span
+								role="group"
+								// biome-ignore lint/a11y/noNoninteractiveTabindex: Collapsed identity avatar exposes tooltip on keyboard focus.
+								tabIndex={0}
+								data-slot="sidebar-user-avatar"
+								aria-label={labelText}
+								className={cn(
+									BASALT_UI_CLASS,
+									FOCUS_INSET,
+									"inline-flex shrink-0 rounded-basalt-full",
+								)}
+							>
 								{avatar}
 							</span>
 						</TooltipTrigger>
@@ -2576,7 +2674,7 @@ export function SidebarUser(props: SidebarUserProps) {
 							{tooltip ?? name}
 						</TooltipContent>
 					</Tooltip>
-				</TooltipProvider>
+				</SidebarTooltipScope>
 			</div>
 		);
 	}

@@ -139,21 +139,27 @@ export function Dock({
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [overlay, open, onDismiss]);
 	const panelClass = cn(
-		"overflow-hidden bg-basalt-background transition-[width] basalt-motion duration-basalt-normal ease-basalt",
-		overlay ? cn("absolute top-0 right-0 h-full", OVERLAY_LAYER) : "sticky top-0 h-screen shrink-0",
+		"max-w-full overflow-hidden bg-basalt-background basalt-motion duration-basalt-normal ease-basalt",
+		overlay
+			? cn(
+					"absolute top-0 end-0 h-full transition-[translate]",
+					open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full",
+					OVERLAY_LAYER,
+				)
+			: "sticky top-0 h-dvh shrink-0 transition-[width]",
 		OVERLAY_MOTION,
 		className,
 	);
-	const panelStyle = { width: open ? width : 0 };
+	const panelStyle = overlay ? { width } : { width: open ? width : 0 };
 	const inner = (
 		<div
 			data-basalt-surface-root={overlay ? "" : undefined}
 			data-basalt-floating={overlay ? "" : undefined}
 			className={cn(
-				"flex h-full flex-col ring-1 ring-basalt-border/40",
-				overlay ? "shadow-basalt-modal" : "bg-basalt-card shadow-basalt-floating",
+				"flex h-full max-w-full flex-col ring-1 ring-basalt-border/40",
+				overlay ? "w-full shadow-basalt-modal" : "bg-basalt-card shadow-basalt-floating",
 			)}
-			style={{ width }}
+			style={overlay ? undefined : { width }}
 		>
 			{children}
 		</div>
@@ -176,20 +182,28 @@ export function Dock({
 	}
 
 	return (
-		<div className={cn("absolute inset-0", OVERLAY_LAYER, !open && "pointer-events-none")}>
+		<div
+			className={cn(
+				"absolute inset-0 overflow-hidden",
+				OVERLAY_LAYER,
+				!open && "pointer-events-none",
+			)}
+		>
 			{onDismiss ? (
 				<button
 					type="button"
-					tabIndex={open ? 0 : -1}
+					data-slot="dock-scrim"
+					tabIndex={-1}
 					aria-label={dismissLabel}
-					aria-hidden={!open}
+					aria-hidden="true"
 					data-state={open ? "open" : "closed"}
 					className={cn(dialogOverlayClass("absolute"), !open && "opacity-0")}
 					onClick={open ? onDismiss : undefined}
 				/>
 			) : (
 				<div
-					aria-hidden
+					data-slot="dock-scrim"
+					aria-hidden="true"
 					data-state={open ? "open" : "closed"}
 					className={cn(dialogOverlayClass("absolute"), !open && "opacity-0")}
 				/>

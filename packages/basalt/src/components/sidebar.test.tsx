@@ -349,8 +349,9 @@ describe("Sidebar", () => {
 				<Sidebar>Nav</Sidebar>
 			</SidebarProvider>,
 		);
-		const nav = screen.getByRole("dialog", { name: "Sidebar" });
+		const nav = screen.getByRole("dialog", { name: "Sidebar navigation" });
 		expect(nav).toHaveAttribute("data-overlay");
+		expect(nav).not.toHaveAttribute("aria-describedby");
 		expect(nav.className).toContain("fixed");
 		expect(nav.className).toContain("z-50");
 		expect(nav.className).toContain("shadow-basalt-modal");
@@ -385,7 +386,7 @@ describe("Sidebar", () => {
 		const open = screen.getByRole("button", { name: "Open" });
 		open.focus();
 		fireEvent.click(open);
-		const panel = screen.getByRole("dialog", { name: "Sidebar" });
+		const panel = screen.getByRole("dialog", { name: "Sidebar navigation" });
 		fireEvent.mouseEnter(panel);
 		expect(onMouseEnter).toHaveBeenCalled();
 		fireEvent.keyDown(document, { key: "Escape" });
@@ -412,11 +413,11 @@ describe("Sidebar", () => {
 		const open = screen.getByRole("button", { name: "Open" });
 		open.focus();
 		fireEvent.click(open);
-		const panel = screen.getByRole("dialog", { name: "Sidebar" });
+		const panel = screen.getByRole("dialog", { name: "Sidebar navigation" });
 		await waitFor(() => expect(panel).toHaveFocus());
 		fireEvent.keyDown(document, { key: "Escape" });
 		await waitFor(() => {
-			expect(screen.queryByRole("dialog", { name: "Sidebar" })).not.toBeInTheDocument();
+			expect(screen.queryByRole("dialog", { name: "Sidebar navigation" })).not.toBeInTheDocument();
 			expect(open).toHaveFocus();
 		});
 	});
@@ -433,10 +434,10 @@ describe("Sidebar", () => {
 		expect(await screen.findByRole("tooltip")).toBeInTheDocument();
 		fireEvent.keyDown(document, { key: "Escape" });
 		await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
-		expect(screen.getByRole("dialog", { name: "Sidebar" })).toBeInTheDocument();
+		expect(screen.getByRole("dialog", { name: "Sidebar navigation" })).toBeInTheDocument();
 		fireEvent.keyDown(document, { key: "Escape" });
 		await waitFor(() =>
-			expect(screen.queryByRole("dialog", { name: "Sidebar" })).not.toBeInTheDocument(),
+			expect(screen.queryByRole("dialog", { name: "Sidebar navigation" })).not.toBeInTheDocument(),
 		);
 	});
 
@@ -462,7 +463,7 @@ describe("Sidebar", () => {
 		const trigger = screen.getByRole("button", { name: "Focus" });
 		trigger.focus();
 		fireEvent.click(trigger);
-		expect(screen.getByRole("dialog", { name: "Sidebar" })).toBeInTheDocument();
+		expect(screen.getByRole("dialog", { name: "Sidebar navigation" })).toBeInTheDocument();
 		expect(lastFocus?.current).toBe(trigger);
 	});
 
@@ -472,7 +473,9 @@ describe("Sidebar", () => {
 				<Sidebar>Nav</Sidebar>
 			</SidebarProvider>,
 		);
-		expect(screen.getByRole("dialog", { name: "Sidebar" }).className).toContain("right-0");
+		expect(screen.getByRole("dialog", { name: "Sidebar navigation" }).className).toContain(
+			"right-0",
+		);
 	});
 
 	it("places an in-flow rail last when side is right", () => {
@@ -520,21 +523,25 @@ describe("Sidebar", () => {
 		expect(screen.getByRole("separator", { name: "Resize sidebar" })).toBeInTheDocument();
 	});
 
-	it("resizes the expanded rail from the handle", () => {
+	it("resizes the expanded rail from the handle with rAF throttling and data-resizing", async () => {
 		HTMLElement.prototype.setPointerCapture = vi.fn();
 		render(
 			<SidebarProvider defaultWidth={260}>
 				<Sidebar>Nav</Sidebar>
 			</SidebarProvider>,
 		);
+		const aside = screen.getByRole("complementary", { name: "Sidebar" });
 		const handle = screen.getByRole("separator", { name: "Resize sidebar" });
+		expect(handle).toHaveClass("touch-none", "basalt-touch-target");
 		fireEvent.pointerDown(handle, { clientX: 260, pointerId: 1 });
+		expect(aside).toHaveAttribute("data-resizing");
 		fireEvent.pointerMove(handle, { clientX: 320 });
-		expect(screen.getByText("Nav")).toHaveStyle({ width: "320px" });
+		await waitFor(() => expect(aside).toHaveStyle({ width: "320px" }));
 		fireEvent.pointerUp(handle);
+		expect(aside).not.toHaveAttribute("data-resizing");
 	});
 
-	it("shrinks a right-side rail with arrows and clamps width", () => {
+	it("shrinks a right-side rail with arrows and clamps width", async () => {
 		HTMLElement.prototype.setPointerCapture = vi.fn();
 		render(
 			<SidebarProvider side="right" defaultWidth={260}>
@@ -547,7 +554,10 @@ describe("Sidebar", () => {
 		expect(screen.getByText("Nav")).toHaveStyle({ width: "252px" });
 		fireEvent.pointerDown(handle, { clientX: 0, pointerId: 1 });
 		fireEvent.pointerMove(handle, { clientX: 500 });
-		expect(Number.parseFloat(screen.getByText("Nav").style.width)).toBeLessThanOrEqual(400);
+		fireEvent.pointerUp(handle);
+		await waitFor(() => {
+			expect(Number.parseFloat(screen.getByText("Nav").style.width)).toBeLessThanOrEqual(400);
+		});
 	});
 
 	it("resizes the rail with arrow keys", () => {
@@ -565,18 +575,34 @@ describe("Sidebar", () => {
 		expect(screen.getByText("Nav")).toHaveStyle({ width: "260px" });
 	});
 
-	it("clears resize listeners on cancel", () => {
+	it("clears resize listeners on cancel, lostpointercapture, window blur, and unmount", () => {
 		HTMLElement.prototype.setPointerCapture = vi.fn();
-		render(
+		const { unmount } = render(
 			<SidebarProvider defaultWidth={260}>
 				<Sidebar>Nav</Sidebar>
 			</SidebarProvider>,
 		);
+		const aside = screen.getByRole("complementary", { name: "Sidebar" });
 		const handle = screen.getByRole("separator", { name: "Resize sidebar" });
 		fireEvent.pointerDown(handle, { clientX: 260, pointerId: 1 });
 		fireEvent.pointerCancel(handle);
 		fireEvent.pointerMove(handle, { clientX: 320 });
-		expect(screen.getByText("Nav")).toHaveStyle({ width: "260px" });
+		expect(aside).not.toHaveAttribute("data-resizing");
+		expect(aside).toHaveStyle({ width: "260px" });
+
+		fireEvent.pointerDown(handle, { clientX: 260, pointerId: 2 });
+		expect(aside).toHaveAttribute("data-resizing");
+		fireEvent(handle, new Event("lostpointercapture"));
+		expect(aside).not.toHaveAttribute("data-resizing");
+
+		fireEvent.pointerDown(handle, { clientX: 260, pointerId: 3 });
+		expect(aside).toHaveAttribute("data-resizing");
+		fireEvent(window, new Event("blur"));
+		expect(aside).not.toHaveAttribute("data-resizing");
+
+		fireEvent.pointerDown(handle, { clientX: 260, pointerId: 4 });
+		unmount();
+		fireEvent(window, new Event("blur"));
 	});
 
 	it("throws useSidebar outside a provider", () => {
@@ -881,6 +907,10 @@ describe("Sidebar", () => {
 		expect(user).toHaveAttribute("data-collapsed");
 		const trigger = screen.getByText("AV").closest('[data-slot="sidebar-user-avatar"]');
 		if (!trigger) throw new Error("Missing collapsed avatar trigger");
+		expect(trigger).toHaveAttribute("role", "group");
+		expect(trigger).toHaveAttribute("tabindex", "0");
+		expect(trigger).toHaveClass("basalt-focus", "basalt-focus-inset");
+		expect(trigger).toHaveAccessibleName("Ada");
 		const event = new MouseEvent("pointermove", { bubbles: true });
 		Object.defineProperty(event, "pointerType", { value: "mouse" });
 		act(() => {
@@ -1747,7 +1777,9 @@ describe("Sidebar extracted controls and fixes", () => {
 		);
 		const card = document.getElementById("runtime-card");
 		expect(card).toHaveAttribute("data-slot", "sidebar-card");
+		expect(card).toHaveAttribute("role", "group");
 		expect(card).toHaveAttribute("tabindex", "0");
+		expect(card).toHaveClass("basalt-focus", "basalt-focus-inset");
 	});
 
 	it("renders SidebarCard as a static div or hides it when collapsed without collapsedIcon", () => {
@@ -1845,10 +1877,11 @@ describe("Sidebar extracted controls and fixes", () => {
 		expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeVisible();
 	});
 
-	it("marks Sidebar with data-nav-overflow when SidebarNav has content below the fold", () => {
+	it("marks Sidebar with data-nav-overflow when SidebarNav has content below the fold", async () => {
 		render(
 			<SidebarProvider>
 				<Sidebar>
+					<SidebarHeader>Brand</SidebarHeader>
 					<SidebarNav>
 						<SidebarItem label="Top" />
 					</SidebarNav>
@@ -1857,16 +1890,34 @@ describe("Sidebar extracted controls and fixes", () => {
 			</SidebarProvider>,
 		);
 		const aside = document.querySelector("[data-basalt-sidebar]");
-		const nav = document.querySelector('[data-slot="sidebar-nav"]');
-		if (!aside || !nav) throw new Error("expected sidebar aside and nav");
+		const header = document.querySelector('[data-slot="sidebar-header"]');
+		const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+		if (!aside || !header) throw new Error("expected sidebar aside and header");
+		expect(header).toHaveClass("min-h-basalt-14");
 		Object.defineProperty(nav, "scrollHeight", { configurable: true, value: 600 });
 		Object.defineProperty(nav, "clientHeight", { configurable: true, value: 300 });
 		Object.defineProperty(nav, "scrollTop", { configurable: true, writable: true, value: 0 });
 		fireEvent.scroll(nav);
-		expect(aside).toHaveAttribute("data-nav-overflow");
+		await waitFor(() => expect(aside).toHaveAttribute("data-nav-overflow"));
 		Object.defineProperty(nav, "scrollTop", { configurable: true, writable: true, value: 300 });
 		fireEvent.scroll(nav);
-		expect(aside).not.toHaveAttribute("data-nav-overflow");
+		await waitFor(() => expect(aside).not.toHaveAttribute("data-nav-overflow"));
+	});
+
+	it("supports compact SidebarHeader density and overridable landmark labels", () => {
+		render(
+			<Sidebar aria-label="Workspace sidebar">
+				<SidebarHeader density="compact">Compact Brand</SidebarHeader>
+				<SidebarNav aria-label="Workspace nav">
+					<SidebarItem label="Overview" />
+				</SidebarNav>
+			</Sidebar>,
+		);
+		expect(screen.getByRole("complementary", { name: "Workspace sidebar" })).toBeInTheDocument();
+		expect(screen.getByRole("navigation", { name: "Workspace nav" })).toBeInTheDocument();
+		const header = document.querySelector('[data-slot="sidebar-header"]');
+		expect(header).toHaveAttribute("data-density", "compact");
+		expect(header).toHaveClass("min-h-basalt-12");
 	});
 
 	it("renders a corner dot on SidebarIconItem", () => {
