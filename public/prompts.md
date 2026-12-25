@@ -13,8 +13,8 @@ For persistent repository rules (`<!-- basalt:start -->` block for `AGENTS.md` /
 Onboard this project to @nocoo/basalt (v3.8.0) and follow the official Basalt design contract end-to-end.
 
 ## 1. Read Ground Truth Before Writing Code (Retrieval-Over-Memory)
-- Read installed package docs first: `node_modules/@nocoo/basalt/ai/registry.json`, `ai/DESIGN.md`, `ai/INTEGRATION.md`, `ai/RECIPES.md`, and `ai/USAGE.md`.
-- If fetching online docs, use raw Markdown endpoints instead of scraping HTML: `https://basaltui.com/llms.txt`, `https://basaltui.com/setup.md`, `https://basaltui.com/agents.md`, `https://basaltui.com/ui/<slug>.md`, `https://basaltui.com/ui/overview/<category>.md`, and `https://basaltui.com/templates/<slug>.md`.
+- Read installed package docs first: `node_modules/@nocoo/basalt/ai/registry.json`, `ai/DESIGN.md`, `ai/INTEGRATION.md`, `ai/RECIPES.md`, `ai/PROMPTS.md`, and `ai/USAGE.md`.
+- If fetching online docs, use raw Markdown endpoints instead of scraping HTML: `https://basaltui.com/llms.txt`, `https://basaltui.com/setup.md`, `https://basaltui.com/agents.md`, `https://basaltui.com/prompts.md`, `https://basaltui.com/ui/<slug>.md`, `https://basaltui.com/ui/overview/<category>.md`, and `https://basaltui.com/templates/<slug>.md`.
 - Never guess component props, CSS token names, or subpaths from memory; verify every import against `ai/registry.json`.
 
 ## 2. Install & Wire Stylesheets
@@ -40,8 +40,9 @@ import "@nocoo/basalt/styles/standalone";
 - In Next.js App Router, isolate providers and interactive Basalt components inside `"use client"` modules.
 - Compose application layouts using Basalt's matte L0–L3 island ladder: `AppShell` (`layout="responsive"`) -> `Sidebar` + `AppHeader` (`titleAs="span"` when a `PageHeader` renders the page `<h1>`) + `ContentIsland` (L1) -> `LayerCard` (L2) -> `LayerCard.Well` (nested L1/L3).
 
-## 4. Mandatory Basalt Design Invariants
+## 4. Mandatory Basalt Design Invariants (Use Primitives Without Overrides)
 - **Use Basalt primitives everywhere**: never hand-roll `<select>`, `<input>`, `<textarea>`, `<button>`, `<dialog>`, `<table>`, `<progress>`, or custom modals/dropdowns when a Basalt component exists.
+- **No visual overrides on primitives**: let Basalt components own their background, border/ring, radius (`superellipse(1.6)` + concentric `--basalt-nested-radius`), padding, and shadow. Only pass structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).
 - **Zero glassmorphism or raw palettes**: never use `backdrop-blur`, raw `shadow-sm/md/lg`, or raw Tailwind colors (`bg-gray-*`, `text-slate-*`, `text-red-*`). Use only `--basalt-*` tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`, `shadow-basalt-*`).
 - **Semantic ink vs solid fill**: use `text-basalt-danger` for error/negative text and icons; reserve `bg-basalt-danger-solid` strictly for solid button fills with white text.
 - **4px spacing ladder & proximity**: start at `4px` and step by multiples of 4 (`4/8/12/16/24/32px`); outer >= inner (`ContentIsland` >= section >= grid >= card >= inner stack); keep within-group gaps strictly tighter than between-group gaps (>= 2:1); never double-pad (`LayerCard.Empty`, not `LayerCard.Body > Empty`) or stack `gap + margin-top`.
@@ -56,10 +57,10 @@ import "@nocoo/basalt/styles/standalone";
 
 ## Upgrade & Self-Audit
 
-> **Migration & hygiene** — Upgrades @nocoo/basalt, runs deterministic rg self-audits to eliminate bare HTML controls (like raw <select>), prunes redundant CSS overrides and extra className props, and verifies contrast, spacing, and anti-clipping.
+> **Migration & hygiene** — Upgrades @nocoo/basalt, runs deterministic rg self-audits to eliminate bare HTML controls (like raw <select>), prunes redundant CSS overrides and extra className props, and verifies corners, spacing, contrast, and anti-clipping.
 
 <!-- prompt:upgrade:start -->
-Upgrade this project to @nocoo/basalt (v3.8.0) and run a complete Basalt compliance self-audit to eliminate bare/hand-rolled controls, redundant CSS overrides, and spacing/contrast drift.
+Upgrade this project to @nocoo/basalt (v3.8.0) and run a complete Basalt compliance self-audit to eliminate bare/hand-rolled controls, redundant CSS overrides, and corner/spacing/contrast drift.
 
 ## Phase 1 — Upgrade Package & Refresh Ground Truth
 - Upgrade `@nocoo/basalt` to the latest release and inspect `node_modules/@nocoo/basalt/ai/COMPATIBILITY.md`, `ai/DESIGN.md`, `ai/INTEGRATION.md`, and `ai/registry.json` (or fetch `https://basaltui.com/ui/<slug>.md`).
@@ -110,7 +111,8 @@ Audit every `className` passed to a Basalt component and every application style
 - **Delete private CSS & `!important` hacks**: remove custom CSS selectors targeting `.basalt-*`, `[data-basalt-*]`, or `[data-slot=*]`, and delete `!important` overrides.
 - **Remove raw Tailwind palettes, raw shadows, and glassmorphism**: replace `bg-gray-*` / `text-slate-*` / `text-red-*` / `shadow-sm/md/lg` / `backdrop-blur` with Basalt tokens (`bg-basalt-*`, `text-basalt-*`, `border-basalt-*`, `shadow-basalt-*`).
 
-## Phase 5 — Verify Design Contract, Contrast, Spacing & Anti-Clipping
+## Phase 5 — Verify Corners, Spacing, Contrast & Anti-Clipping
+- **Continuous & concentric corners**: remove all `rounded-*` overrides on Basalt primitives so `superellipse(1.6)` and `--basalt-nested-radius` apply automatically; custom wrappers must use `rounded-basalt-*`.
 - **Semantic ink contrast**: confirm `rg -n 'text-basalt-[a-z-]+-solid\b' src/` returns **0** matches (use `text-basalt-danger`, never `text-basalt-danger-solid` for text/icons).
 - **4px spacing ladder & proximity**: verify layout spacing uses 4px multiples (`4/8/12/16/24/32px`), outer >= inner (`ContentIsland` >= section >= grid >= card >= inner stack), and within-group gaps are strictly smaller than between-group gaps (>= 2:1). Replace non-optical `space-xs` (2px) and `space-md` (6px) in page layouts with `space-sm` (4px) or `space-lg` (8px).
 - **Anti-clipping**: replace nested `<LayerCard>` inside `<LayerCard>` with `<LayerCard.Well>` where recessed styling fits; for any custom `overflow-hidden` / `overflow-auto` wrapper around a top-level `LayerCard`, add `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).
@@ -120,5 +122,52 @@ Audit every `className` passed to a Basalt component and every application style
 1. Re-run all 5 `rg` scans from Phase 2 and confirm zero unresolved violations.
 2. Run the project's lint, TypeScript typecheck, unit tests, and production build.
 3. Visually verify Light mode, Dark mode, and 390px mobile viewport (zero clipped card borders/shadows, zero horizontal overflow).
-4. Report a concise summary listing: (a) bare/hand-rolled controls replaced, (b) redundant CSS rules and `className` overrides deleted, and (c) contrast/spacing/a11y fixes verified.
+4. Report a concise summary listing: (a) bare/hand-rolled controls replaced, (b) redundant CSS rules and `className` overrides deleted, and (c) corner/spacing/contrast/a11y fixes verified.
 <!-- prompt:upgrade:end -->
+
+---
+
+## Audit & Strip Overrides
+
+> **Zero-override cleanup** — Focused 5-zone self-audit and auto-correction prompt covering corners, 4px spacing/visible edges, card nesting/anti-clipping, matte surfaces/ink contrast, and zero-override primitive usage.
+
+<!-- prompt:clean-usage:start -->
+Self-audit and clean up this @nocoo/basalt (v3.8.0) consumer codebase. Core principle: use official @nocoo/basalt primitives out of the box and remove all unnecessary visual overrides, redundant classes, and hand-rolled controls.
+
+Reference contract: `node_modules/@nocoo/basalt/ai/DESIGN.md` and `https://basaltui.com/prompts`.
+
+## Rules: Keep Layout Classes Only, Strip All Visual Overrides
+- **Allowed on Basalt primitives**: structural layout positioning (`w-full`, `flex-1`, `min-w-0`, `shrink-0`, grid/flex placement) and documented component props (`variant`, `size`, `padding`, `divided`, `attached`).
+- **Forbidden on Basalt primitives**: redundant `bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, `backdrop-blur`, arbitrary `p-[*]`/`h-[*]`, slot padding overrides (`LayerCard.Body`/`Header`/`Footer`, `DialogContent`), and private CSS selectors targeting `.basalt-*` / `[data-basalt-*]` / `[data-slot=*]` or `!important`.
+
+## Zone-by-Zone Self-Audit & Correction Checklist
+### 1. Continuous & Concentric Corners
+- **DO**: Use built-in Basalt radius & concentric nesting — Keep LayerCard (12px), Button/Input (8px), compact chips (6px), and capsules (full) at their native radius without className overrides.
+- **DON'T**: Overriding primitives with raw Tailwind or mismatched radii — Passing rounded-xl / rounded-2xl / rounded-[14px] onto LayerCard, Button, or Input breaks superellipse(1.6) curvature.
+- **Self-audit scan**: `rg -n 'rounded-(none|xs|sm|md|lg|xl|2xl|3xl|\[)' src/ && rg -n '<(LayerCard|Button|Input|SelectTrigger|DialogContent|Badge)\b[^>]*rounded-' src/`
+
+### 2. 4px Spacing Ladder, Proximity & Visible Edges
+- **DO**: Outer >= inner, 2:1 proximity, single owner per boundary — Page sections 24px (16px on mobile) >= card grids 16×16px >= card body 16px > inner list stacks 12px > label/copy pairs 4–8px.
+- **DON'T**: Double padding, gap+margin stacking, off-4px drift & flat cadence — Nesting <Empty /> inside <LayerCard.Body> (16+24 = 40px double padding) or adding mt-basalt-layout inside DialogContent (16+16 = 32px stacked).
+- **Self-audit scan**: `rg -n '(p|px|py|pt|pb|m|mx|my|mt|mb|gap|space-y|space-x)-(\[[0-9]|0\.5|1\.5|2\.5|3\.5)|basalt-space-(xs|md)' src/`
+
+### 3. Card Perimeter, Nesting & Anti-Clipping
+- **DO**: Use LayerCard + LayerCard.Well cleanly without border/shadow hacks — Render <LayerCard> with default surface styling — never add border, ring-1, bg-white, or shadow-md.
+- **DON'T**: Wrapping cards flush in overflow-hidden or re-painting borders/shadows — Wrapping a top-level <LayerCard> inside <div className='overflow-hidden p-0'> slices off outer drop shadows and focus rings along the clipped edge.
+- **Self-audit scan**: `rg -n '<LayerCard\b[^>]*className=[^>]*\b(border|ring-|shadow-|bg-)' src/ && rg -n 'overflow-(hidden|auto|x-auto|y-auto)' src/`
+
+### 4. Matte Surfaces, Semantic Ink & Zero Glass
+- **DO**: Matte L0–L3 surfaces + semantic ink tokens (>= 4.5:1) — Use text-basalt-danger for validation errors and negative trends (5.18–7.01:1 in both themes).
+- **DON'T**: Solid fill tokens as text, raw Tailwind colors, or glassmorphism — Using text-basalt-danger-solid on text or icons drops dark-mode contrast to 2.99–3.87:1 (WCAG AA fail).
+- **Self-audit scan**: `rg -n 'text-basalt-[a-z-]+-solid\b|(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|shadow-(xs|sm|md|lg|xl|2xl)|backdrop-blur' src/`
+
+### 5. Use Native Basalt Primitives Without Overrides
+- **DO**: Compose official primitives cleanly with zero visual overrides — Use Select, Combobox, MultiSelect, Input, SensitiveInput, Field, Button, LinkButton, Dialog, DataTable, Tabs, and Empty directly.
+- **DON'T**: Hand-rolling bare <select>/<button> or piling custom classes on primitives — Rendering bare <select>, <input>, <button>, <dialog>, or <table> bypasses Basalt focus rings, touch targets, ARIA wiring, and dark mode.
+- **Self-audit scan**: `rg -n '<(select|option|input|textarea|button|dialog|table|progress|meter)\b' src/ && rg -n '(\.basalt-|\[data-basalt-|\[data-slot=|!important)' src/ --glob '*.css'`
+
+## Required Output
+1. Apply minimal, behavior-preserving fixes across all 5 zones (do not rewrite business logic).
+2. Re-run every zone scan above and verify zero remaining violations.
+3. Run typecheck, lint, and build, then report a concise diff summary of removed overrides and replaced bare controls.
+<!-- prompt:clean-usage:end -->

@@ -6,14 +6,22 @@ import {
 	AGENT_PROMPTS,
 	BARE_CONTROL_REPLACEMENTS,
 	CSS_PRUNING_CHECKS,
+	DESIGN_CONTRACT_ZONES,
 	getAgentPrompt,
 	getAgentPrompts,
 	renderPromptsMd,
 } from "@/models/agent-prompts";
 
 describe("agent-prompts model", () => {
-	it("exposes onboard and upgrade prompts with self-audit coverage", () => {
-		expect(AGENT_PROMPTS.map((entry) => entry.id)).toEqual(["onboard", "upgrade"]);
+	it("exposes onboard, upgrade, and clean-usage prompts with 5 Do/Don't design zones", () => {
+		expect(AGENT_PROMPTS.map((entry) => entry.id)).toEqual(["onboard", "upgrade", "clean-usage"]);
+		expect(DESIGN_CONTRACT_ZONES.map((zone) => zone.id)).toEqual([
+			"corners",
+			"spacing",
+			"cards",
+			"surfaces",
+			"primitives",
+		]);
 
 		const onboard = getAgentPrompt("onboard");
 		expect(onboard.prompt).toContain('@import "@nocoo/basalt/styles";');
@@ -31,6 +39,13 @@ describe("agent-prompts model", () => {
 		}
 		for (const row of BARE_CONTROL_REPLACEMENTS) {
 			expect(upgrade.prompt).toContain(row.importPath);
+		}
+
+		const cleanUsage = getAgentPrompt("clean-usage");
+		for (const zone of DESIGN_CONTRACT_ZONES) {
+			expect(cleanUsage.prompt).toContain(zone.title);
+			expect(cleanUsage.prompt).toContain(zone.auditCommand);
+			expect(zone.fixPrompt.length).toBeGreaterThan(80);
 		}
 	});
 

@@ -1,6 +1,7 @@
 import { Badge } from "@nocoo/basalt/components/badge";
 import { Button, LinkButton } from "@nocoo/basalt/components/button";
 import { Code, CodeBlock } from "@nocoo/basalt/components/code";
+import { Input } from "@nocoo/basalt/components/input";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { SectionRule } from "@nocoo/basalt/components/section-rule";
 import {
@@ -12,7 +13,7 @@ import {
 	TableRow,
 } from "@nocoo/basalt/components/table";
 import { toast } from "@nocoo/basalt/components/toast";
-import { Check, Copy, ExternalLink, Terminal } from "lucide-react";
+import { Check, Copy, ExternalLink, Terminal, X } from "lucide-react";
 import { useMemo } from "react";
 import { ShowcasePage } from "@/components/ShowcasePage";
 import { useClipboardFeedback } from "@/hooks/useClipboardFeedback";
@@ -21,6 +22,9 @@ import {
 	AGENT_PROMPTS,
 	BARE_CONTROL_REPLACEMENTS,
 	CSS_PRUNING_CHECKS,
+	DESIGN_CONTRACT_ZONES,
+	type DesignContractZone,
+	type DesignContractZoneId,
 	renderPromptsMd,
 } from "@/models/agent-prompts";
 
@@ -73,6 +77,236 @@ function CopyActionButton({
 				{announcement}
 			</span>
 		</>
+	);
+}
+
+function ZoneVisualComparison({ id, mode }: { id: DesignContractZoneId; mode: "good" | "bad" }) {
+	if (id === "corners") {
+		if (mode === "good") {
+			return (
+				<LayerCard padding="sm">
+					<div className="flex items-center justify-between gap-basalt-space-lg">
+						<span className="text-basalt-xs text-basalt-muted-foreground">
+							Outer 12px · Inset 12px → Inner 6px
+						</span>
+						<span className="rounded-basalt-sm border border-basalt-border bg-basalt-control px-basalt-space-lg py-basalt-space-sm text-basalt-xs font-medium text-basalt-foreground">
+							Concentric
+						</span>
+					</div>
+				</LayerCard>
+			);
+		}
+		return (
+			<div className="rounded-basalt-xl border border-dashed border-basalt-danger bg-basalt-background p-basalt-card-sm">
+				<div className="flex items-center justify-between gap-basalt-space-lg">
+					<span className="text-basalt-xs text-basalt-danger">
+						Raw rounded-2xl + inner rounded-xl (pinched)
+					</span>
+					<span className="rounded-basalt-xl border border-basalt-danger bg-basalt-danger-tint px-basalt-space-lg py-basalt-space-sm text-basalt-xs font-medium text-basalt-danger">
+						Mismatched
+					</span>
+				</div>
+			</div>
+		);
+	}
+
+	if (id === "spacing") {
+		if (mode === "good") {
+			return (
+				<LayerCard padding="sm" className="space-y-basalt-layout">
+					<div className="space-y-basalt-space-sm">
+						<div className="text-basalt-sm font-medium text-basalt-foreground">
+							Group A (4px title ↔ copy)
+						</div>
+						<div className="text-basalt-xs text-basalt-muted-foreground">
+							Tight within-group · 16px between groups
+						</div>
+					</div>
+					<div className="rounded-basalt-sm bg-basalt-well p-basalt-card-sm text-basalt-xs text-basalt-muted-foreground">
+						Single-layer boundary (no double padding)
+					</div>
+				</LayerCard>
+			);
+		}
+		return (
+			<div className="rounded-basalt-md border border-dashed border-basalt-danger bg-basalt-background p-basalt-card">
+				<div className="space-y-basalt-layout rounded-basalt-sm border border-dashed border-basalt-danger/70 bg-basalt-danger-tint p-basalt-card">
+					<div className="text-basalt-xs font-medium text-basalt-danger">
+						Double padding (16 + 16 = 32px) + stacked mt-4
+					</div>
+					<div className="text-basalt-xs text-basalt-danger">
+						Within-group == between-group (flat 16px == 16px)
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	if (id === "cards") {
+		if (mode === "good") {
+			return (
+				<LayerCard>
+					<LayerCard.Header>Summary</LayerCard.Header>
+					<LayerCard.Well>
+						<p className="text-basalt-xs text-basalt-muted-foreground">
+							Inward ring-inset perimeter + recessed LayerCard.Well (0px clipping)
+						</p>
+					</LayerCard.Well>
+				</LayerCard>
+			);
+		}
+		return (
+			<div className="overflow-hidden border-s-2 border-basalt-danger bg-basalt-background p-0">
+				<div className="rounded-basalt-card border-y border-e border-dashed border-basalt-danger bg-basalt-well p-basalt-card-sm">
+					<p className="text-basalt-xs font-medium text-basalt-danger">
+						Left border &amp; shadow sliced by overflow-hidden p-0
+					</p>
+					<p className="mt-basalt-space-sm text-basalt-xs text-basalt-muted-foreground">
+						+ redundant border / shadow-md / bg-white overrides
+					</p>
+				</div>
+			</div>
+		);
+	}
+
+	if (id === "surfaces") {
+		if (mode === "good") {
+			return (
+				<LayerCard padding="sm" className="space-y-basalt-space-sm">
+					<div className="text-basalt-sm font-medium text-basalt-danger">
+						text-basalt-danger · 5.18–7.01:1 (AA Pass)
+					</div>
+					<div className="flex items-center gap-basalt-space-lg">
+						<span className="rounded-basalt-sm bg-basalt-danger-solid px-basalt-space-lg py-basalt-space-sm text-basalt-xs font-medium text-basalt-danger-solid-foreground">
+							Solid action only
+						</span>
+						<span className="text-basalt-xs text-basalt-muted-foreground">Matte L2 surface</span>
+					</div>
+				</LayerCard>
+			);
+		}
+		return (
+			<div className="space-y-basalt-space-sm rounded-basalt-md border border-dashed border-basalt-danger bg-basalt-background p-basalt-card-sm">
+				<div className="text-basalt-sm font-medium text-basalt-danger">
+					text-basalt-danger-solid as ink → 3.40:1 dark AA fail
+				</div>
+				<div className="text-basalt-xs text-basalt-danger">
+					Raw bg-slate-100 / text-red-500 / backdrop-blur glassmorphism
+				</div>
+			</div>
+		);
+	}
+
+	if (mode === "good") {
+		return (
+			<LayerCard padding="sm" className="flex flex-wrap items-center gap-basalt-space-lg">
+				<Input
+					aria-label="Clean Basalt input example"
+					readOnly
+					value="Clean Basalt Input"
+					className="min-w-0 flex-1"
+				/>
+				<Button type="button" size="sm">
+					Save
+				</Button>
+			</LayerCard>
+		);
+	}
+	return (
+		<div className="flex flex-wrap items-center gap-basalt-space-lg rounded-basalt-md border border-dashed border-basalt-danger bg-basalt-background p-basalt-card-sm">
+			<span className="flex-1 rounded-basalt-sm border border-dashed border-basalt-danger bg-basalt-danger-tint px-basalt-space-lg py-basalt-space-sm font-basalt-mono text-basalt-xs text-basalt-danger">
+				{"<select className='h-10 border-gray-300 ...'>"}
+			</span>
+			<span className="rounded-basalt-sm border border-basalt-danger bg-basalt-danger-tint px-basalt-space-lg py-basalt-space-sm font-basalt-mono text-basalt-xs text-basalt-danger">
+				{"<button>"}
+			</span>
+		</div>
+	);
+}
+
+function DesignZoneCard({ zone }: { zone: DesignContractZone }) {
+	return (
+		<LayerCard id={`zone-${zone.id}`} className="scroll-mt-basalt-layout-lg">
+			<LayerCard.Header divided className="flex-wrap gap-basalt-space-lg">
+				<div className="min-w-0 space-y-basalt-space-sm">
+					<div className="flex flex-wrap items-center gap-basalt-space-lg">
+						<LayerCard.Title>{zone.title}</LayerCard.Title>
+						<Badge variant="outline">{zone.badge}</Badge>
+					</div>
+					<LayerCard.Description>{zone.ruleSummary}</LayerCard.Description>
+				</div>
+				<div className="flex shrink-0 flex-wrap items-center gap-basalt-space-lg">
+					<CopyActionButton
+						text={zone.auditCommand}
+						label="Copy rg scan"
+						toastMessage={`Copied ${zone.title} rg scan`}
+						variant="ghost"
+						ariaLabel={`Copy rg scan for ${zone.title}`}
+					/>
+					<CopyActionButton
+						text={zone.fixPrompt}
+						label="Copy fix prompt"
+						toastMessage={`Copied ${zone.title} fix prompt`}
+						ariaLabel={`Copy fix prompt for ${zone.title}`}
+					/>
+				</div>
+			</LayerCard.Header>
+			<LayerCard.Body className="grid grid-cols-1 gap-basalt-layout @[52rem]/island:grid-cols-2">
+				<div className="flex flex-col gap-basalt-card-sm rounded-basalt-md border border-basalt-tag-success-border bg-basalt-success-tint p-basalt-card">
+					<div className="flex items-center gap-basalt-space-lg">
+						<span className="inline-flex items-center gap-basalt-space-sm rounded-basalt-sm bg-basalt-success-solid px-basalt-space-lg py-basalt-space-sm text-basalt-xs font-semibold tracking-wider text-basalt-success-solid-foreground uppercase">
+							<Check className="size-basalt-icon-sm" aria-hidden="true" />
+							<span>Do</span>
+						</span>
+						<span className="text-basalt-base font-medium text-basalt-foreground">
+							{zone.good.headline}
+						</span>
+					</div>
+					<ZoneVisualComparison id={zone.id} mode="good" />
+					<ul className="space-y-basalt-space-sm text-basalt-sm text-basalt-foreground">
+						{zone.good.points.map((point) => (
+							<li key={point} className="flex items-start gap-basalt-space-lg">
+								<Check
+									className="mt-basalt-space-sm size-basalt-icon-sm shrink-0 text-basalt-success"
+									aria-hidden="true"
+								/>
+								<span>{point}</span>
+							</li>
+						))}
+					</ul>
+					<pre className="mt-auto overflow-x-auto rounded-basalt-sm border border-basalt-tag-success-border bg-basalt-card px-basalt-card-sm py-basalt-space-lg font-basalt-mono text-basalt-xs text-basalt-foreground">
+						<code>{zone.good.codeExample}</code>
+					</pre>
+				</div>
+
+				<div className="flex flex-col gap-basalt-card-sm rounded-basalt-md border border-basalt-danger bg-basalt-danger-tint p-basalt-card">
+					<div className="flex items-center gap-basalt-space-lg">
+						<span className="inline-flex items-center gap-basalt-space-sm rounded-basalt-sm bg-basalt-danger-solid px-basalt-space-lg py-basalt-space-sm text-basalt-xs font-semibold tracking-wider text-basalt-danger-solid-foreground uppercase">
+							<X className="size-basalt-icon-sm" aria-hidden="true" />
+							<span>Don&apos;t</span>
+						</span>
+						<span className="text-basalt-base font-medium text-basalt-danger">
+							{zone.bad.headline}
+						</span>
+					</div>
+					<ZoneVisualComparison id={zone.id} mode="bad" />
+					<ul className="space-y-basalt-space-sm text-basalt-sm text-basalt-foreground">
+						{zone.bad.points.map((point) => (
+							<li key={point} className="flex items-start gap-basalt-space-lg">
+								<X
+									className="mt-basalt-space-sm size-basalt-icon-sm shrink-0 text-basalt-danger"
+									aria-hidden="true"
+								/>
+								<span>{point}</span>
+							</li>
+						))}
+					</ul>
+					<pre className="mt-auto overflow-x-auto rounded-basalt-sm border border-basalt-danger/60 bg-basalt-card px-basalt-card-sm py-basalt-space-lg font-basalt-mono text-basalt-xs text-basalt-danger">
+						<code>{zone.bad.codeExample}</code>
+					</pre>
+				</div>
+			</LayerCard.Body>
+		</LayerCard>
 	);
 }
 
@@ -167,6 +401,7 @@ export default function PromptsPage() {
 
 	const onboardPrompt = AGENT_PROMPTS[0];
 	const upgradePrompt = AGENT_PROMPTS[1];
+	const cleanUsagePrompt = AGENT_PROMPTS[2];
 
 	const quickCards = useMemo(
 		() => [
@@ -175,7 +410,6 @@ export default function PromptsPage() {
 				title: onboardPrompt.title,
 				badge: onboardPrompt.badge,
 				summary: onboardPrompt.summary,
-				sourcePath: "/prompts.md",
 				content: onboardPrompt.prompt,
 			},
 			{
@@ -183,8 +417,14 @@ export default function PromptsPage() {
 				title: upgradePrompt.title,
 				badge: upgradePrompt.badge,
 				summary: upgradePrompt.summary,
-				sourcePath: "/prompts.md",
 				content: upgradePrompt.prompt,
+			},
+			{
+				id: "prompt-clean-usage",
+				title: cleanUsagePrompt.title,
+				badge: cleanUsagePrompt.badge,
+				summary: cleanUsagePrompt.summary,
+				content: cleanUsagePrompt.prompt,
 			},
 			{
 				id: "prompt-agents",
@@ -192,17 +432,16 @@ export default function PromptsPage() {
 				badge: "Always-on rules",
 				summary:
 					"Drop-in <!-- basalt:start --> block with retrieval-over-memory rules, design invariants, and the live component & template index.",
-				sourcePath: "/agents.md",
 				content: agentsMd,
 			},
 		],
-		[agentsMd, onboardPrompt, upgradePrompt],
+		[agentsMd, cleanUsagePrompt, onboardPrompt, upgradePrompt],
 	);
 
 	return (
 		<ShowcasePage
 			title="Agent Prompts"
-			description="Canonical copy-and-paste prompts for onboarding projects to @nocoo/basalt, upgrading with bare-control and CSS-override self-audits, and syncing AGENTS.md. Byte-identical to /prompts.md, /agents.md, and node_modules/@nocoo/basalt/ai/PROMPTS.md."
+			description="Canonical copy-and-paste prompts and Do / Don't standards for onboarding projects to @nocoo/basalt, upgrading with bare-control and CSS-override self-audits, and keeping primitives override-free. Byte-identical to /prompts.md, /agents.md, and node_modules/@nocoo/basalt/ai/PROMPTS.md."
 			actions={
 				<>
 					<CopyActionButton
@@ -226,13 +465,13 @@ export default function PromptsPage() {
 		>
 			<SectionRule
 				title="Quick copy"
-				hint="Each prompt is generated from one canonical source and mirrored into the npm package at ai/PROMPTS.md."
+				hint="Use official Basalt primitives out of the box—each prompt below is mirrored verbatim into ai/PROMPTS.md and /prompts.md."
 			>
-				<div className="grid grid-cols-1 gap-basalt-layout @[52rem]/island:grid-cols-3">
+				<div className="grid grid-cols-1 gap-basalt-layout @[48rem]/island:grid-cols-2">
 					{quickCards.map((card) => (
 						<LayerCard key={card.id} className="flex flex-col justify-between gap-basalt-card">
 							<div className="space-y-basalt-space-lg">
-								<div className="flex items-center justify-between gap-basalt-space-lg">
+								<div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
 									<h2 className="text-basalt-lg font-semibold text-basalt-foreground">
 										{card.title}
 									</h2>
@@ -259,6 +498,34 @@ export default function PromptsPage() {
 						</LayerCard>
 					))}
 				</div>
+			</SectionRule>
+
+			<SectionRule
+				title="Do / Don't by design zone"
+				hint="Red cards mark anti-patterns that break Basalt corners, 4px spacing, card anti-clipping, or contrast. Copy any zone's fix prompt or the combined zero-override prompt below."
+			>
+				<div className="space-y-basalt-layout">
+					{DESIGN_CONTRACT_ZONES.map((zone) => (
+						<DesignZoneCard key={zone.id} zone={zone} />
+					))}
+				</div>
+			</SectionRule>
+
+			<SectionRule
+				title="Audit & strip overrides"
+				hint="Paste this focused prompt to audit and clean up extra visual classes, corner/spacing overrides, and bare HTML controls without altering business logic."
+			>
+				<PromptBlockCard
+					id="prompt-clean-usage"
+					title={cleanUsagePrompt.title}
+					badge={cleanUsagePrompt.badge}
+					sourcePath="/prompts.md"
+					sourceHref="/prompts.md"
+					whenToUse={cleanUsagePrompt.whenToUse}
+					highlights={cleanUsagePrompt.highlights}
+					content={cleanUsagePrompt.prompt}
+					primaryAction
+				/>
 			</SectionRule>
 
 			<SectionRule

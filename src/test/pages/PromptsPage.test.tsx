@@ -2,7 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderAgentsMd } from "@/lib/site";
-import { AGENT_PROMPTS, CSS_PRUNING_CHECKS, renderPromptsMd } from "@/models/agent-prompts";
+import {
+	AGENT_PROMPTS,
+	CSS_PRUNING_CHECKS,
+	DESIGN_CONTRACT_ZONES,
+	renderPromptsMd,
+} from "@/models/agent-prompts";
 import PromptsPage from "@/pages/PromptsPage";
 
 describe("PromptsPage", () => {
@@ -15,7 +20,7 @@ describe("PromptsPage", () => {
 		});
 	});
 
-	it("renders onboard, upgrade self-audit, and AGENTS.md prompts with copy feedback", async () => {
+	it("renders Do/Don't zones, all prompts, and provides one-click copy feedback", async () => {
 		const writeText = vi.fn().mockResolvedValue(undefined);
 		Object.defineProperty(navigator, "clipboard", {
 			configurable: true,
@@ -31,7 +36,34 @@ describe("PromptsPage", () => {
 		expect(screen.getByRole("heading", { level: 1, name: "Agent Prompts" })).toBeInTheDocument();
 		expect(screen.getAllByText("Onboard a Project").length).toBeGreaterThanOrEqual(2);
 		expect(screen.getAllByText("Upgrade & Self-Audit").length).toBeGreaterThanOrEqual(2);
+		expect(screen.getAllByText("Audit & Strip Overrides").length).toBeGreaterThanOrEqual(2);
 		expect(screen.getAllByText("AGENTS.md Rules Snippet").length).toBeGreaterThanOrEqual(2);
+
+		// All 5 Do/Don't design zones render with clear Do and Don't markers
+		for (const zone of DESIGN_CONTRACT_ZONES) {
+			expect(screen.getByText(zone.title)).toBeInTheDocument();
+		}
+		expect(screen.getAllByText("Do")).toHaveLength(DESIGN_CONTRACT_ZONES.length);
+		expect(screen.getAllByText("Don't")).toHaveLength(DESIGN_CONTRACT_ZONES.length);
+
+		// Copy zone-specific fix prompt
+		const cornersZone = DESIGN_CONTRACT_ZONES[0];
+		fireEvent.click(
+			screen.getByRole("button", { name: `Copy fix prompt for ${cornersZone.title}` }),
+		);
+		await waitFor(() => {
+			expect(writeText).toHaveBeenCalledWith(cornersZone.fixPrompt);
+		});
+
+		// Copy clean-usage prompt
+		const copyCleanUsage = screen.getByRole("button", {
+			name: "Copy Audit & Strip Overrides prompt",
+		});
+		fireEvent.click(copyCleanUsage);
+		await waitFor(() => {
+			expect(writeText).toHaveBeenCalledWith(AGENT_PROMPTS[2].prompt);
+		});
+		expect(copyCleanUsage).toHaveTextContent("Copied");
 
 		// Copy Onboard prompt
 		const copyOnboard = screen.getByRole("button", { name: "Copy Onboard a Project prompt" });
