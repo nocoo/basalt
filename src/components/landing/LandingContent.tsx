@@ -565,12 +565,14 @@ export function LandingContent({
 								return (
 									<article key={fact.title} className="landing-feature">
 										<Sample />
-										<h3>{fact.title}</h3>
-										<p>{fact.body}</p>
-										<Link href={fact.href} className="landing-text-link">
-											{fact.link}
-											<ArrowRight size={14} aria-hidden="true" />
-										</Link>
+										<div className="landing-feature-body">
+											<h3>{fact.title}</h3>
+											<p>{fact.body}</p>
+											<Link href={fact.href} className="landing-text-link">
+												{fact.link}
+												<ArrowRight size={14} aria-hidden="true" />
+											</Link>
+										</div>
 									</article>
 								);
 							})}
