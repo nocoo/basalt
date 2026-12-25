@@ -37,6 +37,14 @@ export interface DesignContractZone {
 	fixPrompt: string;
 }
 
+export interface AgentTriageRule {
+	caseId: "A" | "B" | "C";
+	promptId: AgentPromptId;
+	condition: string;
+	check: string;
+	targetSection: string;
+}
+
 export interface AgentPromptEntry {
 	id: AgentPromptId;
 	title: string;
@@ -49,6 +57,48 @@ export interface AgentPromptEntry {
 }
 
 const DEFAULT_ORIGIN = "https://basaltui.com";
+
+export function getAgentTriageRules(version = APP_VERSION): readonly AgentTriageRule[] {
+	return [
+		{
+			caseId: "A",
+			promptId: "onboard",
+			condition: "`@nocoo/basalt` is NOT listed in `package.json`",
+			check: "rg '\"@nocoo/basalt\"' package.json",
+			targetSection: "Onboard a Project",
+		},
+		{
+			caseId: "B",
+			promptId: "upgrade",
+			condition: `\`@nocoo/basalt\` is installed below \`v${version}\` OR repo still has bare HTML controls / legacy migration work`,
+			check:
+				"node -p \"require('./node_modules/@nocoo/basalt/package.json').version\" && rg -c '<(select|option|dialog)\\b' src/",
+			targetSection: "Upgrade & Self-Audit",
+		},
+		{
+			caseId: "C",
+			promptId: "clean-usage",
+			condition: `Already on \`@nocoo/basalt\` \`v${version}\` — auditing newly written screens for redundant overrides, corners, spacing, or clipping`,
+			check: "node -p \"require('./node_modules/@nocoo/basalt/package.json').version\"",
+			targetSection: "Audit & Strip Overrides",
+		},
+	];
+}
+
+export const AGENT_TRIAGE_RULES: readonly AgentTriageRule[] = getAgentTriageRules();
+
+export function getUniversalRouterPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): string {
+	return [
+		`Fetch ${origin}/prompts.md (or read node_modules/@nocoo/basalt/ai/PROMPTS.md if @nocoo/basalt v${version} is already installed).`,
+		"First run the 'Agent Situation Triage' check at the top of that document to classify this repository:",
+		`- Case A (@nocoo/basalt not in package.json) -> follow ONLY '## Onboard a Project' (<!-- prompt:onboard:start -->).`,
+		`- Case B (@nocoo/basalt < v${version}, or bare HTML controls / migration needed) -> follow ONLY '## Upgrade & Self-Audit' (<!-- prompt:upgrade:start -->).`,
+		`- Case C (already on @nocoo/basalt v${version}, cleaning up UI overrides) -> follow ONLY '## Audit & Strip Overrides' (<!-- prompt:clean-usage:start -->).`,
+		`State which case matched and why, execute that section end-to-end (plus sync AGENTS.md from ${origin}/agents.md), verify typecheck + build, and summarize changes.`,
+	].join("\n");
+}
+
+export const UNIVERSAL_ROUTER_PROMPT: string = getUniversalRouterPrompt();
 
 export const BARE_CONTROL_REPLACEMENTS: readonly BareControlReplacement[] = [
 	{
@@ -520,6 +570,12 @@ export function getAgentPrompt(id: AgentPromptId): AgentPromptEntry {
 
 export function renderPromptsMd(origin = DEFAULT_ORIGIN, version = APP_VERSION): string {
 	const prompts = getAgentPrompts(origin, version);
+	const triageRules = getAgentTriageRules(version);
+	const routerPrompt = getUniversalRouterPrompt(origin, version);
+	const triageRows = triageRules.map(
+		(rule) =>
+			`| Case ${rule.caseId} | ${rule.condition} | \`${rule.check}\` | \`## ${rule.targetSection}\` (\`<!-- prompt:${rule.promptId}:start -->\`) |`,
+	);
 	const sections = prompts.map((entry) =>
 		[
 			`## ${entry.title}`,
@@ -538,7 +594,24 @@ export function renderPromptsMd(origin = DEFAULT_ORIGIN, version = APP_VERSION):
 		`Canonical copy-and-paste prompts for \`@nocoo/basalt\` (v${version}).`,
 		`Synced verbatim between \`${origin}/prompts\`, \`${origin}/prompts.md\`, and \`node_modules/@nocoo/basalt/ai/PROMPTS.md\`.`,
 		"",
-		`For persistent repository rules (\`<!-- basalt:start -->\` block for \`AGENTS.md\` / \`CLAUDE.md\`), see \`${origin}/agents.md\`.`,
+		"## Agent Situation Triage (Read This First)",
+		"",
+		"Before editing code, inspect this repository and pick **exactly one** track below. Do not run unrelated tracks.",
+		"",
+		"| Case | When this applies | Quick check | Follow section |",
+		"| ---- | ----------------- | ----------- | -------------- |",
+		...triageRows,
+		"",
+		`- **Always (all cases)**: Verify \`AGENTS.md\` / \`CLAUDE.md\` contains the current \`<!-- basalt:start -->\` ... \`<!-- basalt:end -->\` block from \`${origin}/agents.md\`.`,
+		"- **Core principle across all cases**: Use official `@nocoo/basalt` primitives out of the box without extra visual `className` overrides (`bg-*`, `border*`, `ring-*`, `rounded-*`, `shadow-*`, slot `p-*`) or private `.basalt-*` CSS.",
+		"",
+		"### Universal One-Click Router Prompt (For Humans)",
+		"",
+		"<!-- prompt:router:start -->",
+		routerPrompt,
+		"<!-- prompt:router:end -->",
+		"",
+		"---",
 		"",
 		...sections.flatMap((section, index) => (index === 0 ? [section] : ["", "---", "", section])),
 		"",

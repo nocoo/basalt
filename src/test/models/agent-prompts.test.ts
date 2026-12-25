@@ -4,12 +4,14 @@ import { describe, expect, it } from "vitest";
 import { renderPromptsMd as renderSitePromptsMd } from "@/lib/site";
 import {
 	AGENT_PROMPTS,
+	AGENT_TRIAGE_RULES,
 	BARE_CONTROL_REPLACEMENTS,
 	CSS_PRUNING_CHECKS,
 	DESIGN_CONTRACT_ZONES,
 	getAgentPrompt,
 	getAgentPrompts,
 	renderPromptsMd,
+	UNIVERSAL_ROUTER_PROMPT,
 } from "@/models/agent-prompts";
 
 describe("agent-prompts model", () => {
@@ -65,6 +67,15 @@ describe("agent-prompts model", () => {
 		);
 		expect(publicPrompts).toBe(rendered);
 		expect(packagePrompts).toBe(rendered);
+		expect(rendered).toContain("## Agent Situation Triage (Read This First)");
+		expect(rendered).toContain(
+			`<!-- prompt:router:start -->\n${UNIVERSAL_ROUTER_PROMPT}\n<!-- prompt:router:end -->`,
+		);
+		expect(AGENT_TRIAGE_RULES.map((rule) => rule.caseId)).toEqual(["A", "B", "C"]);
+		for (const rule of AGENT_TRIAGE_RULES) {
+			expect(UNIVERSAL_ROUTER_PROMPT).toContain(`Case ${rule.caseId}`);
+			expect(rendered).toContain(`<!-- prompt:${rule.promptId}:start -->`);
+		}
 
 		for (const entry of getAgentPrompts()) {
 			expect(rendered).toContain(

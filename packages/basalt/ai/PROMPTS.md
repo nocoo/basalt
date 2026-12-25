@@ -3,7 +3,31 @@
 Canonical copy-and-paste prompts for `@nocoo/basalt` (v3.8.0).
 Synced verbatim between `https://basaltui.com/prompts`, `https://basaltui.com/prompts.md`, and `node_modules/@nocoo/basalt/ai/PROMPTS.md`.
 
-For persistent repository rules (`<!-- basalt:start -->` block for `AGENTS.md` / `CLAUDE.md`), see `https://basaltui.com/agents.md`.
+## Agent Situation Triage (Read This First)
+
+Before editing code, inspect this repository and pick **exactly one** track below. Do not run unrelated tracks.
+
+| Case | When this applies | Quick check | Follow section |
+| ---- | ----------------- | ----------- | -------------- |
+| Case A | `@nocoo/basalt` is NOT listed in `package.json` | `rg '"@nocoo/basalt"' package.json` | `## Onboard a Project` (`<!-- prompt:onboard:start -->`) |
+| Case B | `@nocoo/basalt` is installed below `v3.8.0` OR repo still has bare HTML controls / legacy migration work | `node -p "require('./node_modules/@nocoo/basalt/package.json').version" && rg -c '<(select|option|dialog)\b' src/` | `## Upgrade & Self-Audit` (`<!-- prompt:upgrade:start -->`) |
+| Case C | Already on `@nocoo/basalt` `v3.8.0` — auditing newly written screens for redundant overrides, corners, spacing, or clipping | `node -p "require('./node_modules/@nocoo/basalt/package.json').version"` | `## Audit & Strip Overrides` (`<!-- prompt:clean-usage:start -->`) |
+
+- **Always (all cases)**: Verify `AGENTS.md` / `CLAUDE.md` contains the current `<!-- basalt:start -->` ... `<!-- basalt:end -->` block from `https://basaltui.com/agents.md`.
+- **Core principle across all cases**: Use official `@nocoo/basalt` primitives out of the box without extra visual `className` overrides (`bg-*`, `border*`, `ring-*`, `rounded-*`, `shadow-*`, slot `p-*`) or private `.basalt-*` CSS.
+
+### Universal One-Click Router Prompt (For Humans)
+
+<!-- prompt:router:start -->
+Fetch https://basaltui.com/prompts.md (or read node_modules/@nocoo/basalt/ai/PROMPTS.md if @nocoo/basalt v3.8.0 is already installed).
+First run the 'Agent Situation Triage' check at the top of that document to classify this repository:
+- Case A (@nocoo/basalt not in package.json) -> follow ONLY '## Onboard a Project' (<!-- prompt:onboard:start -->).
+- Case B (@nocoo/basalt < v3.8.0, or bare HTML controls / migration needed) -> follow ONLY '## Upgrade & Self-Audit' (<!-- prompt:upgrade:start -->).
+- Case C (already on @nocoo/basalt v3.8.0, cleaning up UI overrides) -> follow ONLY '## Audit & Strip Overrides' (<!-- prompt:clean-usage:start -->).
+State which case matched and why, execute that section end-to-end (plus sync AGENTS.md from https://basaltui.com/agents.md), verify typecheck + build, and summarize changes.
+<!-- prompt:router:end -->
+
+---
 
 ## Onboard a Project
 

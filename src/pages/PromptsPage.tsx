@@ -20,12 +20,14 @@ import { useClipboardFeedback } from "@/hooks/useClipboardFeedback";
 import { renderAgentsMd } from "@/lib/site";
 import {
 	AGENT_PROMPTS,
+	AGENT_TRIAGE_RULES,
 	BARE_CONTROL_REPLACEMENTS,
 	CSS_PRUNING_CHECKS,
 	DESIGN_CONTRACT_ZONES,
 	type DesignContractZone,
 	type DesignContractZoneId,
 	renderPromptsMd,
+	UNIVERSAL_ROUTER_PROMPT,
 } from "@/models/agent-prompts";
 
 interface CopyActionButtonProps {
@@ -441,14 +443,21 @@ export default function PromptsPage() {
 	return (
 		<ShowcasePage
 			title="Agent Prompts"
-			description="Canonical copy-and-paste prompts and Do / Don't standards for onboarding projects to @nocoo/basalt, upgrading with bare-control and CSS-override self-audits, and keeping primitives override-free. Byte-identical to /prompts.md, /agents.md, and node_modules/@nocoo/basalt/ai/PROMPTS.md."
+			description="Copy one short prompt at the top and let your coding agent self-triage—or inspect the Do / Don't design zones and individual prompts below. Byte-identical to /prompts.md, /agents.md, and node_modules/@nocoo/basalt/ai/PROMPTS.md."
 			actions={
 				<>
+					<CopyActionButton
+						text={UNIVERSAL_ROUTER_PROMPT}
+						label="Copy agent prompt"
+						toastMessage="Copied universal agent prompt"
+						variant="default"
+						ariaLabel="Copy universal agent prompt from header"
+					/>
 					<CopyActionButton
 						text={allPromptsMd}
 						label="Copy prompts.md"
 						toastMessage="Copied all prompts (prompts.md)"
-						variant="default"
+						variant="outline"
 					/>
 					<LinkButton
 						href="/prompts.md"
@@ -463,9 +472,62 @@ export default function PromptsPage() {
 				</>
 			}
 		>
+			<LayerCard outlined>
+				<LayerCard.Header divided className="flex-wrap gap-basalt-space-lg">
+					<div className="min-w-0 space-y-basalt-space-sm">
+						<div className="flex flex-wrap items-center gap-basalt-space-lg">
+							<LayerCard.Title>One-click agent prompt</LayerCard.Title>
+							<Badge variant="outline">Auto-triage</Badge>
+						</div>
+						<LayerCard.Description>
+							Skip reading the page—paste this prompt into your coding agent. It fetches /prompts.md
+							(or ai/PROMPTS.md), detects your repository state, and runs only the matching track.
+						</LayerCard.Description>
+					</div>
+					<CopyActionButton
+						text={UNIVERSAL_ROUTER_PROMPT}
+						label="Copy agent prompt"
+						toastMessage="Copied universal agent prompt"
+						variant="default"
+						size="md"
+						ariaLabel="Copy universal agent prompt"
+					/>
+				</LayerCard.Header>
+				<LayerCard.Body className="space-y-basalt-card-sm">
+					<div className="grid grid-cols-1 gap-basalt-space-lg @[48rem]/island:grid-cols-3">
+						{AGENT_TRIAGE_RULES.map((rule) => (
+							<a
+								key={rule.caseId}
+								href={`#prompt-${rule.promptId}`}
+								className="basalt-focus flex flex-col gap-basalt-space-sm rounded-basalt-md border border-basalt-border/70 bg-basalt-well p-basalt-card-sm no-underline transition-colors basalt-motion hover:bg-basalt-hover"
+							>
+								<div className="flex items-center justify-between gap-basalt-space-lg">
+									<span className="text-basalt-xs font-semibold tracking-wider text-basalt-link uppercase">
+										Case {rule.caseId}
+									</span>
+									<span className="text-basalt-xs font-medium text-basalt-foreground">
+										{rule.targetSection}
+									</span>
+								</div>
+								<span className="text-basalt-xs text-basalt-muted-foreground">
+									{rule.condition.replace(/`/g, "")}
+								</span>
+							</a>
+						))}
+					</div>
+				</LayerCard.Body>
+				<CodeBlock
+					attached
+					copyable={false}
+					title="Universal router prompt · synced with /prompts.md"
+				>
+					{UNIVERSAL_ROUTER_PROMPT}
+				</CodeBlock>
+			</LayerCard>
+
 			<SectionRule
-				title="Quick copy"
-				hint="Use official Basalt primitives out of the box—each prompt below is mirrored verbatim into ai/PROMPTS.md and /prompts.md."
+				title="Quick copy by track"
+				hint="Prefer to pick a specific track yourself? Every prompt below is mirrored verbatim into ai/PROMPTS.md and /prompts.md."
 			>
 				<div className="grid grid-cols-1 gap-basalt-layout @[48rem]/island:grid-cols-2">
 					{quickCards.map((card) => (

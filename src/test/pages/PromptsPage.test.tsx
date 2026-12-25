@@ -7,6 +7,7 @@ import {
 	CSS_PRUNING_CHECKS,
 	DESIGN_CONTRACT_ZONES,
 	renderPromptsMd,
+	UNIVERSAL_ROUTER_PROMPT,
 } from "@/models/agent-prompts";
 import PromptsPage from "@/pages/PromptsPage";
 
@@ -34,6 +35,16 @@ describe("PromptsPage", () => {
 		);
 
 		expect(screen.getByRole("heading", { level: 1, name: "Agent Prompts" })).toBeInTheDocument();
+		expect(screen.getByText("One-click agent prompt")).toBeInTheDocument();
+
+		// Copy universal one-click router prompt
+		const copyUniversal = screen.getByRole("button", { name: "Copy universal agent prompt" });
+		fireEvent.click(copyUniversal);
+		await waitFor(() => {
+			expect(writeText).toHaveBeenCalledWith(UNIVERSAL_ROUTER_PROMPT);
+		});
+		expect(copyUniversal).toHaveTextContent("Copied");
+
 		expect(screen.getAllByText("Onboard a Project").length).toBeGreaterThanOrEqual(2);
 		expect(screen.getAllByText("Upgrade & Self-Audit").length).toBeGreaterThanOrEqual(2);
 		expect(screen.getAllByText("Audit & Strip Overrides").length).toBeGreaterThanOrEqual(2);
