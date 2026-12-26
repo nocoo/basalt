@@ -98,6 +98,8 @@ export const PRIVATE_CSS_SCAN_ARGS = `-n '(\\.basalt-|\\[data-basalt-|\\[data-sl
 
 export const SOLID_INK_SCAN_ARGS = `-n '(^|[^[:alnum:]_-])text-basalt-(danger|warning|success|info)-solid([^[:alnum:]_-]|$)'`;
 
+export const CONTROL_BORDER_OVERRIDE_SCAN_ARGS = `-n -U '<(Button|LinkButton|SelectTrigger|Input|Textarea|Toggle)\\b(?:=>|[^>]){0,240}?border-basalt-border'`;
+
 export const RAW_RADIUS_SCAN_ARGS = `-n '(^|[^[:alnum:]_-])rounded-(none|xs|sm|md|lg|xl|2xl|3xl|\\[[^\\]]+\\])([^[:alnum:]_-]|$)'`;
 
 export const PRIMITIVE_RADIUS_SCAN_ARGS = `-n -U '<(LayerCard|Button|LinkButton|Input|SelectTrigger|Textarea|DialogContent|SheetContent|Badge)\\b(?:=>|[^>]){0,240}?rounded-'`;
@@ -276,6 +278,19 @@ export const CSS_PRUNING_CHECKS: readonly CssPruningCheck[] = [
 		action:
 			"Confirm zero genuine misuse in UI (never alter valid *-solid-foreground white text on solid fills or documentation strings); replace text-basalt-danger-solid on text/icons with text-basalt-danger.",
 	},
+	{
+		id: "control-border-mismatch",
+		title: "Structural border-basalt-border overriding interactive controls",
+		rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
+		command: buildScanScript([
+			{
+				label: "Structural border-basalt-border on interactive controls",
+				rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
+			},
+		]),
+		action:
+			"Delete border-basalt-border overrides on Button, SelectTrigger, Input, Textarea, and Toggle so all sibling controls share --basalt-input uniformly (reserve --basalt-border for cards and structural dividers; use variant='ghost' for secondary toolbar icon buttons and SegmentControl appearance='surface' fullWidth for mode switchers).",
+	},
 ];
 
 const SHARED_ZONE_SCOPE_GUARDRAIL =
@@ -378,6 +393,10 @@ const SURFACES_AUDIT_CHECKS = [
 const PRIMITIVES_AUDIT_CHECKS = [
 	{ label: "Bare HTML & hand-rolled controls", rgArgs: BARE_CONTROL_SCAN_ARGS },
 	{ label: "Component & slot className overrides", rgArgs: COMPONENT_OVERRIDE_SCAN_ARGS },
+	{
+		label: "Structural border-basalt-border on interactive controls",
+		rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
+	},
 	{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
 ] as const;
 
@@ -536,7 +555,7 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 		good: {
 			headline: "Compose official primitives cleanly with zero visual overrides",
 			points: [
-				"Use `Select`, `Combobox`, `MultiSelect`, `DropdownMenu`, `Input`, `SensitiveInput`, `Field`, `Button`, `LinkButton`, `Dialog`, `Tabs`, `DataTable`, and `Empty` directly.",
+				'Remove redundant `bg-*`, `border-basalt-border` on interactive controls (never downgrade `Button`/`SelectTrigger`/`Toggle` to structural divider borders), default `text-*` colors, `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes; keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans). Prefer `variant="ghost"` for secondary toolbar icon buttons and `<SegmentControl fullWidth appearance="surface" />` for full-width mode switchers.',
 				"When pairing `Field` with `Select`, place `Field` inside `Select` wrapping `SelectTrigger` as its direct child so `id`, `aria-invalid`, and `aria-describedby` clone onto the trigger.",
 				"Keep zero private CSS overrides targeting `.basalt-*`, `[data-basalt-*]`, or `[data-slot=*]`.",
 			],
@@ -637,6 +656,10 @@ function buildUpgradeAuditPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION)
 		{ label: "Arbitrary & off-4px spacing", rgArgs: ARBITRARY_SPACING_SCAN_ARGS },
 		{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
 		{ label: "Solid fill tokens used as text ink", rgArgs: SOLID_INK_SCAN_ARGS },
+		{
+			label: "Structural border-basalt-border on interactive controls",
+			rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
+		},
 	];
 
 	return [
@@ -665,7 +688,7 @@ function buildUpgradeAuditPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION)
 		"",
 		"## Phase 4 — Strip Unnecessary CSS Overrides & Redundant Classes",
 		"Audit every `className` passed to a Basalt component/slot and every owned stylesheet, then DELETE anything redundant or conflicting:",
-		"- **Remove duplicate component styling**: delete caller `bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes on `LayerCard`, `Button`, `LinkButton`, `Input`, `SelectTrigger`, `Textarea`, `DialogContent`, `AlertDialogContent`, `SheetContent`, `Badge`, `StatCard`, `Banner`, and `DataTable`. Keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).",
+		'- **Remove duplicate component styling & border mismatches**: delete caller `bg-*`, default `text-*` colors, `border*` (especially structural `border-basalt-border` passed onto `Button`/`SelectTrigger`/`Input`/`Toggle`, which creates mixed heavy/light sibling borders), `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes on `LayerCard`, `Button`, `LinkButton`, `Input`, `SelectTrigger`, `Textarea`, `Toggle`, `DialogContent`, `AlertDialogContent`, `SheetContent`, `Badge`, `StatCard`, `Banner`, and `DataTable`. Keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans). Use `variant="ghost"` for secondary toolbar icon buttons and `<SegmentControl fullWidth appearance="surface" />` instead of two hand-wired outline buttons.',
 		"- **Remove slot-padding overrides & double padding**:",
 		"  - Delete padding overrides (`p-*`, `px-*`, `py-*`, `ps-*`, `pe-*`, `sm:p-*`) on `LayerCard.Body`, `LayerCard.Header`, `LayerCard.Footer`, and `DialogContent`.",
 		"  - Replace `<LayerCard.Body><Empty ... /></LayerCard.Body>` with `<LayerCard.Empty ... />`.",
@@ -697,6 +720,10 @@ function buildCleanUsagePrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): 
 		...CARDS_AUDIT_CHECKS,
 		...SURFACES_AUDIT_CHECKS,
 		{ label: "Bare HTML & hand-rolled controls", rgArgs: BARE_CONTROL_SCAN_ARGS },
+		{
+			label: "Structural border-basalt-border on interactive controls",
+			rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
+		},
 		{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
 	];
 

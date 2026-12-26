@@ -135,6 +135,12 @@ export function auditDesignSource(
 				/\bp[xytrbl]?-(?!0\b)/.test(classes)
 			)
 				add("control-spacing-owner", classes);
+			if (
+				application &&
+				/^(?:Button|LinkButton|Input|Textarea|SelectTrigger|Toggle)$/.test(tag) &&
+				/\bborder-basalt-border\b/.test(classes)
+			)
+				add("control-border-owner", `${tag}: ${classes}`);
 			if (tag === "ShowcasePage") {
 				hasTemplate = true;
 				if (/\b(?:p[xytrbl]?|bg|rounded)-/.test(classes)) add("page-template-inset", classes);

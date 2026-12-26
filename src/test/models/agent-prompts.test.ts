@@ -11,6 +11,7 @@ import {
 	BARE_CONTROL_SCAN_ARGS,
 	CARD_OVERRIDE_SCAN_ARGS,
 	COMPONENT_OVERRIDE_SCAN_ARGS,
+	CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
 	CSS_PRUNING_CHECKS,
 	DESIGN_CONTRACT_ZONES,
 	getAgentPrompt,
@@ -338,6 +339,13 @@ describe("agent-prompts model", () => {
 						'    className="border shadow-md"',
 						"  />",
 						");",
+						"export const badControlBorder = (",
+						"  <Button",
+						'    variant="outline"',
+						'    className="border-basalt-border"',
+						"  >Tags</Button>",
+						");",
+						"export const okDivider = <div className='border-t border-basalt-border' />;",
 					].join("\n"),
 				);
 
@@ -404,6 +412,12 @@ describe("agent-prompts model", () => {
 				expect(cardRes.status).toBe(0);
 				expect(cardRes.stdout).toContain('className="border shadow-md"');
 				expect(cardRes.stdout).not.toContain("bg-basalt-well");
+
+				// CONTROL_BORDER_OVERRIDE_SCAN_ARGS: catches border-basalt-border on interactive controls without flagging structural dividers
+				const borderRes = runShell(`rg ${CONTROL_BORDER_OVERRIDE_SCAN_ARGS} app`, tmp);
+				expect(borderRes.status).toBe(0);
+				expect(borderRes.stdout).toContain('className="border-basalt-border"');
+				expect(borderRes.stdout).not.toContain("okDivider");
 
 				// Zone auditScript under strict `bash -e`: early no-match (rc=1) must NOT abort before later hits
 				const noMatchThenHitDir = path.join(tmp, "strict-bash");

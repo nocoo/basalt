@@ -35,6 +35,19 @@ describe("design audit rules (without scanning the repository)", () => {
 			auditDesignSource("src/pages/FormsPage.tsx", source).map((issue) => issue.rule),
 		).toContain("control-spacing-owner");
 	});
+	it("rejects structural border-basalt-border overrides on interactive controls", () => {
+		const issues = auditDesignSource(
+			"src/components/FilterBar.tsx",
+			'<Button variant="outline" className="border-basalt-border">Tags</Button><Toggle variant="outline" className="border-basalt-border" />',
+		);
+		expect(issues.filter((issue) => issue.rule === "control-border-owner")).toHaveLength(2);
+		expect(
+			auditDesignSource(
+				"src/components/FilterBar.tsx",
+				'<Button variant="outline">Tags</Button><div className="border-t border-basalt-border" />',
+			),
+		).toEqual([]);
+	});
 	it("keeps selected state separate from decorative and disabled fills", () => {
 		const issues = auditDesignSource(
 			"choice.tsx",

@@ -136,6 +136,7 @@ scan "Component & slot className overrides" -n -U '<(LayerCard(\.(Body|Header|Fo
 scan "Arbitrary & off-4px spacing" -n '(p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|space-y|space-x|rounded|text|h|w)-\[[0-9]|(^|[^[:alnum:]_-])(p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|gap|space-y|space-x)-(0\.5|1\.5|2\.5|3\.5)([^[:alnum:]_-]|$)|basalt-space-(xs|md)'
 scan "Private Basalt CSS & !important" -n '(\.basalt-|\[data-basalt-|\[data-slot=|!important)' --glob '*.css'
 scan "Solid fill tokens used as text ink" -n '(^|[^[:alnum:]_-])text-basalt-(danger|warning|success|info)-solid([^[:alnum:]_-]|$)'
+scan "Structural border-basalt-border on interactive controls" -n -U '<(Button|LinkButton|SelectTrigger|Input|Textarea|Toggle)\b(?:=>|[^>]){0,240}?border-basalt-border'
 [ "$SCAN_ERRORS" -eq 0 ] || { echo "Incomplete audit: one or more scans failed (exit >= 2)." >&2; exit 2; }
 ```
 
@@ -159,7 +160,7 @@ Inspect every candidate from the bare-control scan and replace owned custom/nati
 
 ## Phase 4 — Strip Unnecessary CSS Overrides & Redundant Classes
 Audit every `className` passed to a Basalt component/slot and every owned stylesheet, then DELETE anything redundant or conflicting:
-- **Remove duplicate component styling**: delete caller `bg-*`, default `text-*` colors, `border*`, `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes on `LayerCard`, `Button`, `LinkButton`, `Input`, `SelectTrigger`, `Textarea`, `DialogContent`, `AlertDialogContent`, `SheetContent`, `Badge`, `StatCard`, `Banner`, and `DataTable`. Keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans).
+- **Remove duplicate component styling & border mismatches**: delete caller `bg-*`, default `text-*` colors, `border*` (especially structural `border-basalt-border` passed onto `Button`/`SelectTrigger`/`Input`/`Toggle`, which creates mixed heavy/light sibling borders), `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes on `LayerCard`, `Button`, `LinkButton`, `Input`, `SelectTrigger`, `Textarea`, `Toggle`, `DialogContent`, `AlertDialogContent`, `SheetContent`, `Badge`, `StatCard`, `Banner`, and `DataTable`. Keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans). Use `variant="ghost"` for secondary toolbar icon buttons and `<SegmentControl fullWidth appearance="surface" />` instead of two hand-wired outline buttons.
 - **Remove slot-padding overrides & double padding**:
   - Delete padding overrides (`p-*`, `px-*`, `py-*`, `ps-*`, `pe-*`, `sm:p-*`) on `LayerCard.Body`, `LayerCard.Header`, `LayerCard.Footer`, and `DialogContent`.
   - Replace `<LayerCard.Body><Empty ... /></LayerCard.Body>` with `<LayerCard.Empty ... />`.
@@ -225,6 +226,7 @@ scan "Overflow wrappers to check for >= 4px clearance" -n 'overflow-(hidden|auto
 scan "Solid fill tokens used as text ink" -n '(^|[^[:alnum:]_-])text-basalt-(danger|warning|success|info)-solid([^[:alnum:]_-]|$)'
 scan "Raw palettes, shadows & glass" -n '(bg|text|border|ring)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]|(^|[^[:alnum:]_-])(bg-white|bg-black|shadow-(xs|sm|md|lg|xl|2xl))([^[:alnum:]_-]|$)|(^|[^[:alnum:]_-])backdrop-blur\b'
 scan "Bare HTML & hand-rolled controls" -n '<(select|option|input|textarea|button|dialog|table|progress|meter)\b|role=(\{)?["\x27]?(listbox|combobox|dialog|alertdialog|menu|tablist|switch)\b|fixed inset-0'
+scan "Structural border-basalt-border on interactive controls" -n -U '<(Button|LinkButton|SelectTrigger|Input|Textarea|Toggle)\b(?:=>|[^>]){0,240}?border-basalt-border'
 scan "Private Basalt CSS & !important" -n '(\.basalt-|\[data-basalt-|\[data-slot=|!important)' --glob '*.css'
 [ "$SCAN_ERRORS" -eq 0 ] || { echo "Incomplete audit: one or more scans failed (exit >= 2)." >&2; exit 2; }
 ```
@@ -247,7 +249,7 @@ scan "Private Basalt CSS & !important" -n '(\.basalt-|\[data-basalt-|\[data-slot
 - **DON'T**: Solid fill tokens as text, raw Tailwind colors, or glassmorphism — Using `text-basalt-danger-solid` on text or icons drops contrast on dark `--basalt-card` to 3.65:1 (2.99–3.87:1 across dark surfaces — WCAG AA fail).
 
 ### 5. Use Native Basalt Primitives Without Overrides
-- **DO**: Compose official primitives cleanly with zero visual overrides — Use `Select`, `Combobox`, `MultiSelect`, `DropdownMenu`, `Input`, `SensitiveInput`, `Field`, `Button`, `LinkButton`, `Dialog`, `Tabs`, `DataTable`, and `Empty` directly.
+- **DO**: Compose official primitives cleanly with zero visual overrides — Remove redundant `bg-*`, `border-basalt-border` on interactive controls (never downgrade `Button`/`SelectTrigger`/`Toggle` to structural divider borders), default `text-*` colors, `ring-*`, `rounded-*`, `shadow-*`, and focus-ring classes; keep ONLY structural layout classes (`w-full`, `flex-1`, `min-w-0`, grid spans). Prefer `variant="ghost"` for secondary toolbar icon buttons and `<SegmentControl fullWidth appearance="surface" />` for full-width mode switchers.
 - **DON'T**: Hand-rolling bare `<select>`/`<button>` or piling custom classes on primitives — Rendering bare `<select>`, `<input>`, `<button>`, `<dialog>`, or `<table>` bypasses Basalt focus rings, touch targets, ARIA wiring, and dark mode.
 
 ## Required Output
