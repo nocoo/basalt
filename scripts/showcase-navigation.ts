@@ -222,6 +222,21 @@ async function assertSidebarBrandGeometry(page: Page, baseUrl: string) {
 		);
 	}
 	const expandingSamples = await sampleTransition();
+	await page.waitForFunction(
+		({ sidebarWidth, avatarWidth }) => {
+			const sidebar = document.querySelector("[data-dashboard-shell] > [data-basalt-sidebar]");
+			const footerControl = sidebar?.querySelector<HTMLElement>(
+				'[data-slot="sidebar-footer"] :is([data-slot="sidebar-user"] .relative, [data-sidebar-row])',
+			);
+			return (
+				sidebar?.clientWidth === sidebarWidth &&
+				footerControl !== null &&
+				footerControl !== undefined &&
+				Math.abs(footerControl.getBoundingClientRect().width - avatarWidth) <= 0.5
+			);
+		},
+		{ sidebarWidth: Math.round(expanded.logo.sidebarWidth), avatarWidth: expanded.avatar.width },
+	);
 	const reexpanded = await measure();
 	for (const sample of [...samples, ...expandingSamples]) {
 		assert.ok(
