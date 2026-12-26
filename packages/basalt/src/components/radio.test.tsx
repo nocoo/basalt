@@ -152,7 +152,11 @@ describe("Radio", () => {
 		);
 		const monthly = screen.getByRole("radio", { name: "Monthly" });
 		const yearly = screen.getByRole("radio", { name: "Yearly" });
-		expect(monthly).toHaveClass("border-basalt-input", "bg-basalt-control", "shadow-basalt-well");
+		expect(monthly).toHaveClass(
+			"border-basalt-track-border",
+			"bg-basalt-control",
+			"shadow-basalt-well",
+		);
 		expect(monthly.className).toContain("data-[state=checked]:border-basalt-primary");
 		expect(yearly).not.toBeChecked();
 		fireEvent.click(screen.getByText("Yearly"));

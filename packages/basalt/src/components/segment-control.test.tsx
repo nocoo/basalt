@@ -159,4 +159,32 @@ describe("SegmentControl", () => {
 		render(<SegmentControl aria-label="Fallback" allOption={{ value: "all" }} options={OPTIONS} />);
 		expect(screen.getByRole("radio", { name: "All" })).toHaveAttribute("aria-checked", "true");
 	});
+
+	it("supports fullWidth surface appearance for modal and form mode switchers", () => {
+		const { container } = render(
+			<SegmentControl
+				aria-label="Link mode"
+				appearance="surface"
+				fullWidth
+				defaultValue="simple"
+				options={[
+					{ value: "simple", label: "Simple" },
+					{ value: "custom", label: "Custom slug" },
+				]}
+			/>,
+		);
+		const group = screen.getByRole("radiogroup", { name: "Link mode" });
+		expect(group).toHaveAttribute("data-appearance", "surface");
+		expect(group).toHaveAttribute("data-full-width", "true");
+		expect(group).toHaveClass("grid", "w-full", "rounded-basalt-md", "bg-basalt-well");
+		const indicator = container.querySelector('[data-slot="selection-indicator"]');
+		expect(indicator).toHaveClass(
+			"rounded-basalt-sm",
+			"bg-basalt-control",
+			"shadow-basalt-control",
+		);
+		for (const item of screen.getAllByRole("radio")) {
+			expect(item).toHaveClass("w-full", "rounded-basalt-sm");
+		}
+	});
 });

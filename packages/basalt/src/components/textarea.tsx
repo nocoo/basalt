@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { controlSurfaceClass } from "../utils/control-surface";
-import { FOCUS_RING } from "../utils/overlay";
+import { FIELD_FOCUS_RING } from "../utils/overlay";
 
 export type TextareaSize = "sm" | "md" | "lg";
 
@@ -140,7 +140,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 						TEXTAREA_SIZE_CLASS[size],
 						autoResize ? "resize-none" : "resize-y",
 						nativeAutoResize && "[field-sizing:content]",
-						FOCUS_RING,
+						FIELD_FOCUS_RING,
 						"aria-invalid:border-basalt-danger-solid aria-invalid:focus-visible:border-basalt-danger-solid",
 						passwordManagerIgnore && "keeper-ignore",
 						className,

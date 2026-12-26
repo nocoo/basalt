@@ -16,9 +16,13 @@ Upstream maintainer skill for color token roles, WCAG AA contrast floors, accent
 - **Keep foreground on primary opaque**: Never apply opacity modifiers (`/75`, `/60`) to `text-basalt-primary-foreground` on `bg-basalt-primary` (`LoginBadge` header metadata); differentiate hierarchy via size, weight, and tracking.
 - **Thin accent indicators & inline code**: Use `--basalt-link` (`8.21:1` dark) rather than `--basalt-primary` (`3.49:1` dark) for active `Tabs` underlines and `TableOfContents` borders. Inline `<Code>` uses `bg-basalt-well` + `basalt-ui` so it stays visible on L2 cards.
 
-## 2. SC 1.4.11 Control Boundaries & Meter Fills
+## 2. Three-Tier Control Boundaries, Single-Ring Field Focus & Meter Fills
 
-- **Separate decorative borders from interactive control borders**: Keep `--basalt-border` soft for cards and dividers. Interactive controls (`CONTROL_SURFACE_CLASS`, `Checkbox`, `Radio`, unchecked `Switch`, `Slider` track, `Button` `secondary`/`outline`) consume `--basalt-input` (calibrated `0 0% 54%` light / `0 0% 45%` dark, `>= 3:1` against surfaces).
+- **Three-tier border roles**:
+  - `--basalt-border`: soft structural dividers and cards ONLY (never override interactive controls with `border-basalt-border`).
+  - `--basalt-input` / `--basalt-input-hover`: refined translucent control borders (`0 0% 10% / 0.22` light, `0 0% 93% / 0.20` dark; hover `0.34` / `0.32`) shared across `CONTROL_SURFACE_CLASS`, `Button` (`secondary`/`outline`), and `Toggle` (`outline`), automatically promoted to `>= 3:1` (`0 0% 54%` / `0 0% 45%`) under `@media (prefers-contrast: more)`.
+  - `--basalt-track-border`: dedicated high-contrast boundary (`0 0% 54%` light / `0 0% 45%` dark, `>= 3:1`) reserved for tiny textless micro-controls (`Checkbox`, `Radio`, unchecked `Switch`, `Slider` track).
+- **Dynamic single-ring field focus**: Text fields and field triggers (`Input`, `Textarea`, `InputGroup`, `SelectTrigger`, `Combobox`, `DatePicker`, `MultiSelect`) use `.basalt-field-focus` (`border-color: hsl(var(--basalt-ring))` + `3px` halo in `hsl(var(--basalt-ring) / 0.18)`), strictly tracking the active theme accent (never hardcoded colors) and falling back to `2px solid Highlight` under `forced-colors`.
 - **Dark-mode meter & progress fills**: `Meter`, `Progress`, `Slider` range, and `UploadQueue` progress consume `--basalt-meter-fill-{default,success,warning,danger}` so fills maintain `>= 3:1` contrast against `--basalt-well` tracks in both themes.
 
 ## 3. Accent Derivation, Theme Sync & Scoped Exports

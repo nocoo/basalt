@@ -231,7 +231,9 @@
   --basalt-hairline: hsl(var(--basalt-foreground) / 0.08);
   --basalt-hairline-strong: hsl(var(--basalt-foreground) / 0.14);
   --basalt-scrollbar-thumb: 0 0% 52%;
-  --basalt-input: 0 0% 54%;
+  --basalt-input: 0 0% 10% / 0.22;
+  --basalt-input-hover: 0 0% 10% / 0.34;
+  --basalt-track-border: 0 0% 54%;
   --basalt-ring: var(--basalt-primary);
   --basalt-well: hsl(var(--basalt-foreground) / 0.065);
   --basalt-meter-track-fill: var(--basalt-well);
@@ -412,7 +414,9 @@
   --basalt-hairline: hsl(var(--basalt-foreground) / 0.12);
   --basalt-hairline-strong: hsl(var(--basalt-foreground) / 0.18);
   --basalt-scrollbar-thumb: 0 0% 46%;
-  --basalt-input: 0 0% 45%;
+  --basalt-input: 0 0% 93% / 0.2;
+  --basalt-input-hover: 0 0% 93% / 0.32;
+  --basalt-track-border: 0 0% 45%;
   --basalt-ring: var(--basalt-link);
   --basalt-shadow-control: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.32);
   --basalt-shadow-kbd: inset 0 1px 0 0 rgb(255 255 255 / 0.1), inset 0 -1.5px 0 0 rgb(0 0 0 / 0.45),
@@ -536,6 +540,16 @@
   --basalt-heatmap-orange-2: 43 55% 35%;
   --basalt-heatmap-orange-3: 43 60% 45%;
   --basalt-heatmap-orange-4: 43 65% 55%;
+}
+@media (prefers-contrast: more) {
+  :root,	.light,	[data-mode="light"] {
+    --basalt-input: 0 0% 54%;
+    --basalt-input-hover: 0 0% 38%;
+  }
+  .dark,	[data-mode="dark"] {
+    --basalt-input: 0 0% 45%;
+    --basalt-input-hover: 0 0% 60%;
+  }
 }
 [data-basalt-surface-root] {
   background: hsl(var(--basalt-card));
@@ -1599,7 +1613,7 @@
     }
   }
   .basalt-switch[data-state="unchecked"] {
-    box-shadow: var(--basalt-shadow-well),	inset 0 0 0 var(--basalt-border-width) hsl(var(--basalt-input));
+    box-shadow: var(--basalt-shadow-well),	inset 0 0 0 var(--basalt-border-width) hsl(var(--basalt-track-border));
   }
   .basalt-switch-thumb {
     transition: transform var(--basalt-motion-normal) var(--basalt-motion-spring),	width var(--basalt-motion-press) var(--basalt-motion-ease);
@@ -2208,8 +2222,22 @@
   .basalt-focus-inset:focus-visible,	.basalt-focus-frame:has(> .basalt-focus:focus-visible)::after,	.basalt-focus-group.basalt-focus-inset:has(:is(input, textarea):focus-visible):not(	:has(.basalt-focus-group :focus-visible)	),	.basalt-focus-group .basalt-choice:focus-visible,	.basalt-nav-actions .basalt-choice:focus-visible {
     outline-offset: calc(-1 * var(--basalt-focus-offset));
   }
-  .basalt-focus-group :is(input, textarea):focus-visible,	.basalt-focus-frame > .basalt-focus:focus-visible {
+  .basalt-focus-group :is(input, textarea):focus-visible {
     outline: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .basalt-focus-frame > .basalt-focus:focus-visible {
+    outline: none;
+  }
+  .basalt-field-focus:focus-visible,	.basalt-focus-group.basalt-field-focus:has(:is(input, textarea):focus-visible):not(	:has(.basalt-focus-group :focus-visible)	) {
+    outline: none;
+    border-color: hsl(var(--basalt-ring));
+    box-shadow: 0 0 0 3px hsl(var(--basalt-ring) / 0.18);
+  }
+  .basalt-field-focus[aria-invalid="true"]:focus-visible,	.basalt-focus-group.basalt-field-focus:has(:is(input, textarea)[aria-invalid="true"]):has(	:is(input, textarea):focus-visible	) {
+    border-color: hsl(var(--basalt-danger-solid));
+    box-shadow: 0 0 0 3px hsl(var(--basalt-danger-solid) / 0.18);
   }
   .basalt-focus-frame:has(> .basalt-focus:focus-visible)::after {
     content: "";
@@ -2221,8 +2249,9 @@
     pointer-events: none;
   }
   @media (forced-colors: active) {
-    :is(.basalt-focus, .basalt-action):focus-visible,	.basalt-nav-actions :focus-visible,	.basalt-focus-frame:has(> .basalt-focus:focus-visible)::after,	.basalt-focus-group:has(:is(input, textarea):focus-visible):not(	:has(.basalt-focus-group :focus-visible)	) {
+    :is(.basalt-focus, .basalt-action):focus-visible,	.basalt-nav-actions :focus-visible,	.basalt-focus-frame:has(> .basalt-focus:focus-visible)::after,	.basalt-focus-group:has(:is(input, textarea):focus-visible):not(	:has(.basalt-focus-group :focus-visible)	),	.basalt-field-focus:focus-visible,	.basalt-focus-group.basalt-field-focus:has(:is(input, textarea):focus-visible):not(	:has(.basalt-focus-group :focus-visible)	) {
       outline: 2px solid Highlight;
+      outline-offset: var(--basalt-focus-offset);
     }
     .basalt-focus-group :is(input, textarea):focus-visible {
       outline: none;
@@ -2775,6 +2804,9 @@
   .w-\[4\.25rem\] {
     width: 4.25rem;
   }
+  .w-\[calc\(100\%\+2\*var\(--basalt-space-sm\)\)\] {
+    width: calc(100% + 2 * var(--basalt-space-sm));
+  }
   .w-\[calc\(100\%-var\(--basalt-space-menu-inset\)\*2\)\] {
     width: calc(100% - var(--basalt-space-menu-inset) * 2);
   }
@@ -3024,6 +3056,12 @@
   }
   .appearance-none {
     appearance: none;
+  }
+  .auto-cols-fr {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .grid-flow-col {
+    grid-auto-flow: column;
   }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -3499,6 +3537,9 @@
   }
   .border-basalt-tag-warning-border {
     border-color: var(--basalt-tag-warning-border);
+  }
+  .border-basalt-track-border {
+    border-color: hsl(var(--basalt-track-border));
   }
   .border-basalt-warning\/40 {
     border-color: hsl(var(--basalt-warning));
@@ -4281,6 +4322,11 @@
     --tw-invert: invert(100%);
     filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
+  .transition-\[border-color\,box-shadow\,background-color\] {
+    transition-property: border-color,box-shadow,background-color;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
   .transition-\[color\,background-color\,border-color\,transform\] {
     transition-property: color,background-color,border-color,transform;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -4467,12 +4513,12 @@
     .hover\:scale-\[1\.03\]:hover {
       scale: 1.03;
     }
-    .hover\:border-basalt-foreground\/30:hover {
-      border-color: hsl(var(--basalt-foreground));
+    .hover\:border-basalt-border\/80:hover {
+      border-color: hsl(var(--basalt-border));
     }
     @supports (color: color-mix(in lab, red, red)) {
-      .hover\:border-basalt-foreground\/30:hover {
-        border-color: color-mix(in oklab, hsl(var(--basalt-foreground)) 30%, transparent);
+      .hover\:border-basalt-border\/80:hover {
+        border-color: color-mix(in oklab, hsl(var(--basalt-border)) 80%, transparent);
       }
     }
     .hover\:border-basalt-foreground\/40:hover {
@@ -4482,6 +4528,17 @@
       .hover\:border-basalt-foreground\/40:hover {
         border-color: color-mix(in oklab, hsl(var(--basalt-foreground)) 40%, transparent);
       }
+    }
+    .hover\:border-basalt-foreground\/45:hover {
+      border-color: hsl(var(--basalt-foreground));
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:border-basalt-foreground\/45:hover {
+        border-color: color-mix(in oklab, hsl(var(--basalt-foreground)) 45%, transparent);
+      }
+    }
+    .hover\:border-basalt-input-hover:hover {
+      border-color: hsl(var(--basalt-input-hover));
     }
     .hover\:border-transparent:hover {
       border-color: transparent;
@@ -4648,6 +4705,9 @@
   .has-\[input\[aria-invalid\=true\]\]\:border-basalt-danger-solid:has(:is(input[aria-invalid=true])) {
     border-color: hsl(var(--basalt-danger-solid));
   }
+  .aria-checked\:text-basalt-foreground[aria-checked="true"] {
+    color: hsl(var(--basalt-foreground));
+  }
   .aria-checked\:text-basalt-primary-foreground[aria-checked="true"] {
     color: hsl(var(--basalt-primary-foreground));
   }
@@ -4663,11 +4723,21 @@
   .aria-invalid\:focus-visible\:border-basalt-danger-solid[aria-invalid="true"]:focus-visible {
     border-color: hsl(var(--basalt-danger-solid));
   }
+  .aria-pressed\:bg-basalt-control[aria-pressed="true"] {
+    background-color: var(--basalt-control-fill);
+  }
   .aria-pressed\:bg-basalt-primary[aria-pressed="true"] {
     background-color: hsl(var(--basalt-primary));
   }
+  .aria-pressed\:text-basalt-foreground[aria-pressed="true"] {
+    color: hsl(var(--basalt-foreground));
+  }
   .aria-pressed\:text-basalt-primary-foreground[aria-pressed="true"] {
     color: hsl(var(--basalt-primary-foreground));
+  }
+  .aria-pressed\:shadow-basalt-control[aria-pressed="true"] {
+    --tw-shadow: var(--basalt-shadow-control);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .data-disabled\:pointer-events-none[data-disabled] {
     pointer-events: none;

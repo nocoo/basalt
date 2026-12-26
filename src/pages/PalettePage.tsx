@@ -79,6 +79,7 @@ const baseColors: readonly TokenSwatch[] = [
 	{ token: "--basalt-link", label: "Link" },
 	{ token: "--basalt-border", label: "Border" },
 	{ token: "--basalt-input", label: "Input" },
+	{ token: "--basalt-track-border", label: "Track Border" },
 	{ token: "--basalt-success", label: "Success" },
 	{ token: "--basalt-success-tint", label: "Success Tint" },
 	{ token: "--basalt-success-solid", label: "Success Solid" },

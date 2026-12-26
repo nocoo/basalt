@@ -14,4 +14,15 @@ describe("Toggle", () => {
 		fireEvent.click(button);
 		expect(button).toHaveAttribute("data-state", "on");
 	});
+
+	it("uses the shared interactive control border for outline variant", () => {
+		render(
+			<Toggle variant="outline" aria-label="Italic">
+				I
+			</Toggle>,
+		);
+		const button = screen.getByRole("button", { name: "Italic" });
+		expect(button).toHaveClass("border-basalt-input", "hover:border-basalt-input-hover");
+		expect(button).not.toHaveClass("border-basalt-border");
+	});
 });

@@ -33,7 +33,7 @@ function sourceOf(file: string) {
 describe("control surface", () => {
 	it("is the shared class truth", () => {
 		expect(CONTROL_SURFACE_CLASS).toBe(
-			"basalt-ui rounded-basalt-md border border-basalt-input bg-basalt-control shadow-basalt-control",
+			"basalt-ui rounded-basalt-md border border-basalt-input bg-basalt-control shadow-basalt-control transition-[border-color,box-shadow,background-color] basalt-motion hover:border-basalt-input-hover",
 		);
 		expect(controlSurfaceClass("h-9").split(/\s+/)).toEqual(
 			expect.arrayContaining([...CONTROL_SURFACE_CLASS.split(/\s+/), "h-9"]),
@@ -43,6 +43,7 @@ describe("control surface", () => {
 				...CONTROL_SURFACE_CLASS.split(/\s+/),
 				"basalt-action",
 				"basalt-focus",
+				"basalt-field-focus",
 			]),
 		);
 		expect(selectTriggerClass({ size: "sm", className: "extra" }).split(/\s+/)).toEqual(
@@ -52,6 +53,7 @@ describe("control surface", () => {
 				"basalt-action",
 				"basalt-action-sm",
 				"basalt-focus",
+				"basalt-field-focus",
 				"extra",
 			]),
 		);

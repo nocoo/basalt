@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cn } from "../utils/cn";
-import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
+import { ToggleGroup, type ToggleGroupAppearance, ToggleGroupItem } from "./toggle-group";
+
+export type SegmentControlAppearance = ToggleGroupAppearance;
 
 export interface SegmentControlOption {
 	/** The value selected when this segment is activated. */
@@ -41,17 +43,31 @@ export interface SegmentControlProps extends Omit<
 	 * @default false
 	 */
 	disabled?: boolean;
+	/**
+	 * Visual presentation of the segmented track.
+	 * - `"pill"`: rounded capsule track with solid primary indicator.
+	 * - `"surface"`: recessed rounded-rectangle matte track with elevated L2 thumb.
+	 * @default "pill"
+	 */
+	appearance?: SegmentControlAppearance;
+	/**
+	 * Stretch segments evenly across the full container width.
+	 * @default false
+	 */
+	fullWidth?: boolean;
 }
 
 export const SegmentControl = React.forwardRef<HTMLFieldSetElement, SegmentControlProps>(
 	(
 		{
 			allOption,
+			appearance = "pill",
 			"aria-label": ariaLabel,
 			"aria-labelledby": ariaLabelledBy,
 			className,
 			defaultValue,
 			disabled = false,
+			fullWidth = false,
 			legend,
 			onValueChange,
 			options,
@@ -90,10 +106,17 @@ export const SegmentControl = React.forwardRef<HTMLFieldSetElement, SegmentContr
 				) : null}
 				<div
 					data-slot="segment-control-viewport"
-					className="basalt-scroll-fade-x -m-basalt-space-sm max-w-[calc(100%+2*var(--basalt-space-sm))] scroll-p-basalt-space-sm overflow-x-auto p-basalt-space-sm"
+					className={cn(
+						"-m-basalt-space-sm max-w-[calc(100%+2*var(--basalt-space-sm))] scroll-p-basalt-space-sm p-basalt-space-sm",
+						fullWidth
+							? "w-[calc(100%+2*var(--basalt-space-sm))]"
+							: "basalt-scroll-fade-x overflow-x-auto",
+					)}
 				>
 					<ToggleGroup
 						type="single"
+						appearance={appearance}
+						fullWidth={fullWidth}
 						value={currentValue}
 						disabled={disabled}
 						onValueChange={(nextValue) => {
@@ -106,7 +129,7 @@ export const SegmentControl = React.forwardRef<HTMLFieldSetElement, SegmentContr
 						}}
 						aria-label={hasLegend ? undefined : ariaLabel}
 						aria-labelledby={hasLegend ? legendId : ariaLabelledBy}
-						className="w-max"
+						className={fullWidth ? "w-full" : "w-max"}
 					>
 						{items.map((item) => (
 							<ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>

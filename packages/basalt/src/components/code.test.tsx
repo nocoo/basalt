@@ -104,10 +104,16 @@ describe("Code", () => {
 			expect.arrayContaining([
 				...CONTROL_SURFACE_CLASS.split(/\s+/).filter(
 					(token) =>
-						!["rounded-basalt-md", "border-basalt-input", "shadow-basalt-control"].includes(token),
+						![
+							"rounded-basalt-md",
+							"border-basalt-input",
+							"hover:border-basalt-input-hover",
+							"shadow-basalt-control",
+						].includes(token),
 				),
 				"rounded-basalt-lg",
 				"border-basalt-border/80",
+				"hover:border-basalt-border/80",
 				"shadow-basalt-card",
 			]),
 		);

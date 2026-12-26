@@ -5,7 +5,13 @@ import { BASALT_UI_CLASS } from "../utils/control-surface";
 import { FOCUS_RING } from "../utils/overlay";
 import { useSelectionIndicator } from "../utils/selection-indicator";
 
-const ToggleGroupMode = React.createContext<"single" | "multiple">("single");
+export type ToggleGroupAppearance = "pill" | "surface";
+
+const ToggleGroupContext = React.createContext<{
+	mode: "single" | "multiple";
+	appearance: ToggleGroupAppearance;
+	fullWidth: boolean;
+}>({ mode: "single", appearance: "pill", fullWidth: false });
 
 type RadixToggleGroupSingleProps = React.ComponentPropsWithoutRef<
 	typeof ToggleGroupPrimitive.Root
@@ -50,6 +56,18 @@ export interface ToggleGroupSingleProps extends Omit<
 	 * Constrains keyboard navigation axis; does not alter horizontal CSS layout.
 	 */
 	orientation?: RadixToggleGroupSingleProps["orientation"];
+	/**
+	 * Visual presentation of the group track and active indicator.
+	 * - `"pill"`: rounded capsule track with solid primary indicator.
+	 * - `"surface"`: recessed rounded-rectangle matte track with elevated L2 thumb.
+	 * @default "pill"
+	 */
+	appearance?: ToggleGroupAppearance;
+	/**
+	 * Stretch the track across its container and distribute items equally.
+	 * @default false
+	 */
+	fullWidth?: boolean;
 }
 
 export interface ToggleGroupMultipleProps extends Omit<
@@ -87,6 +105,18 @@ export interface ToggleGroupMultipleProps extends Omit<
 	 * Constrains keyboard navigation axis; does not alter horizontal CSS layout.
 	 */
 	orientation?: RadixToggleGroupMultipleProps["orientation"];
+	/**
+	 * Visual presentation of the group track and active indicator.
+	 * - `"pill"`: rounded capsule track with solid primary indicator.
+	 * - `"surface"`: recessed rounded-rectangle matte track with elevated L2 thumb.
+	 * @default "pill"
+	 */
+	appearance?: ToggleGroupAppearance;
+	/**
+	 * Stretch the track across its container and distribute items equally.
+	 * @default false
+	 */
+	fullWidth?: boolean;
 }
 
 export type ToggleGroupProps = ToggleGroupSingleProps | ToggleGroupMultipleProps;
@@ -94,7 +124,7 @@ export type ToggleGroupProps = ToggleGroupSingleProps | ToggleGroupMultipleProps
 export const ToggleGroup = React.forwardRef<
 	React.ElementRef<typeof ToggleGroupPrimitive.Root>,
 	ToggleGroupProps
->(({ className, children, ...props }, ref) => {
+>(({ className, children, appearance = "pill", fullWidth = false, ...props }, ref) => {
 	const sliding = props.type === "single";
 	const {
 		ref: rootRef,
@@ -106,14 +136,25 @@ export const ToggleGroup = React.forwardRef<
 		enabled: sliding,
 		ref,
 	});
+	const contextValue = React.useMemo(
+		() => ({ mode: props.type, appearance, fullWidth }),
+		[props.type, appearance, fullWidth],
+	);
+	const isSurface = appearance === "surface";
 
 	return (
-		<ToggleGroupMode.Provider value={props.type}>
+		<ToggleGroupContext.Provider value={contextValue}>
 			<ToggleGroupPrimitive.Root
 				ref={rootRef}
+				data-appearance={appearance}
+				data-full-width={fullWidth ? "true" : undefined}
 				className={cn(
 					BASALT_UI_CLASS,
-					"relative inline-flex shrink-0 items-center gap-basalt-space-xs rounded-basalt-full bg-basalt-muted p-basalt-space-xs ring-1 ring-basalt-border/70",
+					"relative items-center gap-basalt-space-xs p-basalt-space-xs",
+					fullWidth ? "grid w-full grid-flow-col auto-cols-fr" : "inline-flex shrink-0",
+					isSurface
+						? "rounded-basalt-md bg-basalt-well shadow-basalt-well"
+						: "rounded-basalt-full bg-basalt-muted ring-1 ring-basalt-border/70",
 					className,
 				)}
 				{...props}
@@ -123,7 +164,10 @@ export const ToggleGroup = React.forwardRef<
 						aria-hidden="true"
 						data-slot="selection-indicator"
 						className={cn(
-							"pointer-events-none absolute rounded-basalt-full bg-basalt-primary",
+							"pointer-events-none absolute",
+							isSurface
+								? "rounded-basalt-sm bg-basalt-control shadow-basalt-control"
+								: "rounded-basalt-full bg-basalt-primary",
 							motionClassName,
 						)}
 						style={{
@@ -137,7 +181,7 @@ export const ToggleGroup = React.forwardRef<
 				) : null}
 				{children}
 			</ToggleGroupPrimitive.Root>
-		</ToggleGroupMode.Provider>
+		</ToggleGroupContext.Provider>
 	);
 });
 ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
@@ -161,16 +205,24 @@ export const ToggleGroupItem = React.forwardRef<
 	React.ElementRef<typeof ToggleGroupPrimitive.Item>,
 	ToggleGroupItemProps
 >(({ className, ...props }, ref) => {
-	const mode = React.useContext(ToggleGroupMode);
+	const { mode, appearance, fullWidth } = React.useContext(ToggleGroupContext);
+	const isSurface = appearance === "surface";
 	return (
 		<ToggleGroupPrimitive.Item
 			ref={ref}
 			className={cn(
-				"relative basalt-action basalt-action-sm basalt-capsule-segment inline-flex cursor-pointer items-center rounded-basalt-full font-medium leading-[var(--basalt-line-body)] text-basalt-muted-foreground transition-colors basalt-motion before:absolute before:-inset-basalt-border-width",
+				"relative basalt-action basalt-action-sm inline-flex cursor-pointer items-center justify-center font-medium leading-[var(--basalt-line-body)] text-basalt-muted-foreground transition-colors basalt-motion before:absolute before:-inset-basalt-border-width",
+				fullWidth && "min-w-0 w-full",
+				isSurface ? "rounded-basalt-sm" : "basalt-capsule-segment rounded-basalt-full",
 				"hover:text-basalt-foreground",
 				FOCUS_RING,
-				"aria-checked:text-basalt-primary-foreground aria-pressed:text-basalt-primary-foreground",
-				mode === "multiple" && "aria-pressed:bg-basalt-primary",
+				isSurface
+					? "aria-checked:text-basalt-foreground aria-pressed:text-basalt-foreground"
+					: "aria-checked:text-basalt-primary-foreground aria-pressed:text-basalt-primary-foreground",
+				mode === "multiple" &&
+					(isSurface
+						? "aria-pressed:bg-basalt-control aria-pressed:shadow-basalt-control"
+						: "aria-pressed:bg-basalt-primary"),
 				"disabled:pointer-events-none disabled:opacity-50",
 				className,
 			)}

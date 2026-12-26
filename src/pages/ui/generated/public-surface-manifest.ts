@@ -3,9 +3,9 @@
 export const PUBLIC_SURFACE_MANIFEST = {
 	"packageVersion": "3.9.0",
 	"totalModules": 109,
-	"totalSymbols": 743,
+	"totalSymbols": 745,
 	"totalValues": 404,
-	"totalTypes": 339,
+	"totalTypes": 341,
 	"totalCssExports": 4,
 	"modules": [
 		{
@@ -4801,6 +4801,14 @@ export const PUBLIC_SURFACE_MANIFEST = {
 			"summary": "SegmentControl component documentation and catalog playground",
 			"symbols": [
 				{
+					"name": "SegmentControlAppearance",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/segment-control",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/segment-control"
+				},
+				{
 					"name": "SegmentControlOption",
 					"isValue": false,
 					"isType": true,
@@ -6380,6 +6388,14 @@ export const PUBLIC_SURFACE_MANIFEST = {
 			"ownerKind": "catalog-component",
 			"summary": "ToggleGroup component documentation and catalog playground",
 			"symbols": [
+				{
+					"name": "ToggleGroupAppearance",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/toggle-group",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/toggle-group"
+				},
 				{
 					"name": "ToggleGroupSingleProps",
 					"isValue": false,

@@ -93,6 +93,8 @@ describe("overlay", () => {
 		).toEqual(focusDeclarations(":is(.basalt-focus, .basalt-action):focus-visible"));
 		expect(focusDeclarations(".basalt-focus-group :is(input, textarea):focus-visible")).toEqual({
 			outline: "none",
+			"border-color": "transparent",
+			"box-shadow": "none",
 		});
 	});
 

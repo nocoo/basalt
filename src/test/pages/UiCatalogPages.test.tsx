@@ -1024,6 +1024,8 @@ describe("ui catalog", () => {
 			"options",
 			"allOption",
 			"disabled",
+			"appearance",
+			"fullWidth",
 		]);
 		expect(UI_EXAMPLES["segment-control"]?.map(({ id, title }) => ({ id, title }))).toEqual([
 			{ id: "segment-control-controlled-status", title: "Controlled status filter" },
@@ -1033,7 +1035,7 @@ describe("ui catalog", () => {
 
 		renderCatalog("/ui/segment-control");
 		const api = document.getElementById("api-reference");
-		expect(api?.querySelectorAll("tbody tr")).toHaveLength(7);
+		expect(api?.querySelectorAll("tbody tr")).toHaveLength(9);
 		const statusHero = document.querySelector(
 			'[data-hero-scenario="segment-control-controlled-status"]',
 		);

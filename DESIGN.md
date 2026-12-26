@@ -277,11 +277,23 @@ interaction contracts; do not change their containment as a global workaround.
   tight tracking; disclosure headers slotted with `asChild` retain 14px medium text.
   Controls contrast with their parent: secondary/control buttons and inputs fill with
   `--basalt-control-fill` (`#fff` in light mode; `--basalt-secondary` on roots and
-  `--basalt-bright` inside cards in dark mode) with edge-lit `--basalt-shadow-control`.
-  Solid `--basalt-primary` / `--basalt-danger-solid` actions use saturated ink-safe fills
-  with `--basalt-shadow-solid` (white foreground contrast `>= 4.5:1`); `outline`
-  renders transparent hairline-only framing. Hover uses `--basalt-hover`,
-  `--basalt-primary-hover`, or `--basalt-danger-solid-hover`, not caller opacity.
+  `--basalt-bright` inside cards in dark mode) with edge-lit `--basalt-shadow-control`
+  and refined translucent `--basalt-input` borders (`0 0% 10% / 0.22` light, `0 0% 93% / 0.20`
+  dark; stepping to `--basalt-input-hover` on hover and promoting to `>= 3:1` under
+  `@media (prefers-contrast: more)`). Text fields (`Input`, `Textarea`, `InputGroup`,
+  `SelectTrigger`, `Combobox`, `DatePicker`, `MultiSelect`) use single-ring `.basalt-field-focus`
+  focus styling (`border-color: hsl(var(--basalt-ring))` + `0 0 0 3px hsl(var(--basalt-ring) / 0.18)`
+  so focus tracks the active theme accent without double borders, falling back to `2px solid Highlight`
+  in `forced-colors`). Textless geometric micro-controls (`Checkbox`, `Radio`, unchecked `Switch`,
+  `Slider` track) use dedicated high-contrast `--basalt-track-border` (`0 0% 54%` light, `0 0% 45%`
+  dark) so they remain unmistakable without weighing down full-width form inputs. Solid
+  `--basalt-primary` / `--basalt-danger-solid` actions use saturated ink-safe fills with
+  `--basalt-shadow-solid` (white foreground contrast `>= 4.5:1`); `outline` renders transparent
+  control-border framing (`Button` and `Toggle` share `border-basalt-input`), while secondary
+  toolbar icon actions prefer `variant="ghost"`. `SegmentControl` and `ToggleGroup` support
+  `appearance="surface"` + `fullWidth` for recessed L1 modal/form mode switchers with an elevated
+  L2 sliding thumb. Hover uses `--basalt-hover`, `--basalt-input-hover`, `--basalt-primary-hover`,
+  or `--basalt-danger-solid-hover`, not caller opacity.
 - Accent links, inline icon/text highlights, and focus rings read `--basalt-link`
   (`--basalt-primary` in light mode; lifted `204 90% 70%` in dark mode), while solid
   primary actions/badges stay on `--basalt-primary` (`204 90% 40%` in dark mode with

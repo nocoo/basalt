@@ -20,11 +20,12 @@ export async function assertFocusPaint(
 		const frame = node.parentElement?.classList.contains("basalt-focus-frame")
 			? node.parentElement
 			: null;
+		const fieldFocus = !frame && node.classList.contains("basalt-field-focus");
 		const style = getComputedStyle(frame ?? node, frame ? "::after" : null);
 		const box = node.getBoundingClientRect();
 		const width = Number.parseFloat(style.outlineWidth);
 		const offset = Number.parseFloat(style.outlineOffset);
-		const outside = Math.max(0, width + offset);
+		const outside = fieldFocus ? 3 : Math.max(0, width + offset);
 		const probe = document.createElement("span");
 		probe.style.color = `hsl(${style.getPropertyValue("--basalt-ring")})`;
 		node.parentElement?.append(probe);
@@ -47,19 +48,28 @@ export async function assertFocusPaint(
 		}
 		return {
 			visible: node === document.activeElement && node.matches(":focus-visible"),
+			fieldFocus,
 			width,
 			offset,
 			color: style.outlineColor,
+			borderColor: style.borderTopColor,
+			boxShadow: style.boxShadow,
 			themeColor,
 			style: style.outlineStyle,
 			clipped,
 		};
 	});
 	assert.equal(paint.visible, true, JSON.stringify(paint));
-	assert.equal(paint.width, rootSize / 16, JSON.stringify(paint));
-	assert.equal(paint.offset, (inset ? -1 : 1) * (rootSize / 8), JSON.stringify(paint));
-	assert.equal(paint.style, "solid", JSON.stringify(paint));
-	assert.equal(paint.color, paint.themeColor, JSON.stringify(paint));
+	if (paint.fieldFocus) {
+		assert.equal(paint.style, "none", JSON.stringify(paint));
+		assert.equal(paint.borderColor, paint.themeColor, JSON.stringify(paint));
+		assert.notEqual(paint.boxShadow, "none", JSON.stringify(paint));
+	} else {
+		assert.equal(paint.width, rootSize / 16, JSON.stringify(paint));
+		assert.equal(paint.offset, (inset ? -1 : 1) * (rootSize / 8), JSON.stringify(paint));
+		assert.equal(paint.style, "solid", JSON.stringify(paint));
+		assert.equal(paint.color, paint.themeColor, JSON.stringify(paint));
+	}
 	assert.deepEqual(paint.clipped, [], JSON.stringify(paint));
 }
 

@@ -119,7 +119,7 @@ export const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.R
 			>
 				<SliderPrimitive.Track
 					className={cn(
-						"relative grow overflow-hidden rounded-basalt-full border border-basalt-input bg-basalt-well shadow-basalt-well",
+						"relative grow overflow-hidden rounded-basalt-full border border-basalt-track-border bg-basalt-well shadow-basalt-well",
 						isVertical ? "h-full w-basalt-2" : "h-basalt-2 w-full",
 					)}
 				>

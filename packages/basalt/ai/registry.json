@@ -2,9 +2,9 @@
 	"packageName": "@nocoo/basalt",
 	"packageVersion": "3.9.0",
 	"totalModules": 109,
-	"totalSymbols": 743,
+	"totalSymbols": 745,
 	"totalValues": 404,
-	"totalTypes": 339,
+	"totalTypes": 341,
 	"totalCssExports": 4,
 	"totalCatalogEntries": 82,
 	"modules": [
@@ -3154,7 +3154,7 @@
 			"importPath": "@nocoo/basalt/components/button",
 			"subpath": "./components/button",
 			"sourceFile": "packages/basalt/src/components/button.tsx",
-			"sourceHash": "044abb4f32d16084",
+			"sourceHash": "ca4d76661ec7fd3d",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -4039,7 +4039,7 @@
 			"importPath": "@nocoo/basalt/components/checkbox",
 			"subpath": "./components/checkbox",
 			"sourceFile": "packages/basalt/src/components/checkbox.tsx",
-			"sourceHash": "d451b1b8a814765f",
+			"sourceHash": "a25cdbb162bfce57",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -4381,7 +4381,7 @@
 			"importPath": "@nocoo/basalt/components/code",
 			"subpath": "./components/code",
 			"sourceFile": "packages/basalt/src/components/code.tsx",
-			"sourceHash": "9d90888094fc4022",
+			"sourceHash": "e419793781eb99a0",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -12907,7 +12907,7 @@
 			"importPath": "@nocoo/basalt/components/input",
 			"subpath": "./components/input",
 			"sourceFile": "packages/basalt/src/components/input.tsx",
-			"sourceHash": "d18dc8b7860d88f3",
+			"sourceHash": "2290842ff09249b2",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -13013,7 +13013,7 @@
 			"importPath": "@nocoo/basalt/components/input-group",
 			"subpath": "./components/input-group",
 			"sourceFile": "packages/basalt/src/components/input-group.tsx",
-			"sourceHash": "04cf003c5ac204ce",
+			"sourceHash": "f6b9271edc848893",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -16083,7 +16083,7 @@
 			"importPath": "@nocoo/basalt/components/radio",
 			"subpath": "./components/radio",
 			"sourceFile": "packages/basalt/src/components/radio.tsx",
-			"sourceHash": "fdd959166ca162c0",
+			"sourceHash": "40d9757406bdfe54",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -16929,7 +16929,7 @@
 			"importPath": "@nocoo/basalt/components/segment-control",
 			"subpath": "./components/segment-control",
 			"sourceFile": "packages/basalt/src/components/segment-control.tsx",
-			"sourceHash": "f28308a2a3278718",
+			"sourceHash": "2d154c4e359718de",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -16939,6 +16939,14 @@
 			"peers": ["react"],
 			"optionalPeers": [],
 			"symbols": [
+				{
+					"name": "SegmentControlAppearance",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/segment-control",
+					"packageDoc": "ai/registry.json#segment-control",
+					"originModule": "@nocoo/basalt/components/segment-control"
+				},
 				{
 					"name": "SegmentControlOption",
 					"isValue": false,
@@ -17026,6 +17034,20 @@
 									"required": false,
 									"default": "false",
 									"description": "Disable every segment."
+								},
+								{
+									"name": "appearance",
+									"type": "SegmentControlAppearance",
+									"required": false,
+									"default": "\"pill\"",
+									"description": "Visual presentation of the segmented track.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+								},
+								{
+									"name": "fullWidth",
+									"type": "boolean",
+									"required": false,
+									"default": "false",
+									"description": "Stretch segments evenly across the full container width."
 								}
 							]
 						}
@@ -17078,6 +17100,20 @@
 							"required": false,
 							"default": "false",
 							"description": "Disable every segment."
+						},
+						{
+							"name": "appearance",
+							"type": "SegmentControlAppearance",
+							"required": false,
+							"default": "\"pill\"",
+							"description": "Visual presentation of the segmented track.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+						},
+						{
+							"name": "fullWidth",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Stretch segments evenly across the full container width."
 						}
 					]
 				}
@@ -17469,7 +17505,7 @@
 			"importPath": "@nocoo/basalt/components/sensitive-input",
 			"subpath": "./components/sensitive-input",
 			"sourceFile": "packages/basalt/src/components/sensitive-input.tsx",
-			"sourceHash": "8fcb1db8a6da6367",
+			"sourceHash": "85f1a3171f05c4d5",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -20309,7 +20345,7 @@
 			"importPath": "@nocoo/basalt/components/slider",
 			"subpath": "./components/slider",
 			"sourceFile": "packages/basalt/src/components/slider.tsx",
-			"sourceHash": "3a64106202e170fc",
+			"sourceHash": "265ed84bdad24718",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -22661,7 +22697,7 @@
 			"importPath": "@nocoo/basalt/components/textarea",
 			"subpath": "./components/textarea",
 			"sourceFile": "packages/basalt/src/components/textarea.tsx",
-			"sourceHash": "69ab63a4089f3c3c",
+			"sourceHash": "54d63fd4d8f15f2f",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -24193,7 +24229,7 @@
 			"importPath": "@nocoo/basalt/components/toggle",
 			"subpath": "./components/toggle",
 			"sourceFile": "packages/basalt/src/components/toggle.tsx",
-			"sourceHash": "9e11e22f174675ff",
+			"sourceHash": "c19e6cf2d2187f2e",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -24331,7 +24367,7 @@
 			"importPath": "@nocoo/basalt/components/toggle-group",
 			"subpath": "./components/toggle-group",
 			"sourceFile": "packages/basalt/src/components/toggle-group.tsx",
-			"sourceHash": "1ac3e219e9b0abce",
+			"sourceHash": "61fa89b21b82ee8f",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -24341,6 +24377,14 @@
 			"peers": ["react"],
 			"optionalPeers": [],
 			"symbols": [
+				{
+					"name": "ToggleGroupAppearance",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/toggle-group",
+					"packageDoc": "ai/registry.json#toggle-group",
+					"originModule": "@nocoo/basalt/components/toggle-group"
+				},
 				{
 					"name": "ToggleGroupSingleProps",
 					"isValue": false,
@@ -24446,6 +24490,20 @@
 									"type": "\"horizontal\" | \"vertical\"",
 									"required": false,
 									"description": "Constrains keyboard navigation axis; does not alter horizontal CSS layout."
+								},
+								{
+									"name": "appearance",
+									"type": "ToggleGroupAppearance",
+									"required": false,
+									"default": "\"pill\"",
+									"description": "Visual presentation of the group track and active indicator.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+								},
+								{
+									"name": "fullWidth",
+									"type": "boolean",
+									"required": false,
+									"default": "false",
+									"description": "Stretch the track across its container and distribute items equally."
 								}
 							]
 						},
@@ -24496,6 +24554,20 @@
 									"type": "\"horizontal\" | \"vertical\"",
 									"required": false,
 									"description": "Constrains keyboard navigation axis; does not alter horizontal CSS layout."
+								},
+								{
+									"name": "appearance",
+									"type": "ToggleGroupAppearance",
+									"required": false,
+									"default": "\"pill\"",
+									"description": "Visual presentation of the group track and active indicator.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+								},
+								{
+									"name": "fullWidth",
+									"type": "boolean",
+									"required": false,
+									"default": "false",
+									"description": "Stretch the track across its container and distribute items equally."
 								}
 							]
 						},
@@ -24568,6 +24640,20 @@
 							"type": "\"horizontal\" | \"vertical\"",
 							"required": false,
 							"description": "Constrains keyboard navigation axis; does not alter horizontal CSS layout."
+						},
+						{
+							"name": "appearance",
+							"type": "ToggleGroupAppearance",
+							"required": false,
+							"default": "\"pill\"",
+							"description": "Visual presentation of the group track and active indicator.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+						},
+						{
+							"name": "fullWidth",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Stretch the track across its container and distribute items equally."
 						}
 					]
 				},
@@ -24618,6 +24704,20 @@
 							"type": "\"horizontal\" | \"vertical\"",
 							"required": false,
 							"description": "Constrains keyboard navigation axis; does not alter horizontal CSS layout."
+						},
+						{
+							"name": "appearance",
+							"type": "ToggleGroupAppearance",
+							"required": false,
+							"default": "\"pill\"",
+							"description": "Visual presentation of the group track and active indicator.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+						},
+						{
+							"name": "fullWidth",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Stretch the track across its container and distribute items equally."
 						}
 					]
 				},
@@ -26341,7 +26441,7 @@
 			"exportName": "Button",
 			"importPath": "@nocoo/basalt/components/button",
 			"sourceFile": "packages/basalt/src/components/button.tsx",
-			"sourceHash": "044abb4f32d16084",
+			"sourceHash": "ca4d76661ec7fd3d",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#button",
@@ -26406,7 +26506,7 @@
 			"exportName": "LinkButton",
 			"importPath": "@nocoo/basalt/components/button",
 			"sourceFile": "packages/basalt/src/components/button.tsx",
-			"sourceHash": "044abb4f32d16084",
+			"sourceHash": "ca4d76661ec7fd3d",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#link-button",
@@ -27197,7 +27297,7 @@
 			"exportName": "Input",
 			"importPath": "@nocoo/basalt/components/input",
 			"sourceFile": "packages/basalt/src/components/input.tsx",
-			"sourceHash": "d18dc8b7860d88f3",
+			"sourceHash": "2290842ff09249b2",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#input",
@@ -27241,7 +27341,7 @@
 			"exportName": "Textarea",
 			"importPath": "@nocoo/basalt/components/textarea",
 			"sourceFile": "packages/basalt/src/components/textarea.tsx",
-			"sourceHash": "69ab63a4089f3c3c",
+			"sourceHash": "54d63fd4d8f15f2f",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#textarea",
@@ -27298,7 +27398,7 @@
 			"exportName": "InputGroup",
 			"importPath": "@nocoo/basalt/components/input-group",
 			"sourceFile": "packages/basalt/src/components/input-group.tsx",
-			"sourceHash": "04cf003c5ac204ce",
+			"sourceHash": "f6b9271edc848893",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#input-group",
@@ -27395,7 +27495,7 @@
 			"exportName": "SensitiveInput",
 			"importPath": "@nocoo/basalt/components/sensitive-input",
 			"sourceFile": "packages/basalt/src/components/sensitive-input.tsx",
-			"sourceHash": "8fcb1db8a6da6367",
+			"sourceHash": "85f1a3171f05c4d5",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#sensitive-input",
@@ -27445,7 +27545,7 @@
 			"exportName": "Checkbox",
 			"importPath": "@nocoo/basalt/components/checkbox",
 			"sourceFile": "packages/basalt/src/components/checkbox.tsx",
-			"sourceHash": "d451b1b8a814765f",
+			"sourceHash": "a25cdbb162bfce57",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#checkbox",
@@ -27540,7 +27640,7 @@
 			"exportName": "Radio",
 			"importPath": "@nocoo/basalt/components/radio",
 			"sourceFile": "packages/basalt/src/components/radio.tsx",
-			"sourceHash": "fdd959166ca162c0",
+			"sourceHash": "40d9757406bdfe54",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#radio",
@@ -28073,7 +28173,7 @@
 			"exportName": "Slider",
 			"importPath": "@nocoo/basalt/components/slider",
 			"sourceFile": "packages/basalt/src/components/slider.tsx",
-			"sourceHash": "3a64106202e170fc",
+			"sourceHash": "265ed84bdad24718",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#slider",
@@ -28169,7 +28269,7 @@
 			"exportName": "Toggle",
 			"importPath": "@nocoo/basalt/components/toggle",
 			"sourceFile": "packages/basalt/src/components/toggle.tsx",
-			"sourceHash": "9e11e22f174675ff",
+			"sourceHash": "c19e6cf2d2187f2e",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#toggle",
@@ -28233,7 +28333,7 @@
 			"exportName": "ToggleGroup",
 			"importPath": "@nocoo/basalt/components/toggle-group",
 			"sourceFile": "packages/basalt/src/components/toggle-group.tsx",
-			"sourceHash": "1ac3e219e9b0abce",
+			"sourceHash": "61fa89b21b82ee8f",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#toggle-group",
@@ -28291,6 +28391,20 @@
 							"type": "\"horizontal\" | \"vertical\"",
 							"required": false,
 							"description": "Constrains keyboard navigation axis; does not alter horizontal CSS layout."
+						},
+						{
+							"name": "appearance",
+							"type": "ToggleGroupAppearance",
+							"required": false,
+							"default": "\"pill\"",
+							"description": "Visual presentation of the group track and active indicator.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+						},
+						{
+							"name": "fullWidth",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Stretch the track across its container and distribute items equally."
 						}
 					]
 				},
@@ -28341,6 +28455,20 @@
 							"type": "\"horizontal\" | \"vertical\"",
 							"required": false,
 							"description": "Constrains keyboard navigation axis; does not alter horizontal CSS layout."
+						},
+						{
+							"name": "appearance",
+							"type": "ToggleGroupAppearance",
+							"required": false,
+							"default": "\"pill\"",
+							"description": "Visual presentation of the group track and active indicator.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+						},
+						{
+							"name": "fullWidth",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Stretch the track across its container and distribute items equally."
 						}
 					]
 				},
@@ -28370,7 +28498,7 @@
 			"exportName": "SegmentControl",
 			"importPath": "@nocoo/basalt/components/segment-control",
 			"sourceFile": "packages/basalt/src/components/segment-control.tsx",
-			"sourceHash": "f28308a2a3278718",
+			"sourceHash": "2d154c4e359718de",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#segment-control",
@@ -28426,6 +28554,20 @@
 							"required": false,
 							"default": "false",
 							"description": "Disable every segment."
+						},
+						{
+							"name": "appearance",
+							"type": "SegmentControlAppearance",
+							"required": false,
+							"default": "\"pill\"",
+							"description": "Visual presentation of the segmented track.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb."
+						},
+						{
+							"name": "fullWidth",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "Stretch segments evenly across the full container width."
 						}
 					]
 				}
@@ -29547,7 +29689,7 @@
 			"exportName": "Code",
 			"importPath": "@nocoo/basalt/components/code",
 			"sourceFile": "packages/basalt/src/components/code.tsx",
-			"sourceHash": "9d90888094fc4022",
+			"sourceHash": "e419793781eb99a0",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#code",
@@ -29627,7 +29769,7 @@
 			"exportName": "CodeBlock",
 			"importPath": "@nocoo/basalt/components/code",
 			"sourceFile": "packages/basalt/src/components/code.tsx",
-			"sourceHash": "9d90888094fc4022",
+			"sourceHash": "e419793781eb99a0",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#code-block",

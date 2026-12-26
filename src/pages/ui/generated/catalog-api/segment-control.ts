@@ -48,6 +48,20 @@ export const API = [
 				default: "false",
 				description: "Disable every segment.",
 			},
+			{
+				name: "appearance",
+				type: "SegmentControlAppearance",
+				required: false,
+				default: "\"pill\"",
+				description: "Visual presentation of the segmented track.\n- `\"pill\"`: rounded capsule track with solid primary indicator.\n- `\"surface\"`: recessed rounded-rectangle matte track with elevated L2 thumb.",
+			},
+			{
+				name: "fullWidth",
+				type: "boolean",
+				required: false,
+				default: "false",
+				description: "Stretch segments evenly across the full container width.",
+			},
 		],
 	},
 ];

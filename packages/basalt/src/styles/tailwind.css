@@ -201,6 +201,8 @@
 	--color-basalt-meter-fill-danger: hsl(var(--basalt-meter-fill-danger));
 	--color-basalt-border: hsl(var(--basalt-border));
 	--color-basalt-input: hsl(var(--basalt-input));
+	--color-basalt-input-hover: hsl(var(--basalt-input-hover));
+	--color-basalt-track-border: hsl(var(--basalt-track-border));
 	--color-basalt-ring: hsl(var(--basalt-ring));
 	--color-basalt-chart-1: hsl(var(--basalt-chart-1));
 	--color-basalt-chart-2: hsl(var(--basalt-chart-2));

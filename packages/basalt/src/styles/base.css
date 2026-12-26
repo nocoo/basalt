@@ -310,9 +310,31 @@
 		outline-offset: calc(-1 * var(--basalt-focus-offset));
 	}
 
-	.basalt-focus-group :is(input, textarea):focus-visible,
+	.basalt-focus-group :is(input, textarea):focus-visible {
+		outline: none;
+		border-color: transparent;
+		box-shadow: none;
+	}
+
 	.basalt-focus-frame > .basalt-focus:focus-visible {
 		outline: none;
+	}
+
+	.basalt-field-focus:focus-visible,
+	.basalt-focus-group.basalt-field-focus:has(:is(input, textarea):focus-visible):not(
+			:has(.basalt-focus-group :focus-visible)
+		) {
+		outline: none;
+		border-color: hsl(var(--basalt-ring));
+		box-shadow: 0 0 0 3px hsl(var(--basalt-ring) / 0.18);
+	}
+
+	.basalt-field-focus[aria-invalid="true"]:focus-visible,
+	.basalt-focus-group.basalt-field-focus:has(:is(input, textarea)[aria-invalid="true"]):has(
+			:is(input, textarea):focus-visible
+		) {
+		border-color: hsl(var(--basalt-danger-solid));
+		box-shadow: 0 0 0 3px hsl(var(--basalt-danger-solid) / 0.18);
 	}
 
 	.basalt-focus-frame:has(> .basalt-focus:focus-visible)::after {
@@ -331,8 +353,13 @@
 		.basalt-focus-frame:has(> .basalt-focus:focus-visible)::after,
 		.basalt-focus-group:has(:is(input, textarea):focus-visible):not(
 				:has(.basalt-focus-group :focus-visible)
+			),
+		.basalt-field-focus:focus-visible,
+		.basalt-focus-group.basalt-field-focus:has(:is(input, textarea):focus-visible):not(
+				:has(.basalt-focus-group :focus-visible)
 			) {
 			outline: 2px solid Highlight;
+			outline-offset: var(--basalt-focus-offset);
 		}
 
 		.basalt-focus-group :is(input, textarea):focus-visible {

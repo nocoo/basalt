@@ -11,7 +11,8 @@ const toggleVariants = cva(
 		variants: {
 			variant: {
 				default: "bg-basalt-control text-basalt-foreground",
-				outline: "border border-basalt-border bg-basalt-control",
+				outline:
+					"border border-basalt-input bg-basalt-control shadow-basalt-control hover:border-basalt-input-hover",
 			},
 			size: {
 				md: "basalt-action rounded-basalt-md",

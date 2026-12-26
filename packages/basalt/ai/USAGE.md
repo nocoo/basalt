@@ -14,7 +14,7 @@ Document anchors formatted as `ai/registry.json#<slug>` reference specific catal
 It contains:
 - **109 Exported Modules** (1 root barrel, components, charts, providers)
 - **82 Ready Catalog Entries** with full API definitions
-- **743 Public Symbols** (404 runtime values, 339 TypeScript types)
+- **745 Public Symbols** (404 runtime values, 341 TypeScript types)
 - **Detailed Component API**: Props, types, defaults, descriptions, and function callable signatures (including all `toast()` variants)
 - **Exact Peer Dependency Closures**: Identifies optional peers required per subpath (e.g., Recharts)
 

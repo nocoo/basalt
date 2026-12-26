@@ -19,7 +19,7 @@ describe("SensitiveInput", () => {
 		expect(input).toHaveAttribute("type", "password");
 		expect(input.id).toBeTruthy();
 		expect(toggle).toHaveAttribute("aria-controls", input.id);
-		expect(input.parentElement).toHaveClass("basalt-focus-group");
+		expect(input.parentElement).toHaveClass("basalt-focus-group", "basalt-field-focus");
 		fireEvent.click(toggle);
 		expect(input).toHaveAttribute("type", "text");
 	});

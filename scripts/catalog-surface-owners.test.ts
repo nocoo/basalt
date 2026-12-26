@@ -93,9 +93,9 @@ describe("public surface documentation ownership and freshness", () => {
 
 		expect(manifest.packageVersion).toBe(rootPkg.version);
 		expect(manifest.totalModules).toBe(109);
-		expect(manifest.totalSymbols).toBe(743);
+		expect(manifest.totalSymbols).toBe(745);
 		expect(manifest.totalValues).toBe(404);
-		expect(manifest.totalTypes).toBe(339);
+		expect(manifest.totalTypes).toBe(341);
 		expect(manifest.totalCssExports).toBe(4);
 
 		// Every module must have valid documentation ownership

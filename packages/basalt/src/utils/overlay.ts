@@ -1,5 +1,5 @@
 import { cn } from "../utils/cn";
-import { BASALT_FOCUS_CLASS, BASALT_UI_CLASS } from "./control-surface";
+import { BASALT_FIELD_FOCUS_CLASS, BASALT_FOCUS_CLASS, BASALT_UI_CLASS } from "./control-surface";
 
 /** Gap between a field trigger and its list. Matches Kumo Select/Combobox. */
 export const OVERLAY_GAP = 4;
@@ -11,6 +11,7 @@ export const OVERLAY_LAYER = "z-50";
 export const OVERLAY_MOTION = "motion-reduce:animate-none motion-reduce:transition-none";
 
 export const FOCUS_RING = BASALT_FOCUS_CLASS;
+export const FIELD_FOCUS_RING = BASALT_FIELD_FOCUS_CLASS;
 export const FOCUS_INSET = "basalt-focus basalt-focus-inset";
 
 export function floatingSurfaceClass(className?: string) {

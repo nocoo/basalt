@@ -16,11 +16,11 @@ const buttonVariants = cva(
 				default:
 					"bg-basalt-primary text-basalt-primary-foreground shadow-basalt-solid hover:bg-basalt-primary-hover active:scale-[0.975] motion-reduce:active:scale-100",
 				secondary:
-					"basalt-choice border border-basalt-input bg-basalt-control text-basalt-foreground shadow-basalt-control hover:bg-basalt-hover active:scale-[0.975] motion-reduce:active:scale-100",
+					"basalt-choice border border-basalt-input bg-basalt-control text-basalt-foreground shadow-basalt-control hover:border-basalt-input-hover hover:bg-basalt-hover active:scale-[0.975] motion-reduce:active:scale-100",
 				destructive:
 					"bg-basalt-danger-solid text-basalt-danger-solid-foreground shadow-basalt-solid hover:bg-basalt-danger-solid-hover active:scale-[0.975] motion-reduce:active:scale-100",
 				outline:
-					"basalt-choice border border-basalt-input bg-transparent hover:bg-basalt-hover hover:text-basalt-accent-foreground active:scale-[0.975] motion-reduce:active:scale-100",
+					"basalt-choice border border-basalt-input bg-transparent hover:border-basalt-input-hover hover:bg-basalt-hover hover:text-basalt-accent-foreground active:scale-[0.975] motion-reduce:active:scale-100",
 				ghost:
 					"basalt-choice hover:bg-basalt-hover hover:text-basalt-accent-foreground active:scale-[0.975] motion-reduce:active:scale-100",
 				link: "text-basalt-link underline-offset-4 hover:underline",
