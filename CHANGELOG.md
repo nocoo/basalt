@@ -11,6 +11,22 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+### Added
+
+- Add `appearance?: "pill" | "surface"` and `fullWidth?: boolean` to `ToggleGroup` and `SegmentControl` (`ToggleGroupAppearance` / `SegmentControlAppearance`) for full-width recessed matte mode switchers.
+- Add `--basalt-input-hover` and `--basalt-track-border` design tokens, plus `BASALT_FIELD_FOCUS_CLASS` / `FIELD_FOCUS_RING` (`.basalt-field-focus`) for single-ring theme-tinted field focus.
+- Add `control-border-owner` AST design-audit rule and `/prompts` ripgrep scan blocking structural `border-basalt-border` overrides on interactive controls.
+
+### Changed
+
+- Refine `--basalt-input` from flat opaque gray to translucent hairline (`0 0% 10% / 0.22` light, `0 0% 93% / 0.2` dark) with subtle `--basalt-input-hover` progression and automatic `@media (prefers-contrast: more)` promotion back to >= 3:1.
+- Upgrade text inputs, textareas, input groups, sensitive inputs, and picker triggers to single-ring theme-color focus (`border-color: hsl(var(--basalt-ring))` + soft 3px halo) with `forced-colors` `2px solid Highlight` fallback.
+- Decouple textless micro-control boundaries (`Checkbox`, `Radio`, unchecked `Switch`, `Slider` track) onto dedicated high-contrast `--basalt-track-border`.
+
+### Fixed
+
+- Align `Toggle` (`variant="outline"`) resting border from `border-basalt-border` to `border-basalt-input` with `hover:border-basalt-input-hover`, matching neighboring buttons and select triggers.
+
 ## [3.9.0] - 2026-12-26
 
 ### Added
