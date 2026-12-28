@@ -24,7 +24,7 @@ function stripNonRootLandingShell(html: string, originalUrl?: string): string {
 		.replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, "<!--seo:body--><!--/seo:body-->");
 }
 
-/** Dev-server middleware that serves GET /api/live and preview crawler headers */
+/** Dev-server middleware for /api/live and /live.json, plus build-time static live.json emit */
 function apiLivePlugin(): PluginOption {
 	return {
 		name: "api-live",
@@ -39,15 +39,32 @@ function apiLivePlugin(): PluginOption {
 				applyPreviewHeaders(res);
 				next();
 			});
-			server.middlewares.use("/api/live", (_req, res) => {
-				res.setHeader("Content-Type", "application/json");
+			const serveLive = (
+				_req: unknown,
+				res: { setHeader: (name: string, value: string) => void; end: (body: string) => void },
+			) => {
+				res.setHeader("Content-Type", "application/json; charset=utf-8");
+				res.setHeader("Cache-Control", "no-store");
+				res.setHeader("X-Robots-Tag", "noindex");
 				res.end(JSON.stringify({ status: "ok", version: getVersion() }));
-			});
+			};
+			server.middlewares.use("/api/live", serveLive);
+			server.middlewares.use("/live.json", serveLive);
 		},
 		configurePreviewServer(server) {
 			server.middlewares.use((_req, res, next) => {
 				applyPreviewHeaders(res);
 				next();
+			});
+		},
+		generateBundle() {
+			if (this.environment && this.environment.name !== "client") {
+				return;
+			}
+			this.emitFile({
+				type: "asset",
+				fileName: "live.json",
+				source: JSON.stringify({ status: "ok", version: getVersion() }),
 			});
 		},
 	};

@@ -41,6 +41,19 @@ async function checkVersion(): Promise<void> {
 	assert.deepEqual(await response.json(), { status: "ok", version: APP_VERSION });
 }
 
+async function checkStaticLive(): Promise<void> {
+	const response = await get(`${origin}/live.json?release=${APP_VERSION}`);
+	assert.equal(response.status, 200, "/live.json must return 200");
+	assert.equal(
+		response.headers.get("Content-Type"),
+		"application/json; charset=utf-8",
+		"/live.json must be UTF-8 JSON",
+	);
+	assert.equal(response.headers.get("Cache-Control"), "no-store", "/live.json must not be cached");
+	assert.equal(response.headers.get("X-Robots-Tag"), "noindex", "/live.json must be noindex");
+	assert.deepEqual(await response.json(), { status: "ok", version: APP_VERSION });
+}
+
 async function checkHomepage(): Promise<void> {
 	const response = await get(`${origin}/`);
 	assert.equal(response.status, 200, "The homepage must return 200");
@@ -63,6 +76,7 @@ export async function verifyDeployment(): Promise<void> {
 			checkRedirect,
 		),
 		checkVersion(),
+		checkStaticLive(),
 		checkHomepage(),
 	]);
 	const failures = checks.filter((check) => check.status === "rejected");

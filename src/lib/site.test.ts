@@ -175,10 +175,15 @@ describe("site metadata", () => {
 		expect(full).not.toContain("/ui/missing");
 	});
 
-	it("publishes service-doc headers without preview noindex", () => {
+	it("publishes service-doc headers without preview noindex and pins /live.json headers", () => {
 		const headers = renderHeaders();
 		expect(headers).toContain('rel="service-doc"');
-		expect(headers).not.toContain("X-Robots-Tag");
+		const wildcardBlock = headers.split("\n\n").find((block) => block.startsWith("/*\n"));
+		expect(wildcardBlock).toBeDefined();
+		expect(wildcardBlock).not.toContain("X-Robots-Tag");
+		expect(headers).toContain(
+			"/live.json\n  ! Cache-Control\n  Content-Type: application/json; charset=utf-8\n  Cache-Control: no-store\n  X-Robots-Tag: noindex",
+		);
 		expect(headers).toContain("X-Content-Type-Options: nosniff");
 		expect(headers).toContain("Content-Security-Policy:");
 		expect(headers).toContain("Permissions-Policy:");
