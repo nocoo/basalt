@@ -9,7 +9,6 @@ import {
 	withSecurityHeaders,
 } from "../src/lib/edge";
 import { isKnownAppPath, normalizeAppPath } from "../src/lib/routes";
-import { APP_VERSION } from "../src/lib/version";
 import { handleEdgeRequest } from "../worker/index";
 
 function request(url: string): Request {
@@ -17,43 +16,28 @@ function request(url: string): Request {
 }
 
 describe("edge worker", () => {
-	it("serves the root package version before SPA assets without caching it", async () => {
+	it("301s legacy /api/live requests to /live.json before touching assets", async () => {
 		const env = {
 			ASSETS: {
 				fetch: async () => {
-					throw new Error("Liveness requests must not reach SPA assets");
+					throw new Error("Retired /api/live requests must not reach SPA assets");
 				},
 			},
 		};
 		const response = await handleEdgeRequest(request("https://basaltui.com/api/live"), env);
-		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ status: "ok", version: APP_VERSION });
-		expect(response.headers.get("Content-Type")).toContain("application/json");
-		expect(response.headers.get("Cache-Control")).toBe("no-store");
-		expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe("https://basaltui.com/live.json");
 		expect(response.headers.get("Strict-Transport-Security")).toContain("max-age=31536000");
 		expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'self'");
 		expect(response.headers.get("Permissions-Policy")).toContain("camera=()");
 		expect(response.headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin-allow-popups");
 		expect(response.headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
-		const head = await handleEdgeRequest(
-			new Request("https://basaltui.com/api/live", { method: "HEAD" }),
-			env,
-		);
-		expect(head.status).toBe(200);
-		expect(await head.text()).toBe("");
-		const post = await handleEdgeRequest(
-			new Request("https://basaltui.com/api/live", { method: "POST" }),
-			env,
-		);
-		expect(post.status).toBe(405);
-		expect(post.headers.get("Allow")).toBe("GET, HEAD");
 		const www = await handleEdgeRequest(
 			request("https://www.basaltui.com/api/live?check=release"),
 			env,
 		);
 		expect(www.status).toBe(301);
-		expect(www.headers.get("Location")).toBe("https://basaltui.com/api/live?check=release");
+		expect(www.headers.get("Location")).toBe("https://basaltui.com/live.json?check=release");
 	});
 
 	it("301s HTTP and www to the HTTPS apex", async () => {
@@ -93,7 +77,7 @@ describe("edge worker", () => {
 		expect(ogImage.headers.get("Cache-Control")).toBe(STATIC_MEDIA_CACHE_CONTROL);
 	});
 
-	it("applies all three static asset Cache-Control tiers while keeping /api/live no-store", async () => {
+	it("applies all three static asset Cache-Control tiers", async () => {
 		const env = {
 			ASSETS: {
 				fetch: async () => new Response("asset", { headers: { "Content-Type": "text/plain" } }),
@@ -121,8 +105,6 @@ describe("edge worker", () => {
 			const res = await handleEdgeRequest(request(`https://basaltui.com${path}`), env);
 			expect(res.headers.get("Cache-Control"), path).toBe(DOCUMENT_CACHE_CONTROL);
 		}
-		const live = await handleEdgeRequest(request("https://basaltui.com/api/live"), env);
-		expect(live.headers.get("Cache-Control")).toBe("no-store");
 	});
 
 	it("strips landing preloads and SEO body when falling back to the app shell", async () => {

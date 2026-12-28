@@ -34,13 +34,6 @@ async function checkRedirect(path: string): Promise<void> {
 	);
 }
 
-async function checkVersion(): Promise<void> {
-	const response = await get(`${origin}/api/live?release=${APP_VERSION}`);
-	assert.equal(response.status, 200, "/api/live must return 200");
-	assert.equal(response.headers.get("Cache-Control"), "no-store", "/api/live must not be cached");
-	assert.deepEqual(await response.json(), { status: "ok", version: APP_VERSION });
-}
-
 async function checkStaticLive(): Promise<void> {
 	const response = await get(`${origin}/live.json?release=${APP_VERSION}`);
 	assert.equal(response.status, 200, "/live.json must return 200");
@@ -52,6 +45,17 @@ async function checkStaticLive(): Promise<void> {
 	assert.equal(response.headers.get("Cache-Control"), "no-store", "/live.json must not be cached");
 	assert.equal(response.headers.get("X-Robots-Tag"), "noindex", "/live.json must be noindex");
 	assert.deepEqual(await response.json(), { status: "ok", version: APP_VERSION });
+}
+
+async function checkLegacyLiveRedirect(): Promise<void> {
+	const response = await get(`${origin}/api/live`);
+	await response.body?.cancel();
+	assert.equal(response.status, 301, "/api/live must return 301");
+	const location = response.headers.get("Location") ?? "";
+	assert(
+		location === "/live.json" || location === `${origin}/live.json`,
+		`/api/live must redirect to /live.json (got ${location})`,
+	);
 }
 
 async function checkHomepage(): Promise<void> {
@@ -72,11 +76,9 @@ async function checkHomepage(): Promise<void> {
 /** Exercise real asset routes: a passing API check alone cannot prove Worker-first routing. */
 export async function verifyDeployment(): Promise<void> {
 	const checks = await Promise.allSettled([
-		...["/", "/ui/button?check=release&theme=dark", "/api/live?check=release", "/favicon.ico"].map(
-			checkRedirect,
-		),
-		checkVersion(),
+		...["/", "/ui/button?check=release&theme=dark", "/llms.txt", "/favicon.ico"].map(checkRedirect),
 		checkStaticLive(),
+		checkLegacyLiveRedirect(),
 		checkHomepage(),
 	]);
 	const failures = checks.filter((check) => check.status === "rejected");

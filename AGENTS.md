@@ -23,7 +23,7 @@ Docs: [README](README.md) · [DESIGN](DESIGN.md) · [INTEGRATION](INTEGRATION.md
 - Isolation: `DashboardLayout` uses `ShowcasePage`; `src/templates/` import only `@nocoo/basalt/*` + standalone CSS (see Routes doc).
 - Sync: primitive/surface/template edits update `DevExamplesPage.tsx`, `TEMPLATE_MANIFEST`, `src/lib/routes.ts`, and `packages/basalt/ai/DESIGN.md`.
 - Package: root is private; publish only `packages/basalt` (Tailwind + standalone CSS); ViewModels never import Views/DOM (`INTEGRATION.md`).
-- Worker `theme-basalt` (`cloudflare.config.ts`): `notFoundHandling: "none"`, `runWorkerFirst: ["/*", "!/live.json"]` — static `/live.json` served directly from Static Assets with `no-store`/`noindex`, app shell for `src/lib/routes.ts`, `.cloudflare/output/v1/workers/default/assets/404.html` else; keep `/api/live` version and `no-store`.
+- Worker `theme-basalt` (`cloudflare.config.ts`): `notFoundHandling: "none"`, `runWorkerFirst: ["/*", "!/live.json", "!/api/live"]` — static `/live.json` liveness (per `system1-live`, `no-store`/`noindex`) and legacy `/api/live` `301 -> /live.json` (`public/_redirects`) served directly from Static Assets, app shell for `src/lib/routes.ts`, `.cloudflare/output/v1/workers/default/assets/404.html` else.
 - Overrides: direct-dep `overrides` in `package.json` must use `$name` to prevent nested `EOVERRIDE` conflicts.
 - Release: align root/`packages/basalt`, `src/lib/version.ts`, `CHANGELOG.md`; site CD runs on `main` (never local); npm is local 2FA (see Gates doc).
 

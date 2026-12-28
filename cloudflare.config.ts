@@ -11,7 +11,7 @@ export default defineConfig({
 		assets: {
 			notFoundHandling: "none",
 			htmlHandling: "auto-trailing-slash",
-			runWorkerFirst: ["/*", "!/live.json"],
+			runWorkerFirst: ["/*", "!/live.json", "!/api/live"],
 		},
 		env: {
 			ASSETS: bindings.assets(),

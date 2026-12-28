@@ -48,7 +48,11 @@ function apiLivePlugin(): PluginOption {
 				res.setHeader("X-Robots-Tag", "noindex");
 				res.end(JSON.stringify({ status: "ok", version: getVersion() }));
 			};
-			server.middlewares.use("/api/live", serveLive);
+			server.middlewares.use("/api/live", (_req, res) => {
+				res.statusCode = 301;
+				res.setHeader("Location", "/live.json");
+				res.end();
+			});
 			server.middlewares.use("/live.json", serveLive);
 		},
 		configurePreviewServer(server) {

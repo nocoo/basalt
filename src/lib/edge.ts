@@ -61,9 +61,6 @@ export function isStaticMediaPath(pathname: string): boolean {
 }
 
 export function cacheControlForPath(pathname: string): string {
-	if (pathname === "/api/live") {
-		return "no-store";
-	}
 	if (isImmutableAssetPath(pathname)) {
 		return IMMUTABLE_ASSET_CACHE_CONTROL;
 	}
@@ -103,6 +100,7 @@ export function isPreviewHost(hostname: string): boolean {
 }
 
 export const LEGACY_PATH_REDIRECTS: Readonly<Record<string, string>> = {
+	"/api/live": "/live.json",
 	"/ui/line": "/ui/chart",
 	"/ui/sparkline": "/ui/chart",
 	"/ui/gauge": "/ui/chart",

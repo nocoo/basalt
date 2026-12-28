@@ -121,7 +121,7 @@ describe("edge canonicalization", () => {
 				withSecurityHeaders(new Headers(), false, path).get("Cross-Origin-Resource-Policy"),
 			).toBe("cross-origin");
 		}
-		for (const path of ["/", "/ui", "/api/live", "/assets/index.js"]) {
+		for (const path of ["/", "/ui", "/live.json", "/assets/index.js"]) {
 			expect(isCrossOriginAssetPath(path), path).toBe(false);
 			expect(
 				withSecurityHeaders(new Headers(), false, path).get("Cross-Origin-Resource-Policy"),
@@ -129,7 +129,7 @@ describe("edge canonicalization", () => {
 		}
 	});
 
-	it("assigns tiered Cache-Control headers for hashed bundles, static media, documents, and /api/live", () => {
+	it("assigns tiered Cache-Control headers for hashed bundles, static media, and documents", () => {
 		for (const path of ["/assets/index-abc123.js", "/assets/react-runtime-xyz.js"]) {
 			expect(isImmutableAssetPath(path), path).toBe(true);
 			expect(cacheControlForPath(path), path).toBe(IMMUTABLE_ASSET_CACHE_CONTROL);
@@ -160,9 +160,9 @@ describe("edge canonicalization", () => {
 				"public, max-age=0, must-revalidate",
 			);
 		}
-		expect(cacheControlForPath("/api/live")).toBe("no-store");
-		expect(withSecurityHeaders(new Headers(), false, "/api/live").get("Cache-Control")).toBe(
-			"no-store",
+		expect(legacyRedirectPath("/api/live")).toBe("/live.json");
+		expect(canonicalRedirect(new URL("https://basaltui.com/api/live"))).toBe(
+			"https://basaltui.com/live.json",
 		);
 	});
 
