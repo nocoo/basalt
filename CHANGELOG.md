@@ -11,6 +11,12 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.10.2] - 2026-12-28
+
+### Added
+
+- Retire /api/live with 301 to /live.json
+
 ## [3.10.1] - 2026-12-28
 
 ### Added
