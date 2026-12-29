@@ -56,7 +56,8 @@ export function shellRuntimeChunk(id: string): string | undefined {
 			!normalized.includes("/node_modules/@radix-ui/react-slot/") &&
 			!normalized.includes("/node_modules/@radix-ui/react-compose-refs/") &&
 			!normalized.includes("/node_modules/@radix-ui/utils/dist/type-checking") &&
-			!normalized.includes("/node_modules/@radix-ui/utils/dist/react")) ||
+			!normalized.includes("/node_modules/@radix-ui/utils/dist/react") &&
+			!normalized.includes("/node_modules/@radix-ui/utils/dist/aria")) ||
 		normalized.includes("/node_modules/@floating-ui/") ||
 		normalized.includes("/node_modules/aria-hidden/") ||
 		normalized.includes("/node_modules/react-remove-scroll") ||
