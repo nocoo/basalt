@@ -12,7 +12,12 @@ export async function assertCommandSelection(page: Page, baseUrl: string) {
 		.click();
 	await page.setViewportSize({ width: 640, height: 160 });
 	await page.getByRole("dialog").evaluate(async (node) => {
-		await Promise.all(node.getAnimations().map((animation) => animation.finished));
+		await Promise.all(
+			node
+				.getAnimations()
+				.filter((animation) => animation.timeline === document.timeline)
+				.map((animation) => animation.finished),
+		);
 	});
 	await page.getByRole("combobox").press("End");
 	const bounds = await page.getByRole("listbox").evaluate((node) => {
@@ -56,7 +61,10 @@ export async function assertCommandSelection(page: Page, baseUrl: string) {
 				await page.getByRole("option", { name: new RegExp(`^${variant.first}`) }).waitFor();
 				await page.getByRole("dialog").evaluate(async (node) => {
 					await Promise.all(
-						node.getAnimations({ subtree: true }).map((animation) => animation.finished),
+						node
+							.getAnimations({ subtree: true })
+							.filter((animation) => animation.timeline === document.timeline)
+							.map((animation) => animation.finished),
 					);
 				});
 				const insets = await list.evaluate((node) => {

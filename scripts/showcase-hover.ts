@@ -10,7 +10,10 @@ export async function assertMovingHighlight(group: Locator) {
 			requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
 		);
 		await Promise.allSettled(
-			node.getAnimations({ subtree: true }).map((animation) => animation.finished),
+			node
+				.getAnimations({ subtree: true })
+				.filter((animation) => animation.timeline === document.timeline)
+				.map((animation) => animation.finished),
 		);
 	});
 	await items.nth(1).hover();

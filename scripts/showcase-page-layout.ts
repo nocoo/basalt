@@ -9,7 +9,10 @@ async function settleOverlay(target: Locator) {
 			requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
 		);
 		await Promise.allSettled(
-			node.getAnimations({ subtree: true }).map((animation) => animation.finished),
+			node
+				.getAnimations({ subtree: true })
+				.filter((animation) => animation.timeline === document.timeline)
+				.map((animation) => animation.finished),
 		);
 	});
 }

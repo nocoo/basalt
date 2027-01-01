@@ -149,7 +149,12 @@ export async function assertConsumerGeometry(
 	const comboboxList = page.getByRole("listbox");
 	await comboboxList.waitFor({ state: "visible", timeout: 5000 });
 	await comboboxList.evaluate(async (node) => {
-		await Promise.all(node.getAnimations().map((animation) => animation.finished));
+		await Promise.all(
+			node
+				.getAnimations()
+				.filter((animation) => animation.timeline === document.timeline)
+				.map((animation) => animation.finished),
+		);
 	});
 	const cardBox = await page.locator("#basalt-card-overflow").boundingBox();
 	const listBox = await comboboxList.boundingBox();

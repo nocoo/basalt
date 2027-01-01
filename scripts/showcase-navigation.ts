@@ -17,7 +17,10 @@ async function settleHighlight(node: Locator) {
 	await flushHighlight(node);
 	await node.evaluate(async (element) => {
 		await Promise.allSettled(
-			element.getAnimations({ subtree: true }).map((animation) => animation.finished),
+			element
+				.getAnimations({ subtree: true })
+				.filter((animation) => animation.timeline === document.timeline)
+				.map((animation) => animation.finished),
 		);
 	});
 	await flushHighlight(node);
@@ -664,7 +667,10 @@ export async function assertNavigationLists(page: Page, baseUrl: string) {
 					requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
 				);
 				await Promise.allSettled(
-					node.getAnimations({ subtree: true }).map((animation) => animation.finished),
+					node
+						.getAnimations({ subtree: true })
+						.filter((animation) => animation.timeline === document.timeline)
+						.map((animation) => animation.finished),
 				);
 			});
 			await nav.evaluate((node) => {
