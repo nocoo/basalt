@@ -22,7 +22,7 @@ const SELECT_TRIGGER_SIZE_CLASS: Record<SelectTriggerSize, string> = {
 };
 
 export const SELECT_TRIGGER_CHEVRON_CLASS =
-	"size-basalt-icon shrink-0 opacity-50 transition-transform basalt-motion duration-basalt-normal group-data-[state=open]/select:rotate-180 motion-reduce:transition-none";
+	"size-basalt-icon -me-basalt-space-xs shrink-0 opacity-50 transition-transform basalt-motion duration-basalt-normal group-data-[state=open]/select:rotate-180 motion-reduce:transition-none";
 
 export function selectTriggerClass({
 	size = "md",

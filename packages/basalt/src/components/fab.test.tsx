@@ -3,11 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import { Fab } from "./fab";
 
 describe("Fab", () => {
-	it("renders a labeled launcher", () => {
+	it("renders a labeled launcher with display-sized icon scaling", () => {
 		render(<Fab aria-label="Open assistant">AI</Fab>);
 		const button = screen.getByRole("button", { name: "Open assistant" });
 		expect(button).toBeInTheDocument();
-		expect(button).toHaveClass("motion-reduce:hover:scale-100", "motion-reduce:active:scale-100");
+		expect(button).toHaveClass(
+			"[&_svg]:size-basalt-icon-display",
+			"motion-reduce:hover:scale-100",
+			"motion-reduce:active:scale-100",
+		);
 	});
 
 	it("pins to a containing frame when placement is absolute", () => {

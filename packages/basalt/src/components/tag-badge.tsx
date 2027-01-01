@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
+import { wrapInlineControlLabels } from "../utils/inline-content";
 
 /** Stable identifiers, labels and opaque foreground/background pairs for both themes. */
 export const TAG_COLORS = {
@@ -91,7 +92,7 @@ export function TagBadge({
 				className,
 			)}
 		>
-			{name}
+			{wrapInlineControlLabels(name)}
 		</span>
 	);
 }

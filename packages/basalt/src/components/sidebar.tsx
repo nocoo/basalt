@@ -1679,10 +1679,10 @@ function renderItemTrailing(props: Partial<SidebarStructuredFields>) {
 				<span
 					data-slot="sidebar-item-count"
 					className={cn(
-						"text-basalt-xs tabular-nums leading-basalt-tight",
+						"text-basalt-xs tabular-nums",
 						countTone === "attention"
 							? "basalt-capsule-count rounded-basalt-full bg-basalt-foreground font-medium text-basalt-background"
-							: "text-basalt-muted-foreground",
+							: "leading-basalt-tight text-basalt-muted-foreground",
 					)}
 				>
 					{count}

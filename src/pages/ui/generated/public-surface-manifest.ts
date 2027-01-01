@@ -3,9 +3,9 @@
 export const PUBLIC_SURFACE_MANIFEST = {
 	"packageVersion": "3.10.2",
 	"totalModules": 109,
-	"totalSymbols": 745,
+	"totalSymbols": 746,
 	"totalValues": 404,
-	"totalTypes": 341,
+	"totalTypes": 342,
 	"totalCssExports": 4,
 	"modules": [
 		{
@@ -1652,6 +1652,14 @@ export const PUBLIC_SURFACE_MANIFEST = {
 			"ownerKind": "catalog-component",
 			"summary": "Button component documentation and catalog playground",
 			"symbols": [
+				{
+					"name": "ButtonBleed",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/button",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/button"
+				},
 				{
 					"name": "ButtonProps",
 					"isValue": false,

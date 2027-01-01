@@ -35,6 +35,13 @@ export const API = [
 				default: "true",
 				description: "Show the sliding active underline.",
 			},
+			{
+				name: "edge",
+				type: "\"default\" | \"flush\"",
+				required: false,
+				default: "\"default\"",
+				description: "Pull the leading tab label flush with the start edge of the tab list while preserving\nits full inline hit area.",
+			},
 		],
 	},
 	{

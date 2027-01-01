@@ -32,7 +32,7 @@ describe("Button", () => {
 		(size) => {
 			render(<Button size={size}>Action</Button>);
 			expect(screen.getByRole("button")).toHaveClass(
-				size === "lg" || size === "tile"
+				size === "lg" || size === "tile" || size === "icon"
 					? "[&_svg]:size-basalt-icon-lg"
 					: "[&_svg]:size-basalt-icon",
 			);
@@ -41,6 +41,57 @@ describe("Button", () => {
 			);
 		},
 	);
+
+	it("keeps text buttons shrink-0 and single-line by content width", () => {
+		render(<Button>Save changes</Button>);
+		expect(screen.getByRole("button", { name: "Save changes" })).toHaveClass(
+			"shrink-0",
+			"whitespace-nowrap",
+		);
+	});
+
+	it("overlays the loading spinner without widening an iconless button", () => {
+		render(<Button loading>Save</Button>);
+		const button = screen.getByRole("button", { name: "Save" });
+		expect(button).toBeDisabled();
+		expect(button).toHaveAttribute("aria-busy", "true");
+		const label = button.querySelector('[data-slot="button-label"]');
+		const spinner = button.querySelector('[data-slot="button-spinner"]');
+		expect(label).toHaveClass("opacity-0");
+		expect(spinner).toHaveClass("absolute", "inset-0");
+		expect(spinner?.querySelector("svg")).toBeTruthy();
+	});
+
+	it("wraps mixed icon + text labels so optical edge selectors target only the icon side", () => {
+		render(<Button icon={<svg data-testid="lead-icon" aria-hidden="true" />}>Create</Button>);
+		const button = screen.getByRole("button", { name: "Create" });
+		expect(button.firstElementChild).toBe(screen.getByTestId("lead-icon"));
+		expect(button.lastElementChild).toHaveAttribute("data-slot", "label");
+		expect(button.lastElementChild).toHaveTextContent("Create");
+	});
+
+	it("marks CJK labels for progressive text-box-trim centering without touching Latin buttons", () => {
+		const { rerender } = render(<Button>Confirm</Button>);
+		expect(screen.getByRole("button").querySelector('[data-cjk="true"]')).toBeNull();
+		rerender(<Button>确认提交</Button>);
+		const cjk = screen.getByRole("button", { name: "确认提交" }).querySelector('[data-cjk="true"]');
+		expect(cjk).toHaveAttribute("data-slot", "label");
+	});
+
+	it("supports edge bleed margins per size for borderless buttons", () => {
+		const { rerender } = render(
+			<Button variant="ghost" bleed="start">
+				Upload
+			</Button>,
+		);
+		expect(screen.getByRole("button", { name: "Upload" })).toHaveClass("-ms-basalt-control-x");
+		rerender(
+			<Button variant="ghost" size="sm" bleed="end">
+				Upload
+			</Button>,
+		);
+		expect(screen.getByRole("button", { name: "Upload" })).toHaveClass("-me-basalt-control-x-sm");
+	});
 
 	it("renders icon-sm with the fixed 28px action contract", () => {
 		render(<Button size="icon-sm" aria-label="Compact" />);

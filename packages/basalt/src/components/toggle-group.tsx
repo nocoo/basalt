@@ -2,6 +2,7 @@ import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
+import { wrapInlineControlLabels } from "../utils/inline-content";
 import { FOCUS_RING } from "../utils/overlay";
 import { useSelectionIndicator } from "../utils/selection-indicator";
 
@@ -204,14 +205,14 @@ export interface ToggleGroupItemProps extends Omit<
 export const ToggleGroupItem = React.forwardRef<
 	React.ElementRef<typeof ToggleGroupPrimitive.Item>,
 	ToggleGroupItemProps
->(({ className, ...props }, ref) => {
+>(({ className, children, ...props }, ref) => {
 	const { mode, appearance, fullWidth } = React.useContext(ToggleGroupContext);
 	const isSurface = appearance === "surface";
 	return (
 		<ToggleGroupPrimitive.Item
 			ref={ref}
 			className={cn(
-				"relative basalt-action basalt-action-sm inline-flex cursor-pointer items-center justify-center font-medium leading-[var(--basalt-line-body)] text-basalt-muted-foreground transition-colors basalt-motion before:absolute before:-inset-basalt-border-width",
+				"relative basalt-action basalt-action-sm inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap font-medium leading-[var(--basalt-line-body)] text-basalt-muted-foreground transition-colors basalt-motion before:absolute before:-inset-basalt-border-width",
 				fullWidth && "min-w-0 w-full",
 				isSurface ? "rounded-basalt-sm" : "basalt-capsule-segment rounded-basalt-full",
 				"hover:text-basalt-foreground",
@@ -227,7 +228,9 @@ export const ToggleGroupItem = React.forwardRef<
 				className,
 			)}
 			{...props}
-		/>
+		>
+			{wrapInlineControlLabels(children)}
+		</ToggleGroupPrimitive.Item>
 	);
 });
 ToggleGroupItem.displayName = ToggleGroupPrimitive.Item.displayName;

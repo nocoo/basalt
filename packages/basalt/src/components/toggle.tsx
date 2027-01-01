@@ -3,10 +3,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
+import { wrapInlineControlLabels } from "../utils/inline-content";
 import { FOCUS_RING } from "../utils/overlay";
 
 const toggleVariants = cva(
-	`${BASALT_UI_CLASS} basalt-choice relative inline-flex cursor-pointer items-center justify-center font-medium transition-colors basalt-motion before:absolute before:-inset-basalt-border-width hover:bg-basalt-hover ${FOCUS_RING}`,
+	`${BASALT_UI_CLASS} basalt-choice relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-basalt-control-gap whitespace-nowrap font-medium transition-colors basalt-motion before:absolute before:-inset-basalt-border-width hover:bg-basalt-hover ${FOCUS_RING}`,
 	{
 		variants: {
 			variant: {
@@ -61,12 +62,14 @@ export interface ToggleProps
 }
 
 export const Toggle = React.forwardRef<React.ElementRef<typeof TogglePrimitive.Root>, ToggleProps>(
-	({ className, variant, size, ...props }, ref) => (
+	({ className, variant, size, children, ...props }, ref) => (
 		<TogglePrimitive.Root
 			ref={ref}
 			className={cn(toggleVariants({ variant, size }), className)}
 			{...props}
-		/>
+		>
+			{wrapInlineControlLabels(children)}
+		</TogglePrimitive.Root>
 	),
 );
 Toggle.displayName = TogglePrimitive.Root.displayName;

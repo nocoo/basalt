@@ -22,7 +22,7 @@
 	--basalt-leading-inline: calc(16 / 12);
 	--basalt-leading-action: calc(24 / 14);
 	--basalt-leading-action-sm: calc(18 / 13);
-	--basalt-leading-action-lg: calc(22 / 14);
+	--basalt-leading-action-lg: calc(22 / 15);
 	--basalt-leading-banner: calc(22 / 14);
 	--basalt-corner-shape: round;
 	--basalt-corner-scale: 1;
@@ -107,6 +107,9 @@
 	--basalt-space-control-x: 0.75rem;
 	--basalt-space-control-x-sm: 0.625rem;
 	--basalt-space-control-x-lg: 1rem;
+	--basalt-space-control-x-icon: var(--basalt-space-control-x-sm);
+	--basalt-space-control-x-sm-icon: var(--basalt-space-lg);
+	--basalt-space-control-x-lg-icon: var(--basalt-space-control-x);
 	--basalt-space-control-y: var(--basalt-space-sm);
 	--basalt-space-control-gap: var(--basalt-space-lg);
 	--basalt-capsule-inline-x: var(--basalt-space-control-x-sm);
@@ -786,7 +789,9 @@
 
 @layer components {
 	.basalt-action {
+		--basalt-action-icon-x: var(--basalt-space-control-x-icon);
 		border: var(--basalt-border-width) solid transparent;
+		min-block-size: var(--basalt-size-control);
 		padding: var(--basalt-space-control-y) var(--basalt-space-control-x);
 		font-size: var(--basalt-text-base);
 		line-height: var(--basalt-leading-action);
@@ -1200,15 +1205,39 @@
 		}
 	}
 	.basalt-action-sm {
+		--basalt-action-icon-x: var(--basalt-space-control-x-sm-icon);
+		min-block-size: var(--basalt-size-control-sm);
 		padding-inline: var(--basalt-space-control-x-sm);
 		font-size: var(--basalt-text-md);
 		line-height: var(--basalt-leading-action-sm);
 	}
 	.basalt-action-lg {
+		--basalt-action-icon-x: var(--basalt-space-control-x-lg-icon);
+		min-block-size: var(--basalt-size-control-lg);
 		padding-block: var(--basalt-space-lg);
 		padding-inline: var(--basalt-space-control-x-lg);
-		font-size: var(--basalt-text-base);
+		font-size: var(--basalt-text-lg);
 		line-height: var(--basalt-leading-action-lg);
+	}
+	.basalt-action:not(
+			.basalt-action-icon,
+			.basalt-action-icon-sm,
+			.basalt-action-tile,
+			.basalt-action-inset,
+			.rounded-basalt-full,
+			.basalt-capsule-segment
+		):has(> :is(svg, [data-slot="capsule-icon"]):first-child:not(:last-child)) {
+		padding-inline-start: var(--basalt-action-icon-x);
+	}
+	.basalt-action:not(
+			.basalt-action-icon,
+			.basalt-action-icon-sm,
+			.basalt-action-tile,
+			.basalt-action-inset,
+			.rounded-basalt-full,
+			.basalt-capsule-segment
+		):has(> :is(svg, [data-slot="capsule-icon"]):last-child:not(:first-child)) {
+		padding-inline-end: var(--basalt-action-icon-x);
 	}
 	.basalt-action-tile {
 		border: var(--basalt-border-width) solid transparent;
@@ -1258,6 +1287,11 @@
 	.basalt-action-inset {
 		border-width: 0;
 		min-block-size: calc(1lh + 2 * var(--basalt-space-control-y));
+	}
+	.basalt-action-icon.basalt-action-inset {
+		min-inline-size: calc(var(--basalt-size-control) - 2 * var(--basalt-border-width));
+		inline-size: calc(var(--basalt-size-control) - 2 * var(--basalt-border-width));
+		min-block-size: calc(var(--basalt-size-control) - 2 * var(--basalt-border-width));
 	}
 	.basalt-inline {
 		padding: var(--basalt-space-xs) var(--basalt-space-default);
@@ -1361,7 +1395,8 @@
 		min-inline-size: var(--basalt-capsule-count-size);
 		block-size: var(--basalt-capsule-count-size);
 		padding-inline: var(--basalt-capsule-count-x);
-		line-height: 1;
+		font-size: var(--basalt-text-xs);
+		line-height: var(--basalt-leading-inline);
 	}
 	.basalt-banner {
 		padding: var(--basalt-space-panel-y) var(--basalt-space-panel-x);

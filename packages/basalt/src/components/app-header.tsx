@@ -13,9 +13,9 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { Button, LinkButton } from "./button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
-/** Muted 34px ghost icon control with an 18px glyph, shared by every top-right header action. */
+/** Muted 34px ghost icon control with a 16px glyph, shared by every top-right header action. */
 const HEADER_ACTION_CLASS =
-	"basalt-touch-target text-basalt-muted-foreground hover:text-basalt-foreground [&_svg]:size-[1.125rem]";
+	"basalt-touch-target text-basalt-muted-foreground hover:text-basalt-foreground";
 
 export interface HeaderActionProps extends Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
@@ -26,7 +26,7 @@ export interface HeaderActionProps extends Omit<
 	 */
 	label: string;
 	/**
-	 * Icon glyph (lucide icon or inline `svg` with `aria-hidden`). Sized to 18px by the action.
+	 * Icon glyph (lucide icon or inline `svg` with `aria-hidden`). Sized to 16px by the action.
 	 */
 	children: ReactNode;
 	/**

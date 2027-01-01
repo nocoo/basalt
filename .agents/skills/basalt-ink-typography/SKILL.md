@@ -19,7 +19,7 @@ Lucide icons use a `24×24` viewBox, so a fixed `stroke-width: 1.5` renders too 
   | --- | --- | --- | --- | --- |
   | Small | `size-basalt-icon-sm`, `.basalt-capsule > svg` (`12px`) | `--basalt-icon-stroke-sm` | `1.85` | `0.93px` |
   | Standard | `size-basalt-icon`, `.basalt-action > svg`, `.basalt-capsule-segment > svg` (`14px`) | `--basalt-icon-stroke-md` | `1.65` | `0.96px` |
-  | Large | `size-basalt-icon-lg`, `.basalt-action-lg > svg`, `.basalt-action-tile > svg` (`16px`) | `--basalt-icon-stroke-lg` | `1.5` | `1.00px` |
+  | Large | `size-basalt-icon-lg`, `.basalt-action-lg > svg`, `.basalt-action-icon > svg`, `.basalt-action-tile > svg` (`16px`) | `--basalt-icon-stroke-lg` | `1.5` | `1.00px` |
   | Display | `size-basalt-icon-display` (`24px`) | `--basalt-icon-stroke-display` | `1.25` | `1.25px` |
 
 - Always scope selectors to `svg.lucide[stroke-width="2"]` so explicit semantic overrides (such as `Checkbox` `strokeWidth={2.25}`) are never clobbered.

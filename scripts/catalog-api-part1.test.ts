@@ -1647,6 +1647,7 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
 		expect(generated.button).toEqual([
 			{
@@ -1690,6 +1691,13 @@ describe("catalog API generator contract 1/4", () => {
 				type: "React.ReactNode",
 				required: false,
 				description: "Optional leading icon slot.",
+			},
+			{
+				name: "bleed",
+				type: "ButtonBleed",
+				required: false,
+				description:
+					"Pull borderless buttons flush with adjacent text edges using negative inline margin\nwhile preserving the full hover/pointer hit area.",
 			},
 		]);
 	}, 60_000);
@@ -1736,7 +1744,12 @@ describe("catalog API generator contract 1/4", () => {
 
 	it("extracts LinkButton props from the same file without Button-only or DOM fields", () => {
 		const generated = generateProductionProps();
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated["link-button"]).toEqual([
 			{
 				name: "variant",
@@ -1757,6 +1770,13 @@ describe("catalog API generator contract 1/4", () => {
 				type: "React.ReactNode",
 				required: false,
 				description: "Optional leading icon slot.",
+			},
+			{
+				name: "bleed",
+				type: "ButtonBleed",
+				required: false,
+				description:
+					"Pull borderless link buttons flush with adjacent text edges using negative inline margin.",
 			},
 		]);
 		expect(generated["link-button"]?.some((prop) => prop.name === "asChild")).toBe(false);
@@ -1876,8 +1896,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -1916,8 +1942,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -1947,8 +1979,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -2008,8 +2046,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -2084,8 +2128,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -2121,8 +2171,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -2229,8 +2285,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -2312,8 +2374,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",
@@ -2421,8 +2489,14 @@ describe("catalog API generator contract 1/4", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
-		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual(["variant", "size", "icon"]);
+		expect(generated["link-button"]?.map((prop) => prop.name)).toEqual([
+			"variant",
+			"size",
+			"icon",
+			"bleed",
+		]);
 		expect(generated.text?.map((prop) => prop.name)).toEqual([
 			"variant",
 			"size",

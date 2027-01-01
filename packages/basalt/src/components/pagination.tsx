@@ -11,7 +11,7 @@ import {
 import { Button } from "./button";
 
 const itemClass = cn(
-	"relative basalt-action-inset w-basalt-control shrink-0 rounded-none border-0 bg-transparent shadow-none first:rounded-l-basalt-md last:rounded-r-basalt-md",
+	"relative basalt-action-inset shrink-0 rounded-none border-0 bg-transparent shadow-none first:rounded-l-basalt-md last:rounded-r-basalt-md",
 	"hover:bg-basalt-hover focus-visible:bg-basalt-hover active:bg-basalt-hover",
 	"disabled:pointer-events-none disabled:opacity-100 disabled:text-basalt-muted-foreground",
 );

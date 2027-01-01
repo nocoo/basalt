@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
+import { wrapInlineControlLabels } from "../utils/inline-content";
 import { X } from "../utils/internal-icons";
 
 export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -101,7 +102,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 					aria-hidden="true"
 				/>
 			) : null}
-			{children}
+			{wrapInlineControlLabels(children)}
 			{onDismiss ? (
 				<button
 					type="button"

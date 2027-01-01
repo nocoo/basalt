@@ -2,9 +2,9 @@
 	"packageName": "@nocoo/basalt",
 	"packageVersion": "3.10.2",
 	"totalModules": 109,
-	"totalSymbols": 745,
+	"totalSymbols": 746,
 	"totalValues": 404,
-	"totalTypes": 341,
+	"totalTypes": 342,
 	"totalCssExports": 4,
 	"totalCatalogEntries": 82,
 	"modules": [
@@ -2040,7 +2040,7 @@
 			"importPath": "@nocoo/basalt/components/app-header",
 			"subpath": "./components/app-header",
 			"sourceFile": "packages/basalt/src/components/app-header.tsx",
-			"sourceHash": "1edbb5f745a5e4e0",
+			"sourceHash": "4c76d5c30e9da161",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "framework-chrome",
@@ -2644,7 +2644,7 @@
 			"importPath": "@nocoo/basalt/components/badge",
 			"subpath": "./components/badge",
 			"sourceFile": "packages/basalt/src/components/badge.tsx",
-			"sourceHash": "1ba019f09a000b99",
+			"sourceHash": "715ba36b9897e58d",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -3154,7 +3154,7 @@
 			"importPath": "@nocoo/basalt/components/button",
 			"subpath": "./components/button",
 			"sourceFile": "packages/basalt/src/components/button.tsx",
-			"sourceHash": "ca4d76661ec7fd3d",
+			"sourceHash": "217771283226ef03",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -3164,6 +3164,14 @@
 			"peers": ["react"],
 			"optionalPeers": [],
 			"symbols": [
+				{
+					"name": "ButtonBleed",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/button",
+					"packageDoc": "ai/registry.json#button",
+					"originModule": "@nocoo/basalt/components/button"
+				},
 				{
 					"name": "ButtonProps",
 					"isValue": false,
@@ -3257,6 +3265,12 @@
 									"type": "React.ReactNode",
 									"required": false,
 									"description": "Optional leading icon slot."
+								},
+								{
+									"name": "bleed",
+									"type": "ButtonBleed",
+									"required": false,
+									"description": "Pull borderless buttons flush with adjacent text edges using negative inline margin\nwhile preserving the full hover/pointer hit area."
 								}
 							]
 						}
@@ -3292,6 +3306,12 @@
 									"type": "React.ReactNode",
 									"required": false,
 									"description": "Optional leading icon slot."
+								},
+								{
+									"name": "bleed",
+									"type": "ButtonBleed",
+									"required": false,
+									"description": "Pull borderless link buttons flush with adjacent text edges using negative inline margin."
 								}
 							]
 						}
@@ -3342,6 +3362,12 @@
 							"type": "React.ReactNode",
 							"required": false,
 							"description": "Optional leading icon slot."
+						},
+						{
+							"name": "bleed",
+							"type": "ButtonBleed",
+							"required": false,
+							"description": "Pull borderless buttons flush with adjacent text edges using negative inline margin\nwhile preserving the full hover/pointer hit area."
 						}
 					]
 				}
@@ -4271,7 +4297,7 @@
 			"importPath": "@nocoo/basalt/components/clipboard-text",
 			"subpath": "./components/clipboard-text",
 			"sourceFile": "packages/basalt/src/components/clipboard-text.tsx",
-			"sourceHash": "1ef3a6597186c77a",
+			"sourceHash": "c9c5c15da62c6390",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -10913,7 +10939,7 @@
 			"importPath": "@nocoo/basalt/components/fab",
 			"subpath": "./components/fab",
 			"sourceFile": "packages/basalt/src/components/fab.tsx",
-			"sourceHash": "eaae75caa4d5f275",
+			"sourceHash": "9b6b99900ea5df50",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -15231,7 +15257,7 @@
 			"importPath": "@nocoo/basalt/components/pagination",
 			"subpath": "./components/pagination",
 			"sourceFile": "packages/basalt/src/components/pagination.tsx",
-			"sourceHash": "283d338e0b9ffc22",
+			"sourceHash": "bb677a64713e21e2",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -18193,7 +18219,7 @@
 			"importPath": "@nocoo/basalt/components/sidebar",
 			"subpath": "./components/sidebar",
 			"sourceFile": "packages/basalt/src/components/sidebar.tsx",
-			"sourceHash": "ebfe717f4b0dd5fb",
+			"sourceHash": "36eaff8251804526",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -21945,7 +21971,7 @@
 			"importPath": "@nocoo/basalt/components/tabs",
 			"subpath": "./components/tabs",
 			"sourceFile": "packages/basalt/src/components/tabs.tsx",
-			"sourceHash": "18867071e8e39e9f",
+			"sourceHash": "3d1ff9e66dc8c5ae",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -22061,6 +22087,13 @@
 									"required": false,
 									"default": "true",
 									"description": "Show the sliding active underline."
+								},
+								{
+									"name": "edge",
+									"type": "\"default\" | \"flush\"",
+									"required": false,
+									"default": "\"default\"",
+									"description": "Pull the leading tab label flush with the start edge of the tab list while preserving\nits full inline hit area."
 								}
 							]
 						},
@@ -22129,6 +22162,13 @@
 							"required": false,
 							"default": "true",
 							"description": "Show the sliding active underline."
+						},
+						{
+							"name": "edge",
+							"type": "\"default\" | \"flush\"",
+							"required": false,
+							"default": "\"default\"",
+							"description": "Pull the leading tab label flush with the start edge of the tab list while preserving\nits full inline hit area."
 						}
 					]
 				},
@@ -22169,7 +22209,7 @@
 			"importPath": "@nocoo/basalt/components/tag-badge",
 			"subpath": "./components/tag-badge",
 			"sourceFile": "packages/basalt/src/components/tag-badge.tsx",
-			"sourceHash": "8975c6f4926540a4",
+			"sourceHash": "f084cb7868815bc3",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -24229,7 +24269,7 @@
 			"importPath": "@nocoo/basalt/components/toggle",
 			"subpath": "./components/toggle",
 			"sourceFile": "packages/basalt/src/components/toggle.tsx",
-			"sourceHash": "c19e6cf2d2187f2e",
+			"sourceHash": "189e41bfd82e52ed",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -24367,7 +24407,7 @@
 			"importPath": "@nocoo/basalt/components/toggle-group",
 			"subpath": "./components/toggle-group",
 			"sourceFile": "packages/basalt/src/components/toggle-group.tsx",
-			"sourceHash": "61fa89b21b82ee8f",
+			"sourceHash": "9280a3cb9869f740",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"kind": "catalog-component",
@@ -26441,7 +26481,7 @@
 			"exportName": "Button",
 			"importPath": "@nocoo/basalt/components/button",
 			"sourceFile": "packages/basalt/src/components/button.tsx",
-			"sourceHash": "ca4d76661ec7fd3d",
+			"sourceHash": "217771283226ef03",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#button",
@@ -26495,6 +26535,12 @@
 							"type": "React.ReactNode",
 							"required": false,
 							"description": "Optional leading icon slot."
+						},
+						{
+							"name": "bleed",
+							"type": "ButtonBleed",
+							"required": false,
+							"description": "Pull borderless buttons flush with adjacent text edges using negative inline margin\nwhile preserving the full hover/pointer hit area."
 						}
 					]
 				}
@@ -26506,7 +26552,7 @@
 			"exportName": "LinkButton",
 			"importPath": "@nocoo/basalt/components/button",
 			"sourceFile": "packages/basalt/src/components/button.tsx",
-			"sourceHash": "ca4d76661ec7fd3d",
+			"sourceHash": "217771283226ef03",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#link-button",
@@ -26539,6 +26585,12 @@
 							"type": "React.ReactNode",
 							"required": false,
 							"description": "Optional leading icon slot."
+						},
+						{
+							"name": "bleed",
+							"type": "ButtonBleed",
+							"required": false,
+							"description": "Pull borderless link buttons flush with adjacent text edges using negative inline margin."
 						}
 					]
 				}
@@ -28269,7 +28321,7 @@
 			"exportName": "Toggle",
 			"importPath": "@nocoo/basalt/components/toggle",
 			"sourceFile": "packages/basalt/src/components/toggle.tsx",
-			"sourceHash": "c19e6cf2d2187f2e",
+			"sourceHash": "189e41bfd82e52ed",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#toggle",
@@ -28333,7 +28385,7 @@
 			"exportName": "ToggleGroup",
 			"importPath": "@nocoo/basalt/components/toggle-group",
 			"sourceFile": "packages/basalt/src/components/toggle-group.tsx",
-			"sourceHash": "61fa89b21b82ee8f",
+			"sourceHash": "9280a3cb9869f740",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#toggle-group",
@@ -28579,7 +28631,7 @@
 			"exportName": "Badge",
 			"importPath": "@nocoo/basalt/components/badge",
 			"sourceFile": "packages/basalt/src/components/badge.tsx",
-			"sourceHash": "1ba019f09a000b99",
+			"sourceHash": "715ba36b9897e58d",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#badge",
@@ -29639,7 +29691,7 @@
 			"exportName": "ClipboardText",
 			"importPath": "@nocoo/basalt/components/clipboard-text",
 			"sourceFile": "packages/basalt/src/components/clipboard-text.tsx",
-			"sourceHash": "1ef3a6597186c77a",
+			"sourceHash": "c9c5c15da62c6390",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#clipboard-text",
@@ -32549,7 +32601,7 @@
 			"exportName": "Tabs",
 			"importPath": "@nocoo/basalt/components/tabs",
 			"sourceFile": "packages/basalt/src/components/tabs.tsx",
-			"sourceHash": "18867071e8e39e9f",
+			"sourceHash": "3d1ff9e66dc8c5ae",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#tabs",
@@ -32592,6 +32644,13 @@
 							"required": false,
 							"default": "true",
 							"description": "Show the sliding active underline."
+						},
+						{
+							"name": "edge",
+							"type": "\"default\" | \"flush\"",
+							"required": false,
+							"default": "\"default\"",
+							"description": "Pull the leading tab label flush with the start edge of the tab list while preserving\nits full inline hit area."
 						}
 					]
 				},
@@ -33408,7 +33467,7 @@
 			"exportName": "Sidebar",
 			"importPath": "@nocoo/basalt/components/sidebar",
 			"sourceFile": "packages/basalt/src/components/sidebar.tsx",
-			"sourceHash": "ebfe717f4b0dd5fb",
+			"sourceHash": "36eaff8251804526",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#sidebar",
@@ -34320,7 +34379,7 @@
 			"exportName": "Fab",
 			"importPath": "@nocoo/basalt/components/fab",
 			"sourceFile": "packages/basalt/src/components/fab.tsx",
-			"sourceHash": "eaae75caa4d5f275",
+			"sourceHash": "9b6b99900ea5df50",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#fab",
@@ -35473,7 +35532,7 @@
 			"exportName": "TagBadge",
 			"importPath": "@nocoo/basalt/components/tag-badge",
 			"sourceFile": "packages/basalt/src/components/tag-badge.tsx",
-			"sourceHash": "8975c6f4926540a4",
+			"sourceHash": "f084cb7868815bc3",
 			"rootAvailable": false,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#tag-badge",
@@ -36262,7 +36321,7 @@
 			"exportName": "Pagination",
 			"importPath": "@nocoo/basalt/components/pagination",
 			"sourceFile": "packages/basalt/src/components/pagination.tsx",
-			"sourceHash": "283d338e0b9ffc22",
+			"sourceHash": "bb677a64713e21e2",
 			"rootAvailable": true,
 			"maturity": "ready",
 			"packageDoc": "ai/registry.json#pagination",

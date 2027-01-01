@@ -32,7 +32,7 @@ describe("dimension token contract", () => {
 			const smallAction = css.match(/\.basalt-action-sm \{([^}]+)\}/)?.[1];
 			expect(smallAction).toContain("font-size: var(--basalt-text-md)");
 			const largeAction = css.match(/\.basalt-action-lg \{([^}]+)\}/)?.[1];
-			expect(largeAction).toContain("font-size: var(--basalt-text-base)");
+			expect(largeAction).toContain("font-size: var(--basalt-text-lg)");
 		}
 	});
 	it("gives banners panel insets without enlarging their controls", () => {
@@ -59,7 +59,14 @@ describe("dimension token contract", () => {
 			);
 		}
 		expect(tokens).toContain("--basalt-leading-action-sm: calc(18 / 13)");
-		expect(tokens).toContain("--basalt-leading-action-lg: calc(22 / 14)");
+		expect(tokens).toContain("--basalt-leading-action-lg: calc(22 / 15)");
+		expect(tokens).toContain("--basalt-space-control-x-icon: var(--basalt-space-control-x-sm)");
+		expect(tokens).toContain("--basalt-space-control-x-sm-icon: var(--basalt-space-lg)");
+		expect(tokens).toContain("--basalt-space-control-x-lg-icon: var(--basalt-space-control-x)");
+		expect(tokens).toContain(".basalt-action-icon.basalt-action-inset");
+		const capsuleCount = tokens.match(/\.basalt-capsule-count \{([^}]+)\}/)?.[1];
+		expect(capsuleCount).toContain("font-size: var(--basalt-text-xs)");
+		expect(capsuleCount).toContain("line-height: var(--basalt-leading-inline)");
 	});
 	it("ships axis-specific code scroll containment in standalone CSS", () => {
 		for (const [axis, value] of [

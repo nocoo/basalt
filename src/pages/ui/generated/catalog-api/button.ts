@@ -46,6 +46,12 @@ export const API = [
 				required: false,
 				description: "Optional leading icon slot.",
 			},
+			{
+				name: "bleed",
+				type: "ButtonBleed",
+				required: false,
+				description: "Pull borderless buttons flush with adjacent text edges using negative inline margin\nwhile preserving the full hover/pointer hit area.",
+			},
 		],
 	},
 ];

@@ -611,6 +611,7 @@ describe("ui catalog", () => {
 			"type",
 			"loading",
 			"icon",
+			"bleed",
 		]);
 		renderCatalog("/ui/button");
 		const api = document.getElementById("api-reference");
@@ -724,6 +725,7 @@ describe("ui catalog", () => {
 			"variant",
 			"size",
 			"icon",
+			"bleed",
 		]);
 		renderCatalog("/ui/link-button");
 		const api = document.getElementById("api-reference");

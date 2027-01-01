@@ -4,12 +4,13 @@ import * as React from "react";
 import { useLinkComponent } from "../providers/link";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
+import { wrapInlineControlLabels } from "../utils/inline-content";
 import { Loader2 } from "../utils/internal-icons";
 import { FOCUS_RING } from "../utils/overlay";
 
 // Keep rounded corners inside the button's rectangular pointer target.
 const buttonVariants = cva(
-	`${BASALT_UI_CLASS} relative inline-flex cursor-pointer items-center justify-center gap-basalt-control-gap font-medium wrap-anywhere transition-[color,background-color,border-color,transform] basalt-motion before:absolute before:-inset-basalt-border-width ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
+	`${BASALT_UI_CLASS} relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-basalt-control-gap whitespace-nowrap font-medium transition-[color,background-color,border-color,transform] basalt-motion before:absolute before:-inset-basalt-border-width ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
 	{
 		variants: {
 			variant: {
@@ -29,8 +30,8 @@ const buttonVariants = cva(
 				md: "basalt-action rounded-basalt-md [&_svg]:size-basalt-icon",
 				sm: "basalt-action basalt-action-sm rounded-basalt-sm [&_svg]:size-basalt-icon",
 				lg: "basalt-action basalt-action-lg rounded-basalt-md [&_svg]:size-basalt-icon-lg",
-				tile: "basalt-action-tile rounded-basalt-lg flex-col gap-basalt-space-lg shadow-basalt-card [&_svg]:size-basalt-icon-lg",
-				icon: "basalt-action basalt-action-icon rounded-basalt-md shrink-0 [&_svg]:size-basalt-icon",
+				tile: "basalt-action-tile rounded-basalt-lg flex-col gap-basalt-space-lg whitespace-normal wrap-break-word shadow-basalt-card [&_svg]:size-basalt-icon-lg",
+				icon: "basalt-action basalt-action-icon rounded-basalt-md shrink-0 [&_svg]:size-basalt-icon-lg",
 				"icon-sm":
 					"basalt-action basalt-action-icon-sm rounded-basalt-sm shrink-0 [&_svg]:size-basalt-icon",
 			},
@@ -41,6 +42,35 @@ const buttonVariants = cva(
 		},
 	},
 );
+
+export type ButtonBleed = "start" | "end" | "x";
+
+const BLEED_CLASSES: Record<"sm" | "md" | "lg", Record<ButtonBleed, string>> = {
+	sm: {
+		start: "-ms-basalt-control-x-sm",
+		end: "-me-basalt-control-x-sm",
+		x: "-mx-basalt-control-x-sm",
+	},
+	md: {
+		start: "-ms-basalt-control-x",
+		end: "-me-basalt-control-x",
+		x: "-mx-basalt-control-x",
+	},
+	lg: {
+		start: "-ms-basalt-control-x-lg",
+		end: "-me-basalt-control-x-lg",
+		x: "-mx-basalt-control-x-lg",
+	},
+};
+
+function bleedClass(
+	bleed: ButtonBleed | undefined,
+	size: VariantProps<typeof buttonVariants>["size"],
+) {
+	if (!bleed) return undefined;
+	const tier = size === "sm" || size === "lg" ? size : "md";
+	return BLEED_CLASSES[tier][bleed];
+}
 
 export interface ButtonProps
 	extends
@@ -82,6 +112,11 @@ export interface ButtonProps
 	 * Optional leading icon slot.
 	 */
 	icon?: React.ReactNode;
+	/**
+	 * Pull borderless buttons flush with adjacent text edges using negative inline margin
+	 * while preserving the full hover/pointer hit area.
+	 */
+	bleed?: ButtonBleed;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -90,6 +125,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 			className,
 			variant,
 			size,
+			bleed,
 			asChild = false,
 			type = "button",
 			loading = false,
@@ -101,6 +137,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 		ref,
 	) => {
 		const isDisabled = Boolean(disabled || loading);
+		const resolvedClassName = cn(
+			buttonVariants({ variant, size }),
+			bleedClass(bleed, size),
+			className,
+		);
 
 		if (asChild) {
 			if (isDisabled && React.isValidElement(children)) {
@@ -170,39 +211,63 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 				}
 
 				return (
-					<Slot
-						className={cn(buttonVariants({ variant, size }), className)}
-						ref={ref}
-						{...slotProps}
-					>
+					<Slot className={resolvedClassName} ref={ref} {...slotProps}>
 						{sanitizedChild}
 					</Slot>
 				);
 			}
 
 			return (
-				<Slot className={cn(buttonVariants({ variant, size }), className)} ref={ref} {...props}>
+				<Slot className={resolvedClassName} ref={ref} {...props}>
 					{children}
 				</Slot>
 			);
 		}
 
+		const hasIcon = icon !== undefined && icon !== null && icon !== false;
+		const hasChildren = children !== undefined && children !== null && children !== false;
+		const overlayLoading = loading && !hasIcon && hasChildren;
 		const iconNode = loading ? (
-			<Loader2 className="animate-basalt-spin motion-reduce:animate-none" aria-hidden="true" />
+			hasIcon || !hasChildren ? (
+				<Loader2 className="animate-basalt-spin motion-reduce:animate-none" aria-hidden="true" />
+			) : null
 		) : (
 			icon
 		);
+		const content = wrapInlineControlLabels(children, {
+			hasElementSibling: Boolean(iconNode),
+		});
 		return (
 			<button
-				className={cn(buttonVariants({ variant, size }), className)}
+				className={resolvedClassName}
 				ref={ref}
 				type={type}
 				disabled={isDisabled}
 				aria-busy={loading || undefined}
 				{...props}
 			>
-				{iconNode}
-				{children}
+				{overlayLoading ? (
+					<>
+						<span
+							data-slot="button-label"
+							className="pointer-events-none inline-flex items-center gap-basalt-control-gap opacity-0 select-none"
+						>
+							{content}
+						</span>
+						<span
+							aria-hidden="true"
+							data-slot="button-spinner"
+							className="pointer-events-none absolute inset-0 inline-flex items-center justify-center"
+						>
+							<Loader2 className="animate-basalt-spin motion-reduce:animate-none" />
+						</span>
+					</>
+				) : (
+					<>
+						{iconNode}
+						{content}
+					</>
+				)}
 			</button>
 		);
 	},
@@ -227,17 +292,24 @@ export interface LinkButtonProps
 	 * Optional leading icon slot.
 	 */
 	icon?: React.ReactNode;
+	/**
+	 * Pull borderless link buttons flush with adjacent text edges using negative inline margin.
+	 */
+	bleed?: ButtonBleed;
 }
 
 export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(
-	({ className, variant, size, icon, children, href, ...props }, ref) => {
-		const classes = cn(buttonVariants({ variant, size }), className);
+	({ className, variant, size, bleed, icon, children, href, ...props }, ref) => {
+		const classes = cn(buttonVariants({ variant, size }), bleedClass(bleed, size), className);
+		const content = wrapInlineControlLabels(children, {
+			hasElementSibling: icon !== undefined && icon !== null && icon !== false,
+		});
 		const LinkComp = useLinkComponent();
 		if (href === undefined || LinkComp === "a") {
 			return (
 				<a ref={ref} href={href} className={classes} {...props}>
 					{icon}
-					{children}
+					{content}
 				</a>
 			);
 		}
@@ -250,7 +322,7 @@ export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(
 		return (
 			<CustomLink ref={ref} href={href} className={classes} {...props}>
 				{icon}
-				{children}
+				{content}
 			</CustomLink>
 		);
 	},

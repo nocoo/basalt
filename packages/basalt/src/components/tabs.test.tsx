@@ -216,4 +216,25 @@ describe("Tabs", () => {
 		expect(indicator.className).toContain("basalt-selection-motion");
 		restore();
 	});
+
+	it("supports flush leading tab alignment without overflowing the underline left", () => {
+		const restore = mockItemBoxes({
+			Home: { left: -12, width: 64, top: 0, height: 34 },
+		});
+		const { container } = render(
+			<Tabs defaultValue="a">
+				<TabsList edge="flush">
+					<TabsTrigger value="a">Home</TabsTrigger>
+				</TabsList>
+			</Tabs>,
+		);
+		const list = screen.getByRole("tablist");
+		expect(list).toHaveAttribute("data-edge", "flush");
+		expect(list).toHaveClass("[&>[role=tab]:first-child]:-ms-basalt-control-x");
+		expect(screen.getByRole("tab", { name: "Home" })).toHaveClass("shrink-0", "whitespace-nowrap");
+		const indicator = container.querySelector('[data-slot="selection-indicator"]') as HTMLElement;
+		expect(indicator.style.transform).toBe("translate(0px, 34px)");
+		expect(indicator.style.width).toBe("52px");
+		restore();
+	});
 });

@@ -51,7 +51,7 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
 					variant="ghost"
 					aria-label={copyLabel}
 					className={cn(
-						"basalt-action-inset w-basalt-control shrink-0 rounded-none rounded-r-basalt-md border-0 border-l border-basalt-border shadow-none",
+						"basalt-action-inset shrink-0 rounded-none rounded-r-basalt-md border-0 border-l border-basalt-border shadow-none",
 						status === "error" && "text-basalt-danger",
 					)}
 					onClick={() => void copy(copyText ?? text)}

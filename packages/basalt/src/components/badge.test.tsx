@@ -101,4 +101,16 @@ describe("Badge", () => {
 		expect(custom).toHaveClass("opacity-80", "hover:opacity-100");
 		expect(custom).not.toHaveClass("hover:bg-basalt-hover");
 	});
+
+	it("wraps mixed icon + text content so trailing text keeps full capsule inset", () => {
+		render(
+			<Badge>
+				<svg data-testid="check-icon" aria-hidden="true" /> Verified
+			</Badge>,
+		);
+		const badge = screen.getByTestId("check-icon").parentElement;
+		expect(badge?.firstElementChild).toBe(screen.getByTestId("check-icon"));
+		expect(badge?.lastElementChild).toHaveAttribute("data-slot", "label");
+		expect(badge?.lastElementChild?.textContent?.trim()).toBe("Verified");
+	});
 });

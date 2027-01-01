@@ -169,10 +169,13 @@ The shared classes calculate natural size as follows:
 - `basalt-inline`: 12px font, 16px line box + 2px padding each side + 1px border
   each side = 22px. Text wraps/grows rather than being clipped.
 - `basalt-action`: 14px font, 24px line box + 4px vertical padding each side +
-  1px border each side = 34px. Explicit `sm` (28px, 13px font on an 18px line box) and `lg` (40px) are shared
-  size variants, not ad-hoc height utilities. Icon-only actions use a minimum
-  derived from `1lh`; `icon-sm` is an actual 28px by 28px control, while `icon`
-  retains the default 34px contract. Icons are normally 14px.
+  1px border each side = 34px. Explicit `sm` (28px, 13px font on an 18px line box) and `lg` (40px, 15px font on a 22px line box) are shared
+  size variants, not ad-hoc height utilities. Rectangular action controls tuck icon edges
+  (sm 8px / md 10px / lg 12px) while keeping full text-edge insets; borderless `bleed` and
+  `TabsList edge="flush"` pull leading/trailing labels flush without shrinking hit areas.
+  Icon-only actions use a minimum derived from `1lh` (`icon-sm` is 28×28 with 14px icons;
+  `icon` is 34×34 with 16px icons, shrinking to 32×32 square when `.basalt-action-inset`
+  strips outer borders). Text-bearing inline icons are 14px (`sm`/`md`) or 16px (`lg`).
 - `basalt-banner`: 14px font, 22px line box + 12px vertical padding = 46px.
   The outer boundary uses 16px horizontal / 12px vertical panel insets; internal
   icons and actions retain compact control spacing.

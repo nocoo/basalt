@@ -2,6 +2,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
+import { wrapInlineControlLabels } from "../utils/inline-content";
 import { OVERLAY_MOTION } from "../utils/overlay";
 import { useSelectionIndicator } from "../utils/selection-indicator";
 
@@ -11,9 +12,12 @@ function measureTabUnderline(item: HTMLElement): {
 	top: number;
 	height: number;
 } {
+	const rawLeft = item.offsetLeft;
+	const clampedLeft = Math.max(0, rawLeft);
+	const width = rawLeft < 0 ? Math.max(0, item.offsetWidth + rawLeft) : item.offsetWidth;
 	return {
-		left: item.offsetLeft,
-		width: item.offsetWidth,
+		left: clampedLeft,
+		width,
 		top: item.offsetTop + item.offsetHeight,
 		height: 0,
 	};
@@ -50,12 +54,18 @@ export type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.
 	 * @default true
 	 */
 	showIndicator?: boolean;
+	/**
+	 * Pull the leading tab label flush with the start edge of the tab list while preserving
+	 * its full inline hit area.
+	 * @default "default"
+	 */
+	edge?: "default" | "flush";
 };
 
 export const TabsList = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.List>,
 	TabsListProps
->(({ className, children, showIndicator = true, ...props }, ref) => {
+>(({ className, children, showIndicator = true, edge = "default", ...props }, ref) => {
 	const {
 		ref: listRef,
 		state,
@@ -70,8 +80,10 @@ export const TabsList = React.forwardRef<
 	return (
 		<TabsPrimitive.List
 			ref={listRef}
+			data-edge={edge === "flush" ? "flush" : undefined}
 			className={cn(
 				"relative flex flex-wrap items-center gap-basalt-space-sm border-b border-basalt-border",
+				edge === "flush" && "[&>[role=tab]:first-child]:-ms-basalt-control-x",
 				className,
 			)}
 			{...props}
@@ -116,16 +128,18 @@ export type TabsTriggerProps = Omit<
 export const TabsTrigger = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.Trigger>,
 	TabsTriggerProps
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
 	<TabsPrimitive.Trigger
 		ref={ref}
 		className={cn(
-			"basalt-action inline-flex cursor-pointer items-center justify-center font-medium text-basalt-muted-foreground transition-colors basalt-motion hover:text-basalt-foreground data-[state=active]:text-basalt-selected-foreground disabled:pointer-events-none disabled:opacity-50",
+			"basalt-action inline-flex shrink-0 cursor-pointer items-center justify-center gap-basalt-control-gap whitespace-nowrap font-medium text-basalt-muted-foreground transition-colors basalt-motion hover:text-basalt-foreground data-[state=active]:text-basalt-selected-foreground disabled:pointer-events-none disabled:opacity-50",
 			OVERLAY_MOTION,
 			className,
 		)}
 		{...props}
-	/>
+	>
+		{wrapInlineControlLabels(children)}
+	</TabsPrimitive.Trigger>
 ));
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
 

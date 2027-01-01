@@ -205,6 +205,7 @@ describe("catalog source contract", () => {
 			"variant",
 			"size",
 			"icon",
+			"bleed",
 		]);
 		expect(implementationFileFor(entry("text"))).toBe("packages/basalt/src/components/text.tsx");
 		expect(foundation.text?.docs.api).toEqual(CATALOG_API.text);
