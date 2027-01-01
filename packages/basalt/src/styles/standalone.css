@@ -619,13 +619,15 @@
 [data-basalt-surface]	[data-basalt-surface]:not([data-basalt-floating]):not([data-slot="card-well"]) {
   --tw-shadow: var(--basalt-shadow-card-nested);
 }
-:where([data-basalt-surface][data-card-structured]) {
+:where([data-basalt-surface][data-card-structured]), :where([data-basalt-surface][data-card-padding="none"]) {
   position: relative;
+  isolation: isolate;
 }
-[data-basalt-surface][data-card-structured]::after {
+[data-basalt-surface][data-card-structured]::after, [data-basalt-surface][data-card-padding="none"]::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 20;
   border-radius: inherit;
   corner-shape: inherit;
   box-shadow: inset 0 0 0 var(--basalt-border-width)	var(--tw-ring-color, hsl(var(--basalt-border) / 0.8));

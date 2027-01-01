@@ -484,6 +484,8 @@ describe("nested surface CSS", () => {
 		expect(tokens).toContain(".basalt-media-frame::after");
 		expect(tokens).toContain("--basalt-shadow-card-nested:");
 		expect(tokens).toContain("[data-basalt-surface][data-card-structured]::after");
+		expect(tokens).toContain('[data-basalt-surface][data-card-padding="none"]::after');
+		expect(standalone).toContain('[data-basalt-surface][data-card-padding="none"]::after');
 		expect(tokens).toContain(".basalt-touch-target::before");
 		expect(tokens).toContain(".basalt-switch-thumb");
 		expect(tokens).toContain('.basalt-floating[data-side="bottom"]');

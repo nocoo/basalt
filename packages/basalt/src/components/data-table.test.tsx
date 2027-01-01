@@ -1169,4 +1169,28 @@ describe("DataTable", () => {
 		);
 		expect(getRowId).toHaveBeenCalledTimes(initialRowIdCalls);
 	});
+
+	it("drops inner corner rounding when attached to a host card", () => {
+		const { rerender } = render(
+			<DataTable
+				data={[{ name: "Atlas Health" }]}
+				columns={[{ id: "name", header: "Company", accessor: (row) => row.name }]}
+			/>,
+		);
+		expect(
+			screen.getByRole("region", { name: "Data table scroll area" }).parentElement,
+		).toHaveClass("rounded-basalt-md");
+		rerender(
+			<DataTable
+				edge="attached"
+				data={[{ name: "Atlas Health" }]}
+				columns={[{ id: "name", header: "Company", accessor: (row) => row.name }]}
+			/>,
+		);
+		const attachedFrame = screen.getByRole("region", {
+			name: "Data table scroll area",
+		}).parentElement;
+		expect(attachedFrame).toHaveClass("rounded-none");
+		expect(attachedFrame).not.toHaveClass("rounded-basalt-md");
+	});
 });

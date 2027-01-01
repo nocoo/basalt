@@ -538,7 +538,12 @@ export function DataTable<T>({
 
 	return (
 		<div className="flex min-w-0 flex-col gap-basalt-space-lg">
-			<div className="basalt-focus-frame relative isolate min-w-0 rounded-basalt-md">
+			<div
+				className={cn(
+					"basalt-focus-frame relative isolate min-w-0",
+					edge === "attached" ? "rounded-none" : "rounded-basalt-md",
+				)}
+			>
 				<div
 					role="region"
 					aria-label={`${ariaLabel} scroll area`}
