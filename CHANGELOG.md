@@ -11,6 +11,12 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.10.4] - 2027-01-01
+
+### Fixed
+
+- Fix mobile edge-to-edge and drawer
+
 ## [3.10.3] - 2027-01-01
 
 ### Added
