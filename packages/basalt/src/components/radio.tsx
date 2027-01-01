@@ -122,7 +122,7 @@ export const RadioGroup = React.forwardRef<
 				<RadioGroupPrimitive.Root
 					ref={ref}
 					disabled={disabled}
-					className={cn("grid gap-basalt-space-lg", className)}
+					className={cn("grid grid-cols-1 gap-basalt-space-lg", className)}
 					{...props}
 					aria-labelledby={mergedLabelledBy}
 					aria-describedby={mergedDescribedBy}

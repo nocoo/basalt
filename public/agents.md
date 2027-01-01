@@ -18,6 +18,7 @@ Package: `@nocoo/basalt` · Catalog: https://basaltui.com · Setup: https://basa
 - **CSS contracts**: Use Tailwind v4 (`@import "@nocoo/basalt/styles"; @import "tailwindcss";`) or standalone CSS (`import "@nocoo/basalt/styles/standalone";`). Optional self-hosted fonts: `@nocoo/basalt/fonts.css`.
 - **Next.js App Router & client routers**: Keep interactive Basalt components in `"use client"` modules and wrap the root with `LinkProvider` when using a client router.
 - **Notifications**: Mount one global `<Toaster />` at the application root (without an `id`) and trigger notifications via `toast(message)` or `toast.success(...)`.
+- **Mobile shell & Safari immersion**: Set `viewport-fit=cover`, L0 `theme-color` (`#f2f2f2`/`#131313`), and `html { background-color: hsl(var(--basalt-background)); }`. Use default `<AppShell>` (`layout="responsive"`), direct `<AppMain><ContentIsland>` (automatic outer margins, no unprefixed `overflow-*`), default `AppHeader` (`sticky="mobile"`), `SidebarDrawer`, `SheetBody`, `dvh` units, `grid-cols-1` base on responsive grids, and `--basalt-safe-*` tokens.
 
 ## Components (82)
 

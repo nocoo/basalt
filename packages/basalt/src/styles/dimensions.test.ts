@@ -244,7 +244,7 @@ describe("dimension token contract", () => {
 	it("ships every dimension variable referenced by a class", () => {
 		const known = new Set(
 			Array.from(
-				tokens.matchAll(/--(basalt-(?:space|size|border-width)[\w-]*):/g),
+				tokens.matchAll(/--(basalt-(?:space|size|border-width|safe)[\w-]*):/g),
 				(match) => match[1],
 			),
 		);

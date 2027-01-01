@@ -25,12 +25,12 @@ describe("AppShell", () => {
 		expect(screen.getByRole("button", { name: "Theme" })).toBeInTheDocument();
 		expect(screen.getByRole("main")).toHaveClass("min-h-0");
 		const shell = screen.getByText("Dashboard").closest("[data-basalt-shell]");
-		expect(shell).toHaveAttribute("data-basalt-shell", "workspace");
+		expect(shell).toHaveAttribute("data-basalt-shell", "responsive");
 		expect(shell).toHaveClass("basalt-ui");
 		expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
 	});
 
-	it.each(["responsive", "document"] as const)(
+	it.each(["workspace", "responsive", "document"] as const)(
 		"declares %s scroll ownership without viewport JS",
 		(layout) => {
 			render(
@@ -75,15 +75,21 @@ describe("AppHeader", () => {
 				.closest("[data-basalt-header-leading], [data-basalt-header-actions]"),
 		).toBeNull();
 	});
-	it("declares a compact safe sticky row with no DOM-only props", () => {
-		render(<AppHeader sticky density="compact" title="Read" />);
+	it("declares mobile sticky by default and supports explicit sticky toggles", () => {
+		const { rerender } = render(<AppHeader density="compact" title="Read" />);
 		const header = screen.getByRole("banner");
 		expect(header).toHaveClass("px-basalt-space-lg", "md:px-basalt-layout-sm");
-		expect(header).toHaveAttribute("data-sticky", "true");
+		expect(header).toHaveAttribute("data-sticky", "mobile");
 		expect(header).toHaveAttribute("data-density", "compact");
 		expect(header).toHaveClass("min-h-basalt-12");
 		expect(header).not.toHaveAttribute("sticky");
 		expect(header).not.toHaveAttribute("density");
+
+		rerender(<AppHeader sticky density="compact" title="Read" />);
+		expect(screen.getByRole("banner")).toHaveAttribute("data-sticky", "true");
+
+		rerender(<AppHeader sticky={false} density="compact" title="Read" />);
+		expect(screen.getByRole("banner")).not.toHaveAttribute("data-sticky");
 	});
 	it("keeps a named banner with leading and omits breadcrumbs, title, and actions", () => {
 		render(

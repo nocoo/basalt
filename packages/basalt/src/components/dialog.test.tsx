@@ -62,7 +62,12 @@ describe("Dialog", () => {
 		expect(classes).toContain("z-50");
 		expect(classes).toContain("overflow-y-auto");
 		expect(classes).toContain("overscroll-contain");
-		expect(classes).toContain("max-h-[calc(100dvh-2rem)]");
+		expect(classes).toContain(
+			"max-h-[calc(100dvh-2rem-var(--basalt-safe-top)-var(--basalt-safe-bottom))]",
+		);
+		expect(classes).toContain(
+			"max-w-[calc(100vw-2rem-var(--basalt-safe-left)-var(--basalt-safe-right))]",
+		);
 		expect(classes).not.toContain("max-h-[calc(100vh-2rem)]");
 		expect(classes).toContain("p-basalt-card");
 		expect(classes).toContain("sm:p-basalt-card-lg");

@@ -10,5 +10,7 @@ export const MODAL_TITLE_CLASS = "min-w-0 text-basalt-xl font-semibold text-bala
 export const MODAL_DESCRIPTION_CLASS =
 	"text-basalt-base leading-[var(--basalt-line-relaxed)] text-pretty text-basalt-muted-foreground";
 
-export const MODAL_CLOSE_BUTTON_CLASS =
-	"basalt-touch-target absolute top-basalt-card-sm end-basalt-card-sm sm:top-basalt-card sm:end-basalt-card inline-flex basalt-action-icon-sm shrink-0 cursor-pointer items-center justify-center rounded-basalt-sm text-basalt-muted-foreground transition-colors basalt-motion hover:bg-basalt-hover hover:text-basalt-foreground basalt-focus disabled:pointer-events-none";
+export const MODAL_CLOSE_BUTTON_BASE_CLASS =
+	"basalt-touch-target absolute inline-flex basalt-action-icon-sm shrink-0 cursor-pointer items-center justify-center rounded-basalt-sm text-basalt-muted-foreground transition-colors basalt-motion hover:bg-basalt-hover hover:text-basalt-foreground basalt-focus disabled:pointer-events-none";
+
+export const MODAL_CLOSE_BUTTON_CLASS = `top-basalt-card-sm end-basalt-card-sm sm:top-basalt-card sm:end-basalt-card ${MODAL_CLOSE_BUTTON_BASE_CLASS}`;

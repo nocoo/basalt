@@ -93,9 +93,9 @@ describe("public surface documentation ownership and freshness", () => {
 
 		expect(manifest.packageVersion).toBe(rootPkg.version);
 		expect(manifest.totalModules).toBe(109);
-		expect(manifest.totalSymbols).toBe(746);
-		expect(manifest.totalValues).toBe(404);
-		expect(manifest.totalTypes).toBe(342);
+		expect(manifest.totalSymbols).toBe(749);
+		expect(manifest.totalValues).toBe(406);
+		expect(manifest.totalTypes).toBe(343);
 		expect(manifest.totalCssExports).toBe(4);
 
 		// Every module must have valid documentation ownership
@@ -350,6 +350,7 @@ describe("public surface documentation ownership and freshness", () => {
 			"DialogHeader",
 			"DialogFooter",
 			"SheetHeader",
+			"SheetBody",
 			"SheetFooter",
 			"AlertDialogHeader",
 			"AlertDialogFooter",

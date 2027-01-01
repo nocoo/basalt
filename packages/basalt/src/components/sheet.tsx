@@ -4,7 +4,7 @@ import { cn } from "../utils/cn";
 import { BASALT_UI_CLASS } from "../utils/control-surface";
 import { X } from "../utils/internal-icons";
 import {
-	MODAL_CLOSE_BUTTON_CLASS,
+	MODAL_CLOSE_BUTTON_BASE_CLASS,
 	MODAL_DESCRIPTION_CLASS,
 	MODAL_FOOTER_CLASS,
 	MODAL_HEADER_CLASS,
@@ -107,10 +107,10 @@ export const SheetDescription = React.forwardRef<
 SheetDescription.displayName = "SheetDescription";
 
 const SIDE = {
-	right: `fixed inset-y-0 right-0 ${BASALT_UI_CLASS} flex h-full w-basalt-80 flex-col gap-basalt-layout border-l border-basalt-border p-basalt-card sm:p-basalt-card-lg text-basalt-base text-basalt-foreground shadow-basalt-modal`,
-	left: `fixed inset-y-0 left-0 ${BASALT_UI_CLASS} flex h-full w-basalt-80 flex-col gap-basalt-layout border-r border-basalt-border p-basalt-card sm:p-basalt-card-lg text-basalt-base text-basalt-foreground shadow-basalt-modal`,
-	top: `fixed inset-x-0 top-0 ${BASALT_UI_CLASS} flex h-basalt-80 w-full flex-col gap-basalt-layout border-b border-basalt-border p-basalt-card sm:p-basalt-card-lg text-basalt-base text-basalt-foreground shadow-basalt-modal`,
-	bottom: `fixed inset-x-0 bottom-0 ${BASALT_UI_CLASS} flex h-basalt-80 w-full flex-col gap-basalt-layout border-t border-basalt-border p-basalt-card sm:p-basalt-card-lg text-basalt-base text-basalt-foreground shadow-basalt-modal`,
+	right: `fixed inset-y-0 right-0 ${BASALT_UI_CLASS} basalt-sheet-panel flex h-full w-basalt-80 flex-col gap-basalt-layout overflow-y-auto overscroll-contain border-l border-basalt-border text-basalt-base text-basalt-foreground shadow-basalt-modal`,
+	left: `fixed inset-y-0 left-0 ${BASALT_UI_CLASS} basalt-sheet-panel flex h-full w-basalt-80 flex-col gap-basalt-layout overflow-y-auto overscroll-contain border-r border-basalt-border text-basalt-base text-basalt-foreground shadow-basalt-modal`,
+	top: `fixed inset-x-0 top-0 ${BASALT_UI_CLASS} basalt-sheet-panel flex h-auto max-h-[85dvh] w-full flex-col gap-basalt-layout overflow-y-auto overscroll-contain border-b border-basalt-border text-basalt-base text-basalt-foreground shadow-basalt-modal`,
+	bottom: `fixed inset-x-0 bottom-0 ${BASALT_UI_CLASS} basalt-sheet-panel flex h-auto max-h-[85dvh] w-full flex-col gap-basalt-layout overflow-y-auto overscroll-contain border-t border-basalt-border text-basalt-base text-basalt-foreground shadow-basalt-modal`,
 } as const;
 
 export type SheetSide = keyof typeof SIDE;
@@ -200,7 +200,7 @@ export const SheetContent = React.forwardRef<
 						type="button"
 						aria-label={closeLabel}
 						data-slot="sheet-close"
-						className={MODAL_CLOSE_BUTTON_CLASS}
+						className={cn("basalt-sheet-close", MODAL_CLOSE_BUTTON_BASE_CLASS)}
 					>
 						<X className="size-basalt-icon-sm" aria-hidden="true" />
 					</DialogPrimitive.Close>
@@ -216,15 +216,33 @@ export interface SheetHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 export const SheetHeader = ({ className, ...props }: SheetHeaderProps) => (
 	<div
 		data-slot="sheet-header"
-		className={cn(MODAL_HEADER_CLASS, MODAL_HEADER_DISMISSIBLE_CLASS, className)}
+		className={cn("shrink-0", MODAL_HEADER_CLASS, MODAL_HEADER_DISMISSIBLE_CLASS, className)}
 		{...props}
 	/>
 );
 SheetHeader.displayName = "SheetHeader";
 
+export interface SheetBodyProps extends React.HTMLAttributes<HTMLDivElement> {}
+
+export const SheetBody = ({ className, ...props }: SheetBodyProps) => (
+	<div
+		data-slot="sheet-body"
+		className={cn(
+			"-mx-basalt-space-sm min-h-0 flex-1 overflow-y-auto overscroll-contain px-basalt-space-sm",
+			className,
+		)}
+		{...props}
+	/>
+);
+SheetBody.displayName = "SheetBody";
+
 export interface SheetFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const SheetFooter = ({ className, ...props }: SheetFooterProps) => (
-	<div data-slot="sheet-footer" className={cn(MODAL_FOOTER_CLASS, className)} {...props} />
+	<div
+		data-slot="sheet-footer"
+		className={cn("shrink-0", MODAL_FOOTER_CLASS, className)}
+		{...props}
+	/>
 );
 SheetFooter.displayName = "SheetFooter";

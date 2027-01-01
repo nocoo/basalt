@@ -158,7 +158,7 @@ function LayerCardHeader({
 			data-as-child={asChild || undefined}
 			data-divided={divided || undefined}
 			className={cn(
-				"flex min-w-0 items-center justify-between gap-basalt-space-lg text-basalt-foreground",
+				"flex min-w-0 flex-wrap items-center justify-between gap-basalt-space-lg text-basalt-foreground",
 				asChild ? "text-basalt-base font-medium" : "text-basalt-lg font-semibold",
 				asChild
 					? "w-full rounded-none rounded-t-basalt-card last:rounded-b-basalt-card data-[state=closed]:rounded-b-basalt-card px-basalt-card py-basalt-card-sm data-[state=open]:border-b data-[state=open]:border-basalt-border"

@@ -490,6 +490,10 @@ describe("nested surface CSS", () => {
 		expect(tokens).toContain(".basalt-switch-thumb");
 		expect(tokens).toContain('.basalt-floating[data-side="bottom"]');
 		expect(tokens).toContain(".basalt-scroll-fade-x");
+		expect(tokens).toContain(".basalt-scroll-fade-y");
+		expect(tokens).toContain("--basalt-safe-top: env(safe-area-inset-top, 0px);");
+		expect(tokens).toContain(".basalt-sheet-panel");
+		expect(tokens).toContain(".basalt-sheet-close");
 		expect(tokens).toContain("[data-basalt-sidebar][data-resizing]");
 		expect(tokens).toContain(".basalt-shimmer-label");
 		expect(tokens).toContain("color: CanvasText;");
@@ -497,6 +501,8 @@ describe("nested surface CSS", () => {
 		expect(tokens).toContain('.basalt-command-list [data-selected="true"]');
 		expect(tailwind).toContain("@utility font-inherit");
 		expect(base).toContain("overflow-x: clip;");
+		expect(base).toContain("[data-basalt-main] > [data-basalt-island]");
+		expect(base).toContain('[data-basalt-island] [data-basalt-header][data-sticky="true"]');
 		expect(base).toContain(".basalt-focus-swatch:focus-visible");
 		expect(base).toMatch(/@media \(pointer: coarse\)\s*\{\s*\[data-basalt-header\]/);
 		expect(base).not.toContain('[data-basalt-header][data-density="compact"]');
@@ -509,6 +515,8 @@ describe("nested surface CSS", () => {
 		expect(standalone).toContain(".basalt-touch-target::before");
 		expect(standalone).toContain(".basalt-switch-thumb");
 		expect(standalone).toContain(".basalt-scroll-fade-x");
+		expect(standalone).toContain(".basalt-scroll-fade-y");
+		expect(standalone).toContain(".basalt-sheet-panel");
 		for (const sheet of [base, standalone]) {
 			expect(sheet).toContain("font-optical-sizing: auto");
 			expect(sheet).toContain("-webkit-tap-highlight-color: transparent");

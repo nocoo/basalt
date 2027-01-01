@@ -249,8 +249,8 @@ describe("CommandPalette", () => {
 		expect(dialog).toHaveClass(
 			"top-1/2",
 			"-translate-y-1/2",
-			"h-[min(28rem,calc(100dvh-2rem))]",
-			"max-h-[calc(100dvh-2rem)]",
+			"h-[min(28rem,calc(100dvh-2rem-var(--basalt-safe-top)-var(--basalt-safe-bottom)))]",
+			"max-h-[calc(100dvh-2rem-var(--basalt-safe-top)-var(--basalt-safe-bottom))]",
 			"sm:w-[48rem]",
 			"p-0",
 			"sm:p-0",

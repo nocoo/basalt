@@ -50,8 +50,10 @@ export const Fab = React.forwardRef<HTMLButtonElement, FabProps>(
 			disabled={disabled}
 			onClick={open ? undefined : onClick}
 			className={cn(
-				placement === "absolute" ? "absolute" : "fixed",
-				"right-basalt-4 bottom-basalt-4 h-basalt-16 w-basalt-16 rounded-basalt-full shadow-basalt-floating [&_svg]:size-basalt-icon-display",
+				placement === "absolute"
+					? "absolute right-basalt-4 bottom-basalt-4"
+					: "fixed right-[calc(var(--basalt-space-4)+var(--basalt-safe-right))] bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))]",
+				"h-basalt-16 w-basalt-16 rounded-basalt-full shadow-basalt-floating [&_svg]:size-basalt-icon-display",
 				OVERLAY_LAYER,
 				"transition-[transform,opacity] basalt-motion duration-basalt-normal ease-basalt",
 				OVERLAY_MOTION,

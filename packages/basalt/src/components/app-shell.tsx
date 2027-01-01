@@ -25,11 +25,17 @@ export function AppSkipLink({
 }
 
 export function AppShell({
-	layout = "workspace",
+	layout = "responsive",
 	className,
 	...props
 }: HTMLAttributes<HTMLDivElement> & {
-	/** Scroll owner: bounded panes, document, or document below 768px. */
+	/**
+	 * Scroll owner:
+	 * - `"responsive"` (default): document scrolling below 768px for mobile Safari chrome collapse, bounded panes at 768px+.
+	 * - `"workspace"`: bounded `100dvh` panes at all widths (use explicitly for bottom-pinned chat/composer or canvas layouts).
+	 * - `"document"`: natural document scrolling at all widths.
+	 * @default "responsive"
+	 */
 	layout?: "workspace" | "document" | "responsive";
 }) {
 	return (

@@ -34,7 +34,7 @@ import "@nocoo/basalt/fonts.css";
 
 ## 4. Mount Root Providers and Toaster
 
-Wrap the application root with `ThemeProvider`, optional `LinkProvider` (for React Router or Next.js `Link`), and a single `<Toaster />`.
+Wrap the application root with `ThemeProvider`, optional `LinkProvider` (for React Router or Next.js `Link`), and a single `<Toaster />`. Set `viewport-fit=cover`, dual L0 `theme-color` (`#f2f2f2` light / `#131313` dark), `html { background-color: hsl(var(--basalt-background)); }`, and `html, body, #root { min-height: 100%; }` so mobile Safari chrome and safe areas match the active theme.
 In Next.js, isolate interactive provider wrappers and Basalt client components inside `"use client"` modules.
 
 ## 5. Persist Agent Rules

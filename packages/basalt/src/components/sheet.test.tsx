@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
 	Sheet,
+	SheetBody,
 	SheetContent,
 	SheetDescription,
 	SheetFooter,
@@ -38,28 +39,45 @@ describe("Sheet", () => {
 		expect(panel).toHaveStyle({ boxSizing: "border-box" });
 	});
 
-	it("renders header and footer slots", () => {
+	it("renders header, scrollable body, and footer slots", () => {
 		render(
 			<Sheet defaultOpen>
 				<SheetContent>
 					<SheetHeader>
 						<SheetTitle>Panel</SheetTitle>
 					</SheetHeader>
+					<SheetBody>Long body</SheetBody>
 					<SheetFooter>Done</SheetFooter>
 				</SheetContent>
 			</Sheet>,
 		);
-		expect(screen.getByRole("dialog")).toHaveClass("flex", "flex-col", "gap-basalt-layout");
+		expect(screen.getByRole("dialog")).toHaveClass(
+			"basalt-sheet-panel",
+			"flex",
+			"flex-col",
+			"gap-basalt-layout",
+			"overflow-y-auto",
+			"overscroll-contain",
+		);
 		expect(screen.getByText("Panel").parentElement).toHaveClass(
+			"shrink-0",
 			"flex-col",
 			"space-y-basalt-space-sm",
 			"pe-basalt-card-xl",
 		);
+		expect(screen.getByText("Long body")).toHaveAttribute("data-slot", "sheet-body");
+		expect(screen.getByText("Long body")).toHaveClass(
+			"min-h-0",
+			"flex-1",
+			"overflow-y-auto",
+			"overscroll-contain",
+		);
+		expect(screen.getByText("Done")).toHaveClass("shrink-0");
 		expect(screen.getByText("Done")).not.toHaveClass("mt-basalt-layout");
 		expect(screen.getByText("Done").className).toContain("sm:justify-end");
 	});
 
-	it("uses responsive card inset and coherent title hierarchy by default", () => {
+	it("uses responsive card inset, safe-area panel class, and coherent title hierarchy by default", () => {
 		render(
 			<Sheet defaultOpen>
 				<SheetContent>
@@ -72,11 +90,13 @@ describe("Sheet", () => {
 		);
 		const panel = screen.getByRole("dialog");
 		expect(panel).toHaveAttribute("data-basalt-floating");
-		expect(panel.className).toContain("p-basalt-card sm:p-basalt-card-lg");
+		expect(panel).toHaveClass("basalt-sheet-panel", "overflow-y-auto", "overscroll-contain");
 		expect(screen.getByRole("heading", { name: "Panel" }).className).toContain("text-basalt-xl");
 		expect(screen.getByText("Panel details").className).toContain("text-basalt-base");
 		expect(screen.getByText("Panel details").className).toContain("basalt-line-relaxed");
-		expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+		const closeButton = screen.getByRole("button", { name: "Close" });
+		expect(closeButton).toBeInTheDocument();
+		expect(closeButton).toHaveClass("basalt-sheet-close");
 	});
 
 	it("supports hiding or relabeling the built-in close button", () => {
@@ -116,15 +136,21 @@ describe("Sheet", () => {
 		expect(screen.getByRole("dialog")).toHaveAttribute("data-side", "right");
 	});
 
-	it.each(["top", "bottom"] as const)("exposes the %s animation direction", (side) => {
-		render(
-			<Sheet defaultOpen>
-				<SheetContent side={side}>
-					<SheetTitle>Panel</SheetTitle>
-				</SheetContent>
-			</Sheet>,
-		);
-		expect(screen.getByRole("dialog")).toHaveAttribute("data-side", side);
-		expect(document.querySelector(".basalt-sheet-overlay")).toHaveAttribute("data-state", "open");
-	});
+	it.each(["top", "bottom"] as const)(
+		"exposes the %s animation direction with viewport-bounded dynamic height",
+		(side) => {
+			render(
+				<Sheet defaultOpen>
+					<SheetContent side={side}>
+						<SheetTitle>Panel</SheetTitle>
+					</SheetContent>
+				</Sheet>,
+			);
+			const panel = screen.getByRole("dialog");
+			expect(panel).toHaveAttribute("data-side", side);
+			expect(panel).toHaveClass("h-auto", "max-h-[85dvh]");
+			expect(panel.className).not.toContain("h-basalt-80");
+			expect(document.querySelector(".basalt-sheet-overlay")).toHaveAttribute("data-state", "open");
+		},
+	);
 });

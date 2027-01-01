@@ -257,6 +257,12 @@ describe("toast", () => {
 		expect(SonnerToaster).toHaveBeenCalledWith(
 			expect.objectContaining({
 				closeButton: true,
+				mobileOffset: {
+					top: "calc(var(--basalt-space-4) + var(--basalt-safe-top))",
+					right: "calc(var(--basalt-space-4) + var(--basalt-safe-right))",
+					bottom: "calc(var(--basalt-space-4) + var(--basalt-safe-bottom))",
+					left: "calc(var(--basalt-space-4) + var(--basalt-safe-left))",
+				},
 				icons: expect.objectContaining({
 					loading: expect.objectContaining({
 						props: expect.objectContaining({

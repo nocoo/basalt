@@ -45,6 +45,10 @@
 	--spacing-basalt-space-md: var(--basalt-space-md);
 	--spacing-basalt-space-lg: var(--basalt-space-lg);
 	--spacing-basalt-space-default: var(--basalt-space-default);
+	--spacing-basalt-safe-top: var(--basalt-safe-top);
+	--spacing-basalt-safe-right: var(--basalt-safe-right);
+	--spacing-basalt-safe-bottom: var(--basalt-safe-bottom);
+	--spacing-basalt-safe-left: var(--basalt-safe-left);
 	--text-basalt-xs: var(--basalt-text-xs);
 	--text-basalt-xs--line-height: calc(16 / 11);
 	--text-basalt-xs--letter-spacing: 0.02em;

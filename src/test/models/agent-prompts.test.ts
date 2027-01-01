@@ -17,9 +17,14 @@ import {
 	getAgentPrompt,
 	getAgentPrompts,
 	getTriageScript,
+	MOBILE_FIXED_BOTTOM_SCAN_ARGS,
+	MOBILE_HANDROLLED_DRAWER_SCAN_ARGS,
+	MOBILE_ISLAND_OVERFLOW_SCAN_ARGS,
+	MOBILE_VIEWPORT_UNIT_SCAN_ARGS,
 	PALETTE_SHADOW_GLASS_SCAN_ARGS,
 	PRIMITIVE_RADIUS_SCAN_ARGS,
 	renderPromptsMd,
+	RESPONSIVE_GRID_SCAN_ARGS,
 	SOLID_INK_SCAN_ARGS,
 	UNIVERSAL_ROUTER_PROMPT,
 } from "@/models/agent-prompts";
@@ -42,7 +47,7 @@ function hasRipgrep(): boolean {
 }
 
 describe("agent-prompts model", () => {
-	it("exposes onboard, upgrade, and clean-usage prompts with 5 Do/Don't design zones", () => {
+	it("exposes onboard, upgrade, and clean-usage prompts with 6 Do/Don't design zones", () => {
 		expect(AGENT_PROMPTS.map((entry) => entry.id)).toEqual(["onboard", "upgrade", "clean-usage"]);
 		expect(DESIGN_CONTRACT_ZONES.map((zone) => zone.id)).toEqual([
 			"corners",
@@ -50,6 +55,7 @@ describe("agent-prompts model", () => {
 			"cards",
 			"surfaces",
 			"primitives",
+			"mobile",
 		]);
 
 		const onboard = getAgentPrompt("onboard");
@@ -346,6 +352,14 @@ describe("agent-prompts model", () => {
 						"  >Tags</Button>",
 						");",
 						"export const okDivider = <div className='border-t border-basalt-border' />;",
+						"export const badViewport = <div className='min-h-screen' />;",
+						"export const okViewport = <div className='min-h-dvh' />;",
+						"export const badIslandOverflow = <ContentIsland className='overflow-auto' />;",
+						"export const okIslandOverflow = <ContentIsland className='md:overflow-hidden' />;",
+						"export const badFixedBottom = <div className='fixed bottom-4 right-4' />;",
+						"export const okFixedBottom = <div className='fixed bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))]' />;",
+						"export const badLeftSheet = <SheetContent side='left' className='p-0' />;",
+						'export const responsiveGrid = <div className="grid gap-basalt-layout sm:grid-cols-2" />;',
 					].join("\n"),
 				);
 
@@ -418,6 +432,30 @@ describe("agent-prompts model", () => {
 				expect(borderRes.status).toBe(0);
 				expect(borderRes.stdout).toContain('className="border-basalt-border"');
 				expect(borderRes.stdout).not.toContain("okDivider");
+
+				// Zone 6 mobile scans: viewport units, ContentIsland overflow, fixed bottom, hand-rolled left drawer, responsive grid
+				const vhRes = runShell(`rg ${MOBILE_VIEWPORT_UNIT_SCAN_ARGS} app`, tmp);
+				expect(vhRes.status).toBe(0);
+				expect(vhRes.stdout).toContain("badViewport");
+				expect(vhRes.stdout).not.toContain("okViewport");
+
+				const islandRes = runShell(`rg ${MOBILE_ISLAND_OVERFLOW_SCAN_ARGS} app`, tmp);
+				expect(islandRes.status).toBe(0);
+				expect(islandRes.stdout).toContain("badIslandOverflow");
+				expect(islandRes.stdout).not.toContain("okIslandOverflow");
+
+				const fixedRes = runShell(`rg ${MOBILE_FIXED_BOTTOM_SCAN_ARGS} app`, tmp);
+				expect(fixedRes.status).toBe(0);
+				expect(fixedRes.stdout).toContain("badFixedBottom");
+				expect(fixedRes.stdout).not.toContain("okFixedBottom");
+
+				const drawerRes = runShell(`rg ${MOBILE_HANDROLLED_DRAWER_SCAN_ARGS} app`, tmp);
+				expect(drawerRes.status).toBe(0);
+				expect(drawerRes.stdout).toContain("badLeftSheet");
+
+				const gridRes = runShell(`rg ${RESPONSIVE_GRID_SCAN_ARGS} app`, tmp);
+				expect(gridRes.status).toBe(0);
+				expect(gridRes.stdout).toContain("responsiveGrid");
 
 				// Zone auditScript under strict `bash -e`: early no-match (rc=1) must NOT abort before later hits
 				const noMatchThenHitDir = path.join(tmp, "strict-bash");

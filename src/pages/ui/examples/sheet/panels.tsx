@@ -1,6 +1,7 @@
 import { Button } from "@nocoo/basalt/components/button";
 import {
 	Sheet,
+	SheetBody,
 	SheetClose,
 	SheetContent,
 	SheetDescription,
@@ -22,18 +23,21 @@ export default function SheetPanels() {
 						<SheetHeader>
 							<SheetTitle>Account overview</SheetTitle>
 							<SheetDescription>
-								The panel slides from the {side} as the care team softly blurs behind it.
+								The panel slides from the {side} with safe-area padding and scrollable body
+								overflow.
 							</SheetDescription>
 						</SheetHeader>
-						<dl className="grid grid-cols-2 gap-basalt-space-lg py-basalt-space-lg text-basalt-base">
-							<dt className="text-basalt-muted-foreground">Company</dt>
-							<dd>Harbor Health</dd>
-							<dt className="text-basalt-muted-foreground">Account owner</dt>
-							<dd>Alex Morgan</dd>
-							<dt className="text-basalt-muted-foreground">Stage</dt>
-							<dd>Expansion</dd>
-						</dl>
-						<SheetFooter className="mt-auto">
+						<SheetBody>
+							<dl className="grid grid-cols-2 gap-basalt-space-lg py-basalt-space-lg text-basalt-base">
+								<dt className="text-basalt-muted-foreground">Company</dt>
+								<dd>Harbor Health</dd>
+								<dt className="text-basalt-muted-foreground">Account owner</dt>
+								<dd>Alex Morgan</dd>
+								<dt className="text-basalt-muted-foreground">Stage</dt>
+								<dd>Expansion</dd>
+							</dl>
+						</SheetBody>
+						<SheetFooter>
 							<SheetClose asChild>
 								<Button variant="outline">Close panel</Button>
 							</SheetClose>

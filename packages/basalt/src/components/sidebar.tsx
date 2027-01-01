@@ -1453,7 +1453,7 @@ export function SidebarNav({
 			aria-labelledby={ariaLabelledBy}
 			className={cn(
 				NAV_LIST_CLASS,
-				"basalt-sidebar-nav min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
+				"basalt-sidebar-nav basalt-scroll-fade-y min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
 				className,
 			)}
 			{...props}
@@ -2750,6 +2750,16 @@ export interface SidebarDrawerProps {
 	modal?: SheetProps["modal"];
 }
 
+function isFocusableTargetVisible(node: HTMLElement | null | undefined): node is HTMLElement {
+	if (!node?.isConnected) return false;
+	const style = window.getComputedStyle(node);
+	if (style.display === "none" || style.visibility === "hidden") return false;
+	if (typeof node.checkVisibility === "function") {
+		return node.checkVisibility();
+	}
+	return true;
+}
+
 /**
  * Mobile navigation drawer: a left `Sheet` hosting a forced-expanded `SidebarProvider` at the standard sidebar width.
  */
@@ -2764,6 +2774,25 @@ export function SidebarDrawer({
 	showCloseButton = false,
 	modal,
 }: SidebarDrawerProps) {
+	useEffect(() => {
+		if (
+			!open ||
+			!onOpenChange ||
+			typeof window === "undefined" ||
+			typeof window.matchMedia !== "function"
+		) {
+			return;
+		}
+		const mql = window.matchMedia("(min-width: 768px)");
+		const onChange = (event: MediaQueryListEvent) => {
+			if (event.matches) {
+				onOpenChange(false);
+			}
+		};
+		mql.addEventListener("change", onChange);
+		return () => mql.removeEventListener("change", onChange);
+	}, [open, onOpenChange]);
+
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange} modal={modal}>
 			<SheetContent
@@ -2771,9 +2800,9 @@ export function SidebarDrawer({
 				data-slot="sidebar-drawer"
 				side="left"
 				showCloseButton={showCloseButton}
-				className="basalt-sidebar-drawer max-h-dvh w-[var(--basalt-size-sidebar-width)] max-w-[var(--basalt-size-sidebar-width)] border-r-0 bg-basalt-background p-0 sm:p-0"
+				className="basalt-sidebar-drawer max-h-dvh w-[min(calc(var(--basalt-size-sidebar-width)+var(--basalt-safe-left)),100vw)] max-w-[min(calc(var(--basalt-size-sidebar-width)+var(--basalt-safe-left)),100vw)] overflow-hidden border-r-0 bg-basalt-background p-0 sm:p-0"
 				onCloseAutoFocus={(event) => {
-					if (returnFocusRef?.current) {
+					if (isFocusableTargetVisible(returnFocusRef?.current)) {
 						event.preventDefault();
 						returnFocusRef.current.focus();
 					}

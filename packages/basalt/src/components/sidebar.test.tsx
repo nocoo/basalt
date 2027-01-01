@@ -1075,8 +1075,13 @@ describe("Sidebar", () => {
 			expect(dialog.className).toContain("basalt-sidebar-drawer");
 			expect(dialog.className).toContain("p-0");
 			expect(dialog.className).toContain("sm:p-0");
-			expect(dialog.className).toContain("w-[var(--basalt-size-sidebar-width)]");
-			expect(dialog.className).toContain("max-w-[var(--basalt-size-sidebar-width)]");
+			expect(dialog.className).toContain("overflow-hidden");
+			expect(dialog.className).toContain(
+				"w-[min(calc(var(--basalt-size-sidebar-width)+var(--basalt-safe-left)),100vw)]",
+			);
+			expect(dialog.className).toContain(
+				"max-w-[min(calc(var(--basalt-size-sidebar-width)+var(--basalt-safe-left)),100vw)]",
+			);
 			expect(dialog.className).toContain("border-r-0");
 			expect(dialog.className).toContain("bg-basalt-background");
 			expect(dialog.className).not.toMatch(/\bp-basalt-card\b/);
@@ -1085,6 +1090,50 @@ describe("Sidebar", () => {
 			expect(dialog.className).not.toMatch(/\bborder-r\b(?!-0)/);
 		},
 	);
+
+	it("closes SidebarDrawer automatically when crossing into the desktop breakpoint", () => {
+		let listener: ((event: MediaQueryListEvent) => void) | null = null;
+		const originalMatchMedia = window.matchMedia;
+		Object.defineProperty(window, "matchMedia", {
+			configurable: true,
+			writable: true,
+			value: (query: string) => ({
+				matches: false,
+				media: query,
+				onchange: null,
+				addEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+					listener = cb;
+				},
+				removeEventListener: vi.fn(),
+				addListener: vi.fn(),
+				removeListener: vi.fn(),
+				dispatchEvent: vi.fn(),
+			}),
+		});
+		try {
+			const onOpenChange = vi.fn();
+			render(
+				<SidebarDrawer open onOpenChange={onOpenChange}>
+					<Sidebar resizable={false}>
+						<SidebarNav aria-label="Main">
+							<SidebarItem>Home</SidebarItem>
+						</SidebarNav>
+					</Sidebar>
+				</SidebarDrawer>,
+			);
+			expect(listener).not.toBeNull();
+			act(() => {
+				listener?.({ matches: true } as MediaQueryListEvent);
+			});
+			expect(onOpenChange).toHaveBeenCalledWith(false);
+		} finally {
+			Object.defineProperty(window, "matchMedia", {
+				configurable: true,
+				writable: true,
+				value: originalMatchMedia,
+			});
+		}
+	});
 
 	it("opens and closes SidebarDrawer with accessible name, forced expansion and focus return", async () => {
 		function Shell() {

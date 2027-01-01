@@ -253,16 +253,20 @@ interaction contracts; do not change their containment as a global workaround.
   `backdrop-filter`:
   - **Modals** (`Dialog`, `AlertDialog`, `ConfirmDialog`, `CommandPalette`) center in
     the viewport (`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) with a
-    `1rem` margin (`max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)]`), setting
+    `1rem` + safe-area margin (`max-h-[calc(100dvh-2rem-var(--basalt-safe-top)-var(--basalt-safe-bottom))] max-w-[calc(100vw-2rem-var(--basalt-safe-left)-var(--basalt-safe-right))]`), setting
     `data-basalt-surface-root` and `data-basalt-floating` (`100%` light / `16.5%` dark)
     with `shadow-basalt-modal` and `ring-1 ring-basalt-border` over `bg-basalt-scrim`
     (`data-[state=closed]:pointer-events-none`). `CommandPalette` fixes panel height at
-    `h-[min(28rem,calc(100dvh-2rem))]` so filtering never shifts the centered search
+    `h-[min(28rem,calc(100dvh-2rem-var(--basalt-safe-top)-var(--basalt-safe-bottom)))]` so filtering never shifts the centered search
     input vertically.
   - **Drawers** (`Sheet`, `SidebarDrawer`, overlay `Sidebar`, overlay `Dock`) anchor to
     viewport or local frame edges with `shadow-basalt-modal` over `bg-basalt-scrim` with
-    exit `pointer-events-none` (`Sheet` syncs scrim fade to `350ms/250ms` slide; overlay
-    `Dock` scopes an `absolute` scrim to its parent frame).
+    exit `pointer-events-none` (`Sheet` syncs scrim fade to `350ms/250ms` slide, applies
+    directional `--basalt-safe-*` inset padding and close-button offset via `.basalt-sheet-panel`,
+    falls back to `overflow-y-auto overscroll-contain` with optional `SheetBody`, and bounds
+    `top`/`bottom` sheets to `h-auto max-h-[85dvh]`; `SidebarDrawer` expands width by
+    `--basalt-safe-left` clamped to `100vw` and closes automatically when crossing `>= 768px`;
+    overlay `Dock` scopes an `absolute` scrim to its parent frame).
   - **Anchored floaters** (`Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`,
     `Select`, `Combobox`, `MultiSelect`, `DatePicker`, `IconPicker`, `Tooltip`) anchor to
     their trigger or pointer (`OVERLAY_GAP = 4px` / `MENU_GAP = 8px`) with no scrim,
@@ -318,7 +322,8 @@ interaction contracts; do not change their containment as a global workaround.
   4px (`--basalt-floating-offset`) from their `data-side` trigger edge with asymmetric timing
   (`180ms` enter / `130ms` exit), `Tabs` sliding indicators use pill caps (`rounded-basalt-full`),
   horizontal scroll viewports (`SegmentControl`, horizontal `ScrollArea`) progressively enhance
-  soft edge fades via `.basalt-scroll-fade-x` (`animation-timeline: scroll(x self)`), and compact
+  soft edge fades via `.basalt-scroll-fade-x` (`animation-timeline: scroll(x self)`) and
+  vertical navigation edge fades on `SidebarNav` via `.basalt-scroll-fade-y` (`animation-timeline: scroll(y self)`), and compact
   controls (`Checkbox`, `Radio`, `Switch`, `Slider` thumb, `FilterChip` dismiss, modal close)
   apply `.basalt-touch-target` to expand centered hit areas to 44px (`--basalt-size-touch`) solely
   under `@media (pointer: coarse)` with zero desktop layout shift. All motion honors
@@ -516,7 +521,15 @@ chart/canvas geometry remain separate from shared control geometry.
 
 ### Island hierarchy
 
-The shell is L0 (`--basalt-background`, `95%` light / `7.5%` dark). `ContentIsland`
+The shell is L0 (`--basalt-background`, `95%` light / `7.5%` dark), defaulting to
+`AppShell layout="responsive"` (document scrolling below 768px for Safari chrome collapse,
+bounded panes at 768px+; opt into `layout="workspace"` explicitly for bottom-pinned chat/canvas
+views) and `AppHeader sticky="mobile"` (sticky below 768px on L0 outside `ContentIsland` to
+match `theme-color`, or L1 `--basalt-card` inside an edge-to-edge `ContentIsland`). Direct
+`[data-basalt-main] > [data-basalt-island]` children own their responsive outer margins (`8px`
+mobile inset, `0px` mobile edge-to-edge, `12px` desktop) without an extra wrapper `<div>`.
+Global safe-area tokens (`--basalt-safe-top/right/bottom/left`) feed `AppShell`, `Sheet`,
+`SidebarDrawer`, `Dialog`, `CommandPalette`, `Fab`, and `Toaster`. `ContentIsland`
 is the L1 canvas (`--basalt-card`, `98%` light / `10%` dark); its first `LayerCard`
 islands are L2 (`--basalt-secondary`, `100%` pure white in light mode, `12.5%`
 elevated in dark mode). Inside a `LayerCard`, `LayerCard.Well` recesses to L1 (`98%`

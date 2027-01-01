@@ -110,7 +110,7 @@ export const API = [
 				name: "mobileOffset",
 				type: "{ top?: string | number; right?: string | number; bottom?: string | number; left?: string | number; } | number | string",
 				required: false,
-				default: "\"16px\"",
+				default: "\"{ top/right/bottom/left: 16px + env(safe-area-inset-*) }\"",
 				description: "Viewport offset margin from screen edges on mobile devices.",
 			},
 			{

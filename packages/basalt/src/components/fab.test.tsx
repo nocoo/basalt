@@ -8,6 +8,9 @@ describe("Fab", () => {
 		const button = screen.getByRole("button", { name: "Open assistant" });
 		expect(button).toBeInTheDocument();
 		expect(button).toHaveClass(
+			"fixed",
+			"right-[calc(var(--basalt-space-4)+var(--basalt-safe-right))]",
+			"bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))]",
 			"[&_svg]:size-basalt-icon-display",
 			"motion-reduce:hover:scale-100",
 			"motion-reduce:active:scale-100",
@@ -20,7 +23,11 @@ describe("Fab", () => {
 				AI
 			</Fab>,
 		);
-		expect(screen.getByRole("button", { name: "Open assistant" })).toHaveClass("absolute");
+		expect(screen.getByRole("button", { name: "Open assistant" })).toHaveClass(
+			"absolute",
+			"right-basalt-4",
+			"bottom-basalt-4",
+		);
 	});
 
 	it("hides and ignores clicks while open", () => {

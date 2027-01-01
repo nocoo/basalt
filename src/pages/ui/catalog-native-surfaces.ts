@@ -106,6 +106,13 @@ export const DOCUMENTED_NATIVE_ONLY_SURFACES: Record<string, NativeOnlySurfaceDo
 		forwardsRef: false,
 		forwardsRestProps: true,
 	},
+	SheetBody: {
+		justification:
+			"Scrollable sheet body region keeping header and footer pinned; inherits HTMLDivElement attributes without component-specific props.",
+		inheritedElement: "HTMLDivElement",
+		forwardsRef: false,
+		forwardsRestProps: true,
+	},
 	SheetFooter: {
 		justification:
 			"Semantic sheet footer container for drawer actions; inherits HTMLDivElement attributes without component-specific props.",

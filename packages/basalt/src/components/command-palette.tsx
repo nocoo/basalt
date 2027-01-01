@@ -113,7 +113,7 @@ export function CommandPalette({
 				aria-describedby={undefined}
 				onOpenAutoFocus={focusCommandInput}
 				className={cn(
-					"flex h-[min(28rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:p-0",
+					"flex h-[min(28rem,calc(100dvh-2rem-var(--basalt-safe-top)-var(--basalt-safe-bottom)))] flex-col gap-0 overflow-hidden p-0 sm:p-0",
 					className,
 				)}
 			>

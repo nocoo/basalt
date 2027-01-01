@@ -2,7 +2,8 @@ import { APP_VERSION } from "../lib/version";
 
 export type AgentPromptId = "onboard" | "upgrade" | "clean-usage";
 
-export type DesignContractZoneId = "corners" | "spacing" | "cards" | "surfaces" | "primitives";
+export type DesignContractZoneId =
+	"corners" | "spacing" | "cards" | "surfaces" | "primitives" | "mobile";
 
 export interface ComponentImportTarget {
 	symbol: string;
@@ -107,6 +108,16 @@ export const PRIMITIVE_RADIUS_SCAN_ARGS = `-n -U '<(LayerCard|Button|LinkButton|
 export const CARD_OVERRIDE_SCAN_ARGS = `-n -U '<LayerCard\\b(?:=>|[^>]){0,240}?className=(?:=>|[^>]){0,160}?\\b(border|ring-|shadow-|bg-)'`;
 
 export const OVERFLOW_WRAPPER_SCAN_ARGS = `-n 'overflow-(hidden|auto|x-auto|y-auto)'`;
+
+export const MOBILE_VIEWPORT_UNIT_SCAN_ARGS = `-n '(^|[^[:alnum:]_-])(min-|max-)?h-screen([^[:alnum:]_-]|$)|100vh'`;
+
+export const MOBILE_ISLAND_OVERFLOW_SCAN_ARGS = `-n -U '<ContentIsland\\b(?:=>|[^>]){0,240}?(?:^|[\\s"\\x27])overflow-(auto|hidden|scroll|y-auto|x-auto)'`;
+
+export const MOBILE_FIXED_BOTTOM_SCAN_ARGS = `-n '(^|[^[:alnum:]_-])fixed\\b[^"\\x27\\n]*\\bbottom-(0|[1-9]|px|basalt-[0-9])'`;
+
+export const MOBILE_HANDROLLED_DRAWER_SCAN_ARGS = `-n -U '<SheetContent\\b(?:=>|[^>]){0,240}?side=["\\x27]left["\\x27]'`;
+
+export const RESPONSIVE_GRID_SCAN_ARGS = `-n 'className="([^"]*\\s)?grid\\b[^"]*\\b(sm|md|lg|xl):grid-cols-'`;
 
 export const BARE_CONTROL_REPLACEMENTS: readonly BareControlReplacement[] = [
 	{
@@ -291,6 +302,20 @@ export const CSS_PRUNING_CHECKS: readonly CssPruningCheck[] = [
 		action:
 			"Delete border-basalt-border overrides on Button, SelectTrigger, Input, Textarea, and Toggle so all sibling controls share --basalt-input uniformly (reserve --basalt-border for cards and structural dividers; use variant='ghost' for secondary toolbar icon buttons and SegmentControl appearance='surface' fullWidth for mode switchers).",
 	},
+	{
+		id: "mobile-shell-safe-areas",
+		title: "Mobile viewport traps, ContentIsland overflow, hand-rolled drawers & safe-area gaps",
+		rgArgs: MOBILE_VIEWPORT_UNIT_SCAN_ARGS,
+		command: buildScanScript([
+			{ label: "100vh / h-screen viewport units", rgArgs: MOBILE_VIEWPORT_UNIT_SCAN_ARGS },
+			{ label: "ContentIsland overflow overrides", rgArgs: MOBILE_ISLAND_OVERFLOW_SCAN_ARGS },
+			{ label: "Fixed bottom bars missing safe-area", rgArgs: MOBILE_FIXED_BOTTOM_SCAN_ARGS },
+			{ label: "Hand-rolled left Sheet navigation", rgArgs: MOBILE_HANDROLLED_DRAWER_SCAN_ARGS },
+			{ label: "Responsive grids (verify base grid-cols-1)", rgArgs: RESPONSIVE_GRID_SCAN_ARGS },
+		]),
+		action:
+			"Replace h-screen/100vh with dvh, remove unprefixed overflow-* overrides on ContentIsland, migrate hand-rolled left navigation Sheets to SidebarDrawer, wrap long SheetContent bodies in SheetBody, offset custom fixed bottom bars with var(--basalt-safe-bottom), and ensure responsive grids include grid-cols-1.",
+	},
 ];
 
 const SHARED_ZONE_SCOPE_GUARDRAIL =
@@ -332,7 +357,7 @@ export function getAgentTriageRules(version = APP_VERSION): readonly AgentTriage
 			condition: `\`@nocoo/basalt\` is declared and the installed version is \`>= v${version}\` with no legacy widget migration needed`,
 			targetSection: "Audit & Strip Overrides",
 			actionSummary:
-				"Run the 5-zone override, corner, spacing, anti-clipping, and ink audit (or report a clean pass).",
+				"Run the 6-zone override, corner, spacing, anti-clipping, ink, and mobile Safari audit (or report a clean pass).",
 		},
 	];
 }
@@ -398,6 +423,14 @@ const PRIMITIVES_AUDIT_CHECKS = [
 		rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
 	},
 	{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
+] as const;
+
+const MOBILE_AUDIT_CHECKS = [
+	{ label: "100vh / h-screen viewport units", rgArgs: MOBILE_VIEWPORT_UNIT_SCAN_ARGS },
+	{ label: "ContentIsland overflow overrides", rgArgs: MOBILE_ISLAND_OVERFLOW_SCAN_ARGS },
+	{ label: "Fixed bottom bars missing safe-area", rgArgs: MOBILE_FIXED_BOTTOM_SCAN_ARGS },
+	{ label: "Hand-rolled left Sheet navigation", rgArgs: MOBILE_HANDROLLED_DRAWER_SCAN_ARGS },
+	{ label: "Responsive grids (verify base grid-cols-1)", rgArgs: RESPONSIVE_GRID_SCAN_ARGS },
 ] as const;
 
 export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
@@ -583,6 +616,45 @@ export const DESIGN_CONTRACT_ZONES: readonly DesignContractZone[] = [
 			...SHARED_SCOPE_GUARDRAILS,
 		].join("\n"),
 	},
+	{
+		id: "mobile",
+		title: "Mobile Shell, Safe Areas & Immersive Safari",
+		badge: "Mobile & Safari",
+		ruleSummary:
+			'Let `AppShell` (`layout="responsive"` default), `AppHeader` (`sticky="mobile"` default), direct-child `ContentIsland`, `SidebarDrawer`, `SheetBody`, and `--basalt-safe-*` tokens own mobile scrolling, container margins, and iOS Safari top/bottom immersion without altering `>= 768px` desktop layouts.',
+		good: {
+			headline: "Viewport-fit cover, L0 root bg, direct ContentIsland, SidebarDrawer & SheetBody",
+			points: [
+				"Configure `viewport-fit=cover`, light/dark `theme-color` (`#f2f2f2` / `#131313`), `html { background-color: hsl(var(--basalt-background)); }`, and `min-height: 100%` (never hard-lock `height: 100%` or `overflow-x: hidden/clip` on `html`/`body`).",
+				"Mount `<ContentIsland>` directly inside `<AppMain>` so Basalt owns responsive outer margins (`8px` mobile inset, `0px` mobile `edge-to-edge`, `12px` desktop) without a manual wrapper `<div>` or unprefixed `overflow-*` override.",
+				"Use `SidebarDrawer` for mobile navigation (`hidden md:flex` for desktop rail to avoid Next.js SSR flash), `SheetBody` for scrollable drawers, `dvh` instead of `h-screen`/`100vh`, `grid-cols-1` base on responsive grids, and `var(--basalt-safe-bottom)` on custom fixed bottom bars.",
+			],
+			codeExample: `<AppShell>\n  <div className="hidden md:flex"><AppSidebar /></div>\n  <SidebarDrawer open={open} onOpenChange={setOpen} returnFocusRef={triggerRef}>\n    <AppSidebar resizable={false} />\n  </SidebarDrawer>\n  <AppMain>\n    <AppHeader leading={<AppHeaderMenuButton ref={triggerRef} className="md:hidden" onClick={() => setOpen(true)} />} />\n    <ContentIsland><Outlet /></ContentIsland>\n  </AppMain>\n</AppShell>`,
+		},
+		bad: {
+			headline: "Fixed workspace traps, hand-rolled drawers, missing safe-area & implicit grids",
+			points: [
+				'Leaving standard pages in `layout="workspace"` or passing `overflow-auto` to `ContentIsland` blocks Safari toolbar collapse and breaks mobile inset margins.',
+				'Hand-rolling `<SheetContent side="left" className="p-0">` without `sm:p-0` or omitting `viewport-fit=cover` / `html` L0 background causes landscape padding frames, clipped sheet footers, and white Safari rubber-band flashes.',
+				"Writing `grid sm:grid-cols-2` without `grid-cols-1`, `h-screen` / `100vh`, or `fixed bottom-4` without `var(--basalt-safe-bottom)` causes horizontal overflow and Home Indicator / Safari bar overlap.",
+			],
+			codeExample: `<AppShell layout="workspace" className="h-screen">\n  <AppMain>\n    <ContentIsland className="overflow-auto">\n      <div className="grid gap-basalt-layout sm:grid-cols-2" />\n    </ContentIsland>\n  </AppMain>\n</AppShell>`,
+		},
+		auditCommands: MOBILE_AUDIT_CHECKS,
+		auditScript: buildScanScript(MOBILE_AUDIT_CHECKS),
+		fixPrompt: [
+			"Audit mobile (< 768px) layout, safe areas, drawers, and iOS Safari immersion in owned application UI without altering >= 768px desktop layouts:",
+			"```bash",
+			buildScanScript(MOBILE_AUDIT_CHECKS),
+			"```",
+			"1. **Viewport & root CSS**: Set `width=device-width, initial-scale=1, viewport-fit=cover` (no `user-scalable=no` / `maximum-scale`) and dual `theme-color` (`#f2f2f2` light / `#131313` dark; Next.js `export const viewport`). Ensure `html { background-color: hsl(var(--basalt-background)); }` and `html, body, #root { min-height: 100%; }` with no `overflow-x: hidden|clip` masking root bugs.",
+			'2. **Shell & ContentIsland**: Use default `<AppShell>` (`layout="responsive"`) for normal scrolling screens; keep explicit `layout="workspace"` ONLY on bottom-pinned chat/composer/canvas views. Place `<ContentIsland>` directly inside `<AppMain>` and delete redundant manual outer padding wrapper `<div>`s (if a custom wrapper must remain, keep `min-w-0` and `8px` mobile inset padding for `inset` islands). Remove unprefixed `overflow-*` overrides on `<ContentIsland>` (use `md:overflow-hidden` only for desktop-only split panes).',
+			'3. **Sticky header & immersion**: Rely on default `AppHeader` (`sticky="mobile"` — L0 background outside `ContentIsland` matching `theme-color`, L1 `--basalt-card` inside an `edge-to-edge` island). Never stack two headers on immersive reader routes.',
+			'4. **Drawers, Sheets & fixed controls**: Replace hand-rolled left navigation `<SheetContent side="left">` with `SidebarDrawer` (and prefer CSS `hidden md:flex` / `md:hidden` over JS-only gating in Next.js SSR). Wrap long sheet content in `<SheetBody>` between `<SheetHeader>` and `<SheetFooter>`. Replace `h-screen`/`100vh` with `dvh`. Offset custom `fixed bottom-*` bars using CSS variables (`bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))]` or `pb-basalt-safe-bottom` — never deprecated Tailwind `theme()`).',
+			"5. **Responsive grids & E2E verification**: Add explicit `grid-cols-1` on every `grid ... (sm|md|lg|xl):grid-cols-*` (with `min-w-0` on text-heavy grid items). In mobile WebKit E2E (`320×568`, `390×844`, `734×343` landscape), assert core content `getBoundingClientRect().right <= innerWidth + 1` (never rely only on `documentElement.scrollWidth` because `[data-basalt-island]` clips overflow), sticky header reachability after scrolling `600px`, drawer/sheet scroll reachability, and `1280×800` desktop parity.",
+			SHARED_ZONE_SCOPE_GUARDRAIL,
+		].join("\n"),
+	},
 ];
 
 function formatTargetImports(targets: readonly ComponentImportTarget[]): string {
@@ -627,8 +699,9 @@ function buildOnboardPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): str
 		"```",
 		'- Optional self-hosted Inter + JetBrains Mono fonts: `import "@nocoo/basalt/fonts.css";`.',
 		"- Wrap the app root with `ThemeProvider`, optional `AccentProvider`, `LinkProvider` (when using a client router such as React Router or Next.js `Link` so `Link`, `LinkButton`, `Breadcrumbs`, and `SidebarItem` navigate without full reloads), and ONE global `<Toaster />` without an `id`.",
+		'- Configure mobile/Safari root metadata & CSS: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`, light/dark `theme-color` (`#f2f2f2` / `#131313`, or Next.js `export const viewport`), `html { background-color: hsl(var(--basalt-background)); }`, and `html, body, #root { min-height: 100%; }`.',
 		'- In Next.js App Router, isolate providers and interactive Basalt components inside `"use client"` modules.',
-		'- Compose application screens on Basalt\'s matte L0–L3 ladder: `AppShell` (`layout="responsive"`) -> `Sidebar` + `AppHeader` (`AppHeader` defaults to `<h1>`; pass `titleAs="span"` whenever `PageHeader` or page content renders the page `<h1>`) + `ContentIsland` (L1) -> `LayerCard` (L2) -> `LayerCard.Well` (recessed inner panel).',
+		'- Compose application screens on Basalt\'s matte L0–L3 ladder: `<AppShell>` (defaults to `layout="responsive"`; pass `layout="workspace"` explicitly only for bottom-pinned chat/canvas views) -> `Sidebar` (`hidden md:flex`) + `SidebarDrawer` + `AppHeader` (defaults to `sticky="mobile"` and `titleAs="h1"`; pass `titleAs="span"` whenever `PageHeader` renders the page `<h1>`) + direct-child `<ContentIsland>` (L1, owns responsive outer margins automatically — no manual wrapper `<div>`) -> `LayerCard` (L2) -> `LayerCard.Well`.',
 		"",
 		"## 4. Mandatory Basalt Design Invariants (Use Primitives Without Overrides)",
 		"- **Use Basalt primitives everywhere in owned app UI**: avoid bare `<select>`, `<input>`, `<textarea>`, `<button>`, `<dialog>`, `<table>`, `<progress>`, or custom modals/dropdowns when a Basalt component fits.",
@@ -637,6 +710,7 @@ function buildOnboardPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): str
 		"- **Semantic ink vs solid fill**: use `text-basalt-danger` for error/negative text and icons; reserve `bg-basalt-danger-solid` + `text-basalt-danger-solid-foreground` strictly for solid button/badge fills.",
 		"- **4px spacing ladder & proximity**: step layout spacing in 4px multiples (`4/8/12/16/24/32px`), outer >= inner, within-group < between-group (>= 2:1); use `<LayerCard.Empty />` directly and never stack `mt-*` inside `DialogContent`/`SheetContent`.",
 		"- **Anti-clipping**: prefer `LayerCard.Well` for recessed sections inside a card; when wrapping a top-level `LayerCard` in a custom `overflow-*` container, include `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
+		"- **Mobile shell, drawers & safe areas**: use `SidebarDrawer` for mobile navigation, `SheetBody` for scrollable sheets, `dvh` instead of `h-screen`/`100vh`, explicit `grid-cols-1` base on responsive grids, and `--basalt-safe-*` tokens (`pb-basalt-safe-bottom` / `bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))]`) on custom fixed bottom bars.",
 		...SHARED_SCOPE_GUARDRAILS,
 		"",
 		"## 5. Persist Repo Rules & Verify",
@@ -660,6 +734,7 @@ function buildUpgradeAuditPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION)
 			label: "Structural border-basalt-border on interactive controls",
 			rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
 		},
+		...MOBILE_AUDIT_CHECKS,
 	];
 
 	return [
@@ -704,12 +779,16 @@ function buildUpgradeAuditPrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION)
 		"- **4px spacing ladder & proximity**: verify layout spacing uses 4px multiples (`4/8/12/16/24/32px`), outer >= inner (`ContentIsland` >= section >= grid >= card >= inner stack), and within-group < between-group (>= 2:1).",
 		"- **Anti-clipping**: replace recessed nested `<LayerCard>` inside `<LayerCard>` with `<LayerCard.Well>`; for any custom `overflow-hidden` / `overflow-auto` wrapper around a top-level `LayerCard`, add `min-w-0` and `>= 4px` clearance (`-m-basalt-space-sm p-basalt-space-sm` or `p-basalt-space-sm`).",
 		'- **Accessibility**: `AppHeader` defaults to `<h1>` (`titleAs="h1"`); pass `titleAs="span"` whenever `PageHeader` or page content renders the page `<h1>` (exactly one `<h1>` per page). Verify `Label-in-Name` and visible keyboard focus.',
+		"- **Mobile shell, drawers & Safari immersion (< 768px without changing >= 768px)**:",
+		"  - Ensure `viewport-fit=cover`, light/dark `theme-color` (`#f2f2f2` / `#131313`), `html { background-color: hsl(var(--basalt-background)); }`, and `min-height: 100%` (no root `height: 100%` lock or `overflow-x: hidden|clip` on `html`/`body`).",
+		'  - Use default `<AppShell>` (`layout="responsive"`, keeping `layout="workspace"` explicitly only on bottom-pinned chat/composer/canvas views), remove manual outer padding wrapper `<div>`s around direct `<AppMain><ContentIsland>` children, and remove unprefixed `overflow-*` overrides on `<ContentIsland>`.',
+		'  - Use default `AppHeader` (`sticky="mobile"` — L0 outside island, L1 inside `edge-to-edge` island; single header on immersive routes), migrate hand-rolled left `<SheetContent side="left">` navigation to `SidebarDrawer`, use `<SheetBody>` for long sheets, replace `h-screen`/`100vh` with `dvh`, add explicit `grid-cols-1` on responsive grids, and offset custom `fixed bottom-*` bars with `var(--basalt-safe-bottom)` (never deprecated Tailwind `theme()`).',
 		"",
 		"## Phase 6 — Final Verification & Audit Report",
 		"1. Re-run the Phase 2 scan script and confirm `SCAN_ERRORS=0` with zero unresolved UI violations.",
 		"2. Run the project's lint, TypeScript typecheck, unit tests, and production build; exercise form submission, client navigation, and modal focus return.",
-		"3. Visually verify Light mode, Dark mode, and 390px mobile viewport (zero clipped card borders/shadows, zero horizontal overflow).",
-		"4. Report: (a) source roots scanned, (b) bare/hand-rolled controls replaced (plus justified exceptions), (c) redundant CSS rules and `className` overrides deleted, and (d) contrast/spacing/a11y fixes verified.",
+		"3. Visually verify Light mode, Dark mode, `1280×800` desktop parity, and 3 mobile WebKit viewports (`320×568`, `390×844`, `734×343` landscape): assert core content `getBoundingClientRect().right <= innerWidth + 1` (never rely only on `documentElement.scrollWidth` because `[data-basalt-island]` clips overflow), sticky header reachability after scrolling `600px`, and drawer/sheet bottom reachability.",
+		"4. Report: (a) source roots scanned, (b) bare/hand-rolled controls replaced (plus justified exceptions), (c) redundant CSS rules and `className` overrides deleted, and (d) contrast/spacing/a11y/mobile Safari fixes verified.",
 	].join("\n");
 }
 
@@ -725,6 +804,7 @@ function buildCleanUsagePrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): 
 			rgArgs: CONTROL_BORDER_OVERRIDE_SCAN_ARGS,
 		},
 		{ label: "Private Basalt CSS & !important", rgArgs: PRIVATE_CSS_SCAN_ARGS },
+		...MOBILE_AUDIT_CHECKS,
 	];
 
 	const zoneSummaries = DESIGN_CONTRACT_ZONES.flatMap((zone, index) => [
@@ -745,7 +825,7 @@ function buildCleanUsagePrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): 
 		...SHARED_SCOPE_GUARDRAILS,
 		SHARED_OFFLINE_AND_AGENTS_RULE(origin),
 		"",
-		"## Run All 5 Zone Scans Independently",
+		"## Run All 6 Zone Scans Independently",
 		"Run from the consuming app directory (`SCAN_ERRORS=0` ensures complete coverage across `src/`, `app/`, `pages/`, `components/`, `styles/`), and also review multiline JSX, compound slots, aliases, spreads, and class helpers:",
 		"```bash",
 		buildScanScript(allZoneChecks),
@@ -754,9 +834,9 @@ function buildCleanUsagePrompt(origin = DEFAULT_ORIGIN, version = APP_VERSION): 
 		"## Zone-by-Zone Do / Don't Checklist",
 		...zoneSummaries,
 		"## Required Output",
-		"1. Apply minimal, behavior-preserving fixes across all 5 zones (do not rewrite business logic; preserve form submit/reset, refs, and third-party controls).",
+		"1. Apply minimal, behavior-preserving fixes across all 6 zones (do not rewrite business logic or alter >= 768px desktop layouts; preserve form submit/reset, refs, and third-party controls).",
 		"2. Re-run the scan script above and verify `SCAN_ERRORS=0` with zero unresolved UI violations.",
-		"3. Run typecheck, lint, and build, then report: source roots scanned, removed overrides/CSS, replaced bare controls (if any), and justified exceptions.",
+		"3. Run typecheck, lint, and build, verify Light/Dark + `1280×800` desktop + mobile WebKit (`320×568`, `390×844`, `734×343` with element `getBoundingClientRect().right <= innerWidth + 1`), then report: source roots scanned, removed overrides/CSS, replaced bare controls (if any), mobile/Safari fixes, and justified exceptions.",
 	].join("\n");
 }
 
@@ -806,7 +886,7 @@ export function getAgentPrompts(
 			audience:
 				"Integrators checking that screens use official Basalt controls cleanly without extra CSS/class overrides",
 			summary:
-				"Focused 5-zone self-audit covering corners, 4px spacing & slot padding, card anti-clipping, matte ink contrast, and zero-override primitive usage across all source roots.",
+				"Focused 6-zone self-audit covering corners, 4px spacing & slot padding, card anti-clipping, matte ink contrast, zero-override primitive usage, and mobile Safari shell/safe-area compliance across all source roots.",
 			whenToUse:
 				"Paste after an agent generates new UI screens on the current version to strip redundant classes and overrides cleanly.",
 			highlights: [

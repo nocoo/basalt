@@ -362,45 +362,57 @@ Icons: import from `@nocoo/basalt/icons`; `.basalt-ui` applies default Lucide `s
 
 `AppShell` owns the viewport and safe area; `AppMain` and `ContentIsland` derive their scroll behavior from it. Choose deliberately:
 
-| `layout`              | Below 768px                | 768px and above            |
-| --------------------- | -------------------------- | -------------------------- |
-| `workspace` (default) | Bounded panes              | Bounded panes              |
-| `responsive`          | Natural document scrolling | Bounded panes              |
-| `document`            | Natural document scrolling | Natural document scrolling |
+| `layout`                | Below 768px                | 768px and above            |
+| ----------------------- | -------------------------- | -------------------------- |
+| `responsive` (default)  | Natural document scrolling | Bounded panes              |
+| `workspace`             | Bounded panes              | Bounded panes              |
+| `document`              | Natural document scrolling | Natural document scrolling |
 
-Bounded shells use border-box `height/max-height: 100dvh`. Document shells use `min-height: 100dvh`, automatic height, visible overflow and ordinary root scrolling. Main and island release their height/overflow constraints together; no UA detection, innerHeight workaround, fixed reader viewport or nested mobile scroller is needed. Desktop workspaces keep the island as the vertical scroll owner.
+Bounded shells use border-box `height/max-height: 100dvh`. Document shells use `min-height: 100dvh`, automatic height, visible overflow and ordinary root scrolling so mobile Safari toolbars collapse naturally and floating bottom controls let content flow behind them. Use `layout="workspace"` explicitly only for screens that pin a composer, chat bar, or canvas to the viewport bottom at every width. Main and island release their height/overflow constraints together; no UA detection, innerHeight workaround, fixed reader viewport or nested mobile scroller is needed. Desktop workspaces keep the island as the vertical scroll owner.
 
 ### AppShell, AppMain, AppSkipLink API & Contracts
 
-- **`AppShell`** accepts `layout?: "workspace" | "responsive" | "document"` and native div attributes. It is the sole safe-area owner of the normal document tree: CSS `env(safe-area-inset-*)` padding is included in its border-box. In document mode bottom padding is trailing content, never a fixed reserved strip. Do not subtract these insets again from main/island height.
+- **`AppShell`** accepts `layout?: "responsive" | "workspace" | "document"` (default `"responsive"`) and native div attributes. It is the sole safe-area owner of the normal document tree: CSS `--basalt-safe-*` (`env(safe-area-inset-*, 0px)`) padding is included in its border-box. In document/responsive mode bottom padding is trailing content, never a fixed reserved strip. Do not subtract these insets again from main/island height.
 - **`AppMain`** renders the main landmark with `id="main-content"` and `tabIndex={-1}` by default. Native main attributes may override these. It has `min-width: 0` and a flexible column layout; its height and overflow follow the shell.
 - **`AppSkipLink`** points to `#main-content` unless `href` is supplied. Provide visible link text; keep it first in the shell.
-- **`ContentIsland`** (from `components/sidebar`) accepts `mobileSurface?: "inset" | "edge-to-edge"` (default `inset`). Both are L1 surface roots. Edge-to-edge removes mobile padding, radius, ring and shadow; desktop padding/radius remain. The application supplies readable inner content padding, not another painted card.
-- All four accept native attributes and `className`; they do not forward refs. Avoid overriding their height/overflow contract. Put specialized bounded desktop panes inside the island with `md:` constraints only.
+- **`ContentIsland`** (from `components/sidebar`) accepts `mobileSurface?: "inset" | "edge-to-edge"` (default `inset`). Both are L1 surface roots. When placed directly inside `AppMain`, `[data-basalt-main] > [data-basalt-island]` automatically applies responsive outer margins (`8px` mobile inset / `0px` mobile edge-to-edge / `12px` desktop, plus top margin when `:first-child` without an outer `AppHeader`) — **do not add a manual outer wrapper `<div>` or pass unprefixed `overflow-*` classes on `ContentIsland`**. Edge-to-edge removes mobile margin, padding, radius, ring and shadow; desktop padding/radius remain. The application supplies readable inner content padding, not another painted card.
+- All four accept native attributes and `className`; they do not forward refs. Avoid overriding their height/overflow contract. Put specialized bounded desktop panes inside the island with `md:` constraints only (e.g. `md:overflow-hidden`).
 
 ```tsx excerpt:responsive-shell
-<AppShell layout="responsive">
+<AppShell>
 	<AppSkipLink>Skip to content</AppSkipLink>
 	<AppMain>
 		<AppHeader title="Field notes" actions={actions} />
-		<div className="flex min-h-0 min-w-0 flex-1 flex-col md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-			<ContentIsland mobileSurface="edge-to-edge">
-				<div className="mx-auto max-w-prose px-basalt-space-lg py-basalt-space-lg md:p-0">
-					{content}
-				</div>
-			</ContentIsland>
-		</div>
+		<ContentIsland mobileSurface="edge-to-edge">
+			<div className="mx-auto max-w-prose px-basalt-space-lg py-basalt-space-lg md:p-0">
+				{content}
+			</div>
+		</ContentIsland>
 	</AppMain>
 </AppShell>;
 ```
 
-The wrapper intentionally has **no mobile `px-basalt-space-lg` / `pb-basalt-space-lg`**. ContentIsland cannot remove spacing owned by its parent. Remove consumer `h-screen`, `h-full`, `overflow-hidden`, fixed heights and body scroll locks from the document path; all intermediate wrappers must be natural-height columns. Do not target private descendants to undo the library.
+Remove consumer `h-screen`, `h-full`, `overflow-hidden`, fixed heights and body scroll locks from the document path; all intermediate wrappers must be natural-height columns. Set `html, body, #root { min-height: 100%; }` (never hard-lock `height: 100%` or `overflow-x: hidden/clip` on `html`/`body`) and `html { background-color: hsl(var(--basalt-background)); }` so iOS Safari overscroll rubber-band and bottom bars always match the active light/dark L0 surface.
 
-The consumer owns `viewport` metadata: `width=device-width, initial-scale=1, viewport-fit=cover`. Do not disable zoom. The library never edits document metadata or body styles for layout. Floating modal navigation has a separate portal tree: `Sheet` or overlay `Sidebar` owns modal scroll locking/focus; the Sidebar within it remains bounded and applies that portal's safe-area padding once. Do not add a manual body overflow effect.
+The consumer owns `viewport` and `theme-color` metadata (`width=device-width, initial-scale=1, viewport-fit=cover`, light `#f2f2f2` / dark `#131313` matching `--basalt-background`; do not disable zoom). In Next.js App Router, export `viewport`:
 
-A desktop Sidebar stays bounded even beside a document: its own navigation may scroll, but the long main content belongs to the document. Hide the desktop rail on mobile and use the same navigation inside an expanded Sidebar in a Sheet. Do not mount duplicate focusable navigation. Single-column reading needs no Sidebar at all.
+```ts
+export const viewport = {
+	width: "device-width",
+	initialScale: 1,
+	viewportFit: "cover",
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#f2f2f2" },
+		{ media: "(prefers-color-scheme: dark)", color: "#131313" },
+	],
+};
+```
 
-`AppHeader` adds `sticky?: boolean` (default false) and `density?: "default" | "compact"` (default "default"). Compact is 52px, with at least 44px controls inside the leading/actions slots (not breadcrumb/title links); default remains 56px. `sticky` uses the current scroll owner and an opaque L1 background. Place it directly inside AppMain or as the first child of ContentIsland; do not put it in a short wrapper that limits its sticky travel. The shell exposes `--basalt-safe-top` and resolves `--basalt-sticky-top` to that inset for document scrolling, or zero for bounded panes. The sticky row offsets below the notch and paints the gap with a pseudo-element. Initial inset is still paid only once by the shell, not added again to header height. Do not add safe-area padding to the header. A bounded header outside the island is already stationary and does not need `sticky`.
+Safe-area CSS tokens (`--basalt-safe-top`, `--basalt-safe-right`, `--basalt-safe-bottom`, `--basalt-safe-left`) and Tailwind spacing utilities (`pt-basalt-safe-top`, `pb-basalt-safe-bottom`, `ps-basalt-safe-left`, `pe-basalt-safe-right`) are built in and automatically consumed by `AppShell`, `Sheet` / `SheetBody`, `SidebarDrawer`, `Dialog`, `CommandPalette`, `Fab`, and `Toaster`. Floating modal navigation has a separate portal tree: `Sheet` or overlay `Sidebar` owns modal scroll locking/focus; `SheetContent` scrolls as a fallback (`overflow-y-auto overscroll-contain`), applies directional safe-area padding and close-button offset, and pairs with optional `SheetBody` (`flex-1 min-h-0 overflow-y-auto`) when headers and footers must stay pinned. Do not add a manual body overflow effect.
+
+A desktop Sidebar stays bounded even beside a document: its own navigation may scroll (with vertical `.basalt-scroll-fade-y` edge fades), but the long main content belongs to the document. Hide the desktop rail on mobile with CSS `hidden md:flex` (SSR-safe in Next.js, zero hydration flash) and host the same navigation inside `SidebarDrawer` (which expands width by `--basalt-safe-left` in landscape and auto-closes when crossing `>= 768px`). Do not mount duplicate focusable navigation. Single-column reading needs no Sidebar at all.
+
+`AppHeader` accepts `sticky?: boolean | "mobile"` (default `"mobile"`) and `density?: "default" | "compact"` (default `"default"`). Compact is 48px (`min-h-basalt-12`, with 44px coarse-pointer touch targets inside leading/actions slots); default remains 56px (`min-h-basalt-14`). `"mobile"` activates sticky positioning below 768px inside `responsive`/`document` shells while keeping desktop static; `true` keeps it sticky at all widths; `false` scrolls away. Sticky headers automatically inherit the host matte surface: **L0 `--basalt-background`** when placed directly in `AppMain` outside `ContentIsland` (seamless with `theme-color` and the rounded island frame), and **L1 `--basalt-card`** when placed inside `ContentIsland` (seamless with edge-to-edge readers). Place it directly inside `AppMain` or as the first child of `ContentIsland`; do not put it in a short wrapper that limits its sticky travel. The shell exposes `--basalt-safe-top` and resolves `--basalt-sticky-top` to that inset for document scrolling, or zero for bounded panes. The sticky row offsets below the notch and paints the gap with a pseudo-element. Initial inset is still paid only once by the shell, not added again to header height. Do not add safe-area padding to the header.
 
 **Single-header immersion is an explicit application layout.** On mobile, use one compact `AppHeader` with title, back/navigation and essential actions; omit the duplicated `PageHeader` (or put it in a `hidden md:block` wrapper). Keep the normal desktop PageHeader hierarchy for workspaces. Content section headings still belong in the document. Use existing DropdownMenu/Popover for secondary actions and 44px minimum touch targets; never invent reader-specific routing or actions in the library.
 
@@ -571,9 +583,9 @@ export function useIsMobile() {
 ```tsx excerpt:app-frame-component
 export function AppFrame() {
 	const [collapsed, setCollapsed] = useState(false);
-	const isMobile = useIsMobile();
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+	const mobileNavId = useId();
 	const location = useLocation();
 	const crumbs = [{ href: "/", label: "Home" }];
 	const title = "Projects";
@@ -585,38 +597,28 @@ export function AppFrame() {
 	return (
 		<AppShell>
 			<AppSkipLink>Skip to main content</AppSkipLink>
-			{!isMobile ? (
+			<div className="hidden md:flex">
 				<AppSidebar collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} />
-			) : (
-				<Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-					<SheetContent
-						side="left"
-						tabIndex={-1}
-						className="w-[var(--basalt-size-sidebar-width)] max-w-[var(--basalt-size-sidebar-width)] border-0 bg-basalt-background p-0"
-						onOpenAutoFocus={(event) => {
-							if (event.target instanceof HTMLElement) {
-								event.preventDefault();
-								event.target.focus();
-							}
-						}}
-						onCloseAutoFocus={(event) => {
-							if (mobileTriggerRef.current) {
-								event.preventDefault();
-								mobileTriggerRef.current.focus();
-							}
-						}}
-					>
-						<SheetTitle className="sr-only">Navigation</SheetTitle>
-						<AppSidebar collapsed={false} onToggle={() => setMobileOpen(false)} resizable={false} />
-					</SheetContent>
-				</Sheet>
-			)}
+			</div>
+			<SidebarDrawer
+				id={mobileNavId}
+				open={mobileOpen}
+				onOpenChange={setMobileOpen}
+				returnFocusRef={mobileTriggerRef}
+				title="Navigation"
+			>
+				<AppSidebar collapsed={false} onToggle={() => setMobileOpen(false)} resizable={false} />
+			</SidebarDrawer>
 			<AppMain>
 				<AppHeader
 					leading={
-						isMobile ? (
-							<AppHeaderMenuButton ref={mobileTriggerRef} onClick={() => setMobileOpen(true)} />
-						) : null
+						<AppHeaderMenuButton
+							ref={mobileTriggerRef}
+							className="md:hidden"
+							aria-expanded={mobileOpen}
+							aria-controls={mobileNavId}
+							onClick={() => setMobileOpen(true)}
+						/>
 					}
 					breadcrumbs={crumbs}
 					title={title}
@@ -627,11 +629,9 @@ export function AppFrame() {
 						</>
 					}
 				/>
-				<div className="flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-					<ContentIsland>
-						<Outlet />
-					</ContentIsland>
-				</div>
+				<ContentIsland>
+					<Outlet />
+				</ContentIsland>
 			</AppMain>
 		</AppShell>
 	);

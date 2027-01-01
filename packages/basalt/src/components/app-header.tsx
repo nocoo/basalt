@@ -311,7 +311,7 @@ export function AppHeader({
 	title,
 	titleAs = "h1",
 	actions,
-	sticky = false,
+	sticky = "mobile",
 	density = "default",
 	className,
 	...props
@@ -324,16 +324,23 @@ export function AppHeader({
 	/** Element rendered for the header title; defaults to `"h1"` for standalone views. @default "h1" */
 	titleAs?: "h1" | "span" | "p";
 	actions?: ReactNode;
-	/** Keep this row visible in its current scroll owner, including the shell safe area. */
-	sticky?: boolean;
+	/**
+	 * Sticky positioning within the active scroll owner, including the shell safe-top backdrop fill:
+	 * - `"mobile"` (default): sticky below 768px in `responsive` / `document` shells, static at 768px+.
+	 * - `true`: always sticky in its scroll owner.
+	 * - `false`: scrolls away with content.
+	 * @default "mobile"
+	 */
+	sticky?: boolean | "mobile";
 	/** Compact is a 48px row (`min-h-basalt-12`); default is 56px (`min-h-basalt-14`). @default "default" */
 	density?: "default" | "compact";
 }) {
 	const TitleTag = titleAs;
+	const stickyAttr = sticky === true ? "true" : sticky === "mobile" ? "mobile" : undefined;
 	return (
 		<header
 			data-basalt-header=""
-			data-sticky={sticky || undefined}
+			data-sticky={stickyAttr}
 			data-density={density}
 			className={cn(
 				BASALT_UI_CLASS,

@@ -1565,13 +1565,15 @@ export default function Example() {
 	sheet: {
 		docs: {
 			description:
-				"Side drawer with directional entry and exit motion and a softly blurred backdrop. Respects reduced motion and preserves modal focus handling.",
+				"Edge-anchored matte drawer with directional safe-area padding, viewport-bounded height, scroll fallback, and optional SheetBody for pinned headers and footers.",
 			usage: `import { Button } from "@nocoo/basalt/components/button";
 import {
 	Sheet,
+	SheetBody,
 	SheetClose,
 	SheetContent,
 	SheetDescription,
+	SheetFooter,
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
@@ -1588,11 +1590,14 @@ export default function Example() {
 					<SheetTitle>Sheet Panel</SheetTitle>
 					<SheetDescription>Drawer content anchored to viewport edge.</SheetDescription>
 				</SheetHeader>
-				<div className="mt-basalt-space-lg flex justify-end">
+				<SheetBody>
+					<p>Scrollable sheet body.</p>
+				</SheetBody>
+				<SheetFooter>
 					<SheetClose asChild>
 						<Button variant="outline">Close</Button>
 					</SheetClose>
-				</div>
+				</SheetFooter>
 			</SheetContent>
 		</Sheet>
 	);

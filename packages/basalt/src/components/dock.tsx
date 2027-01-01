@@ -73,7 +73,7 @@ export function DockBody({ className, children }: DockBodyProps) {
 	return (
 		<div
 			className={cn(
-				"flex min-h-0 flex-1 flex-col gap-basalt-space-lg overflow-y-auto px-basalt-space-lg py-basalt-space-lg",
+				"flex min-h-0 flex-1 flex-col gap-basalt-space-lg overflow-y-auto overscroll-y-contain px-basalt-space-lg py-basalt-space-lg",
 				className,
 			)}
 		>

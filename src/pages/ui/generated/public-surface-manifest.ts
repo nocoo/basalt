@@ -3,9 +3,9 @@
 export const PUBLIC_SURFACE_MANIFEST = {
 	"packageVersion": "3.10.2",
 	"totalModules": 109,
-	"totalSymbols": 746,
-	"totalValues": 404,
-	"totalTypes": 342,
+	"totalSymbols": 749,
+	"totalValues": 406,
+	"totalTypes": 343,
 	"totalCssExports": 4,
 	"modules": [
 		{
@@ -610,6 +610,14 @@ export const PUBLIC_SURFACE_MANIFEST = {
 				},
 				{
 					"name": "Sheet",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sheet",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sheet"
+				},
+				{
+					"name": "SheetBody",
 					"isValue": true,
 					"isType": false,
 					"ownerDoc": "src/pages/ui/sheet",
@@ -5154,6 +5162,22 @@ export const PUBLIC_SURFACE_MANIFEST = {
 				},
 				{
 					"name": "SheetHeader",
+					"isValue": true,
+					"isType": false,
+					"ownerDoc": "src/pages/ui/sheet",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sheet"
+				},
+				{
+					"name": "SheetBodyProps",
+					"isValue": false,
+					"isType": true,
+					"ownerDoc": "src/pages/ui/sheet",
+					"ownerKind": "catalog-component",
+					"originModule": "@nocoo/basalt/components/sheet"
+				},
+				{
+					"name": "SheetBody",
 					"isValue": true,
 					"isType": false,
 					"ownerDoc": "src/pages/ui/sheet",

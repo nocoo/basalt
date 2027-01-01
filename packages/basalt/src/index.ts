@@ -79,6 +79,7 @@ export { SegmentControl } from "./components/segment-control";
 export { Separator } from "./components/separator";
 export {
 	Sheet,
+	SheetBody,
 	SheetClose,
 	SheetContent,
 	SheetDescription,

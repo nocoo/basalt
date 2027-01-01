@@ -291,7 +291,7 @@ export interface ToasterProps extends Omit<
 	offset?: SonnerComponentProps["offset"];
 	/**
 	 * Viewport offset margin from screen edges on mobile devices.
-	 * @default "16px"
+	 * @default "{ top/right/bottom/left: 16px + env(safe-area-inset-*) }"
 	 */
 	mobileOffset?: SonnerComponentProps["mobileOffset"];
 	/**
@@ -318,11 +318,24 @@ export interface ToasterProps extends Omit<
 	customAriaLabel?: SonnerComponentProps["customAriaLabel"];
 }
 
-export function Toaster({ closeButton = true, gap = 12, ...props }: ToasterProps) {
+const DEFAULT_MOBILE_OFFSET = {
+	top: "calc(var(--basalt-space-4) + var(--basalt-safe-top))",
+	right: "calc(var(--basalt-space-4) + var(--basalt-safe-right))",
+	bottom: "calc(var(--basalt-space-4) + var(--basalt-safe-bottom))",
+	left: "calc(var(--basalt-space-4) + var(--basalt-safe-left))",
+} as const;
+
+export function Toaster({
+	closeButton = true,
+	gap = 12,
+	mobileOffset = DEFAULT_MOBILE_OFFSET,
+	...props
+}: ToasterProps) {
 	return (
 		<Sonner
 			closeButton={closeButton}
 			gap={gap}
+			mobileOffset={mobileOffset}
 			icons={{
 				success: <Check className="size-basalt-icon-lg" />,
 				error: <CircleAlert className="size-basalt-icon-lg" />,

@@ -23,7 +23,7 @@ function DescriptionListRoot({ className, columns = 2, ...props }: DescriptionLi
 		<dl
 			className={cn(
 				BASALT_UI_CLASS,
-				"grid gap-x-basalt-layout gap-y-basalt-layout-sm text-basalt-base",
+				"grid grid-cols-1 gap-x-basalt-layout gap-y-basalt-layout-sm text-basalt-base",
 				COLUMN_CLASS[columns],
 				className,
 			)}
