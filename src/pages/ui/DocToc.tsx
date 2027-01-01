@@ -62,8 +62,8 @@ function TocLink({
 			aria-current={active ? "true" : undefined}
 			data-toc-id={heading.id}
 			className={cn(
-				"basalt-focus basalt-focus-inset basalt-choice rounded-basalt-sm block w-full truncate py-basalt-space-sm text-left text-basalt-base leading-basalt-body no-underline transition-colors basalt-motion duration-basalt-normal",
-				nested ? "pl-basalt-layout" : "pl-basalt-space-lg",
+				"basalt-focus basalt-focus-inset basalt-choice rounded-basalt-sm block w-full truncate py-basalt-space-sm pe-basalt-space-lg text-start text-basalt-base leading-basalt-body no-underline transition-colors basalt-motion duration-basalt-normal",
+				nested ? "ps-basalt-layout" : "ps-basalt-space-lg",
 				active
 					? "font-medium text-basalt-foreground"
 					: "text-basalt-muted-foreground hover:text-basalt-foreground",
@@ -145,12 +145,12 @@ export function DocToc({
 							</p>
 							<ul
 								ref={listRef}
-								className="relative flex flex-col gap-basalt-layout-sm border-l-2 border-basalt-border"
+								className="relative flex flex-col gap-basalt-layout-sm border-s-2 border-basalt-border ps-basalt-space-sm"
 							>
 								<li
 									aria-hidden="true"
 									className={cn(
-										"absolute top-0 left-[-0.125rem] w-0.5 rounded-basalt-full bg-basalt-primary",
+										"absolute top-0 -start-basalt-space-xs w-0.5 rounded-basalt-full bg-basalt-primary",
 										motionClassName,
 									)}
 									style={{
