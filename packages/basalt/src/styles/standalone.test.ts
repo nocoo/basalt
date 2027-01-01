@@ -69,8 +69,12 @@ describe("standalone css", () => {
 		expect(css).toContain(".basalt-hover-list::before");
 		expect(css).toContain("--basalt-hover-y");
 		expect(css).toContain("transform var(--basalt-motion-normal) var(--basalt-motion-ease)");
+		expect(css).toContain("--tw-duration: var(--basalt-motion-normal)");
 		expect(css).toContain("prefers-reduced-motion: reduce");
 		expect(css).toContain(".basalt-selection-motion");
+		expect(css).toMatch(
+			/@media \(prefers-reduced-motion: reduce\) \{\s*\.basalt-motion,\s*\.basalt-selection-motion,\s*\[data-sonner-toast\]\.basalt-toast \{\s*transition: none;/,
+		);
 		const sidebarIcon = css.indexOf(
 			".\\[\\&\\>svg\\:first-child\\]\\:size-basalt-icon-lg > svg:first-child",
 		);

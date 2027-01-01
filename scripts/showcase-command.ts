@@ -75,7 +75,7 @@ export async function assertCommandSelection(page: Page, baseUrl: string) {
 					});
 				});
 				assert.ok(
-					insets.every((pair) => pair.every((inset) => Math.abs(inset - 8) < 1)),
+					insets.every((pair) => pair.every((inset) => Math.abs(inset - 6) < 1)),
 					JSON.stringify(insets),
 				);
 				const before = await list.evaluate(
@@ -147,5 +147,5 @@ export async function assertCommandSelection(page: Page, baseUrl: string) {
 			}
 		}
 	}
-	return { insets: 8, variants: 2, keyboard: true, pointer: true, reducedMotion: true };
+	return { insets: 6, variants: 2, keyboard: true, pointer: true, reducedMotion: true };
 }

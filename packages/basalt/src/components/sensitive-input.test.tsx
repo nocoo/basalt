@@ -116,7 +116,7 @@ describe("SensitiveInput", () => {
 			<SensitiveInput aria-label="Password" revealLabel="Show" hideLabel="Hide" />,
 		);
 		expect(screen.getByLabelText("Password").className.split(/\s+/)).toEqual(
-			expect.arrayContaining(["basalt-action"]),
+			expect.arrayContaining(["basalt-action", "basalt-action-inset"]),
 		);
 		expect(screen.getByRole("button", { name: "Show" }).className.split(/\s+/)).toEqual(
 			expect.arrayContaining(["basalt-action-icon", "basalt-action-inset"]),
@@ -125,13 +125,13 @@ describe("SensitiveInput", () => {
 			<SensitiveInput aria-label="Password" size="sm" revealLabel="Show" hideLabel="Hide" />,
 		);
 		expect(screen.getByLabelText("Password").className.split(/\s+/)).toEqual(
-			expect.arrayContaining(["basalt-action", "basalt-action-sm"]),
+			expect.arrayContaining(["basalt-action", "basalt-action-sm", "basalt-action-inset"]),
 		);
 		rerender(
 			<SensitiveInput aria-label="Password" size="lg" revealLabel="Show" hideLabel="Hide" />,
 		);
 		expect(screen.getByLabelText("Password").className.split(/\s+/)).toEqual(
-			expect.arrayContaining(["basalt-action", "basalt-action-lg"]),
+			expect.arrayContaining(["basalt-action", "basalt-action-lg", "basalt-action-inset"]),
 		);
 	});
 

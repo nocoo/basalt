@@ -4,6 +4,12 @@ Accident narratives for this repo.
 
 Routing: narrative stays here. A project-specific rule that will recur may become one line in `AGENTS.md`. Cross-project lessons go to global rules. If it can be checked by a machine, add a hook or test instead of prose.
 
+## 2027-01-01: Action min-block-size and layered basalt-motion regressions
+
+- **What:** Adding `min-block-size: var(--basalt-size-control)` to `.basalt-action` in `452ee4f9` grew bordered compound fields (`InputGroup`, `SensitiveInput`) by 2px because their inner `<Input>` stripped borders with `border-0` without `.basalt-action-inset`, and `.basalt-action-icon.basalt-action-inset` hardcoded `md` width/height across `sm`/`lg`. Separately, `.basalt-motion` sat inside `@layer components`, so Tailwind `@layer utilities` `transition-*` overrode both Basalt's duration/easing and `@media (prefers-reduced-motion: reduce) { transition: none; }`.
+- **Why:** Both regressions were caught only by the full `package:prepublish` (`test:showcase`) sweep rather than the smoke-only `pre-push` subset.
+- **Follow-up:** Drive `.basalt-action` and `.basalt-action-inset` from `--basalt-action-size`, apply `basalt-action-inset` on inset `<Input>` elements, feed `--tw-duration`/`--tw-ease` from `.basalt-motion`, and keep reduced-motion overrides unlayered.
+
 ## 2027-01-01: Mobile shell specificity and SidebarDrawer landscape safe-area gaps
 
 - **What:** In `v3.10.3`, `[data-basalt-main] > [data-basalt-island]:first-child` (`(0,3,0)`) beat `@media (width < 768px)` `[data-basalt-island="edge-to-edge"] { margin: 0 }` (`(0,2,0)`), leaving a 12px top gap on mobile edge-to-edge readers. Separately, widening `SidebarDrawer` by `--basalt-safe-left` did not expand its inner `<aside>` (still pinned by inline `style={{ width: 240 }}`), and 4-side safe-area padding on `[data-basalt-sheet] [data-basalt-sidebar]` wrongly subtracted `--basalt-safe-right` from a left drawer in landscape.

@@ -64,6 +64,14 @@ describe("dimension token contract", () => {
 		expect(tokens).toContain("--basalt-space-control-x-sm-icon: var(--basalt-space-lg)");
 		expect(tokens).toContain("--basalt-space-control-x-lg-icon: var(--basalt-space-control-x)");
 		expect(tokens).toContain(".basalt-action-icon.basalt-action-inset");
+		const actionInset = tokens.match(/\.basalt-action-inset \{([^}]+)\}/)?.[1];
+		expect(actionInset).toContain(
+			"min-block-size: calc(var(--basalt-action-size) - 2 * var(--basalt-border-width))",
+		);
+		const iconInset = tokens.match(/\.basalt-action-icon\.basalt-action-inset \{([^}]+)\}/)?.[1];
+		expect(iconInset).toContain(
+			"inline-size: calc(var(--basalt-action-size) - 2 * var(--basalt-border-width))",
+		);
 		const capsuleCount = tokens.match(/\.basalt-capsule-count \{([^}]+)\}/)?.[1];
 		expect(capsuleCount).toContain("font-size: var(--basalt-text-xs)");
 		expect(capsuleCount).toContain("line-height: var(--basalt-leading-inline)");

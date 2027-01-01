@@ -58,7 +58,10 @@ export const SensitiveInput = React.forwardRef<HTMLInputElement, SensitiveInputP
 					type={revealed ? "text" : "password"}
 					size={size}
 					passwordManagerIgnore={passwordManagerIgnore}
-					className={cn("min-w-0 flex-1 border-0 bg-transparent shadow-none", className)}
+					className={cn(
+						"basalt-action-inset min-w-0 flex-1 border-0 bg-transparent shadow-none",
+						className,
+					)}
 					disabled={disabled}
 					{...props}
 				/>

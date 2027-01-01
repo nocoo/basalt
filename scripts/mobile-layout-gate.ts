@@ -50,6 +50,7 @@ try {
 					const page = await context.newPage();
 					const faults = attachPageFaults(page);
 					const evidence = await assertMobileLayouts(page, url);
+					page.setDefaultTimeout(20_000);
 					const focus = await assertFocusBoundaries(page, url);
 					assertNoPageFaults(faults);
 					return {

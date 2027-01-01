@@ -92,13 +92,13 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"input-group": {
 		"file": "packages/basalt/src/components/input-group.tsx",
-		"hash": "f6b9271edc848893",
+		"hash": "d90ec5f432c4a1ed",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/input-group.js.map (sourcesContent[0])"
 	},
 	"sensitive-input": {
 		"file": "packages/basalt/src/components/sensitive-input.tsx",
-		"hash": "85f1a3171f05c4d5",
+		"hash": "c7daa4e15493d9c7",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/sensitive-input.js.map (sourcesContent[0])"
 	},

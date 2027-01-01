@@ -233,10 +233,15 @@ export async function assertPaletteShowcases(page: Page, baseUrl: string) {
 			assert.equal(await accentColor(page), expected, "Custom palette must survive refresh");
 			await page.goto(`${baseUrl}/ui/button`);
 			await page.locator('[data-status="ready"]').waitFor();
-			const appliedToken = await page.evaluate(() =>
-				document.documentElement.style.getPropertyValue("--basalt-accent-1"),
-			);
-			assert.ok(appliedToken, "Custom accent tokens must follow navigation");
+			const appliedColor = await page.evaluate(() => {
+				const probe = document.createElement("span");
+				probe.style.color = "hsl(var(--basalt-accent-1))";
+				document.body.appendChild(probe);
+				const color = getComputedStyle(probe).color;
+				probe.remove();
+				return color;
+			});
+			assert.equal(appliedColor, expected, "Custom accent tokens must follow navigation");
 			await page.goto(`${baseUrl}/palette`);
 			await page.locator("[data-accent-choice]").first().waitFor();
 			assert.equal(await accentColor(page), expected);

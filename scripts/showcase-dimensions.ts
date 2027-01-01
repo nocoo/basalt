@@ -76,6 +76,14 @@ export async function assertDimensionTokens(page: Page, baseUrl: string) {
 		node.textContent = "A deliberately long label that wraps without clipping";
 		(node as HTMLElement).style.width = "6rem";
 	});
+	assert.equal(
+		Math.round((await first.boundingBox())?.height ?? 0),
+		34,
+		"Standard buttons stay single-line by default",
+	);
+	await first.evaluate((node) => {
+		(node as HTMLElement).style.whiteSpace = "normal";
+	});
 	assert.ok(((await first.boundingBox())?.height ?? 0) > 34, "Wrapped labels grow naturally");
 	const css = readFileSync("packages/basalt/src/styles/standalone.css", "utf8");
 	for (const [slug, selector] of [

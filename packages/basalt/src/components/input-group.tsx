@@ -75,7 +75,7 @@ const InputGroupInput = React.forwardRef<HTMLInputElement, InputGroupInputProps>
 				ref={ref}
 				disabled={disabled || groupDisabled}
 				className={cn(
-					"min-w-0 w-auto! flex-1 rounded-none border-0 bg-transparent px-basalt-space-lg shadow-none",
+					"basalt-action-inset min-w-0 w-auto! flex-1 rounded-none border-0 bg-transparent px-basalt-space-lg shadow-none",
 					groupDisabled && "disabled:opacity-100",
 					className,
 				)}

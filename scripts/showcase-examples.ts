@@ -174,7 +174,9 @@ async function assertForms(page: Page, baseUrl: string) {
 		mimeType: "application/pdf",
 		buffer: Buffer.from("local demo"),
 	});
-	await page.getByText("report.pdf · 1 KB", { exact: true }).waitFor();
+	const queue = page.getByRole("list", { name: "Uploaded files" });
+	await queue.getByText("report.pdf", { exact: true }).waitFor();
+	await queue.getByText(/1 KB/).waitFor();
 }
 
 async function assertTablesLedger(page: Page, baseUrl: string) {

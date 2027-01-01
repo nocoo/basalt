@@ -39,7 +39,7 @@ describe("InputGroup", () => {
 				<InputGroup.Input aria-label="Query" />
 			</InputGroup>,
 		);
-		expect(screen.getByRole("textbox", { name: "Query" })).toBeInTheDocument();
+		expect(screen.getByRole("textbox", { name: "Query" })).toHaveClass("basalt-action-inset");
 		const root = document.querySelector("[data-slot=input-group]");
 		expect(root).toBeTruthy();
 		expect(root?.className.split(/\s+/)).toEqual(

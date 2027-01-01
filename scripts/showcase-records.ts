@@ -297,7 +297,7 @@ export async function assertRecordGeometry(page: Page, baseUrl: string) {
 				node.scrollTop = 0;
 			});
 			await table.getByRole("checkbox").first().check();
-			assert.equal(await table.locator('tbody tr[aria-selected="true"]').count(), 1);
+			assert.equal(await table.locator('tbody tr[data-selected="true"]').count(), 1);
 			const heading = table.getByRole("button", { name: "Care provider", exact: true });
 			await heading.click();
 			assert.equal(
@@ -404,7 +404,10 @@ export async function assertRecordGeometry(page: Page, baseUrl: string) {
 		const selects = Array.from(node.querySelectorAll('[role="combobox"]'));
 		const head = node.querySelector("th:nth-child(2)");
 		const cell = node.querySelector("tbody tr td:nth-child(2)");
-		const ownerAvatarText = node.querySelector('[role="img"][aria-label="Sarah Nguyen"] > span');
+		const ownerAvatarText =
+			Array.from(node.querySelectorAll("tbody tr td span"))
+				.find((span) => span.textContent?.trim() === "Sarah Nguyen")
+				?.previousElementSibling?.querySelector("span") ?? null;
 		return {
 			tab: measure(tab, "Companies tab"),
 			buttons: buttons.map((btn, i) => measure(btn, `Toolbar button ${i}`)),
