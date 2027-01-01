@@ -32,15 +32,18 @@ export function DonutChartCard() {
 							valueFormatter={formatPercent}
 						/>
 					</div>
-					<div className="mt-basalt-card-sm grid w-full grid-cols-2 gap-basalt-card-sm">
+					<div className="mt-basalt-card-sm flex w-full flex-wrap items-center justify-center gap-x-basalt-card gap-y-basalt-card-sm">
 						{data.map((item, i) => (
-							<div key={item.name} className="flex flex-col items-center gap-basalt-space-sm">
+							<div
+								key={item.name}
+								className="flex min-w-basalt-14 flex-col items-center gap-basalt-space-sm"
+							>
 								<span className="text-basalt-base font-medium tabular-nums text-basalt-foreground font-basalt-display">
 									{item.value}%
 								</span>
-								<div className="flex items-center gap-basalt-space-lg">
+								<div className="flex items-center gap-basalt-space-md whitespace-nowrap">
 									<div
-										className="h-2 w-2 rounded-basalt-full"
+										className="size-basalt-2 shrink-0 rounded-basalt-full"
 										style={{ background: CHART_COLORS[i] }}
 									/>
 									<span className="text-basalt-sm text-basalt-muted-foreground">{item.name}</span>

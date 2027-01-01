@@ -32,9 +32,11 @@ export function SectionRule({
 			: "More information";
 	return (
 		<section
+			data-slot="section-rule"
 			className={cn(
 				BASALT_UI_CLASS,
-				variant === "heading" ? "space-y-basalt-layout" : "space-y-basalt-layout-sm",
+				"flex flex-col",
+				variant === "heading" ? "gap-basalt-layout" : "gap-basalt-layout-sm",
 				className,
 			)}
 			{...props}

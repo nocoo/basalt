@@ -12,7 +12,9 @@ describe("SectionRule", () => {
 		const heading = screen.getByRole("heading", { level: 2 });
 		expect(heading).toHaveClass("text-basalt-xl", "font-basalt-display");
 		expect(heading).not.toHaveClass("uppercase");
-		expect(heading.closest("section")).toHaveClass("space-y-basalt-layout");
+		const section = heading.closest("section");
+		expect(section).toHaveAttribute("data-slot", "section-rule");
+		expect(section).toHaveClass("flex", "flex-col", "gap-basalt-layout");
 		expect(container.querySelector(".border-dashed")).toBeNull();
 		expect(screen.getByText("Actions").parentElement).toHaveClass("ml-auto");
 		expect(screen.getByText("Content")).toBeInTheDocument();

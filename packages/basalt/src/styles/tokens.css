@@ -667,6 +667,11 @@
 	pointer-events: none;
 }
 
+[data-slot="section-rule"]:has(> [data-basalt-surface]:nth-child(2):last-child)
+	> [data-basalt-surface]:last-child {
+	flex: 1 1 0%;
+}
+
 /* Piecewise nested corner contract (R = 12px card frame):
    g <= 6px -> R - g; 6 < g <= 15px (sm: 12px) -> 6px;
    15 < g <= 24px (md/lg: 16-24px) -> 8px; g > 24px (xl: 32px) -> 12px.

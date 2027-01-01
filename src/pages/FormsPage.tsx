@@ -27,8 +27,8 @@ export default function FormsPage() {
 			description="Structured input groups, inline validation, password controls, and file uploads."
 		>
 			<div className="grid grid-cols-1 gap-x-basalt-layout gap-y-basalt-layout-lg @[48rem]/island:grid-cols-2">
-				<SectionRule title="Profile Form" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard className="flex-1">
+				<SectionRule title="Profile Form">
+					<LayerCard>
 						<form
 							noValidate
 							aria-label="Profile Form"
@@ -107,8 +107,8 @@ export default function FormsPage() {
 					</LayerCard>
 				</SectionRule>
 
-				<SectionRule title="Security" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard className="flex-1">
+				<SectionRule title="Security">
+					<LayerCard>
 						<form
 							noValidate
 							aria-label="Security"
@@ -188,8 +188,8 @@ export default function FormsPage() {
 			</div>
 
 			<div className="grid grid-cols-1 gap-x-basalt-layout gap-y-basalt-layout-lg @[60rem]/island:grid-cols-3">
-				<SectionRule title="Newsletter" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard className="flex-1">
+				<SectionRule title="Newsletter">
+					<LayerCard>
 						<form
 							noValidate
 							aria-label="Newsletter"
@@ -252,8 +252,8 @@ export default function FormsPage() {
 					</LayerCard>
 				</SectionRule>
 
-				<SectionRule title="File Upload" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard className="flex-1">
+				<SectionRule title="File Upload">
+					<LayerCard>
 						<div className="space-y-basalt-card">
 							<FileDropzone
 								label="File Upload"
@@ -273,8 +273,8 @@ export default function FormsPage() {
 					</LayerCard>
 				</SectionRule>
 
-				<SectionRule title="Success State" className="flex flex-col space-y-0 gap-basalt-layout-sm">
-					<LayerCard className="flex-1">
+				<SectionRule title="Success State">
+					<LayerCard>
 						<p className="text-basalt-base font-medium text-basalt-foreground">
 							{vm.hasSubmissions ? "Form submitted" : "No submissions yet"}
 						</p>

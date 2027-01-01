@@ -232,7 +232,7 @@ export default function PalettePage() {
 			<div className="grid grid-cols-1 gap-x-basalt-layout gap-y-basalt-layout-lg lg:grid-cols-2">
 				{/* Line Chart */}
 				<SectionRule title="Line Chart">
-					<LayerCard>
+					<LayerCard className="flex flex-col">
 						<LineChart
 							data={lineData.map((row) => ({ x: row.name, y: row.a, y2: row.b, y3: row.c }))}
 							series={[
@@ -241,7 +241,7 @@ export default function PalettePage() {
 								{ key: "y3", label: "Series C" },
 							]}
 							ariaLabel="Example multi-series line chart"
-							className="h-[12.5rem] w-full"
+							className="min-h-[12.5rem] w-full flex-1"
 							showAxes
 							showLegend
 						/>
@@ -249,23 +249,26 @@ export default function PalettePage() {
 				</SectionRule>
 
 				<SectionRule title="Donut Chart">
-					<LayerCard>
-						<div className="flex flex-col items-center">
+					<LayerCard className="flex flex-col">
+						<div className="flex flex-1 flex-col items-center justify-center">
 							<DonutChart
 								data={pieData}
 								ariaLabel="Example donut chart showing asset allocation"
 								className="h-[11.25rem] w-[11.25rem]"
 								valueFormatter={formatPercent}
 							/>
-							<div className="mt-basalt-card grid w-full grid-cols-3 gap-x-basalt-card-sm gap-y-basalt-card-sm">
+							<div className="mt-basalt-card flex w-full flex-wrap items-center justify-center gap-x-basalt-card-lg gap-y-basalt-card-sm">
 								{pieData.map((item, i) => (
-									<div key={item.name} className="flex flex-col items-center gap-basalt-space-sm">
-										<span className="font-basalt-display text-basalt-base font-medium text-basalt-foreground">
+									<div
+										key={item.name}
+										className="flex min-w-basalt-14 flex-col items-center gap-basalt-space-sm"
+									>
+										<span className="font-basalt-display text-basalt-base font-medium tabular-nums text-basalt-foreground">
 											{item.value}%
 										</span>
-										<div className="flex items-center gap-basalt-space-lg">
+										<div className="flex items-center gap-basalt-space-md whitespace-nowrap">
 											<div
-												className="h-2 w-2 rounded-basalt-full"
+												className="size-basalt-2 shrink-0 rounded-basalt-full"
 												style={{ background: CHART_COLORS[i] }}
 											/>
 											<span className="text-basalt-sm text-basalt-muted-foreground">
@@ -280,7 +283,7 @@ export default function PalettePage() {
 				</SectionRule>
 
 				<SectionRule title="Grouped Bar Chart">
-					<LayerCard>
+					<LayerCard className="flex flex-col">
 						<GroupedBarChart
 							data={barData.map((row) => ({ x: row.name, y: row.income, y2: row.expense }))}
 							series={[
@@ -288,7 +291,7 @@ export default function PalettePage() {
 								{ key: "y2", label: "Recovery" },
 							]}
 							ariaLabel="Example grouped bar chart showing income vs expense"
-							className="h-[12.5rem] w-full"
+							className="min-h-[12.5rem] w-full flex-1"
 							showAxes
 							showLegend
 							valueFormatter={formatUsd}
@@ -297,7 +300,7 @@ export default function PalettePage() {
 				</SectionRule>
 
 				<SectionRule title="Area Chart (Positive / Negative)">
-					<LayerCard>
+					<LayerCard className="flex flex-col">
 						<AreaChart
 							data={areaData.map((row) => ({ x: row.name, y: row.inflow, y2: row.outflow }))}
 							series={[
@@ -305,7 +308,7 @@ export default function PalettePage() {
 								{ key: "y2", label: "Outflow" },
 							]}
 							ariaLabel="Example area chart showing positive and negative cash flow"
-							className="h-[12.5rem] w-full"
+							className="min-h-[12.5rem] w-full flex-1"
 							showAxes
 							showLegend
 							valueFormatter={formatUsd}
