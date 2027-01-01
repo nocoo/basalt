@@ -3453,6 +3453,11 @@
   .rounded-none {
     border-radius: 0;
   }
+  .rounded-e-basalt-xs {
+    border-start-end-radius: calc(var(--basalt-radius-xs) * var(--basalt-corner-scale));
+    border-end-end-radius: calc(var(--basalt-radius-xs) * var(--basalt-corner-scale));
+    corner-shape: var(--basalt-corner-shape);
+  }
   .rounded-t-basalt-card {
     border-top-left-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));
     border-top-right-radius: calc(var(--basalt-radius-card) * var(--basalt-corner-scale));

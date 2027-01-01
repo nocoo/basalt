@@ -69,7 +69,7 @@ export function TableOfContentsItem({ active, href, children }: TableOfContentsI
 				<a
 					href={href}
 					aria-current={active ? "location" : undefined}
-					className={cn(className, "basalt-focus basalt-focus-inset rounded-basalt-xs")}
+					className={cn(className, "basalt-focus basalt-focus-inset rounded-e-basalt-xs")}
 				>
 					{children}
 				</a>

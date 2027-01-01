@@ -27,10 +27,12 @@ describe("TableOfContents", () => {
 		expect(link).toHaveClass(
 			"basalt-focus",
 			"basalt-focus-inset",
+			"rounded-e-basalt-xs",
 			"border-s-2",
 			"ps-basalt-space-lg",
 			"border-basalt-link",
 		);
+		expect(link).not.toHaveClass("rounded-basalt-xs");
 		expect(container.querySelector("ul")).toHaveClass("border-s-2");
 		expect(link.parentElement).toHaveClass("-ms-basalt-space-xs");
 	});

@@ -326,7 +326,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"table-of-contents": {
 		"file": "packages/basalt/src/components/table-of-contents.tsx",
-		"hash": "8769a590e754a6a4",
+		"hash": "549f7d213a9279df",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/table-of-contents.js.map (sourcesContent[0])"
 	},
