@@ -38,7 +38,7 @@ export default function ResourceDetailSkeleton() {
 						)}
 					</div>
 				</LayerCard>
-				<div className="grid gap-basalt-space-lg lg:grid-cols-[minmax(0,1fr)_15rem]">
+				<div className="grid grid-cols-1 gap-basalt-space-lg lg:grid-cols-[minmax(0,1fr)_15rem]">
 					<LayerCard outlined className="space-y-basalt-space-lg">
 						<div className="h-60 space-y-basalt-space-lg sm:h-28">
 							{loading ? (

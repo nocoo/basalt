@@ -75,7 +75,10 @@ describe("DashboardLayout", () => {
 
 		const drawer = screen.getByRole("dialog", { name: "Navigation menu" });
 		expect(drawer).toHaveAttribute("id", controlsId);
-		expect(drawer).not.toHaveAttribute("aria-describedby");
+		expect(drawer).toHaveAttribute("data-slot", "sidebar-drawer");
+		expect(drawer).toHaveAccessibleDescription(
+			"Browse Basalt components, templates, and documentation.",
+		);
 	});
 
 	it("opens CommandPalette directly from the mobile header search button", () => {

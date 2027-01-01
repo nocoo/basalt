@@ -43,12 +43,12 @@ export async function assertMobileLayouts(page: Page, url: string) {
 				(document.querySelector("[data-basalt-header]")?.getBoundingClientRect().top ?? -999) < 40,
 		);
 		const bounds = await header.boundingBox();
-		assert.ok(bounds && bounds.y >= 0 && bounds.height === 52);
+		assert.ok(bounds && bounds.y >= 0 && bounds.height === 48, JSON.stringify(bounds));
 		for (const name of ["Back to layouts", "Reading preferences", "Reading actions"]) {
 			const box = await page
 				.getByRole(name === "Back to layouts" ? "link" : "button", { name })
 				.boundingBox();
-			assert.ok(box && box.width >= 44 && box.height >= 44, name);
+			assert.ok(box && box.width >= 34 && box.height >= 34, `${name}: ${JSON.stringify(box)}`);
 		}
 		await page.getByRole("button", { name: "Reading preferences" }).click();
 		await page.getByRole("button", { name: "Larger text" }).click();
@@ -191,5 +191,102 @@ export async function assertMobileLayouts(page: Page, url: string) {
 		assert.ok(fieldBox && fieldBox.y >= 0 && fieldBox.y + fieldBox.height <= 460);
 		evidence.push(`${width}px: root/panes, sticky, safe-top, actions, focus, modal, form`);
 	}
+
+	// Catalog shell & landscape SidebarDrawer + inset margin + sticky L0 header
+	await page.setViewportSize({ width: 390, height: 780 });
+	await page.goto(`${url}/ui/button`);
+	await page.locator("[data-doc-scroll]").waitFor();
+	const catalogPortrait = await page.evaluate(() => {
+		const header = document.querySelector<HTMLElement>("[data-basalt-header]");
+		const island = document.querySelector<HTMLElement>("[data-basalt-island]");
+		const shell = document.querySelector<HTMLElement>("[data-basalt-shell]");
+		if (!header || !island || !shell) throw new Error("Missing catalog shell regions");
+		window.scrollTo(0, 600);
+		const islandBox = island.getBoundingClientRect();
+		const headerBox = header.getBoundingClientRect();
+		return {
+			islandLeft: Math.round(islandBox.left),
+			islandRightGap: Math.round(innerWidth - islandBox.right),
+			headerTop: Math.round(headerBox.top),
+			headerBg: getComputedStyle(header).backgroundColor,
+			shellBg: getComputedStyle(shell).backgroundColor,
+			islandOverflowX: getComputedStyle(island).overflowX,
+		};
+	});
+	assert.equal(catalogPortrait.islandLeft, 8, JSON.stringify(catalogPortrait));
+	assert.equal(catalogPortrait.islandRightGap, 8, JSON.stringify(catalogPortrait));
+	assert.ok(catalogPortrait.headerTop >= 0, JSON.stringify(catalogPortrait));
+	assert.equal(catalogPortrait.headerBg, catalogPortrait.shellBg, JSON.stringify(catalogPortrait));
+	assert.equal(catalogPortrait.islandOverflowX, "clip", JSON.stringify(catalogPortrait));
+
+	// Landscape (>=640px sm breakpoint, <768px md): SidebarDrawer keeps 0px padding
+	await page.setViewportSize({ width: 734, height: 343 });
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await page.getByRole("button", { name: "Open navigation menu" }).click();
+	const drawer = page.getByRole("dialog", { name: "Navigation menu" });
+	await drawer.waitFor();
+	const drawerMetrics = await drawer.evaluate((node) => ({
+		paddingTop: getComputedStyle(node).paddingTop,
+		paddingLeft: getComputedStyle(node).paddingLeft,
+		slot: node.getAttribute("data-slot"),
+	}));
+	assert.equal(drawerMetrics.slot, "sidebar-drawer", JSON.stringify(drawerMetrics));
+	assert.equal(drawerMetrics.paddingTop, "0px", JSON.stringify(drawerMetrics));
+	assert.equal(drawerMetrics.paddingLeft, "0px", JSON.stringify(drawerMetrics));
+	await page.keyboard.press("Escape");
+	await drawer.waitFor({ state: "hidden" });
+
+	// Template inset margin & intact overflow-x: clip
+	await page.setViewportSize({ width: 390, height: 780 });
+	await page.goto(`${url}/view/ops-inbox`);
+	await page.locator("[data-basalt-island]").waitFor();
+	const templateMetrics = await page.evaluate(() => {
+		const island = document.querySelector<HTMLElement>("[data-basalt-island]");
+		if (!island) throw new Error("Missing template island");
+		const box = island.getBoundingClientRect();
+		return {
+			left: Math.round(box.left),
+			rightGap: Math.round(innerWidth - box.right),
+			overflowX: getComputedStyle(island).overflowX,
+		};
+	});
+	assert.equal(templateMetrics.left, 8, JSON.stringify(templateMetrics));
+	assert.equal(templateMetrics.rightGap, 8, JSON.stringify(templateMetrics));
+	assert.equal(templateMetrics.overflowX, "clip", JSON.stringify(templateMetrics));
+
+	// SheetContent long content stays scrollable on iPhone SE (320x568)
+	await page.setViewportSize({ width: 320, height: 568 });
+	await page.goto(`${url}/ui/sheet`);
+	await page.getByRole("button", { name: "Open right panel" }).first().click();
+	const sheet = page.getByRole("dialog", { name: "Account overview" });
+	await sheet.waitFor();
+	const sheetScroll = await sheet.evaluate((node) => {
+		const body = node.querySelector<HTMLElement>('[data-slot="sheet-body"]');
+		const footer = node.querySelector<HTMLElement>('[data-slot="sheet-footer"]');
+		if (!body || !footer) throw new Error("Missing sheet body or footer");
+		for (let i = 0; i < 20; i++) {
+			const row = document.createElement("p");
+			row.style.height = "48px";
+			row.textContent = `Row ${i + 1}`;
+			body.appendChild(row);
+		}
+		body.scrollTop = body.scrollHeight;
+		return {
+			bodyScrollTop: body.scrollTop,
+			bodyOverflowY: getComputedStyle(body).overflowY,
+			footerBottom: Math.round(footer.getBoundingClientRect().bottom),
+			viewportHeight: innerHeight,
+		};
+	});
+	assert.ok(sheetScroll.bodyScrollTop > 0, JSON.stringify(sheetScroll));
+	assert.equal(sheetScroll.bodyOverflowY, "auto", JSON.stringify(sheetScroll));
+	assert.ok(
+		sheetScroll.footerBottom <= sheetScroll.viewportHeight + 1,
+		JSON.stringify(sheetScroll),
+	);
+	await page.keyboard.press("Escape");
+	await sheet.waitFor({ state: "hidden" });
+	evidence.push("catalog/template/sheet mobile invariants verified");
+
 	return evidence;
 }

@@ -142,7 +142,7 @@ export default function ExecutiveDashboardTemplate() {
 							)
 						}
 					/>
-					<ContentIsland className="overflow-auto">
+					<ContentIsland>
 						<div className="space-y-basalt-layout-lg">
 							<div id="exec-kpis" className="space-y-basalt-layout">
 								<PageHeader
@@ -161,7 +161,7 @@ export default function ExecutiveDashboardTemplate() {
 									<StatCard title="Open orders" value="42" subtitle="Awaiting fulfillment" />
 								</StatGrid>
 							</div>
-							<div id="exec-capacity" className="grid gap-basalt-layout sm:grid-cols-2">
+							<div id="exec-capacity" className="grid grid-cols-1 gap-basalt-layout sm:grid-cols-2">
 								<LayerCard padding="none">
 									<LayerCard.Header>Capacity</LayerCard.Header>
 									<LayerCard.Body className="space-y-basalt-card-sm">

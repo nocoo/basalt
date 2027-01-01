@@ -91,7 +91,7 @@ export default function UiCategoryOverviewPage() {
 						{guide.rationale}
 					</p>
 				</LayerCard>
-				<div className="grid gap-basalt-layout lg:grid-cols-2">
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
 					<LayerCard className="space-y-basalt-card-sm">
 						<h2 className="text-basalt-base font-medium">Size and spacing</h2>
 						<p className="text-basalt-base font-medium">{category.size}</p>
@@ -108,7 +108,7 @@ export default function UiCategoryOverviewPage() {
 			</SectionRule>
 			<SectionRule variant="heading" title="Best practices" className="space-y-basalt-card">
 				<LayerCard>
-					<ul className="grid gap-basalt-layout md:grid-cols-2">
+					<ul className="grid grid-cols-1 gap-basalt-layout md:grid-cols-2">
 						{guide.practices.map((practice, index) => (
 							<li key={practice} className="flex items-start gap-basalt-space-lg text-basalt-base">
 								<Badge variant="outline" className="shrink-0 tabular-nums" aria-hidden="true">
@@ -127,7 +127,7 @@ export default function UiCategoryOverviewPage() {
 				className="space-y-basalt-card"
 			>
 				<LayerCard>
-					<ul className="grid gap-basalt-layout sm:grid-cols-2 xl:grid-cols-3">
+					<ul className="grid grid-cols-1 gap-basalt-layout sm:grid-cols-2 xl:grid-cols-3">
 						{entries.map((entry) => (
 							<li
 								key={entry.slug}

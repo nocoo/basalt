@@ -65,7 +65,7 @@ export default function AnimationPage() {
 					title="Continuous"
 					hint="Loader spin, skeleton shimmer and button busy share motion-reduce:animate-none."
 				>
-					<div className="grid gap-basalt-layout md:grid-cols-3">
+					<div className="grid grid-cols-1 gap-basalt-layout md:grid-cols-3">
 						<LayerCard className="flex flex-col items-center gap-basalt-card-sm">
 							<Loader size={32} />
 							<p className="text-basalt-sm text-basalt-muted-foreground">Loader</p>
@@ -142,7 +142,7 @@ export default function AnimationPage() {
 					title="Collapse"
 					hint="Accordion and collapsible animate height. Tabs slide the indicator."
 				>
-					<div className="grid gap-basalt-layout lg:grid-cols-2">
+					<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
 						<LayerCard>
 							<Accordion type="single" collapsible defaultValue="one">
 								<AccordionItem value="one">

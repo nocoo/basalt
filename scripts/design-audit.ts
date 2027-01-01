@@ -36,7 +36,7 @@ export function auditDesignSource(
 				space.includes("var(--basalt-") &&
 				!/\d(?:px|rem|em)/.test(space)
 			) &&
-			!/^(?:0|auto|px|basalt-(?:space-(?:xs|sm|md|lg|default)|(?:control|menu|panel|row|table)-[\w-]+|(?:card|layout)(?:-sm|-lg|-xl)?|field-gap|overlay|content-gap|nav-(?:gap|inset)))$/.test(
+			!/^(?:0|auto|px|basalt-(?:space-(?:xs|sm|md|lg|default)|safe-(?:top|right|bottom|left)|(?:control|menu|panel|row|table)-[\w-]+|(?:card|layout)(?:-sm|-lg|-xl)?|field-gap|overlay|content-gap|nav-(?:gap|inset)))$/.test(
 				space,
 			)
 		)
@@ -149,6 +149,24 @@ export function auditDesignSource(
 				add("page-template-owner", tag);
 			if (pageTemplate && /\b(?:min-h|h)-(?:screen|dvh|svh)\b/.test(classes))
 				add("nested-page-viewport", classes);
+			if (
+				application &&
+				!file.startsWith("src/components/landing/") &&
+				!pageTemplate &&
+				/(?:^|[\s"`:])(?:min-|max-)?h-screen\b/.test(classes)
+			)
+				add("viewport-height-unit", classes);
+			if (
+				tag === "ContentIsland" &&
+				/(?:^|[\s"`])overflow-(?:auto|hidden|scroll|x-auto|y-auto)\b/.test(classes)
+			)
+				add("island-overflow-owner", classes);
+			if (
+				/(?:^|[\s"`])grid\b/.test(classes) &&
+				/(?:^|[\s"`])(?:sm|md|lg|xl):grid-cols-/.test(classes) &&
+				!/(?:^|[\s"`])grid-cols-(?:1|2|3|4|5|6|7|8|9|10|11|12|none|subgrid|\[)/.test(classes)
+			)
+				add("responsive-grid-base", classes);
 			if (application && /^LayerCard(?:\.|$)/.test(tag)) {
 				if (/\b(?:bg-(?:basalt-)?(?:card|secondary|bright)|shadow|ring)-?/.test(classes))
 					add("card-surface-owner", classes);

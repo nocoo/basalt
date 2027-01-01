@@ -57,7 +57,7 @@ export default function LoadingStatesPage() {
 				title="Bones"
 				hint="Skeleton provides shimmer line, block, and circle placeholder bones."
 			>
-				<div className="grid gap-basalt-layout lg:grid-cols-2">
+				<div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
 					<LayerCard className="space-y-basalt-card-sm">
 						<Skeleton width="40%" />
 						<Skeleton width="88%" />
@@ -196,7 +196,7 @@ export default function LoadingStatesPage() {
 				<div
 					aria-busy={busy}
 					data-loading-composition="detail"
-					className="grid gap-basalt-layout lg:grid-cols-[minmax(0,1fr)_15rem]"
+					className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-[minmax(0,1fr)_15rem]"
 				>
 					<LayerCard>
 						<LayerCard.Header className="items-center justify-start">

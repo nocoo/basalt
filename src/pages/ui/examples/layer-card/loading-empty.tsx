@@ -10,7 +10,7 @@ export default function LayerCardLoadingEmpty() {
 	};
 
 	return (
-		<div className="grid w-full gap-basalt-space-lg md:grid-cols-2">
+		<div className="grid w-full grid-cols-1 gap-basalt-space-lg md:grid-cols-2">
 			<LayerCard>
 				<LayerCard.Loading label="Loading account activity" />
 			</LayerCard>

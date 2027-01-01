@@ -215,7 +215,7 @@ export default function AgentWorkspaceTemplate() {
 						titleAs="span"
 						actions={<Badge variant="outline">{AGENT_CONFIG.workspaceLabel}</Badge>}
 					/>
-					<ContentIsland className="overflow-auto">
+					<ContentIsland>
 						<div
 							className="grid min-w-0 gap-basalt-layout-lg"
 							style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))" }}

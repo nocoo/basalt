@@ -172,13 +172,13 @@ export default function OpsInboxTemplate() {
 							)
 						}
 					/>
-					<ContentIsland className="overflow-auto">
+					<ContentIsland>
 						<div className="space-y-basalt-layout-lg">
 							<div className="space-y-basalt-space-sm">
 								<h1 className="text-basalt-3xl font-semibold">{OPS_CONFIG.title}</h1>
 								<p className="text-basalt-muted-foreground">{OPS_CONFIG.description}</p>
 							</div>
-							<div className="grid min-w-0 gap-basalt-layout md:grid-cols-[minmax(12rem,20rem)_minmax(0,1fr)]">
+							<div className="grid min-w-0 grid-cols-1 gap-basalt-layout md:grid-cols-[minmax(12rem,20rem)_minmax(0,1fr)]">
 								<LayerCard id="ops-queue" padding="none">
 									<LayerCard.Header>Incident queue</LayerCard.Header>
 									<LayerCard.Body className="space-y-basalt-card-sm">

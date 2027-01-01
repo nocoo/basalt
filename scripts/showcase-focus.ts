@@ -203,10 +203,15 @@ export async function assertFocusBoundaries(page: Page, baseUrl: string) {
 		() => document.querySelector("aside")?.getBoundingClientRect().width === 68,
 	);
 	const collapsed = await page.locator("[data-slot=sidebar-footer]").evaluate((node) => {
-		const avatar = node.firstElementChild as HTMLElement;
+		const first = node.firstElementChild as HTMLElement;
+		const last = node.lastElementChild as HTMLElement;
 		const box = node.getBoundingClientRect();
-		const child = avatar.getBoundingClientRect();
-		return { center: child.left + child.width / 2 - box.left, bottom: box.bottom - child.bottom };
+		const firstBox = first.getBoundingClientRect();
+		const lastBox = last.getBoundingClientRect();
+		return {
+			center: firstBox.left + firstBox.width / 2 - box.left,
+			bottom: box.bottom - lastBox.bottom,
+		};
 	});
 	assert.equal(collapsed.center, 34, JSON.stringify(collapsed));
 	assert.equal(collapsed.bottom, 16, JSON.stringify(collapsed));

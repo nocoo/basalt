@@ -387,7 +387,7 @@ export default function DialogsPage() {
 									</div>
 									<div className="space-y-basalt-layout">
 										<Separator />
-										<div className="grid gap-basalt-layout sm:grid-cols-[minmax(0,1fr)_11rem]">
+										<div className="grid grid-cols-1 gap-basalt-layout sm:grid-cols-[minmax(0,1fr)_11rem]">
 											<Field label="Commit note" required={false}>
 												<Input placeholder="Why this change (written to the log)" />
 											</Field>

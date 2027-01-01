@@ -195,7 +195,7 @@ describe("design audit rules (without scanning the repository)", () => {
 		expect(
 			auditDesignSource(
 				"layout.tsx",
-				'<div className="p-basalt-card-xl gap-basalt-layout-xl space-y-basalt-layout-lg mx-basalt-card-sm"/>',
+				'<div className="p-basalt-card-xl gap-basalt-layout-xl space-y-basalt-layout-lg mx-basalt-card-sm pb-basalt-safe-bottom pt-basalt-safe-top"/>',
 			),
 		).toEqual([]);
 		expect(
@@ -203,6 +203,25 @@ describe("design audit rules (without scanning the repository)", () => {
 				(issue) => issue.rule,
 			),
 		).toEqual(["spacing-token"]);
+	});
+	it("enforces mobile shell, responsive grid base, and dvh guardrails", () => {
+		const issues = auditDesignSource(
+			"src/templates/Sample.tsx",
+			'<div className="min-h-screen"><ContentIsland className="overflow-auto"><div className="grid gap-basalt-layout sm:grid-cols-2" /></ContentIsland></div>',
+		);
+		expect(issues.map((issue) => issue.rule)).toEqual(
+			expect.arrayContaining([
+				"viewport-height-unit",
+				"island-overflow-owner",
+				"responsive-grid-base",
+			]),
+		);
+		expect(
+			auditDesignSource(
+				"src/templates/Sample.tsx",
+				'<div className="min-h-dvh"><ContentIsland className="md:overflow-hidden"><div className="grid grid-cols-1 gap-basalt-layout sm:grid-cols-2" /><div className="xl:grid xl:grid-cols-2" /></ContentIsland></div>',
+			),
+		).toEqual([]);
 	});
 	it("rejects important, responsive and arbitrary property repairs", () => {
 		const issues = auditDesignSource(

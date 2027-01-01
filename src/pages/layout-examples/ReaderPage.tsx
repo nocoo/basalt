@@ -20,104 +20,95 @@ export default function ReaderPage() {
 		<AppShell layout="responsive">
 			<AppSkipLink>Skip to content</AppSkipLink>
 			<AppMain>
-				<div className="flex min-h-0 min-w-0 flex-1 flex-col md:px-basalt-layout-sm md:py-basalt-layout-sm">
-					<ContentIsland mobileSurface="edge-to-edge">
-						<AppHeader
-							sticky
-							density="compact"
-							title="A slower way to see"
-							leading={
-								<LinkButton href="/layout" size="icon" variant="ghost" aria-label="Back to layouts">
-									<ArrowLeft />
-								</LinkButton>
-							}
-							actions={
-								<>
-									<Popover>
-										<PopoverTrigger asChild>
-											<Button size="icon" variant="ghost" aria-label="Reading preferences">
-												<Type />
-											</Button>
-										</PopoverTrigger>
-										<PopoverContent aria-label="Reading preferences">
-											<Button
-												className="min-h-11"
-												variant="outline"
-												aria-pressed={large}
-												onClick={() => setLarge(!large)}
-											>
-												Larger text
-											</Button>
-										</PopoverContent>
-									</Popover>
-									<DropdownMenu>
-										<DropdownMenuTrigger asChild>
-											<Button size="icon" variant="ghost" aria-label="Reading actions">
-												<MoreHorizontal />
-											</Button>
-										</DropdownMenuTrigger>
-										<DropdownMenuContent>
-											<DropdownMenuItem className="min-h-11" onSelect={() => setSaved(!saved)}>
-												{saved ? "Remove bookmark" : "Bookmark"}
-											</DropdownMenuItem>
-										</DropdownMenuContent>
-									</DropdownMenu>
-								</>
-							}
-						/>
-						<article
-							aria-label="A slower way to see"
-							className={`mx-auto max-w-prose space-y-basalt-card px-basalt-card py-basalt-card leading-basalt-relaxed md:px-basalt-card ${large ? "text-basalt-xl" : "text-basalt-base"}`}
-						>
-							<div className="hidden md:block">
-								<PageHeader
-									title="A slower way to see"
-									description="Field journal / 8 minute read"
-								/>
-							</div>
-							<p className="text-basalt-base text-basalt-muted-foreground">
-								FIELD JOURNAL / 08 MIN
-							</p>
-							<p className="font-basalt-display text-basalt-3xl leading-basalt-body">
-								When the frame gets out of the way, the ordinary becomes worth noticing.
-							</p>
-							<p role="status" className="text-basalt-base text-basalt-muted-foreground">
-								{saved
-									? "Bookmarked locally"
-									: "Local demonstration; no account or network writes."}
-							</p>
-							{Array.from({ length: 12 }, (_, index) => (
-								<section key={`note-${index}`} className="space-y-basalt-card">
-									<h2 className="font-basalt-display text-basalt-xl">
-										{index + 1}.{" "}
-										{
-											["Start at the water", "Leave room for a pause", "Notice the small changes"][
-												index % 3
-											]
-										}
-									</h2>
-									<p>
-										The path follows the bank before it enters the trees. In the morning, small
-										details arrive before the larger view: a footprint in damp soil, light caught on
-										a leaf, a sound that disappears when we stop to listen. There is no need to
-										finish the walk quickly.
-									</p>
-									<p>
-										Reading can work the same way. A line leads to another line without a second
-										pane asking for attention. The page moves with the document; controls stay close
-										enough to reach, and the words keep their place when a menu opens and closes.
-									</p>
-								</section>
-							))}
-							<p data-reader-end className="border-t border-basalt-border pt-basalt-card-sm">
-								End of the field journal.
-							</p>
-							<LinkButton href="/examples/list-detail" variant="outline" className="min-h-11">
-								Explore list and detail
+				<ContentIsland mobileSurface="edge-to-edge">
+					<AppHeader
+						sticky
+						density="compact"
+						title="A slower way to see"
+						leading={
+							<LinkButton href="/layout" size="icon" variant="ghost" aria-label="Back to layouts">
+								<ArrowLeft />
 							</LinkButton>
-						</article>
-					</ContentIsland>
-				</div>
+						}
+						actions={
+							<>
+								<Popover>
+									<PopoverTrigger asChild>
+										<Button size="icon" variant="ghost" aria-label="Reading preferences">
+											<Type />
+										</Button>
+									</PopoverTrigger>
+									<PopoverContent aria-label="Reading preferences">
+										<Button
+											className="min-h-11"
+											variant="outline"
+											aria-pressed={large}
+											onClick={() => setLarge(!large)}
+										>
+											Larger text
+										</Button>
+									</PopoverContent>
+								</Popover>
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<Button size="icon" variant="ghost" aria-label="Reading actions">
+											<MoreHorizontal />
+										</Button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent>
+										<DropdownMenuItem className="min-h-11" onSelect={() => setSaved(!saved)}>
+											{saved ? "Remove bookmark" : "Bookmark"}
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							</>
+						}
+					/>
+					<article
+						aria-label="A slower way to see"
+						className={`mx-auto max-w-prose space-y-basalt-card px-basalt-card py-basalt-card leading-basalt-relaxed md:px-basalt-card ${large ? "text-basalt-xl" : "text-basalt-base"}`}
+					>
+						<div className="hidden md:block">
+							<PageHeader title="A slower way to see" description="Field journal / 8 minute read" />
+						</div>
+						<p className="text-basalt-base text-basalt-muted-foreground">FIELD JOURNAL / 08 MIN</p>
+						<p className="font-basalt-display text-basalt-3xl leading-basalt-body">
+							When the frame gets out of the way, the ordinary becomes worth noticing.
+						</p>
+						<p role="status" className="text-basalt-base text-basalt-muted-foreground">
+							{saved ? "Bookmarked locally" : "Local demonstration; no account or network writes."}
+						</p>
+						{Array.from({ length: 12 }, (_, index) => (
+							<section key={`note-${index}`} className="space-y-basalt-card">
+								<h2 className="font-basalt-display text-basalt-xl">
+									{index + 1}.{" "}
+									{
+										["Start at the water", "Leave room for a pause", "Notice the small changes"][
+											index % 3
+										]
+									}
+								</h2>
+								<p>
+									The path follows the bank before it enters the trees. In the morning, small
+									details arrive before the larger view: a footprint in damp soil, light caught on a
+									leaf, a sound that disappears when we stop to listen. There is no need to finish
+									the walk quickly.
+								</p>
+								<p>
+									Reading can work the same way. A line leads to another line without a second pane
+									asking for attention. The page moves with the document; controls stay close enough
+									to reach, and the words keep their place when a menu opens and closes.
+								</p>
+							</section>
+						))}
+						<p data-reader-end className="border-t border-basalt-border pt-basalt-card-sm">
+							End of the field journal.
+						</p>
+						<LinkButton href="/examples/list-detail" variant="outline" className="min-h-11">
+							Explore list and detail
+						</LinkButton>
+					</article>
+				</ContentIsland>
 			</AppMain>
 		</AppShell>
 	);

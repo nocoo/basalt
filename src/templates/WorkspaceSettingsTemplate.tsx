@@ -137,7 +137,7 @@ export default function WorkspaceSettingsTemplate() {
 							)
 						}
 					/>
-					<ContentIsland className="overflow-auto">
+					<ContentIsland>
 						<div className="mx-auto space-y-basalt-layout-lg" style={{ maxWidth: "64rem" }}>
 							<div id="settings-header">
 								<PageHeader

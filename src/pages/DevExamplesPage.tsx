@@ -282,7 +282,7 @@ function Examples({ extraPanels }: { extraPanels: readonly Panel[] }) {
 			ref={root}
 			data-basalt-surface-root=""
 			data-dev-examples=""
-			className="min-h-screen bg-basalt-background p-basalt-layout text-basalt-foreground"
+			className="min-h-dvh bg-basalt-background p-basalt-layout text-basalt-foreground"
 		>
 			<div className="space-y-basalt-layout">
 				{panels.map(({ key, component: PanelComponent }) => (
