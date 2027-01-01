@@ -11,6 +11,59 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.10.3] - 2027-01-01
+
+### Added
+
+- Harden mobile shell and safe areas
+- Refine button and control spacing
+
+### Changed
+
+- Bump ws override 8.23.0 -> 8.23.4
+- Keep @radix-ui/utils/dist/aria outside radix-ui chunk
+- Update locked @swc/core version to 1.16.32
+- Bump @radix-ui/react-tooltip 1.5.1 -> 1.5.3
+- Bump @radix-ui/react-toggle-group 1.2.6 -> 1.2.8
+- Bump @radix-ui/react-toggle 1.2.5 -> 1.2.7
+- Bump @radix-ui/react-tabs 1.2.6 -> 1.2.8
+- Bump @radix-ui/react-switch 1.4.6 -> 1.4.8
+- Bump @radix-ui/react-slot 1.5.4 -> 1.5.6
+- Bump @radix-ui/react-slider 1.7.1 -> 1.7.3
+- Bump @radix-ui/react-separator 1.2.4 -> 1.2.6
+- Bump @radix-ui/react-select 2.5.1 -> 2.5.3
+- Bump @radix-ui/react-scroll-area 1.4.5 -> 1.4.7
+- Bump @radix-ui/react-radio-group 1.5.6 -> 1.5.8
+- Bump @radix-ui/react-progress 1.2.5 -> 1.2.7
+- Bump @radix-ui/react-popover 1.4.1 -> 1.5.1
+- Bump @radix-ui/react-label 2.1.21 -> 2.1.23
+- Bump @radix-ui/react-hover-card 1.3.1 -> 1.3.3
+- Bump @radix-ui/react-dropdown-menu 2.3.1 -> 2.3.3
+- Bump @radix-ui/react-dialog 1.3.6 -> 1.3.8
+- Bump @radix-ui/react-context-menu 2.5.1 -> 2.5.3
+- Bump @radix-ui/react-collapsible 1.2.6 -> 1.2.8
+- Bump @radix-ui/react-checkbox 1.4.6 -> 1.4.8
+- Bump @radix-ui/react-avatar 1.3.5 -> 1.3.7
+- Bump @radix-ui/react-alert-dialog 1.2.6 -> 1.2.8
+- Bump @radix-ui/react-accordion 1.3.6 -> 1.3.8
+- Bump lucide-react 1.94.0 -> 1.96.0
+- Bump @vitejs/plugin-react 6.3.1 -> 6.4.0
+- Bump cf 1.2.0 -> 1.4.0
+- Bump vite 8.4.4 -> 8.4.6
+- Bump @cloudflare/vite-plugin 2.2.0 -> 2.2.3
+- Bump @swc/core 1.16.30 -> 1.16.32
+
+### Fixed
+
+- Ignore scroll-timeline animations
+- Adopt mobile shell and layout gates
+- Set base body size on basalt-ui
+- Polish command palette and combobox
+- Separate toc selection pill from rail
+- Keep toc active rail border straight
+- Stretch grid cards and donut legends
+- Keep card perimeter over tables
+
 ## [3.10.2] - 2026-12-28
 
 ### Added
