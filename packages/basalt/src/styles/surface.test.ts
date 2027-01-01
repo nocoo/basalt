@@ -501,7 +501,9 @@ describe("nested surface CSS", () => {
 		expect(tokens).toContain('.basalt-command-list [data-selected="true"]');
 		expect(tailwind).toContain("@utility font-inherit");
 		expect(base).toContain("overflow-x: clip;");
+		expect(base).toContain("@media (width >= 768px)");
 		expect(base).toContain("[data-basalt-main] > [data-basalt-island]");
+		expect(base).toContain('[data-basalt-sheet][data-side="left"] [data-basalt-sidebar]');
 		expect(base).toContain('[data-basalt-island] [data-basalt-header][data-sticky="true"]');
 		expect(base).toContain(".basalt-focus-swatch:focus-visible");
 		expect(base).toMatch(/@media \(pointer: coarse\)\s*\{\s*\[data-basalt-header\]/);

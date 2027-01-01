@@ -51,7 +51,7 @@ import type { CatalogIndexGroup, CatalogIndexItem } from "./catalog-index";
 
 function HomeButton() {
 	return (
-		<div className="grid gap-basalt-layout">
+		<div className="grid grid-cols-1 gap-basalt-layout">
 			<Button variant="outline" icon={<Plus aria-hidden="true" />}>
 				Add health record
 			</Button>
@@ -65,7 +65,7 @@ function HomeButton() {
 
 function HomeInput() {
 	return (
-		<div className="grid w-[12.5rem] gap-basalt-layout">
+		<div className="grid w-[12.5rem] grid-cols-1 gap-basalt-layout">
 			<Input aria-label="Search health records" placeholder="Search health records" />
 			<Input
 				aria-label="Appointment date"
@@ -189,7 +189,7 @@ function HomeRadio() {
 	const todayId = `${baseId}-today`;
 	const weekId = `${baseId}-week`;
 	return (
-		<RadioGroup defaultValue="today" className="grid gap-basalt-layout" aria-label="Timeframe">
+		<RadioGroup defaultValue="today" className="gap-basalt-layout" aria-label="Timeframe">
 			<div className="flex items-center gap-basalt-space-lg text-basalt-base">
 				<Radio id={todayId} value="today" />
 				<Label htmlFor={todayId}>Today</Label>
@@ -365,7 +365,7 @@ function HomeKbd() {
 
 function HomeProgress() {
 	return (
-		<div className="grid w-[12.5rem] gap-basalt-layout-sm">
+		<div className="grid w-[12.5rem] grid-cols-1 gap-basalt-layout-sm">
 			<Progress aria-label="Initial upload progress" value={25} size="sm" />
 			<Progress aria-label="Verification progress" value={68} tone="warning" />
 			<Progress aria-label="Release readiness" value={100} size="lg" tone="success" />

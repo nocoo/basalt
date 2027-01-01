@@ -207,7 +207,7 @@ describe("design audit rules (without scanning the repository)", () => {
 	it("enforces mobile shell, responsive grid base, and dvh guardrails", () => {
 		const issues = auditDesignSource(
 			"src/templates/Sample.tsx",
-			'<div className="min-h-screen"><ContentIsland className="overflow-auto"><div className="grid gap-basalt-layout sm:grid-cols-2" /></ContentIsland></div>',
+			'<div className="min-h-screen"><ContentIsland className="overflow-auto"><div className="grid gap-basalt-layout sm:grid-cols-2" /><div className="grid gap-basalt-space-lg" /></ContentIsland></div>',
 		);
 		expect(issues.map((issue) => issue.rule)).toEqual(
 			expect.arrayContaining([
@@ -216,10 +216,11 @@ describe("design audit rules (without scanning the repository)", () => {
 				"responsive-grid-base",
 			]),
 		);
+		expect(issues.filter((issue) => issue.rule === "responsive-grid-base")).toHaveLength(2);
 		expect(
 			auditDesignSource(
 				"src/templates/Sample.tsx",
-				'<div className="min-h-dvh"><ContentIsland className="md:overflow-hidden"><div className="grid grid-cols-1 gap-basalt-layout sm:grid-cols-2" /><div className="xl:grid xl:grid-cols-2" /></ContentIsland></div>',
+				'<div className="min-h-dvh"><ContentIsland className="md:overflow-hidden"><div className="grid grid-cols-1 gap-basalt-layout sm:grid-cols-2" /><div className="grid gap-basalt-layout" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(12rem, 1fr))" }} /><div className="grid grid-flow-col auto-cols-fr gap-basalt-space-sm" /><div className="basalt-stat-grid grid gap-basalt-layout" /><span className="grid size-5 place-items-center" /><div className="xl:grid xl:grid-cols-2" /></ContentIsland></div>',
 			),
 		).toEqual([]);
 	});

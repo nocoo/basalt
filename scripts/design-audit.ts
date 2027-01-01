@@ -161,10 +161,15 @@ export function auditDesignSource(
 				/(?:^|[\s"`])overflow-(?:auto|hidden|scroll|x-auto|y-auto)\b/.test(classes)
 			)
 				add("island-overflow-owner", classes);
+			const classText = classes.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
 			if (
-				/(?:^|[\s"`])grid\b/.test(classes) &&
-				/(?:^|[\s"`])(?:sm|md|lg|xl):grid-cols-/.test(classes) &&
-				!/(?:^|[\s"`])grid-cols-(?:1|2|3|4|5|6|7|8|9|10|11|12|none|subgrid|\[)/.test(classes)
+				/(?:^|[\s"`])grid\b/.test(classText) &&
+				!/(?:^|[\s"`])(?:grid-cols-(?:1|2|3|4|5|6|7|8|9|10|11|12|none|subgrid|\[)|grid-flow-col|basalt-(?:stat-)?grid)\b/.test(
+					classText,
+				) &&
+				!(attrs.get("style") ?? "").includes("gridTemplateColumns") &&
+				(/(?:^|[\s"`])(?:sm|md|lg|xl):grid-cols-/.test(classText) ||
+					/(?:^|[\s"`])gap(?:-[xy])?-/.test(classText))
 			)
 				add("responsive-grid-base", classes);
 			if (application && /^LayerCard(?:\.|$)/.test(tag)) {

@@ -1088,6 +1088,9 @@ describe("Sidebar", () => {
 			expect(dialog.className).not.toContain("sm:p-basalt-card-lg");
 			expect(dialog.className).not.toMatch(/\bw-basalt-80\b/);
 			expect(dialog.className).not.toMatch(/\bborder-r\b(?!-0)/);
+			const aside = dialog.querySelector<HTMLElement>("aside[data-basalt-sidebar]");
+			expect(aside).not.toBeNull();
+			expect(aside?.style.width).toBe("");
 		},
 	);
 
@@ -1175,9 +1178,10 @@ describe("Sidebar", () => {
 		expect(dialog).toHaveAttribute("data-slot", "sidebar-drawer");
 		expect(dialog.className).toContain("basalt-sidebar-drawer");
 		expect(document.querySelector("[data-basalt-sidebar]")).not.toHaveAttribute("data-collapsed");
-		expect(document.querySelector("[data-basalt-sidebar]")).toHaveStyle({
-			width: `${SIDEBAR_DEFAULT_WIDTH_PX}px`,
-		});
+		expect(SIDEBAR_DEFAULT_WIDTH_PX).toBe(240);
+		expect(
+			(document.querySelector("[data-basalt-sidebar]") as HTMLElement | null)?.style.width,
+		).toBe("");
 		expect(screen.getByText("Atlas")).toBeVisible();
 		expect(screen.getByText("Home")).toBeVisible();
 		expect(screen.getByText("Primary navigation").closest(".sr-only")).not.toBeNull();

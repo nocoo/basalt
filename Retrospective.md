@@ -4,6 +4,12 @@ Accident narratives for this repo.
 
 Routing: narrative stays here. A project-specific rule that will recur may become one line in `AGENTS.md`. Cross-project lessons go to global rules. If it can be checked by a machine, add a hook or test instead of prose.
 
+## 2027-01-01: Mobile shell specificity and SidebarDrawer landscape safe-area gaps
+
+- **What:** In `v3.10.3`, `[data-basalt-main] > [data-basalt-island]:first-child` (`(0,3,0)`) beat `@media (width < 768px)` `[data-basalt-island="edge-to-edge"] { margin: 0 }` (`(0,2,0)`), leaving a 12px top gap on mobile edge-to-edge readers. Separately, widening `SidebarDrawer` by `--basalt-safe-left` did not expand its inner `<aside>` (still pinned by inline `style={{ width: 240 }}`), and 4-side safe-area padding on `[data-basalt-sheet] [data-basalt-sidebar]` wrongly subtracted `--basalt-safe-right` from a left drawer in landscape.
+- **Why:** Desktop island margin rules sat outside `@media (width >= 768px)`, E2E only checked `shortSurface.y + shortSurface.height` instead of `shortSurface.y`, and the landscape drawer test did not inject non-zero `--basalt-safe-left/right` insets.
+- **Follow-up:** Keep desktop and mobile `[data-basalt-main] > [data-basalt-island]` margin blocks in mutually exclusive `@media` queries, pass drawer ownership via `SidebarDrawerContext` so drawer `<aside>` uses `width: 100%`, scope sheet sidebar horizontal safe-area by `data-side`, and verify top origin, injected `59px` landscape safe areas, and in-island child bounds in `showcase-mobile-layouts.ts`.
+
 ## 2026-11-15: Dark-only landing first fought the root ThemeProvider
 
 - **What:** The redesigned landing forced dark mode on `document.documentElement` from a page `useLayoutEffect`. Unit tests showed the visitor's theme still won and the restore captured the wrong state; the first draft also hid the header nav on narrow screens.

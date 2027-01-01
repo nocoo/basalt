@@ -1,6 +1,49 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 
+async function assertNoIslandChildClipping(page: Page, label: string) {
+	await page.locator("[data-basalt-island]").waitFor();
+	const clipped = await page.evaluate(() => {
+		const island = document.querySelector<HTMLElement>("[data-basalt-island]");
+		if (!island) return ["missing [data-basalt-island]"];
+		const islandBox = island.getBoundingClientRect();
+		const insideHorizontalScroller = (node: HTMLElement) => {
+			for (let cur = node.parentElement; cur && cur !== island; cur = cur.parentElement) {
+				const style = getComputedStyle(cur);
+				if (style.overflowX === "auto" || style.overflowX === "scroll") return true;
+				if (
+					cur.tagName === "PRE" ||
+					cur.tagName === "TABLE" ||
+					cur.getAttribute("role") === "region"
+				)
+					return true;
+			}
+			return false;
+		};
+		const violations: string[] = [];
+		const candidates = island.querySelectorAll<HTMLElement>(
+			"article, section, p, h1, h2, h3, [data-basalt-surface], form, input, button, dl",
+		);
+		for (const el of candidates) {
+			if (el.closest(".sr-only") || el.offsetParent === null) continue;
+			if (insideHorizontalScroller(el)) continue;
+			const rect = el.getBoundingClientRect();
+			if (rect.width === 0 || rect.height === 0) continue;
+			if (rect.right > islandBox.right + 1 || rect.left < islandBox.left - 1) {
+				violations.push(
+					`${el.tagName.toLowerCase()}[${el.getAttribute("data-slot") ?? el.id ?? ""}] (${Math.round(rect.left)}..${Math.round(rect.right)} outside ${Math.round(islandBox.left)}..${Math.round(islandBox.right)})`,
+				);
+			}
+		}
+		return violations.slice(0, 8);
+	});
+	assert.deepEqual(
+		clipped,
+		[],
+		`${label} clipped inside ContentIsland: ${JSON.stringify(clipped)}`,
+	);
+}
+
 export async function assertMobileLayouts(page: Page, url: string) {
 	page.setDefaultTimeout(12_000);
 	await page.emulateMedia({ reducedMotion: "reduce" });
@@ -27,8 +70,10 @@ export async function assertMobileLayouts(page: Page, url: string) {
 		assert.equal(geometry.mainOverflow, width < 768 ? "visible" : "hidden");
 		assert.equal(geometry.islandOverflow, width < 768 ? "visible" : "auto");
 		assert.equal(geometry.bodyWidth, width);
-		if (width < 768) assert.equal(geometry.islandPadding, "0px");
-		else assert.equal(geometry.shellHeight, 780);
+		if (width < 768) {
+			assert.equal(geometry.islandPadding, "0px");
+			await assertNoIslandChildClipping(page, `${width}px /examples/reader`);
+		} else assert.equal(geometry.shellHeight, 780);
 		await page.evaluate(() => {
 			if (innerWidth < 768) window.scrollTo(0, 900);
 			else {
@@ -92,6 +137,10 @@ export async function assertMobileLayouts(page: Page, url: string) {
 		const shortSurface = await page.locator("[data-basalt-island]").boundingBox();
 		const outerInset = width < 768 ? 0 : 12;
 		assert.ok(
+			shortSurface && Math.abs(shortSurface.y - outerInset) < 2,
+			`Island top must align to ${outerInset}px: ${JSON.stringify({ width, shortSurface })}`,
+		);
+		assert.ok(
 			shortSurface && Math.abs(shortSurface.y + shortSurface.height - (780 - outerInset)) < 2,
 			`Short content fills the remaining viewport: ${JSON.stringify({ width, shortSurface })}`,
 		);
@@ -134,6 +183,7 @@ export async function assertMobileLayouts(page: Page, url: string) {
 		}
 
 		await page.goto(`${url}/examples/workspace`);
+		if (width < 768) await assertNoIslandChildClipping(page, `${width}px /examples/workspace`);
 		await page.getByLabel("Final note", { exact: true }).fill("Keyboard reachable");
 		await page.getByRole("button", { name: "Save preferences" }).click();
 		await page.getByRole("status").filter({ hasText: "Preferences saved locally." }).waitFor();
@@ -218,25 +268,50 @@ export async function assertMobileLayouts(page: Page, url: string) {
 	assert.ok(catalogPortrait.headerTop >= 0, JSON.stringify(catalogPortrait));
 	assert.equal(catalogPortrait.headerBg, catalogPortrait.shellBg, JSON.stringify(catalogPortrait));
 	assert.equal(catalogPortrait.islandOverflowX, "clip", JSON.stringify(catalogPortrait));
+	await assertNoIslandChildClipping(page, "390px /ui/button");
 
-	// Landscape (>=640px sm breakpoint, <768px md): SidebarDrawer keeps 0px padding
+	// Landscape (>=640px sm breakpoint, <768px md) with symmetric 59px notch safe-area insets:
+	// SidebarDrawer widens to 240+59=299px, inner <aside> fills 299px, and left drawer skips safe-right.
 	await page.setViewportSize({ width: 734, height: 343 });
-	await page.evaluate(() => window.scrollTo(0, 0));
+	await page.evaluate(() => {
+		window.scrollTo(0, 0);
+		document.documentElement.style.setProperty("--basalt-safe-left", "59px");
+		document.documentElement.style.setProperty("--basalt-safe-right", "59px");
+	});
 	await page.getByRole("button", { name: "Open navigation menu" }).click();
 	const drawer = page.getByRole("dialog", { name: "Navigation menu" });
 	await drawer.waitFor();
-	const drawerMetrics = await drawer.evaluate((node) => ({
-		paddingTop: getComputedStyle(node).paddingTop,
-		paddingLeft: getComputedStyle(node).paddingLeft,
-		slot: node.getAttribute("data-slot"),
-	}));
+	const drawerMetrics = await drawer.evaluate((node) => {
+		const aside = node.querySelector<HTMLElement>("aside[data-basalt-sidebar]");
+		const nav = aside?.querySelector<HTMLElement>('[data-slot="sidebar-nav"]');
+		if (!aside || !nav) throw new Error("Missing drawer sidebar or nav");
+		return {
+			paddingTop: getComputedStyle(node).paddingTop,
+			paddingLeft: getComputedStyle(node).paddingLeft,
+			slot: node.getAttribute("data-slot"),
+			drawerWidth: Math.round(node.getBoundingClientRect().width),
+			asideWidth: Math.round(aside.getBoundingClientRect().width),
+			asidePaddingLeft: getComputedStyle(aside).paddingLeft,
+			asidePaddingRight: getComputedStyle(aside).paddingRight,
+			navWidth: Math.round(nav.getBoundingClientRect().width),
+		};
+	});
 	assert.equal(drawerMetrics.slot, "sidebar-drawer", JSON.stringify(drawerMetrics));
 	assert.equal(drawerMetrics.paddingTop, "0px", JSON.stringify(drawerMetrics));
 	assert.equal(drawerMetrics.paddingLeft, "0px", JSON.stringify(drawerMetrics));
+	assert.equal(drawerMetrics.drawerWidth, 299, JSON.stringify(drawerMetrics));
+	assert.equal(drawerMetrics.asideWidth, 299, JSON.stringify(drawerMetrics));
+	assert.equal(drawerMetrics.asidePaddingLeft, "59px", JSON.stringify(drawerMetrics));
+	assert.equal(drawerMetrics.asidePaddingRight, "0px", JSON.stringify(drawerMetrics));
+	assert.equal(drawerMetrics.navWidth, 240, JSON.stringify(drawerMetrics));
 	await page.keyboard.press("Escape");
 	await drawer.waitFor({ state: "hidden" });
+	await page.evaluate(() => {
+		document.documentElement.style.removeProperty("--basalt-safe-left");
+		document.documentElement.style.removeProperty("--basalt-safe-right");
+	});
 
-	// Template inset margin & intact overflow-x: clip
+	// Template inset margin, intact overflow-x: clip, and no inner child clipping
 	await page.setViewportSize({ width: 390, height: 780 });
 	await page.goto(`${url}/view/ops-inbox`);
 	await page.locator("[data-basalt-island]").waitFor();
@@ -253,6 +328,7 @@ export async function assertMobileLayouts(page: Page, url: string) {
 	assert.equal(templateMetrics.left, 8, JSON.stringify(templateMetrics));
 	assert.equal(templateMetrics.rightGap, 8, JSON.stringify(templateMetrics));
 	assert.equal(templateMetrics.overflowX, "clip", JSON.stringify(templateMetrics));
+	await assertNoIslandChildClipping(page, "390px /view/ops-inbox");
 
 	// SheetContent long content stays scrollable on iPhone SE (320x568)
 	await page.setViewportSize({ width: 320, height: 568 });

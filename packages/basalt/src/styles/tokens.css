@@ -1631,6 +1631,7 @@
 		background-color: hsl(var(--basalt-background));
 	}
 	[data-basalt-sheet][data-slot="sidebar-drawer"] aside[data-basalt-sidebar] {
+		width: 100%;
 		max-width: 100%;
 		height: 100%;
 		border-width: 0;

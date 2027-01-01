@@ -116,6 +116,7 @@ export interface SidebarContextValue {
 }
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
+const SidebarDrawerContext = createContext(false);
 const SidebarNavRegistryContext = createContext<((node: HTMLElement | null) => void) | null>(null);
 const SidebarTooltipContext = createContext(false);
 
@@ -582,6 +583,7 @@ export function Sidebar({
 	...props
 }: SidebarProps) {
 	const context = useContext(SidebarContext);
+	const inDrawer = useContext(SidebarDrawerContext);
 	const [rootNode, setRootNode] = useState<HTMLElement | null>(null);
 	const [navNode, setNavNode] = useState<HTMLElement | null>(null);
 	const [resizing, setResizing] = useState(false);
@@ -732,7 +734,7 @@ export function Sidebar({
 				side === "right" ? "order-last" : undefined,
 				collapsed && "w-basalt-rail",
 			)}
-			style={!collapsed ? { width, ...style } : style}
+			style={!collapsed && !inDrawer ? { width, ...style } : style}
 			{...props}
 		>
 			{body}
@@ -2812,7 +2814,9 @@ export function SidebarDrawer({
 					<SheetTitle>{title}</SheetTitle>
 					<SheetDescription>{description}</SheetDescription>
 				</SheetHeader>
-				<SidebarProvider collapsed={false}>{children}</SidebarProvider>
+				<SidebarDrawerContext.Provider value={true}>
+					<SidebarProvider collapsed={false}>{children}</SidebarProvider>
+				</SidebarDrawerContext.Provider>
 			</SheetContent>
 		</Sheet>
 	);
