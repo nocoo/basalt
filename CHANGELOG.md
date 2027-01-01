@@ -11,6 +11,12 @@ were prepared but never published are folded into the next published version.
 
 ## [Unreleased]
 
+## [3.10.5] - 2027-01-01
+
+### Fixed
+
+- Fix inset sizing and reduced motion
+
 ## [3.10.4] - 2027-01-01
 
 ### Fixed
