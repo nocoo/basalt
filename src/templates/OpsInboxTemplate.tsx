@@ -262,7 +262,7 @@ export default function OpsInboxTemplate() {
 													<label
 														key={step}
 														htmlFor={`${incident.id}-${index}`}
-														className="flex items-center gap-basalt-space-lg"
+														className="flex cursor-pointer items-center gap-basalt-space-lg"
 													>
 														<Checkbox
 															id={`${incident.id}-${index}`}

@@ -24,10 +24,9 @@ describe("AppShell", () => {
 		expect(screen.getByRole("main")).toHaveTextContent("Body");
 		expect(screen.getByRole("button", { name: "Theme" })).toBeInTheDocument();
 		expect(screen.getByRole("main")).toHaveClass("min-h-0");
-		expect(screen.getByText("Dashboard").closest("[data-basalt-shell]")).toHaveAttribute(
-			"data-basalt-shell",
-			"workspace",
-		);
+		const shell = screen.getByText("Dashboard").closest("[data-basalt-shell]");
+		expect(shell).toHaveAttribute("data-basalt-shell", "workspace");
+		expect(shell).toHaveClass("basalt-ui");
 		expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
 	});
 

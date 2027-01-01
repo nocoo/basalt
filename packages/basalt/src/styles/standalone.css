@@ -2049,6 +2049,8 @@
   }
   .basalt-ui {
     font-family: var(--basalt-font-sans);
+    font-size: var(--basalt-text-base);
+    line-height: var(--basalt-leading-body);
     font-feature-settings: var(--basalt-font-features);
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;

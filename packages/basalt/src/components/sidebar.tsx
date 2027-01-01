@@ -2804,6 +2804,7 @@ export function ContentIsland({
 			data-basalt-surface-root=""
 			data-basalt-island={mobileSurface}
 			className={cn(
+				BASALT_UI_CLASS,
 				"min-h-0 min-w-0 flex-1 bg-basalt-card text-basalt-card-foreground md:rounded-basalt-island md:p-basalt-layout-lg lg:px-basalt-layout-xl",
 				mobileSurface === "inset"
 					? "rounded-basalt-island p-basalt-layout shadow-basalt-card ring-1 ring-basalt-border/40"

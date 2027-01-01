@@ -35,7 +35,7 @@ export function AppShell({
 	return (
 		<div
 			data-basalt-shell={layout}
-			className={cn("flex w-full bg-basalt-background", className)}
+			className={cn(BASALT_UI_CLASS, "flex w-full bg-basalt-background", className)}
 			{...props}
 		/>
 	);
