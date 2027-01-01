@@ -386,7 +386,11 @@ interaction contracts; do not change their containment as a global workaround.
   existing padding of at least 4px counts and is not stacked. Forced-colors mode
   may use a 2px system outline. Focus causes no layout shift, and error indicators
   remain independent. Navigation uses inset focus so overflow and collapsed groups
-  cannot clip it. Disabled controls retain
+  cannot clip it. Overlay search headers (`CommandPalette`, `Combobox`) own
+  focus for the overlay lifetime: no ring (the caret is the indicator, and a
+  square inset ring would clip on the overlay's top corners), and the header row
+  mirrors the menu rhythm (6px inset + 8px row padding) so the search icon and
+  text share the item icon and label columns. Disabled controls retain
   subdued opacity and cannot become moving-hover targets; selection never lowers
   opacity or mutes its primary label.
 - SidebarPartition is a calm major section label (11px / `text-basalt-xs`, medium,

@@ -81,6 +81,15 @@ export interface CommandPaletteTriggerProps extends Omit<RadixDialogTriggerProps
 
 export const CommandPaletteTrigger = DialogTrigger;
 
+function focusCommandInput(event: Event) {
+	const input = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>(
+		"[cmdk-input]",
+	);
+	if (!input) return;
+	event.preventDefault();
+	input.focus({ preventScroll: true });
+}
+
 export function CommandPalette({
 	children,
 	shouldFilter,
@@ -102,6 +111,7 @@ export function CommandPalette({
 				size={size}
 				showCloseButton={false}
 				aria-describedby={undefined}
+				onOpenAutoFocus={focusCommandInput}
 				className={cn(
 					"flex h-[min(28rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:p-0",
 					className,
@@ -111,7 +121,7 @@ export function CommandPalette({
 				<Command
 					label="Command Palette"
 					{...(shouldFilter !== undefined && { shouldFilter })}
-					className="[&_[cmdk-group-heading]]:px-basalt-space-lg [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-basalt-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-item]]:px-basalt-space-lg [&_[cmdk-item]]:py-basalt-space-md"
+					className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0"
 				>
 					{content}
 				</Command>
@@ -158,12 +168,12 @@ export const CommandInput = React.forwardRef<
 	CommandInputProps
 >(({ className, leading, trailing, ...props }, ref) => (
 	<div
-		className="basalt-focus-group basalt-focus-inset flex shrink-0 items-center gap-basalt-space-lg border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm"
+		className="flex shrink-0 items-center gap-basalt-row-gap border-b border-basalt-border p-basalt-menu-inset"
 		cmdk-input-wrapper=""
 	>
 		{leading === undefined ? (
 			<Search
-				className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+				className="ms-basalt-row-x size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
 				aria-hidden="true"
 			/>
 		) : leading !== null ? (
@@ -173,6 +183,8 @@ export const CommandInput = React.forwardRef<
 			ref={ref}
 			className={cn(
 				"flex h-basalt-control min-w-0 flex-1 bg-transparent text-basalt-base text-basalt-foreground outline-none ring-0 shadow-none placeholder:text-basalt-muted-foreground focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+				leading === null && "ps-basalt-row-x",
+				!trailing && "pe-basalt-row-x",
 				className,
 			)}
 			{...props}
@@ -269,7 +281,7 @@ export const CommandEmpty = React.forwardRef<
 	<CommandPrimitive.Empty
 		ref={ref}
 		className={cn(
-			"py-basalt-space-lg text-center text-basalt-base text-basalt-muted-foreground",
+			"px-basalt-row-x py-basalt-card-lg text-center text-basalt-base text-basalt-muted-foreground",
 			className,
 		)}
 		{...props}

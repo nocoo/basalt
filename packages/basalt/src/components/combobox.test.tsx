@@ -53,7 +53,8 @@ describe("Combobox", () => {
 
 		fireEvent.click(trigger);
 		const searchInput = await screen.findByRole("combobox", { name: "Framework: search" });
-		expect(searchInput.parentElement).toHaveClass("basalt-focus-group", "basalt-focus-inset");
+		expect(searchInput.parentElement).not.toHaveClass("basalt-focus-group", "basalt-focus-inset");
+		expect(searchInput.parentElement).toHaveClass("px-basalt-menu-inset");
 		expect(screen.getByRole("listbox")).toHaveClass(
 			"max-h-[min(15rem,var(--radix-popover-content-available-height))]",
 		);

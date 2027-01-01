@@ -152,7 +152,7 @@ describe("CommandPalette", () => {
 		const empty = screen.getByText("No results");
 		expect(empty).toBeInTheDocument();
 		expect(empty).toHaveClass(
-			"py-basalt-space-lg",
+			"py-basalt-card-lg",
 			"text-center",
 			"text-basalt-muted-foreground",
 			"custom-empty",
@@ -228,7 +228,7 @@ describe("CommandPalette", () => {
 		expect(screen.getByText("⌘S").parentElement?.nextElementSibling).toHaveClass("rule");
 	});
 
-	it("applies focus-group ring on the search header and supports leading/trailing slots", () => {
+	it("keeps the search header ring-free, focuses the input and supports leading/trailing slots", () => {
 		render(
 			<CommandPalette open size="xl" className="custom-panel">
 				<CommandInput
@@ -262,7 +262,9 @@ describe("CommandPalette", () => {
 		expect(input).not.toHaveClass("basalt-action");
 		expect(input).toHaveClass("outline-none", "focus-visible:outline-none");
 		const wrapper = input.closest("[cmdk-input-wrapper]");
-		expect(wrapper).toHaveClass("basalt-focus-group", "basalt-focus-inset");
+		expect(wrapper).not.toHaveClass("basalt-focus-group", "basalt-focus-inset");
+		expect(wrapper).toHaveClass("p-basalt-menu-inset", "gap-basalt-row-gap");
+		expect(input).toHaveFocus();
 		expect(screen.getByRole("button", { name: "Conversations" })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Filter" })).toBeInTheDocument();
 		expect(screen.getByText("system")).toHaveClass("text-basalt-muted-foreground");

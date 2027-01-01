@@ -2564,6 +2564,12 @@
   .ms-auto {
     margin-inline-start: auto;
   }
+  .ms-basalt-menu-x {
+    margin-inline-start: var(--basalt-space-menu-x);
+  }
+  .ms-basalt-row-x {
+    margin-inline-start: var(--basalt-space-row-x);
+  }
   .-me-basalt-control-x {
     margin-inline-end: calc(var(--basalt-space-control-x) * -1);
   }
@@ -3883,6 +3889,9 @@
   .px-basalt-layout-xl {
     padding-inline: var(--basalt-space-layout-xl);
   }
+  .px-basalt-menu-inset {
+    padding-inline: var(--basalt-space-menu-inset);
+  }
   .px-basalt-menu-x {
     padding-inline: var(--basalt-space-menu-x);
   }
@@ -3958,6 +3967,9 @@
   .ps-\[calc\(var\(--basalt-space-menu-x\)\+var\(--basalt-size-icon-sm\)\+var\(--basalt-space-row-gap\)\)\] {
     padding-inline-start: calc(var(--basalt-space-menu-x) + var(--basalt-size-icon-sm) + var(--basalt-space-row-gap));
   }
+  .ps-basalt-row-x {
+    padding-inline-start: var(--basalt-space-row-x);
+  }
   .ps-basalt-space-lg {
     padding-inline-start: var(--basalt-space-lg);
   }
@@ -3972,6 +3984,9 @@
   }
   .pe-basalt-menu-x {
     padding-inline-end: var(--basalt-space-menu-x);
+  }
+  .pe-basalt-row-x {
+    padding-inline-end: var(--basalt-space-row-x);
   }
   .pe-basalt-space-lg {
     padding-inline-end: var(--basalt-space-lg);
@@ -5150,12 +5165,6 @@
   }
   .\[\&_\[cmdk-group\]\:not\(\[hidden\]\)_\~\[cmdk-group\]\]\:pt-0 [cmdk-group]:not([hidden]) ~ [cmdk-group] {
     padding-top: 0px;
-  }
-  .\[\&_\[cmdk-item\]\]\:px-basalt-space-lg [cmdk-item] {
-    padding-inline: var(--basalt-space-lg);
-  }
-  .\[\&_\[cmdk-item\]\]\:py-basalt-space-md [cmdk-item] {
-    padding-block: var(--basalt-space-md);
   }
   .\[\&_\[data-content\]\]\:min-w-0 [data-content] {
     min-width: 0px;

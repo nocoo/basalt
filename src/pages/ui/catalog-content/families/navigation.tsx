@@ -121,7 +121,7 @@ function CommandPaletteExample({ flat = false }: { flat?: boolean }) {
 		);
 	}
 	return (
-		<CommandPalette className="sm:w-[38rem]">
+		<CommandPalette>
 			<CommandPaletteTrigger asChild>
 				<Button variant="outline">Search conversations...</Button>
 			</CommandPaletteTrigger>
@@ -378,7 +378,7 @@ export default function Example() {
   const [open, setOpen] = useState(false);
   const [scope, setScope] = useState("Conversations");
   return (
-    <CommandPalette open={open} onOpenChange={setOpen} className="sm:w-[38rem]">
+    <CommandPalette open={open} onOpenChange={setOpen}>
       <CommandPaletteTrigger asChild>
         <Button variant="outline">Search conversations...</Button>
       </CommandPaletteTrigger>

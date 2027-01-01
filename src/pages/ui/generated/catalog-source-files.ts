@@ -284,7 +284,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"command-palette": {
 		"file": "packages/basalt/src/components/command-palette.tsx",
-		"hash": "ba09445f82e62f2a",
+		"hash": "7c8820dd3cc8c5d2",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/command-palette.js.map (sourcesContent[0])"
 	},
@@ -488,7 +488,7 @@ export const CATALOG_SOURCE_FILES: Record<string, {
 	},
 	"combobox": {
 		"file": "packages/basalt/src/components/combobox.tsx",
-		"hash": "863a2aedbd6ed1b8",
+		"hash": "807a398ede862690",
 		"kind": "sourcemap",
 		"packageReadLocation": "node_modules/@nocoo/basalt/dist/components/combobox.js.map (sourcesContent[0])"
 	},

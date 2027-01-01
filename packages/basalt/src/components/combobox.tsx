@@ -275,16 +275,16 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 					className="w-[var(--radix-popover-trigger-width)] min-w-basalt-56 max-w-[calc(100vw-2rem)] p-0"
 				>
 					<CommandPrimitive shouldFilter={shouldFilter} label={`${commandLabel}: search`}>
-						<div className="basalt-focus-group basalt-focus-inset flex items-center gap-basalt-space-lg border-b border-basalt-border px-basalt-space-lg py-basalt-space-sm">
+						<div className="flex items-center gap-basalt-row-gap border-b border-basalt-border px-basalt-menu-inset py-basalt-space-sm">
 							<Search
 								aria-hidden="true"
-								className="size-basalt-icon-sm shrink-0 text-basalt-muted-foreground"
+								className="ms-basalt-menu-x size-basalt-icon-sm shrink-0 text-basalt-muted-foreground"
 							/>
 							<CommandPrimitive.Input
 								value={currentSearch}
 								onValueChange={handleSearch}
 								placeholder={searchPlaceholder}
-								className="flex h-basalt-control-sm min-w-0 flex-1 bg-transparent text-basalt-base text-basalt-foreground outline-none placeholder:text-basalt-muted-foreground"
+								className="flex h-basalt-control-sm min-w-0 flex-1 bg-transparent pe-basalt-menu-x text-basalt-base text-basalt-foreground outline-none placeholder:text-basalt-muted-foreground"
 							/>
 							{loading ? (
 								<Spinner size="sm" aria-hidden="true" className="text-basalt-muted-foreground" />
